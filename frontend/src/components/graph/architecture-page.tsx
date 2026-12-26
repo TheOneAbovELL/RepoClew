@@ -2,7 +2,7 @@
 import { rich, say } from "@/lib/say";
 import { ArrowUpRight, List, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { NoRepo, RepoGone } from "@/components/app/overview-page";
 import { Button, ButtonLink, Empty, ErrorState, IconButton, SearchInput, Skeleton, SkeletonText, Sure } from "@/components/ui/basic";
 import { Address, doubtOf } from "@/components/workspace/shared";
@@ -35,33 +35,52 @@ import { RulesView } from "./rules";
 
 const VIEWS = [
   { id: "map", label: say("architecture-page.map"), about: say("architecture-page.from-the-whole-system-down-to") }, { id: "calls", label: say("architecture-page.calls"), about: say("architecture-page.functions-and-who-calls-them") },
-  { id: "api", label: "API", about: say("architecture-page.each-endpoint-who-sends-requests-to") }, { id: "data", label: say("architecture-page.data"), about: say("architecture-page.what-is-stored-and-how-it") },
-  { id: "access", label: say("architecture-page.sign-in"), about: say("architecture-page.which-addresses-ask-who-is-there") }, { id: "events", label: say("architecture-page.events"), about: say("architecture-page.what-is-announced-or-queued-who") },
+  { id: "data", label: say("architecture-page.data"), about: say("architecture-page.what-is-stored-and-how-it") },
   { id: "infrastructure", label: say("architecture-page.infrastructure"), about: say("architecture-page.containers-workloads-cloud-resources-and-pipelin") },
-  { id: "flow", label: say("architecture-page.execution-flow"), about: say("architecture-page.one-operation-from-beginning-to-end") }, { id: "impact", label: say("architecture-page.change-impact"), about: say("architecture-page.what-a-change-to-a-function") },
+  { id: "flow", label: say("architecture-page.execution-flow"), about: say("architecture-page.one-operation-from-beginning-to-end") }, { id: "api", label: "API", about: say("architecture-page.each-endpoint-who-sends-requests-to") },
+  { id: "access", label: say("architecture-page.sign-in"), about: say("architecture-page.which-addresses-ask-who-is-there") }, { id: "events", label: say("architecture-page.events"), about: say("architecture-page.what-is-announced-or-queued-who") },
+  { id: "impact", label: say("architecture-page.change-impact"), about: say("architecture-page.what-a-change-to-a-function") },
   { id: "history", label: say("architecture-page.size-and-history"), about: say("architecture-page.how-large-each-part-is-how") },
   { id: "rules", label: say("architecture-page.rules"), about: say("architecture-page.which-part-may-rely-on-which") },
 ] as const;
 type View = (typeof VIEWS)[number]["id"];
+/** Eleven views are too many to take in at once. Three questions sort them. */
+const GROUPS: { title: string; views: View[] }[] = [
+  { title: say("architecture-page.how-it-is-built"), views: ["map", "calls", "data", "infrastructure"] },
+  { title: say("architecture-page.how-it-runs"), views: ["flow", "api", "access", "events"] },
+  { title: say("architecture-page.changing-it"), views: ["impact", "history", "rules"] },
+];
 export type Go = (v: View, s?: number, more?: { path?: string; show?: string }) => void;
 
 export function ArchitecturePage() {
   const id = useRepoId(), repo = useRepo(id), params = useSearchParams(), router = useRouter();
   const view = VIEWS.find((v) => v.id === params.get("view")) ?? VIEWS[0], symbol = Number(params.get("symbol")) || 0, path = params.get("path") ?? "", show = params.get("show") ?? "";
   const go: Go = (v, s, more) => router.push(repoHref("architecture", id, { view: v, symbol: s || undefined, ...more }), { scroll: false });
+  const sided = useMedia("(min-width: 1024px)", true);
   if (!id) return <NoRepo />;
   if (repo.isError) return <RepoGone error={repo.error} retry={() => void repo.refetch()} />;
+  const tab = (v: (typeof VIEWS)[number]) => {
+    const on = v.id === view.id;
+    return (
+      <button type="button" role="tab" aria-selected={on} aria-describedby={on && sided ? "arch-about" : undefined} title={on ? undefined : v.about} tabIndex={on ? 0 : -1} data-testid={`arch-view-${v.id}`} onClick={() => go(v.id, v.id === "flow" || v.id === "impact" ? symbol : undefined)}
+        className={cx("relative h-10 shrink-0 px-2.5 text-[0.8125rem] outline-offset-[-3px] transition-colors max-sm:h-8.5 lg:h-auto lg:rounded-lg lg:px-3 lg:py-1.5 lg:text-left",
+          on ? "font-medium after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:rounded-full after:bg-accent lg:bg-bg lg:shadow-[0_0_0_1px_var(--border),var(--lift-key)] lg:after:inset-x-auto lg:after:inset-y-2 lg:after:left-0 lg:after:h-auto lg:after:w-0.5 lg:after:bg-thread" : "text-muted hover:text-text lg:hover:bg-hover")}>
+        {v.label}
+      </button>
+    );
+  };
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex shrink-0 items-center gap-4 border-b border-line px-3 md:mx-2 md:border-0">
+    <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+      <div className="flex shrink-0 items-center gap-4 border-b border-line px-3 md:mx-2 md:border-0 lg:mx-0 lg:w-48 min-[1440px]:w-56 lg:flex-col lg:items-stretch lg:gap-0 lg:overflow-y-auto lg:px-2 lg:pt-1 lg:pb-3">
         <h1 className="sr-only">{say("architecture-page.architecture")}</h1>
-        <div role="tablist" aria-label={say("architecture-page.view")} onKeyDown={arrows()} className="flex min-w-0 overflow-x-auto [scrollbar-width:none]">
-          {VIEWS.map((v) => <button key={v.id} type="button" role="tab" aria-selected={v.id === view.id} tabIndex={v.id === view.id ? 0 : -1} data-testid={`arch-view-${v.id}`} onClick={() => go(v.id, v.id === "flow" || v.id === "impact" ? symbol : undefined)} className={cx("relative h-10 shrink-0 px-2.5 text-[0.8125rem] outline-offset-[-3px] transition-colors", v.id === view.id ? "font-medium after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:rounded-full after:bg-accent" : "text-muted hover:text-text")}>{v.label}</button>)}
+        <div role="tablist" aria-label={say("architecture-page.view")} aria-orientation={sided ? "vertical" : undefined} onKeyDown={arrows()} className="flex min-w-0 flex-wrap lg:flex-col lg:flex-nowrap lg:gap-0.5">
+          {GROUPS.map((g) => <Fragment key={g.title}><p role="presentation" aria-hidden className="hidden px-3 pt-4 pb-1 text-xs font-semibold text-faint first:pt-2 lg:block">{g.title}</p>{g.views.map((id) => <Fragment key={id}>{tab(VIEWS.find((v) => v.id === id)!)}{id === view.id && <p id="arch-about" role="presentation" aria-hidden className="hidden px-3 pt-0.5 pb-2 text-xs leading-snug text-muted lg:block">{view.about}</p>}</Fragment>)}</Fragment>)}
         </div>
-        <p className="ml-auto hidden truncate text-xs text-muted xl:block">{view.about}</p>
       </div>
-      {view.id === "flow" ? <FlowView key="flow" repo={id} symbol={symbol} show={show} go={go} /> : view.id === "impact" ? <ImpactPage key="impact" repo={id} symbol={symbol} path={symbol ? "" : path} pasted={show === "pasted"} go={go} />
-        : view.id === "history" ? <HistoryView repo={id} /> : view.id === "rules" ? <RulesView repo={id} /> : view.id === "access" ? <AccessView repo={id} go={go} /> : view.id === "map" ? <MapView repo={id} goTo={(v, s, p) => go(v, s, p ? { path: p } : undefined)} /> : <Diagram key={`${view.id}-${symbol}`} repo={id} view={view.id} focus={view.id === "calls" ? symbol : 0} go={go} />}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        {view.id === "flow" ? <FlowView key="flow" repo={id} symbol={symbol} show={show} go={go} /> : view.id === "impact" ? <ImpactPage key="impact" repo={id} symbol={symbol} path={symbol ? "" : path} pasted={show === "pasted"} go={go} />
+          : view.id === "history" ? <HistoryView repo={id} /> : view.id === "rules" ? <RulesView repo={id} /> : view.id === "access" ? <AccessView repo={id} go={go} /> : view.id === "map" ? <MapView repo={id} goTo={(v, s, p) => go(v, s, p ? { path: p } : undefined)} /> : <Diagram key={`${view.id}-${symbol}`} repo={id} view={view.id} focus={view.id === "calls" ? symbol : 0} go={go} />}
+      </div>
     </div>
   );
 }
@@ -92,7 +111,7 @@ function Diagram({ repo, view, focus, go }: { repo: string; view: DiagramView; f
   }, [d, view, kept]);
   if (q.isError) return <ErrorState className="m-4" error={q.error} onRetry={() => void q.refetch()} />;
   if (!d) return <div className="p-4"><Skeleton className="h-[60vh] w-full" /></div>;
-  if (!d.nodes.length) return <Empty className="px-6" title={{ calls: say("architecture-page.no-calls-were-linked"), api: say("architecture-page.no-http-endpoint-was-recognised"), data: say("architecture-page.no-stored-data-was-recognised"), events: say("architecture-page.no-events-queues-or-signals-were"), infrastructure: say("architecture-page.no-infrastructure-files-were-recognised") }[view]}>{view === "events" ? say("architecture-page.kafka-rabbitmq-celery-bull-redis-channels") : view === "infrastructure" ? say("architecture-page.dockerfiles-compose-kubernetes-terraform-and-git") : view === "data" ? say("architecture-page.models-from-common-libraries-and-sql") : view === "api" ? say("architecture-page.routes-of-common-web-frameworks-are") : say("architecture-page.the-index-holds-nothing-to-draw")}</Empty>;
+  if (!d.nodes.length) return <div className="min-h-0 flex-1 overflow-y-auto border-line bg-bg md:mx-2 md:mb-2 md:rounded-xl md:border"><Empty className="mx-auto w-fit px-6 py-10" title={{ calls: say("architecture-page.no-calls-were-linked"), api: say("architecture-page.no-http-endpoint-was-recognised"), data: say("architecture-page.no-stored-data-was-recognised"), events: say("architecture-page.no-events-queues-or-signals-were"), infrastructure: say("architecture-page.no-infrastructure-files-were-recognised") }[view]}>{view === "events" ? say("architecture-page.kafka-rabbitmq-celery-bull-redis-channels") : view === "infrastructure" ? say("architecture-page.dockerfiles-compose-kubernetes-terraform-and-git") : view === "data" ? say("architecture-page.models-from-common-libraries-and-sql") : view === "api" ? say("architecture-page.routes-of-common-web-frameworks-are") : say("architecture-page.the-index-holds-nothing-to-draw")}<span className="mt-4 flex flex-wrap justify-center gap-2"><ButtonLink size="sm" href={repoHref("architecture", repo, { view: "map" })}>{say("architecture-page.see-the-map-instead")}</ButtonLink>{view === "events" && <ButtonLink size="sm" variant="ghost" href={repoHref("architecture", repo, { view: "flow" })}>{say("architecture-page.follow-a-request")}</ButtonLink>}</span></Empty></div>;
   const layersInOrder = [...new Set(d.nodes.map((n) => n.layer || n.path?.split("/").slice(0, -1).join("/") || ""))];
   return (
     <div className="relative flex min-h-0 flex-1 gap-2 max-lg:flex-col md:px-2 md:pb-2">
@@ -104,7 +123,7 @@ function Diagram({ repo, view, focus, go }: { repo: string; view: DiagramView; f
               return <li key={n.id}><button type="button" onClick={() => setChosen(n.id)} className={cx("w-full px-4 py-2.5 text-left -outline-offset-2 transition-colors", chosen === n.id ? "bg-marker-wash" : "hover:bg-hover/70")}><span className="font-medium">{n.type === "endpoint" && doubtOf(n) ? <Address path={n.label} doubt={doubtOf(n)} /> : n.label}</span> <span className="text-xs text-faint">{meta(n)}</span>{describe(n) && <span className="block text-[0.8125rem] text-muted">{describe(n)}</span>}{out.length > 0 && <span className="block text-xs text-faint">{rich("architecture-page.to", out.map((e) => d.nodes.find((x) => x.id === e.target)?.label).join(", "))}</span>}</button></li>;
             })}</ul></section>)}
           </div>
-        ) : <div data-testid="arch-graph" className="absolute inset-0"><Graph nodes={nodes} edges={edges} selected={chosen} onSelect={setChosen} label={say("architecture-page.diagram", view)} minZoom={0.1} /></div>}
+        ) : <div data-testid="arch-graph" className="absolute inset-0"><Graph nodes={nodes} edges={edges} selected={chosen} onSelect={setChosen} label={say("architecture-page.diagram", view)} minZoom={0.1} readable={!phone && (view === "calls" || view === "api") ? 0.8 : undefined} /></div>}
         <div className="absolute top-3 left-3 flex flex-wrap items-center gap-2">
           <Button size="sm" onClick={() => setAsList(!list)} data-testid="arch-list-toggle">{list ? <PAGE_ICON.architecture className="size-3.5" /> : <List className="size-3.5" />}{list ? say("architecture-page.diagram-2") : say("architecture-page.list")}</Button>
           {focus > 0 && <Button size="sm" onClick={() => go("calls")}>{say("architecture-page.show-the-busiest-functions")}</Button>}
@@ -186,11 +205,11 @@ function ImpactPage({ repo, symbol, path, pasted, go }: { repo: string; symbol: 
   const top = [...(busiest.data?.nodes ?? [])].filter((n) => uses.has(n.id)).sort((a, b) => uses.get(b.id)! - uses.get(a.id)!).slice(0, 10);
   const row = (key: string, on: boolean, label: string, aside: string, run: () => void) => <button key={key} type="button" aria-current={on || undefined} onClick={run} className={cx("flex w-full justify-between gap-2 rounded-md px-2.5 py-1.5 text-left transition-colors text-[0.8125rem]", on ? "bracketed" : "hover:bg-hover")}><span className="truncate">{label}</span><span className="shrink-0 text-xs text-faint">{aside}</span></button>;
   const side = <><h2 className="mb-3 font-semibold">{say("architecture-page.what-would-you-change")}</h2><div className="mb-4"><Choice on={pasted} testid="impact-show-pasted" title={say("architecture-page.a-change-that-is-not-in")} text={say("architecture-page.a-pull-request-or-the-output")} onClick={() => go("impact", 0, { show: "pasted" })} /></div><SymbolSearch repo={repo} onPick={(s) => go("impact", s)} />
-    {top.length > 0 && <div className="mt-4"><h3 className="mb-1 text-xs text-faint">{say("architecture-page.used-most")}</h3>{top.map((n) => row(n.id, n.symbol_id === symbol, n.label, plural(uses.get(n.id)!, "caller"), () => go("impact", n.symbol_id!)))}</div>}
-    {folders.length > 0 && <div className="mt-4"><h3 className="mb-1 text-xs text-faint">{say("architecture-page.or-a-whole-folder")}</h3>{folders.filter((m) => m.path).slice(0, 10).map((m) => row(m.path, m.path === path, m.name, plural(m.files, "file"), () => go("impact", 0, { path: m.path })))}</div>}</>;
+    <div className="max-md:max-h-56 max-md:overflow-y-auto">{top.length > 0 && <div className="mt-4"><h3 className="mb-1 text-xs text-faint">{say("architecture-page.used-most")}</h3>{top.map((n) => row(n.id, n.symbol_id === symbol, n.label, plural(uses.get(n.id)!, "caller"), () => go("impact", n.symbol_id!)))}</div>}
+    {folders.length > 0 && <div className="mt-4"><h3 className="mb-1 text-xs text-faint">{say("architecture-page.or-a-whole-folder")}</h3>{folders.filter((m) => m.path).slice(0, 10).map((m) => row(m.path, m.path === path, m.name, plural(m.files, "file"), () => go("impact", 0, { path: m.path })))}</div>}</div></>;
   if (pasted) return <Split side={side}><Pasted repo={repo} /></Split>;
   const q = path ? whole : one, d = q.data;
-  return <Split side={side}>{!symbol && !path ? <Empty title={say("architecture-page.choose-a-function-a-type-or")}>{say("architecture-page.you-will-see-what-relies-on")}</Empty> : q.isError ? (isMissing(q.error) ? <Gone /> : <ErrorState error={q.error} onRetry={() => void q.refetch()} />) : !d ? <SkeletonText lines={8} /> : "symbol" in d ? (
+  return <Split side={side}>{!symbol && !path ? <Empty title={say("architecture-page.choose-a-function-a-type-or")}>{say("architecture-page.you-will-see-what-relies-on")}{top.length > 0 && <span className="mt-4 flex flex-wrap items-center justify-center gap-2"><span className="text-xs">{say("architecture-page.try-one-that-is-used-often")}</span>{top.slice(0, 3).map((n) => <Button key={n.id} size="sm" onClick={() => go("impact", n.symbol_id!)}>{n.label}</Button>)}</span>}</Empty> : q.isError ? (isMissing(q.error) ? <Gone /> : <ErrorState error={q.error} onRetry={() => void q.refetch()} />) : !d ? <SkeletonText lines={8} /> : "symbol" in d ? (
     <><div className="mb-4 flex flex-wrap items-center justify-between gap-2"><div className="min-w-0"><h2 className="text-base font-semibold break-all" {...symbolProps(d.symbol)}>{rich("architecture-page.if-you-change", d.symbol.name)}</h2><p className="text-xs text-faint">{rich("architecture-page.in", d.symbol.kind, d.symbol.path)}</p></div><span className="flex gap-1.5"><ButtonLink size="sm" data-testid="impact-on-map" href={repoHref("architecture", repo, { view: "map", mark: `impact:${d.symbol.id}` })}>{say("architecture-page.show-on-the-map")}</ButtonLink><Button size="sm" onClick={() => router.push(codeHref(repo, d.symbol.path, d.symbol.start, d.symbol.end))}>{say("architecture-page.open-code")}</Button></span></div>
       <ImpactView key={d.symbol.id} impact={d} name={d.symbol.name} /><Across repo={repo} symbol={symbol} /></>
   ) : (

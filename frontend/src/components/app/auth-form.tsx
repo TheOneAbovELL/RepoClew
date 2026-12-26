@@ -40,8 +40,8 @@ export function AuthForm({ mode, side }: { mode: "login" | "register"; side?: Re
   return (
     <div className="grid grid-cols-1 min-h-dvh bg-bg lg:grid-cols-[minmax(26rem,1fr)_minmax(0,1.25fr)]">
     <main className="mx-auto flex w-full max-w-sm flex-col justify-center px-4 py-12">
-      <Link href="/" className="mb-10 w-fit rounded-sm"><Logo className="h-6.5" /></Link>
-      <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.022em]">{creating ? say("auth-form.create-an-account") : say("auth-form.sign-in")}</h1>
+      <Link href="/" className="mb-10 w-fit rounded-sm"><Logo className="h-7" /></Link>
+      <h1 className="text-[2rem] leading-[1.15] font-bold tracking-[-0.02em]">{creating ? say("auth-form.create-an-account") : say("auth-form.sign-in")}</h1>
       <p className="mt-1.5 text-[0.9375rem] text-muted">{creating ? config.data?.mail ? say("auth-form.accounts-live-on-this-server-only") : say("auth-form.accounts-live-on-this-server-only-2") : say("auth-form.continue-reading-where-you-left-off")}</p>
       {sent ? (
         <p role="status" data-testid="auth-confirm" className="mt-6 rounded-md border border-line bg-panel p-4">{rich("auth-form.we-have-sent-a-message-to", sent)}</p>

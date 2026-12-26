@@ -1,6 +1,7 @@
 "use client";
+import { say } from "@/lib/say";
 import dagre from "@dagrejs/dagre";
-import { Background, BackgroundVariant, Controls, Handle, Position, ReactFlow, useReactFlow, type Edge, type Node, type NodeProps } from "@xyflow/react";
+import { Background, BackgroundVariant, Controls, Handle, Position, ReactFlow, useReactFlow, useViewportStore, type Edge, type Node, type NodeProps, Panel } from "@xyflow/react";
 import { memo, useEffect, useMemo, useState, type ReactNode } from "react";
 import { layerCard } from "@/components/ui/glyph";
 import { cableOf, labelAt, lanesOf, placeLabels, portsOf, type Point, type Stop } from "@/lib/cables";
@@ -26,17 +27,17 @@ const Box = memo(function Box({ data, selected }: NodeProps<Node<Data>>) {
   );
 });
 const TYPES = { box: Box };
-const FIT = { padding: { top: "56px", right: "32px", bottom: "72px", left: "60px" }, maxZoom: 1.1 } as const, STILL = { padding: { top: "20px", right: "34px", bottom: "20px", left: "22px" }, maxZoom: 1 } as const;
+const FIT = { padding: { top: "56px", right: "32px", bottom: "72px", left: "60px" }, maxZoom: 1.1 } as const, STILL = { padding: { top: "20px", right: "34px", bottom: "20px", left: "22px" }, maxZoom: 1 } as const, SNUG = { padding: { top: "24px", right: "18px", bottom: "64px", left: "18px" }, maxZoom: 1.1 } as const;
 
 export function layout(nodes: Pick<GNode, "id" | "width" | "height">[], edges: Pick<GEdge, "source" | "target" | "label">[], down: boolean): Map<string, Point> { return arrangeGraph(nodes, edges, down).at; }
 /** Where the boxes lie, and the ways of the lines around them, in the order of `edges`. */
-export function arrangeGraph(nodes: Pick<GNode, "id" | "width" | "height">[], edges: Pick<GEdge, "source" | "target" | "label">[], down: boolean): { at: Map<string, Point>; ways: Stop[][] } {
+export function arrangeGraph(nodes: Pick<GNode, "id" | "width" | "height">[], edges: Pick<GEdge, "source" | "target" | "label">[], down: boolean, tight = false): { at: Map<string, Point>; ways: Stop[][] } {
   const g = new dagre.graphlib.Graph({ multigraph: true });
   g.setGraph({ edgesep: 16, rankdir: down ? "TB" : "LR", nodesep: down ? 28 : 22, ranksep: down ? 64 : edges.length > WORDS ? 78 : 132, marginx: 8, marginy: 8 });
   g.setDefaultEdgeLabel(() => ({}));
   const linked = new Set(edges.filter((e) => e.source !== e.target).flatMap((e) => [e.source, e.target])), alone = nodes.filter((n) => !linked.has(n.id));
   for (const n of nodes) if (linked.has(n.id)) g.setNode(n.id, { width: n.width, height: n.height });
-  edges.forEach((e, i) => { if (e.source !== e.target) g.setEdge(e.source, e.target, { width: (e.label?.length ?? 0) * 6 + (e.label ? 30 : 0), height: e.label ? 18 : 0 }, String(i)); });
+  edges.forEach((e, i) => { if (e.source !== e.target) g.setEdge(e.source, e.target, { width: tight || !e.label ? 0 : e.label.length * 6 + 30, height: e.label ? 18 : 0 }, String(i)); });
   dagre.layout(g);
   const at = new Map(nodes.filter((n) => linked.has(n.id)).map((n) => { const p = g.node(n.id); return [n.id, { x: p.x - n.width / 2, y: p.y - n.height / 2 }]; }));
   const known = new Map(nodes.map((n) => [n.id, n])), rectOf = (id: string) => ({ ...at.get(id)!, width: known.get(id)!.width, height: known.get(id)!.height }), rects = nodes.filter((n) => linked.has(n.id)).map((n) => ({ ...at.get(n.id)!, width: n.width, height: n.height })), ways = edges.map((e, i) => (e.source === e.target ? [] : lanesOf(g.edge(e.source, e.target, String(i)).points ?? [], rects, down, [rectOf(e.source), rectOf(e.target)], 9 + (i % 2) * 5)));
@@ -56,13 +57,16 @@ export function arrangeGraph(nodes: Pick<GNode, "id" | "width" | "height">[], ed
 const WORDS = 9;
 
 /** Boxes and cables, laid out automatically. `still` is a picture inside a page: it does not move, and scrolling goes on over it. */
-export function Graph({ nodes, edges, down = false, selected, onSelect, label, nodeTestid = "arch-node", minZoom = 0.25, still }: {
+export function Graph({ nodes, edges, down = false, selected, onSelect, label, nodeTestid = "arch-node", minZoom = 0.25, still, readable, tight, snug }: {
   nodes: GNode[]; edges: GEdge[]; down?: boolean; selected?: string | null; onSelect: (id: string | null) => void; label: string; nodeTestid?: string; minZoom?: number; still?: boolean;
+  /** Never drawn smaller than this, so that the names can be read. The drawing starts at its top left and the rest is a drag away. */ readable?: number;
+  /** Keeps no room for the words on the lines, so that the boxes stand closer. */ tight?: boolean;
+  /** A narrow place with room above and below: hardly any margin at the sides, so that the names stay large. */ snug?: boolean;
 }) {
   const [only, setOnly] = useState<Family | null>(null), [over, setOver] = useState<Family | null>(null), [line, setLine] = useState<string | null>(null);
   const families = useMemo(() => countFamilies(edges.map((e) => ({ [e.kind]: e.count ?? 1 }))), [edges]), family = over ?? (families.some((f) => f.family === only) ? only : null);
   const lit = useMemo(() => (family ? new Set(edges.filter((e) => familyOf(e.kind) === family).flatMap((e) => [e.source, e.target])) : selected ? new Set([selected, ...edges.filter((e) => e.source === selected || e.target === selected).flatMap((e) => [e.source, e.target])]) : null), [edges, family, selected]);
-  const { at: places, ways } = useMemo(() => arrangeGraph(nodes, edges, down), [nodes, edges, down]);
+  const { at: places, ways } = useMemo(() => arrangeGraph(nodes, edges, down, tight), [nodes, edges, down, tight]);
   const flowNodes: Node<Data>[] = useMemo(() => nodes.map((n) => ({ id: n.id, type: "box", position: places.get(n.id)!, width: n.width, height: n.height, selected: n.id === selected, ariaLabel: n.label, data: { body: n.body, layer: n.layer, quiet: !!n.quiet, faded: !!lit && !lit.has(n.id), down, testid: nodeTestid, onHover: n.onHover, symbol: n.symbol } })), [nodes, places, selected, down, nodeTestid, lit]);
   const ports = useMemo(() => { const size = new Map(nodes.map((n) => [n.id, { ...places.get(n.id)!, width: n.width, height: n.height }])), names = new Map(nodes.map((n) => [n.id, n.label.split(",")[0]!])); const links = edges.map((e, i) => ({ ...e, via: ways[i] })), at = portsOf(links, size, down), count = (key: "source" | "target", id: string) => edges.filter((x) => x[key] === id).length;
     const spots = placeLabels(links.map((l, i) => ({ curve: cableOf(l, at[i]!, size, down), at: labelAt(count("source", l.source), count("target", l.target)), width: 34 + (l.label || l.count ? (l.label?.length ?? 12) * 6.6 : 36) })), [...size.values()]);
@@ -76,10 +80,10 @@ export function Graph({ nodes, edges, down = false, selected, onSelect, label, n
   }), [edges, selected, down, family, line, ports, ways]);
   return (
     <>
-    <ReactFlow aria-label={label} nodes={flowNodes} edges={flowEdges} nodeTypes={TYPES} edgeTypes={CABLES} fitView fitViewOptions={still ? STILL : FIT} {...(still ? { panOnDrag: false, zoomOnScroll: false, zoomOnPinch: false, zoomOnDoubleClick: false, preventScrolling: false } : {})} onlyRenderVisibleElements={nodes.length > 100} minZoom={minZoom} maxZoom={2} nodesDraggable={false} nodesConnectable={false} edgesFocusable={false} deleteKeyCode={null} selectionKeyCode={null} multiSelectionKeyCode={null}
+    <ReactFlow aria-label={label} nodes={flowNodes} edges={flowEdges} nodeTypes={TYPES} edgeTypes={CABLES} fitView={!readable} fitViewOptions={still ? STILL : snug ? SNUG : FIT} {...(still ? { panOnDrag: false, zoomOnScroll: false, zoomOnPinch: false, zoomOnDoubleClick: false, preventScrolling: false } : {})} onlyRenderVisibleElements={nodes.length > 100} minZoom={minZoom} maxZoom={2} nodesDraggable={false} nodesConnectable={false} edgesFocusable={false} deleteKeyCode={null} selectionKeyCode={null} multiSelectionKeyCode={null}
       onNodeClick={(_, n) => onSelect(n.id)} onPaneClick={() => onSelect(null)} onEdgeMouseEnter={(_, e) => setLine(e.id)} onEdgeMouseLeave={() => setLine(null)}
       onNodesChange={(changes) => { for (const c of changes) if (c.type === "select" && c.selected) onSelect(c.id); }}>
-      <Fit on={nodes} still={still} />
+      {readable ? <FromTop on={nodes} places={places} least={readable} /> : <Fit on={nodes} still={still} snug={snug} />}
       {!still && <><Background variant={BackgroundVariant.Dots} gap={24} size={1.25} color="var(--border)" /><Controls showInteractive={false} position="bottom-left" /></>}
     </ReactFlow>
     {!still && <RelationKey list={families} only={only} onOnly={setOnly} onOver={setOver} inferred={edges.some((e) => e.certainty === "inferred")} />}
@@ -87,9 +91,27 @@ export function Graph({ nodes, edges, down = false, selected, onSelect, label, n
   );
 }
 
+/** Shows the drawing as large as fits the width but never smaller than `least`. What does not fit starts at its left and top. */
+function FromTop({ on, places, least }: { on: GNode[]; places: Map<string, Point>; least: number }) {
+  const { setViewport } = useReactFlow(), width = useViewportStore((s) => s.width), height = useViewportStore((s) => s.height), [more, setMore] = useState(false);
+  useEffect(() => {
+    if (!width || !on.length) return;
+    const t = requestAnimationFrame(() => {
+      const left = Math.min(...on.map((n) => places.get(n.id)!.x)), right = Math.max(...on.map((n) => places.get(n.id)!.x + n.width)), top = Math.min(...on.map((n) => places.get(n.id)!.y));
+      const zoom = Math.max(least, Math.min(1, (width - 32) / (right - left))), bottom = Math.max(...on.map((n) => places.get(n.id)!.y + n.height));
+      // A small drawing on a wide screen stands in the middle of it, not against its upper edge.
+      const spare = width >= 700 && (bottom - top) * zoom < height - 112;
+      setMore((right - left) * zoom > width - 32 || (bottom - top) * zoom > height - 112); // Said, because a cut edge can pass for the end.
+      void setViewport({ zoom, x: (right - left) * zoom > width - 32 ? 24 - left * zoom : width / 2 - ((left + right) / 2) * zoom, y: spare ? height / 2 - ((top + bottom) / 2) * zoom : 56 - top * zoom });
+    });
+    return () => cancelAnimationFrame(t);
+  }, [on, places, least, width, height, setViewport]);
+  return more ? <Panel position="top-right" className="pointer-events-none rounded-md border border-line bg-bg px-2.5 py-1 text-xs text-muted shadow-key">{say("graph.drag-to-see-the-rest")}</Panel> : null;
+}
+
 /** Fits the view again when another set of boxes is shown. */
-function Fit({ on, still }: { on: unknown; still?: boolean }) {
+function Fit({ on, still, snug }: { on: unknown; still?: boolean; snug?: boolean }) {
   const { fitView } = useReactFlow();
-  useEffect(() => { const t = requestAnimationFrame(() => void fitView(still ? STILL : FIT)); return () => cancelAnimationFrame(t); }, [on, still, fitView]);
+  useEffect(() => { const t = requestAnimationFrame(() => void fitView(still ? STILL : snug ? SNUG : FIT)); return () => cancelAnimationFrame(t); }, [on, still, snug, fitView]);
   return null;
 }

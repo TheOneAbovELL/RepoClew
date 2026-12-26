@@ -53,7 +53,7 @@ export function ScopeBar({ file, selection, phone }: { file: FileData | undefine
   ];
   const now = steps.findIndex((s) => s.id === at);
   return (
-    <div ref={box} role="group" aria-label={say("scope.what-this-side-is-about-from")} data-testid="scope" data-level={at} className={cx("relative flex shrink-0 items-center gap-0.5 overflow-x-auto border-b border-line px-3 text-xs whitespace-nowrap [scrollbar-width:none]", phone ? "h-11" : "h-10")}>
+    <div ref={box} role="group" aria-label={say("scope.what-this-side-is-about-from")} data-testid="scope" data-level={at} className={cx("relative flex shrink-0 items-center gap-0.5 overflow-x-auto border-b border-line px-3 text-xs whitespace-nowrap [scrollbar-width:none]", phone ? "h-11" : "h-10 lg:h-auto lg:min-h-10 lg:flex-wrap lg:overflow-visible lg:py-1.5")}>
       {steps.map((s, i) => (
         <Fragment key={s.id}>
           {i > 0 && <span aria-hidden className="px-0.5 text-faint">{say("scope.in")}</span>}

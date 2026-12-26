@@ -1,7 +1,8 @@
-import { Boxes, AppWindow, BookText, Box, Braces, CircleDot, Cloud, CodeXml, Compass, Component, Cpu, Database, FileText, FlaskConical, Folder, Globe, GraduationCap, Hash, House, Layers, Package, Plug, ScrollText, Settings2, SquareFunction, Waypoints, type LucideIcon } from "lucide-react";
+import { AppWindow, BookText, Box, Braces, CircleDot, Cloud, Component, Cpu, Database, FileText, FlaskConical, Folder, Globe, Hash, Layers, Package, Plug, Settings2, SquareFunction, type LucideIcon } from "lucide-react";
 import { cx } from "@/lib/cx";
 import { GLYPH, hueOf, hueVar, languageOfPath, shortOf, type Hue } from "@/lib/hues";
 import { hueOfLayer } from "@/lib/relations";
+import { ClewIcon, CodeIcon, OverviewIcon, PageIcon, PartsIcon, PathIcon, TiedIcon } from "./icons";
 
 const part = (hue: Hue, share: number, rest: string) => `color-mix(in srgb, ${hueVar(hue)} ${share * 100}%, ${rest})`;
 const ground = (hue: Hue) => `color-mix(in srgb, ${hueVar(hue)} var(--tile), transparent)`;
@@ -51,4 +52,4 @@ export function IconTile({ icon: Icon, className }: { icon: LucideIcon; classNam
 }
 
 /** One icon for each page, wherever that page is named. */
-export const PAGE_ICON = { project: Boxes, home: House, repo: Compass, workspace: CodeXml, architecture: Waypoints, learn: GraduationCap, docs: ScrollText } as const;
+export const PAGE_ICON = { project: TiedIcon, home: ClewIcon, repo: OverviewIcon, workspace: CodeIcon, architecture: PartsIcon, learn: PathIcon, docs: PageIcon } as const;

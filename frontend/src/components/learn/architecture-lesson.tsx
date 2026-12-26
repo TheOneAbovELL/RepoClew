@@ -14,8 +14,8 @@ import { Points, Reader, Source } from "./parts";
 const shortName = (s: string) => (/^[\w.@-]+(\/[\w.@-]+){3,}$/.test(s) ? s.split("/").slice(-2).join("/") : s);
 
 /** A lesson beside the map. The map shows what the chapter speaks about, and choosing a part there finds it here. */
-export function LessonPanel({ after, lesson, error, retry, at, go, close, chosen, look }: {
-  /** Where "Finish" leads. */ after: string; lesson?: ArchitectureLesson; error: unknown; retry: () => void; at: number; go: (chapter: number) => void; close: () => void; /** The box chosen on the map. */ chosen: string | null; /** Shows some boxes on the map, and the way between them. */ look: (keys: string[] | null) => void;
+export function LessonPanel({ after, lesson, error, retry, at, go, close, chosen, look, named }: {
+  /** Where "Finish" leads. */ after: string; lesson?: ArchitectureLesson; error: unknown; retry: () => void; at: number; go: (chapter: number) => void; close: () => void; /** The box chosen on the map. */ chosen: string | null; /** Shows some boxes on the map, and the way between them. */ look: (keys: string[] | null) => void; /** The name of a box, where its key is not one to read. */ named?: (key: string) => string | undefined;
 }) {
   const c = lesson?.chapters[at], head = useRef<HTMLHeadingElement>(null), moved = useRef(false), last = !!lesson && at >= lesson.chapters.length - 1, box = useRef<HTMLDivElement>(null);
   useEffect(() => { if (moved.current) head.current?.focus({ preventScroll: true }); moved.current = true; box.current?.scrollTo(0, 0); }, [at]);
@@ -25,10 +25,10 @@ export function LessonPanel({ after, lesson, error, retry, at, go, close, chosen
         <div className="flex items-start gap-3"><div className="min-w-0 flex-1"><p className="truncate text-[0.8125rem] font-medium">{lesson?.title ?? say("architecture-lesson.how-this-system-is-built")}</p>
           {lesson && <ol aria-label={say("architecture-lesson.chapters")} className="mt-1.5 flex gap-1">{lesson.chapters.map((x, i) => <li key={x.key} className="min-w-0 flex-1"><button type="button" aria-label={say("architecture-lesson.chapter", i + 1, x.title)} aria-current={i === at ? "step" : undefined} title={x.title} onClick={() => go(i)} className="group block w-full py-1.5"><span className={cx("block h-1 rounded-full transition-colors", i === at ? "bg-marker" : i < at ? "bg-accent" : "bg-line-strong/45 group-hover:bg-line-strong")} /></button></li>)}</ol>}</div>
           <IconButton label={say("architecture-lesson.end-the-lesson")} className="-mr-1.5" onClick={close}><X className="size-4" /></IconButton></div>
-        <Reader className="mt-2" />
+        <Reader className="mt-2 max-sm:[&>p]:hidden" />
       </div>
       <div ref={box} className="min-h-0 flex-1 overflow-y-auto px-5 py-5 text-[0.875rem]">
-        {error ? <ErrorState title={say("architecture-lesson.this-lesson-is-not-available")} error={error} onRetry={retry} /> : !c ? <SkeletonText lines={9} /> : <Body key={c.key} c={c} head={head} n={at + 1} of={lesson!.chapters.length} chosen={chosen} look={look} />}
+        {error ? <ErrorState title={say("architecture-lesson.this-lesson-is-not-available")} error={error} onRetry={retry} /> : !c ? <SkeletonText lines={9} /> : <Body key={c.key} c={c} head={head} n={at + 1} of={lesson!.chapters.length} chosen={chosen} look={look} named={named} />}
       </div>
       {lesson && <div className="flex shrink-0 items-center justify-between gap-2 border-t border-line px-5 py-3">
         <Button size="sm" variant="ghost" disabled={at === 0} onClick={() => go(at - 1)}><ArrowLeft className="size-3.5" />{say("architecture-lesson.back")}</Button>
@@ -38,13 +38,13 @@ export function LessonPanel({ after, lesson, error, retry, at, go, close, chosen
   );
 }
 
-function Body({ c, head, n, of, chosen, look }: { c: Chapter; head: React.RefObject<HTMLHeadingElement | null>; n: number; of: number; chosen: string | null; look: (keys: string[] | null) => void }) {
-  const [on, setOn] = useState<number | null>(null), name = (k: string) => c.components.find((x) => x.key === k)?.name ?? (k.split("/").at(-1) || k).replace(/^\w+:/, ""), row = useRef<HTMLLIElement>(null);
+function Body({ c, head, n, of, chosen, look, named }: { c: Chapter; head: React.RefObject<HTMLHeadingElement | null>; n: number; of: number; chosen: string | null; look: (keys: string[] | null) => void; named?: (key: string) => string | undefined }) {
+  const [on, setOn] = useState<number | null>(null), name = (k: string) => c.components.find((x) => x.key === k)?.name ?? named?.(k) ?? (k.split("/").at(-1) || k).replace(/^\w+:/, ""), row = useRef<HTMLLIElement>(null);
   useEffect(() => { if (chosen) row.current?.scrollIntoView({ block: "nearest" }); }, [chosen]);
   return (
     <>
       <p className="text-xs text-faint tabular-nums">{rich("architecture-lesson.chapter-of-about-min", n, of, c.minutes)}</p>
-      <h2 ref={head} tabIndex={-1} data-testid="chapter-title" className="mt-0.5 text-xl leading-snug font-semibold tracking-[-0.018em] outline-none">{c.title}</h2>
+      <h2 ref={head} tabIndex={-1} data-testid="chapter-title" className="mt-0.5 font-display text-[1.375rem] leading-snug font-bold tracking-[-0.01em] outline-none">{c.title}</h2>
       {c.question && <p className="mt-1 text-muted">{c.question}</p>}
       <Points items={c.points} className="mt-5" />
       {c.components.length > 0 && <section className="mt-6 border-t border-line pt-4"><h3 className="mb-1.5 font-semibold">{say("architecture-lesson.the-parts")}</h3>

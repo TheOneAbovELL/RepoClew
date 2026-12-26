@@ -2,7 +2,7 @@
 import { rich, say } from "@/lib/say";
 import { ChevronRight, Code2, FolderTree, PanelLeft, ScanText, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { Fragment, useEffect, useMemo, useRef } from "react";
+import { Fragment, useEffect, useMemo } from "react";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import { notAnalysed } from "@/lib/format";
 import { IndexProgress } from "@/components/app/index-progress";
@@ -38,7 +38,7 @@ export function WorkspacePage() {
   if (!id) return <NoRepo />;
   if (repo.isError && !repo.data) return <RepoGone error={repo.error} retry={() => void repo.refetch()} />;
   if (!repo.data) return <div className="grid flex-1 grid-cols-[15rem_1fr_22rem] gap-6 p-4 max-md:grid-cols-1"><SkeletonText lines={8} /><SkeletonText lines={10} /><SkeletonText lines={6} /></div>;
-  if (first && !early) return <div className="mx-auto w-full max-w-xl px-4 pt-16"><h1 className="mb-6 text-2xl font-semibold tracking-tight">{rich("workspace-page.preparing", repo.data.name)}</h1>{job && <IndexProgress job={job} repo={repo.data} />}</div>;
+  if (first && !early) return <div className="mx-auto w-full max-w-xl px-4 pt-16 lg:max-w-5xl lg:px-8"><h1 className="mb-6 text-[1.75rem] leading-tight font-bold tracking-[-0.02em]">{rich("workspace-page.preparing", repo.data.name)}</h1>{job && <IndexProgress job={job} repo={repo.data} />}</div>;
   return <Loaded key={id} repo={repo.data} early={early ? job : null} />;
 }
 
@@ -48,8 +48,8 @@ function firstToRead(files: readonly TreeFile[] | undefined): string | undefined
   return (list.find((f) => /^readme\b/i.test(baseName(f.path))) ?? list.find((f) => f.language && f.stored))?.path;
 }
 
-const RIGHT: { id: RightTab; label: string; title: string }[] = [
-  { id: "explain", label: say("workspace-page.explain"), title: say("workspace-page.what-the-selection-does") }, { id: "context", label: say("workspace-page.repository-context"), title: say("workspace-page.where-it-sits-in-the-repository") }, { id: "flow", label: say("workspace-page.execution-flow"), title: say("workspace-page.what-happens-when-it-runs") },
+const RIGHT: { id: RightTab; label: string; short?: string; title: string }[] = [
+  { id: "explain", label: say("workspace-page.explain"), title: say("workspace-page.what-the-selection-does") }, { id: "context", label: say("workspace-page.repository-context"), short: say("workspace-page.context"), title: say("workspace-page.where-it-sits-in-the-repository") }, { id: "flow", label: say("workspace-page.execution-flow"), short: say("workspace-page.flow"), title: say("workspace-page.what-happens-when-it-runs") },
   { id: "dependencies", label: say("workspace-page.dependencies"), title: say("workspace-page.what-it-uses-and-what-a") }, { id: "learn", label: say("workspace-page.learn"), title: say("workspace-page.ideas-lessons-and-notes") }, { id: "ask", label: say("workspace-page.ask"), title: say("workspace-page.ask-a-question-about-the-code") },
 ];
 const PANES: { id: Pane; label: string; icon: typeof Code2 }[] = [{ id: "files", label: say("workspace-page.files"), icon: FolderTree }, { id: "code", label: say("workspace-page.code"), icon: Code2 }, { id: "explain", label: say("workspace-page.explain"), icon: ScanText }];
@@ -202,22 +202,18 @@ function CursorBar({ file, phone }: { file: FileData; phone: boolean }) {
     <div className={cx("flex shrink-0 items-center gap-1 border-t border-line bg-panel text-xs text-muted", phone ? "h-12 px-2" : "h-9 px-3.5")}>
       <span className="mr-auto min-w-0 truncate max-sm:hidden">{rich("workspace-page.lines", file.language_name, file.lines)}{file.summary && <span className="text-faint">. {file.summary}</span>}</span>
       {!off && <Button size="sm" variant={phone ? "secondary" : "ghost"} className={phone ? "flex-1" : "px-2"} data-testid="explain-cursor-line" onClick={() => explain(cursor, cursor)}>{rich("workspace-page.explain-line", cursor)}</Button>}
-      {fn && <Button size="sm" variant={phone ? "secondary" : "ghost"} className={cx("min-w-0", phone ? "flex-1 shrink" : "px-2")} data-testid="explain-cursor-symbol" onClick={() => explain(fn.start, fn.end)}><span className="truncate">{rich("workspace-page.explain-2", fn.name)}</span></Button>}
+      {fn && <Button size="sm" variant="secondary" className={cx("min-w-0", phone ? "flex-1 shrink" : "h-6.5 px-2.5")} data-testid="explain-cursor-symbol" onClick={() => explain(fn.start, fn.end)}><span className="truncate">{rich("workspace-page.explain-2", fn.name)}</span></Button>}
     </div>
   );
 }
 
 function RightPanel({ repo, file, x, visible, phone, early }: { visible: boolean; phone: boolean; early: boolean; repo: RepoFull; file: FileData | undefined; x: ReturnType<typeof useExplanation> }) {
-  const right = useWork((s) => s.right), selection = useWork((s) => s.selection), place = useWork((s) => s.place), strip = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = strip.current, tab = el?.querySelector<HTMLElement>('[aria-selected="true"]');
-    if (el && tab) el.scrollLeft = tab.offsetLeft - (el.clientWidth - tab.offsetWidth) / 2;
-  }, [right]);
+  const right = useWork((s) => s.right), selection = useWork((s) => s.selection), place = useWork((s) => s.place);
   return (
-    <div className="flex h-full min-h-0 flex-col bg-panel">
-      <div ref={strip} role="tablist" aria-label={say("workspace-page.about-the-selection")} className="relative flex h-11 shrink-0 overflow-x-auto border-b border-line px-2 [scrollbar-width:none]"
+    <div className="@container flex h-full min-h-0 flex-col bg-panel">
+      <div role="tablist" aria-label={say("workspace-page.about-the-selection")} className="flex shrink-0 flex-wrap border-b border-line px-2"
         onKeyDown={(e) => { const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!step) return; const i = (RIGHT.findIndex((t) => t.id === right) + step + RIGHT.length) % RIGHT.length; showRight(RIGHT[i]!.id); (e.currentTarget.children[i] as HTMLElement).focus(); }}>
-        {RIGHT.map((t) => <button key={t.id} type="button" role="tab" id={`right-${t.id}`} aria-selected={right === t.id} aria-controls="right-body" tabIndex={right === t.id ? 0 : -1} title={t.title} data-testid={`tab-${t.id}`} onClick={() => showRight(t.id)} className={cx("relative shrink-0 px-2 text-xs outline-offset-[-3px] transition-colors", right === t.id ? "font-medium text-text after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-accent" : "text-muted hover:text-text")}>{t.label}</button>)}
+        {RIGHT.map((t) => <button key={t.id} type="button" role="tab" id={`right-${t.id}`} aria-selected={right === t.id} aria-controls="right-body" tabIndex={right === t.id ? 0 : -1} title={t.title} aria-label={t.label} data-testid={`tab-${t.id}`} onClick={() => showRight(t.id)} className={cx("relative h-10 shrink-0 px-2 text-xs outline-offset-[-3px] transition-colors", right === t.id ? "font-medium text-text after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-accent" : "text-muted hover:text-text")}>{t.short ? <><span className="@min-[34rem]:hidden">{t.short}</span><span className="hidden @min-[34rem]:inline">{t.label}</span></> : t.label}</button>)}
       </div>
       {!early && visible && <ScopeBar file={file} selection={selection} phone={phone} />}
       <div id="right-body" role="tabpanel" aria-labelledby={`right-${right}`} data-scroll className={cx("min-h-0 flex-1", right === "ask" ? "" : "overflow-y-auto")}>

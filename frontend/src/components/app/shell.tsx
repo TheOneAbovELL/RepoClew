@@ -32,14 +32,14 @@ export function Shell({ children }: { children: ReactNode }) {
   }, [me.data]);
   const signedOut = me.error instanceof ApiError && me.error.status === 401;
   if (me.isError && !signedOut && !me.data) return <div className="mx-auto max-w-lg px-4 pt-[20vh]"><ErrorState error={me.error} title={say("shell.repoclew-is-not-answering")} onRetry={() => void me.refetch()} /></div>;
-  if (!me.data) return <div role="status" aria-label={say("shell.loading")} className="flex h-dvh items-center justify-center"><Mark className="size-8 animate-pulse-soft" /></div>;
+  if (!me.data) return <div role="status" aria-label={say("shell.loading")} className="flex h-dvh items-center justify-center"><Mark winding className="size-12" /></div>;
 
   const project = projects.data?.find((p) => p.id === repo.data?.project_id);
   const full = path.startsWith("/app/workspace") || path.startsWith("/app/architecture");
   const inProject = asked ?? project?.id ?? "", home = path === "/app/" || path === "/app";
   const rail = (href: string, label: string, Icon: LucideIcon, on: boolean, id: string) => (
-    <Link key={id} href={href} aria-current={on ? "page" : undefined} data-testid={id} className={cx("relative flex w-full flex-col items-center gap-1 py-2 text-[0.6875rem] leading-none transition-colors duration-150", on ? "font-medium text-text before:absolute before:inset-y-1 before:left-0 before:w-0.5 before:rounded-full before:bg-marker" : "text-muted hover:text-text")}>
-      <span className={cx("flex h-7 w-11 items-center justify-center rounded-md transition-colors duration-150", on ? "bg-hover" : "group-hover:bg-hover")}><Icon aria-hidden className="size-[1.125rem]" /></span>{label}
+    <Link key={id} href={href} aria-current={on ? "page" : undefined} data-testid={id} className={cx("group relative flex w-full flex-col items-center gap-1 py-1.5 text-[0.6875rem] leading-none transition-colors duration-150", on ? "font-semibold text-text before:absolute before:inset-y-1 before:left-0 before:w-0.5 before:rounded-r-full before:bg-thread after:absolute after:top-1/2 after:left-0 after:h-2.5 after:w-1.5 after:-translate-y-1/2 after:rounded-r-full after:bg-thread" : "text-muted hover:text-text")}>
+      <span className={cx("flex h-8 w-12 items-center justify-center rounded-lg transition-colors duration-150", on ? "bg-raised text-accent shadow-[0_0_0_1px_var(--border),var(--lift-key)]" : "group-hover:bg-hover")}><Icon aria-hidden className="size-5" /></span>{label}
     </Link>
   );
   const nav = repoId ? (
@@ -55,7 +55,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <a href="#main" className="sr-only z-50 rounded-md bg-primary px-3 py-2 text-on-primary focus:not-sr-only focus:fixed focus:top-2 focus:left-2">{say("shell.skip-to-content")}</a>
       <header data-testid="app-nav" className="sticky top-0 z-30 shrink-0 border-b border-line bg-canvas">
         <div className="flex h-12 items-center gap-1 px-3 md:gap-3 md:px-4">
-          <Link href="/app/" aria-label={say("shell.projects")} className="flex h-8 shrink-0 items-center rounded-md px-1">{phone && repoId ? <Mark /> : <Logo className="h-[1.1875rem]" />}</Link>
+          <Link href="/app/" aria-label={say("shell.projects")} className="flex h-8 shrink-0 items-center rounded-md px-1">{phone && repoId ? <Mark /> : <Logo className="h-[1.375rem]" />}</Link>
           {repoId && (
             <Menu align="start" items={[
               { heading: project?.name ?? say("shell.repositories") },
@@ -84,8 +84,8 @@ export function Shell({ children }: { children: ReactNode }) {
       </header>
       <div className={cx("flex min-w-0 flex-1", full && "min-h-0")}>
         {!phone && (
-          <nav aria-label={repoId ? say("shell.repository") : say("shell.main")} data-testid="rail" className="sticky top-12 z-20 flex h-[calc(100dvh-3rem)] w-[4.25rem] shrink-0 flex-col items-center gap-0.5 overflow-y-auto border-r border-line bg-canvas py-2 [scrollbar-width:none]">
-            {!repoId && rail("/app/", word("Projects"), PAGE_ICON.home, home, "nav-projects")}
+          <nav aria-label={repoId ? say("shell.repository") : say("shell.main")} data-testid="rail" className="sticky top-12 z-20 flex h-[calc(100dvh-3rem)] w-[4.75rem] shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-line bg-canvas py-2 [scrollbar-width:none]">
+            {rail("/app/", word("Projects"), PAGE_ICON.home, home, "nav-projects")}
             {inProject && (project?.repositories.length !== 1 || !repoId) && rail(`/app/project/?project=${inProject}`, word("Project"), PAGE_ICON.project, path.startsWith("/app/project"), "nav-project")}
             {repoId && TABS.map(([page, label, id]) => rail(repoHref(page, repoId), label, PAGE_ICON[page], path.startsWith(`/app/${page}`) || (page === "repo" && path.startsWith("/app/compare")), id))}
             <span className="flex-1" />
@@ -101,11 +101,11 @@ export function Shell({ children }: { children: ReactNode }) {
 }
 
 /** Width and heading shared by the ordinary pages. */
-export function Page({ title, about, actions, children, narrow }: { title: ReactNode; about?: ReactNode; actions?: ReactNode; children: ReactNode; narrow?: boolean }) {
+export function Page({ title, about, actions, children, narrow, wide }: { title: ReactNode; about?: ReactNode; actions?: ReactNode; children: ReactNode; narrow?: boolean; /** Uses the room of a large screen. */ wide?: boolean }) {
   return (
-    <div className={cx("mx-auto w-full px-4 pt-10 pb-24 sm:px-6", narrow ? "max-w-3xl" : "max-w-6xl")}>
+    <div className={cx("mx-auto w-full px-4 pt-10 pb-24 sm:px-6", narrow ? "max-w-3xl" : wide ? "max-w-6xl min-[1600px]:max-w-[108rem] min-[1600px]:px-10" : "max-w-6xl")}>
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-        <div className="min-w-0"><h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.022em]">{title}</h1>{about && <div className="mt-1.5 max-w-prose text-[0.9375rem] text-pretty text-muted">{about}</div>}</div>
+        <div className="min-w-0"><h1 className="text-[2rem] leading-[1.15] font-bold tracking-[-0.02em]">{title}</h1>{about && <div className="mt-1.5 max-w-prose text-[0.9375rem] text-pretty text-muted">{about}</div>}</div>
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </div>
       <div className="mt-8">{children}</div>
@@ -120,8 +120,8 @@ export function Fact({ title, children, testid }: { title: string; children: Rea
 
 export function Section({ title, aside, children, testid, id }: { title: string; aside?: ReactNode; children: ReactNode; testid?: string; id?: string }) {
   return (
-    <section data-testid={testid} id={id} className="mb-11 last:mb-0">
-      <div className="mb-3 flex items-baseline justify-between gap-4"><h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em]">{title}</h2>{aside && <div className="text-xs text-muted">{aside}</div>}</div>
+    <section data-testid={testid} id={id} className="mb-11 scroll-mt-28 last:mb-0">
+      <div className="mb-3 flex items-baseline justify-between gap-4"><h2 className="font-display text-[1.1875rem] font-semibold">{title}</h2>{aside && <div className="text-xs text-muted">{aside}</div>}</div>
       {children}
     </section>
   );

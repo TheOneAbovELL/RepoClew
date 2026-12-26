@@ -23,6 +23,7 @@ import { FlowList } from "@/components/graph/flows";
 import { Lifecycle } from "@/components/graph/lifecycle";
 import { Discover, Trust } from "./discover";
 import { IndexProgress } from "./index-progress";
+import { Jump } from "./jump";
 import { colours, LanguageBar } from "./language-bar";
 import { Fact, Page, Section } from "./shell";
 import { Observations } from "./observations";
@@ -52,7 +53,7 @@ function Loaded({ repo }: { repo: RepoFull }) {
   const [seen] = useState(v?.number ?? 0), updated = !!v && seen > 0 && v.number > seen && !working; // A newer version arrived while this page was open.
   const refresh = () => { void client.resetQueries({ queryKey: ["status", repo.id] }); void client.invalidateQueries({ queryKey: ["repo", repo.id] }); void client.invalidateQueries({ queryKey: ["projects"] }); };
   return (
-    <Page title={<span data-testid="repo-title">{repo.name}</span>} about={<span className="text-[0.8125rem]">{sourceName(repo)}{v && <>{rich("overview-page.indexed", versionName(v), ago(v.indexed_at))}</>}</span>}
+    <Page wide title={<span data-testid="repo-title">{repo.name}</span>} about={<span className="text-[0.8125rem]">{sourceName(repo)}{v && <>{rich("overview-page.indexed", versionName(v), ago(v.indexed_at))}</>}</span>}
       actions={<Manage repo={repo} refresh={refresh} working={busy(job?.status)} />}>
       {job && working && <div className={v ? "mb-10 border-b border-line pb-8" : ""}>{v && <p className="mb-4 font-medium">{wasCancelled(job) ? say("overview-page.the-newer-copy-was-not-indexed") : job.status === "failed" ? say("overview-page.the-newer-copy-could-not-be") : say("overview-page.indexing-a-newer-copy-you-can")}</p>}<IndexProgress job={job} repo={repo} usable={!v && !!status.data?.usable} /></div>}
       {updated && <div role="status" className="mb-9 flex flex-wrap items-center gap-3 rounded-lg border border-line-strong/60 bg-raised px-4 py-3 shadow-key"><p className="mr-auto"><span className="font-medium">{rich("overview-page.is-ready", versionName(v))}</span> <span className="text-muted">{say("overview-page.everything-here-now-shows-it")}</span></p><ButtonLink size="sm" data-testid="compare-latest" href={repoHref("compare", repo.id)}>{say("overview-page.see-what-changed")}</ButtonLink></div>}
@@ -61,12 +62,11 @@ function Loaded({ repo }: { repo: RepoFull }) {
   );
 }
 
-/** One of the main ways on from here. */
-function Way({ to, icon, title, text, main }: { to: string; icon: keyof typeof PAGE_ICON; title: string; text: string; main?: boolean }) {
-  const Icon = PAGE_ICON[icon];
+/** One of the main ways on from here. They are numbered in the order that suits somebody who is new. */
+function Way({ to, n, title, text, main }: { to: string; n: number; title: string; text: string; main?: boolean }) {
   return (
     <Link href={to} className={cx("group flex items-center gap-4 rounded-xl p-4.5 transition-[background-color,border-color,transform] duration-150 active:translate-y-px", main ? "bg-primary text-on-primary shadow-primary hover:bg-primary-hover" : "border border-line-strong/40 bg-raised shadow-key hover:border-line-strong hover:bg-hover")}>
-      <Icon aria-hidden className={cx("size-5 shrink-0", main ? "opacity-85" : "text-accent")} />
+      <span aria-hidden className={cx("flex size-7 shrink-0 items-center justify-center rounded-full border-2 text-xs font-semibold tabular-nums", main ? "border-marker" : "border-thread")}>{n}</span>
       <span className="min-w-0 flex-1"><span className="block text-[0.9375rem] font-semibold">{title}</span><span className={cx("block text-[0.8125rem]", main ? "opacity-85" : "text-muted")}>{text}</span></span>
       <ArrowRight aria-hidden className="size-4 shrink-0 opacity-60 transition-transform duration-150 group-hover:translate-x-0.5" />
     </Link>
@@ -84,22 +84,28 @@ function Facts({ repo, ov }: { repo: RepoFull; ov: Overview }) {
         <p data-testid="repo-structure" className={ov.about ? "mt-3 max-w-3xl text-[0.9375rem] leading-relaxed text-muted" : "max-w-3xl text-xl leading-relaxed"}>{ov.structure}</p>
         {ov.frameworks.length > 0 && <ul aria-label={say("overview-page.built-with")} className="mt-4 flex flex-wrap gap-1.5">{[...ov.frameworks, ...ov.external.map((x) => x.name)].slice(0, 12).map((f) => <li key={f} className="rounded-full border border-line bg-bg px-2.5 py-1 text-xs font-medium shadow-key">{f}</li>)}</ul>}
         <nav aria-label={say("overview-page.where-to-go-from-here")} className="mt-7 grid grid-cols-1 gap-3 md:grid-cols-3">
-          <Way to={repoHref("learn", repo.id)} icon="learn" title={say("overview-page.understand-it-from-zero")} text={say("overview-page.no-knowledge-needed-you-choose-how")} main />
-          <Way to={repoHref("architecture", repo.id, { view: "map", learn: 1 })} icon="architecture" title={say("overview-page.learn-how-it-is-built")} text={say("overview-page.a-lesson-beside-the-map-part")} />
-          <Way to={repoHref("workspace", repo.id)} icon="workspace" title={say("overview-page.read-the-code")} text={say("overview-page.with-what-it-does-and-why")} />
+          <Way to={repoHref("learn", repo.id)} n={1} title={say("overview-page.understand-it-from-zero")} text={say("overview-page.no-knowledge-needed-you-choose-how")} main />
+          <Way to={repoHref("architecture", repo.id, { view: "map", learn: 1 })} n={2} title={say("overview-page.learn-how-it-is-built")} text={say("overview-page.a-lesson-beside-the-map-part")} />
+          <Way to={repoHref("workspace", repo.id)} n={3} title={say("overview-page.read-the-code")} text={say("overview-page.with-what-it-does-and-why")} />
         </nav>
       </div>
+      <Jump />
       <SystemView repo={repo.id} ov={ov} />
       <div className="grid grid-cols-1 gap-x-10 gap-y-11 lg:grid-cols-[minmax(0,1fr)_19rem]">
-        <div className="min-w-0">
+        {/* One column, or two on a large screen. The order of reading is the same in both. */}
+        <div className="min-w-0 min-[1600px]:grid min-[1600px]:grid-cols-2 min-[1600px]:items-start min-[1600px]:gap-x-10">
+          <div className="min-w-0 [&>section:last-child]:mb-11 min-[1600px]:[&>section:last-child]:mb-0">
           <Discover repo={repo.id} ov={ov} />
           <Section title={say("overview-page.what-this-program-does")} testid="repo-flows" aside={<Link className="underline underline-offset-3" href={repoHref("architecture", repo.id, { view: "flow" })}>{say("overview-page.full-view")}</Link>}><FlowList repo={repo.id} first={6} onPick={(f) => router.push(f.symbol.id ? repoHref("architecture", repo.id, { view: "flow", symbol: f.symbol.id }) : codeHref(repo.id, f.path, f.line))} /></Section>
           <Lifecycle repo={repo.id} wrap={(x) => <Section title={say("overview-page.how-it-starts")} testid="repo-lifecycle" aside={<Link className="underline underline-offset-3" href={repoHref("architecture", repo.id, { view: "flow", show: "start" })}>{say("overview-page.full-view")}</Link>}>{x}</Section>} />
+          </div>
+          <div className="min-w-0">
           <SummaryDrill repo={repo.id} short layers={new Map(ov.modules.map((m) => [m.path, m.layer]))} wrap={(x) => <Section title={say("overview-page.how-it-is-divided")} testid="repo-modules" aside={say("overview-page.choose-a-part-to-go-deeper")}>{x}</Section>} />
           {!!ov.observations?.length && <Section title={say("overview-page.worth-knowing")} testid="repo-observations"><Observations repo={repo.id} list={ov.observations} /></Section>}
           <Section title={say("overview-page.most-connected-files")} testid="repo-key-files" aside={say("overview-page.by-how-much-other-code-relies")}>
             <ul className="sheet divide-y divide-line">{ov.key_files.slice(0, 8).map((f) => <FileRow key={f.path} href={codeHref(repo.id, f.path)} path={f.path} text={f.summary || say("overview-page.no-description-in-the-source")} />)}</ul>
           </Section>
+          </div>
         </div>
         <aside className="sheet h-fit min-w-0">
           <Fact title={say("overview-page.in-numbers")}>

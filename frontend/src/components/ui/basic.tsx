@@ -3,7 +3,7 @@ import { say, word } from "@/lib/say";
 import { AlertTriangle, Check, CircleHelp, Loader2, Search, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Tooltip as T } from "radix-ui";
-import { forwardRef, type ButtonHTMLAttributes, type ComponentProps, type InputHTMLAttributes, type ReactNode } from "react";
+import { forwardRef, useId, type ButtonHTMLAttributes, type ComponentProps, type InputHTMLAttributes, type ReactNode } from "react";
 import { message } from "@/lib/api";
 import { cx } from "@/lib/cx";
 import type { Certainty, Level } from "@/lib/types";
@@ -13,9 +13,9 @@ type Size = "sm" | "md" | "lg";
 export const buttonClass = (variant: Variant = "secondary", size: Size = "md", extra?: string) =>
   cx(
     "inline-flex shrink-0 items-center justify-center whitespace-nowrap font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 enabled:active:translate-y-px [a&]:active:translate-y-px [&_svg]:shrink-0",
-    { sm: "h-7 gap-1.5 rounded-md px-2.5 text-xs", md: "h-8.5 gap-2 rounded-md px-3.5 text-[0.8125rem]", lg: "h-11 gap-2 rounded-lg px-5 text-[0.9375rem]" }[size],
+    { sm: "h-7.5 gap-1.5 rounded-md px-2.5 text-xs", md: "h-9 gap-2 rounded-lg px-3.5 text-[0.8125rem]", lg: "h-12 gap-2 rounded-xl px-6 text-[1rem]" }[size],
     {
-      primary: "bg-primary font-semibold text-on-primary shadow-primary enabled:hover:bg-primary-hover disabled:aria-busy:opacity-70 disabled:not-aria-busy:bg-hover disabled:not-aria-busy:text-faint disabled:not-aria-busy:shadow-none [a&]:hover:bg-primary-hover",
+      primary: "bg-primary font-semibold text-on-primary shadow-primary enabled:active:translate-y-0.5 enabled:active:shadow-none [a&]:active:translate-y-0.5 [a&]:active:shadow-none enabled:hover:bg-primary-hover disabled:aria-busy:opacity-70 disabled:not-aria-busy:bg-hover disabled:not-aria-busy:text-faint disabled:not-aria-busy:shadow-none [a&]:hover:bg-primary-hover",
       secondary: "border border-line-strong/45 bg-raised text-text shadow-key enabled:hover:border-line-strong enabled:hover:bg-hover disabled:opacity-50 [a&]:hover:border-line-strong [a&]:hover:bg-hover",
       ghost: "text-muted enabled:hover:bg-hover enabled:hover:text-text disabled:opacity-50 [a&]:hover:bg-hover [a&]:hover:text-text",
       danger: "border border-danger/45 bg-danger-wash text-danger enabled:hover:border-danger enabled:hover:bg-danger/15 disabled:opacity-50",
@@ -128,11 +128,16 @@ export function ErrorState({ error, onRetry, title = say("basic.this-could-not-b
   );
 }
 
+/** A loose end of thread, leading out of whatever it stands beside and ending in a knot. */
+export function LooseEnd({ className }: { className?: string }) {
+  return <svg viewBox="0 0 76 26" fill="none" aria-hidden="true" className={cx("h-6.5 w-19 shrink-0 text-thread", className)}><path d="M0 13c9 0 12-9 22-8s6 15 16 14 7-13 17-12 6 9 14 9" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" /><circle cx="71.5" cy="16" r="3" fill="currentColor" /></svg>;
+}
+
 export function Empty({ title, children, action, className, icon: Icon }: { title: string; children?: ReactNode; action?: ReactNode; className?: string; icon?: LucideIcon }) {
   return (
     <div data-testid="empty-state" className={cx("py-6", className)}>
-      {Icon && <span aria-hidden className="mb-4 inline-flex size-10 items-center justify-center rounded-lg border border-line bg-raised text-muted shadow-key"><Icon className="size-4.5" /></span>}
-      <p className="text-[0.9375rem] font-medium">{title}</p>
+      {Icon && <span aria-hidden className="mb-4 flex items-center"><span className="inline-flex size-11 items-center justify-center rounded-xl border border-line bg-raised text-accent shadow-key"><Icon className="size-5" /></span><LooseEnd /></span>}
+      <p className="font-display text-[1.0625rem] font-semibold">{title}</p>
       {children && <div className="mt-1 max-w-prose text-[0.8125rem] text-muted">{children}</div>}
       {action && <div className="mt-4 flex flex-wrap gap-2">{action}</div>}
     </div>
@@ -173,9 +178,11 @@ export const LEVELS: { id: Level; name: string; hint: string }[] = [
   { id: "advanced", name: "Senior", hint: say("basic.experienced-engineer-side-effects-cost-security") },
   { id: "deep", name: "Expert", hint: say("basic.about-to-change-or-judge-it") },
 ];
-export function LevelPicker({ value, onChange, testid = "level", className }: { value: Level; onChange: (l: Level) => void; testid?: string; className?: string }) {
-  return (
-    <div role="radiogroup" aria-label={say("basic.explanation-level")} className={cx(segments, "flex", className)}
+/** `explain` says in one line who the chosen level is written for: the five names alone do not tell a newcomer which one is theirs. */
+export function LevelPicker({ value, onChange, testid = "level", className, explain = true }: { value: Level; onChange: (l: Level) => void; testid?: string; className?: string; explain?: boolean }) {
+  const about = useId(), chosen = LEVELS.find((l) => l.id === value);
+  const picker = (
+    <div role="radiogroup" aria-label={say("basic.explanation-level")} aria-describedby={explain ? about : undefined} className={cx(segments, "flex", !explain && className)}
       onKeyDown={(e) => {
         const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
         if (!step) return;
@@ -192,6 +199,8 @@ export function LevelPicker({ value, onChange, testid = "level", className }: { 
       ))}
     </div>
   );
+  if (!explain) return picker;
+  return <div className={cx("min-w-0", className)}>{picker}<p id={about} className="mt-1.5 text-xs leading-snug text-muted">{chosen?.hint}</p></div>;
 }
 
 export function Switch({ checked, onChange, label, testid, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; testid?: string; disabled?: boolean }) {

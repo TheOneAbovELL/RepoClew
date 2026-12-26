@@ -29,7 +29,7 @@ export function AccessView({ repo, go }: { repo: string; go: Go }) {
         {d.ways.map((w) => <section key={w.what} className="mt-6"><h2 className="mb-1 font-semibold">{w.what}</h2><ul>{w.places.map((p) => <li key={`${p.path}${p.line}`}><Link href={codeHref(repo, p.path, p.line, p.symbol.end)} className="-mx-2 block rounded-md px-2 py-1 hover:bg-hover"><span className="block truncate font-mono text-xs">{p.name}</span><span className="block truncate text-xs text-faint">{where(p.path, p.line)}</span></Link></li>)}</ul></section>)}
       </aside>
       <div className="min-w-0 flex-1 border-line bg-bg p-5 md:overflow-y-auto md:rounded-xl md:border md:p-8">
-        <div className="max-w-3xl">
+        <div className="mx-auto max-w-3xl min-[1600px]:max-w-4xl">
           <h2 className="text-base font-semibold">{say("access.who-may-ask-for-what")}</h2>
           <p className="mt-1 mb-4 max-w-prose text-muted">{d.limits[0]}</p>
           <div className="mb-4 flex flex-wrap items-center gap-2">{STATES.map(([id, label]) => (d.counts[id] ?? 0) > 0 && <button key={id} type="button" aria-pressed={state === id} data-testid={`access-${id.replace(" ", "-")}`} className={pill(state === id)} onClick={() => setState(state === id ? "" : id)}>{label} {num(d.counts[id]!)}</button>)}</div>

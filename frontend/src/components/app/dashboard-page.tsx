@@ -1,5 +1,5 @@
 "use client";
-import { rich, say } from "@/lib/say";
+import { rich, say, word } from "@/lib/say";
 import { useQueryClient } from "@tanstack/react-query";
 import { BookOpenText, FileArchive, FolderOpen, FolderPlus, GitBranch, MoreHorizontal, Pencil, Plus, Trash2, Users } from "lucide-react";
 import Link from "next/link";
@@ -41,11 +41,12 @@ export function DashboardPage() {
   };
 
   return (
-    <Page title={say("dashboard-page.projects")} about={all.length ? undefined : say("dashboard-page.a-project-groups-the-repositories-that")}
+    <Page title={say("dashboard-page.projects")} about={all.length ? undefined : say("dashboard-page.a-project-groups-the-repositories-that")} wide
       actions={all.length > 0 && <><Button onClick={() => setForm({ open: true })} data-testid="new-project"><FolderPlus className="size-4" />{say("dashboard-page.new-project")}</Button><ButtonLink variant="primary" href="/app/import/" data-testid="add-repository"><Plus className="size-4" />{say("dashboard-page.add-a-repository")}</ButtonLink></>}>
       {projects.isPending ? <div className="grid gap-3" role="status" aria-label={say("dashboard-page.loading-projects")}><Skeleton className="h-6 w-40" /><Skeleton className="h-18 rounded-xl" /><Skeleton className="h-18 rounded-xl" /></div>
         : projects.isError ? <ErrorState error={projects.error} onRetry={() => void projects.refetch()} />
         : all.length === 0 ? (
+          <>
           <div className="sheet grid grid-cols-1 divide-line max-md:divide-y md:grid-cols-2 md:divide-x">
             <div className="p-7 sm:p-9">
               <IconTile icon={FolderOpen} className="mb-5 size-11 [&_svg]:size-5" />
@@ -60,6 +61,8 @@ export function DashboardPage() {
               <Button className="mt-6" busy={trying} onClick={() => void trySample()} data-testid="import-sample">{say("dashboard-page.open-the-sample")}</Button>
             </div>
           </div>
+          <HowItGoes />
+          </>
         ) : (
           <>
             {recent.length > 1 && (
@@ -101,13 +104,29 @@ export function DashboardPage() {
   );
 }
 
+/** What happens, for somebody who has not seen it yet. */
+function HowItGoes() {
+  const steps = [[say("dashboard-page.add-your-code"), say("dashboard-page.a-folder-a-zip-file-a")], [say("dashboard-page.repoclew-reads-it"), say("dashboard-page.it-never-runs-your-code-it")], [say("dashboard-page.you-understand-it"), say("dashboard-page.start-with-the-overview-then-follow")]];
+  return (
+    <section className="mt-10">
+      <h2 className="mb-4 font-display text-[1.1875rem] font-semibold">{say("dashboard-page.how-it-goes")}</h2>
+      <ol className="grid gap-6 md:grid-cols-3 md:gap-8">{steps.map(([title, text], i) => (
+        <li key={title} className="relative pt-9 before:absolute before:top-3 before:-right-4 before:left-8 before:h-0.5 before:rounded-full before:bg-line max-md:before:hidden md:last:before:hidden">
+          <span aria-hidden className="absolute top-0 left-0 flex size-6.5 items-center justify-center rounded-full border-2 border-thread text-xs font-semibold tabular-nums">{i + 1}</span>
+          <h3 className="font-semibold">{title}</h3><p className="mt-0.5 max-w-prose text-[0.875rem] text-muted">{text}</p>
+        </li>
+      ))}</ol>
+    </section>
+  );
+}
+
 const SOURCE = { github: GitBranch, zip: FileArchive, local: FolderOpen, sample: BookOpenText } as const;
 
-/** The whole row opens the overview. The two icons at its end lead straight to the code and the map. */
+/** The whole row opens the overview. What stands at its end leads straight to learning, the code and the map. */
 function RepoRow({ repo: r }: { repo: Repo }) {
   const working = busy(r.job?.status), failed = r.job?.status === "failed";
   return (
-    <li className="group relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-4 py-4 transition-colors duration-150 hover:bg-hover/60 sm:grid-cols-[auto_minmax(0,1.3fr)_minmax(0,1fr)_5.5rem_4.5rem] sm:gap-x-5 sm:px-5" data-testid="repo-row" data-repo-id={r.id}>
+    <li className="group relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-4 py-4 transition-colors duration-150 hover:bg-hover/60 sm:grid-cols-[auto_minmax(0,1.3fr)_minmax(0,1fr)_5.5rem_4.5rem] sm:gap-x-5 sm:px-5 lg:grid-cols-[auto_minmax(0,1.2fr)_minmax(0,1fr)_6rem_15.5rem]" data-testid="repo-row" data-repo-id={r.id}>
         <IconTile icon={SOURCE[r.source as keyof typeof SOURCE] ?? FolderOpen} className="size-10" />
         <Link href={repoHref("repo", r.id)} className="min-w-0 outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-marker-text"><span className="block truncate text-[0.9375rem] font-medium">{r.name}</span><span className="block truncate text-xs text-muted">{sourceName(r)}</span></Link>
         <div className="col-span-3 row-start-2 min-w-0 sm:col-span-1 sm:row-start-auto">
@@ -117,7 +136,10 @@ function RepoRow({ repo: r }: { repo: Repo }) {
             : <><LanguageBar languages={r.languages} /><div className="mt-2 truncate text-xs text-muted">{r.languages.slice(0, 3).map((l) => l.name).join(", ") || say("dashboard-page.no-code-found")}</div></>}
         </div>
         <div className="text-right text-xs text-muted tabular-nums max-sm:col-start-3 max-sm:row-start-1">{r.version ? <>{rich("dashboard-page.files-lines", num(r.counts.files), <br />, num(r.counts.lines))}</> : null}</div>
-        <div className="relative z-1 flex justify-end gap-0.5 max-sm:hidden">{r.version && <><IconLink label={say("dashboard-page.read-the-code")} href={repoHref("workspace", r.id)}><PAGE_ICON.workspace className="size-4" /></IconLink><IconLink label={say("dashboard-page.see-the-map")} href={repoHref("architecture", r.id)}><PAGE_ICON.architecture className="size-4" /></IconLink></>}</div>
+        <div className="relative z-1 flex justify-end gap-0.5 max-sm:hidden lg:gap-1.5">{r.version && <>
+          <span className="flex gap-0.5 lg:hidden"><IconLink label={say("dashboard-page.read-the-code")} href={repoHref("workspace", r.id)}><PAGE_ICON.workspace className="size-4" /></IconLink><IconLink label={say("dashboard-page.see-the-map")} href={repoHref("architecture", r.id)}><PAGE_ICON.architecture className="size-4" /></IconLink></span>
+          {([["learn", word("Learn")], ["workspace", word("Code")], ["architecture", word("Map")]] as const).map(([page, label]) => { const Icon = PAGE_ICON[page]; return <ButtonLink key={page} size="sm" href={repoHref(page, r.id)} aria-label={say("dashboard-page.for", label, r.name)} className="max-lg:hidden"><Icon aria-hidden className="size-3.5 text-accent" />{label}</ButtonLink>; })}
+        </>}</div>
     </li>
   );
 }

@@ -107,7 +107,10 @@ export function ImportPage() {
   };
 
   return (
-    <Page narrow title={say("import-page.add-a-repository")} about={say("import-page.repoclew-reads-a-copy-of-the")}>
+    <Page title={say("import-page.add-a-repository")} about={say("import-page.repoclew-reads-a-copy-of-the")}>
+      <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="min-w-0">
+      <Step n={1}>{say("import-page.where-is-the-code")}</Step>
       <div role="tablist" aria-label={say("import-page.source")} onKeyDown={arrows()} className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {SOURCES.map((s) => (
           <button key={s.id} type="button" role="tab" id={`tab-${s.id}`} aria-controls="source-panel" aria-selected={source === s.id} tabIndex={source === s.id ? 0 : -1} data-testid={`import-tab-${s.id}`} disabled={!!step} onClick={() => { setSource(s.id); setError(""); }}
@@ -115,7 +118,8 @@ export function ImportPage() {
         ))}
       </div>
 
-      <div id="source-panel" role="tabpanel" aria-labelledby={`tab-${source}`} className="sheet mt-4 grid gap-6 p-6 sm:p-7">
+      <Step n={2} className="mt-9">{source === "github" ? say("import-page.name-it-and-start") : say("import-page.choose-it-and-start")}</Step>
+      <div id="source-panel" role="tabpanel" aria-labelledby={`tab-${source}`} className="sheet grid gap-6 p-6 sm:p-7">
         {source === "zip" && (
           <label onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); takeZip(e.dataTransfer.files[0]); }}
             className="flex min-h-36 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-line-strong bg-panel px-4 py-10 text-center transition-colors hover:border-text hover:bg-hover/60 has-focus-visible:outline-2 has-focus-visible:outline-marker-text">
@@ -177,18 +181,26 @@ export function ImportPage() {
         {step ? (
           <div role="status">
             <div className="flex items-center justify-between text-[0.8125rem]"><span>{step.text}</span>{(source === "zip" || source === "folder") && <Button size="sm" variant="ghost" onClick={() => stop.current?.abort()}>{say("import-page.stop")}</Button>}</div>
-            <div className="mt-1 h-1 overflow-hidden rounded-full bg-hover"><div className={cx("h-full rounded-full bg-text transition-[width]", step.share === undefined && "w-1/4 animate-pulse-soft")} style={step.share === undefined ? undefined : { width: `${step.share * 100}%` }} /></div>
+            <div className="mt-1 h-1 overflow-hidden rounded-full bg-hover"><div className={cx("h-full rounded-full bg-thread transition-[width]", step.share === undefined && "w-1/4 animate-pulse-soft")} style={step.share === undefined ? undefined : { width: `${step.share * 100}%` }} /></div>
           </div>
         ) : <div><Button variant="primary" size="lg" disabled={!ready} onClick={() => void submit()} data-testid="import-submit">{source === "sample" ? say("import-page.import-the-sample") : say("import-page.import-and-index")}</Button></div>}
       </div>
 
-      <div className="mt-10 grid grid-cols-1 gap-8 text-[0.8125rem] leading-relaxed text-muted sm:grid-cols-2">
+      </div>
+      <aside className="grid content-start gap-7 text-[0.8125rem] leading-relaxed text-muted lg:sticky lg:top-16 lg:self-start lg:border-l lg:border-line lg:pl-8">
+        <div><h2 className="mb-2 font-semibold text-text">{say("import-page.what-happens-next")}</h2>
+          <ol className="grid gap-2.5">{[say("import-page.it-is-read-here-file-by"), say("import-page.files-functions-and-requests-are-connected"), say("import-page.you-get-an-overview-lessons-a")].map((t, n) => <li key={t} className="flex gap-2.5"><span aria-hidden className="mt-0.5 flex size-4.5 shrink-0 items-center justify-center rounded-full border border-line-strong text-2xs font-medium tabular-nums">{n + 1}</span><span>{t}</span></li>)}</ol></div>
         <div><h2 className="mb-1.5 font-semibold text-text">{say("import-page.what-is-left-out")}</h2><p>{rich("import-page.dependencies-such-as-node-modules-version", limits.file_mb, num(limits.files))}</p></div>
         <div><h2 className="mb-1.5 font-semibold text-text">{say("import-page.where-it-goes")}</h2><p>{rich("import-page.the-source-is-stored-on-this", ai.configured ? say("import-page.nothing-is-sent-to-unless-you", ai.all) : say("import-page.you-have-no-ai-provider-set"))}</p></div>
+      </aside>
       </div>
     </Page>
   );
 }
+
+const Step = ({ n, children, className }: { n: number; children: ReactNode; className?: string }) => (
+  <h2 className={cx("mb-3 flex items-center gap-2.5 text-[0.9375rem] font-semibold", className)}><span aria-hidden className="flex size-6 items-center justify-center rounded-full border-2 border-thread text-xs tabular-nums">{n}</span>{children}</h2>
+);
 
 function LeftOut({ plan: p, skippedFolders }: { plan: Plan; skippedFolders: number }) {
   const left = Object.entries(p.left) as [Reason, { count: number; examples: string[] }][];
