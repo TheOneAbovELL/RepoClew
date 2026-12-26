@@ -47,7 +47,7 @@ def frameworks() -> str:
     projects = {f.stem: read(f.stem) for f in sorted(HERE.glob("*.txt"))}
     out: list[str] = []
     area = ""
-    for group, name, state, used, test, what, missing in ROWS:
+    for group, name, state, used, _test, what, missing in ROWS:
         if group != area:
             area = group
             out += ["", f"### {group}", "", "| | State | What is read | What is not | Checked on |", "| --- | --- | --- | --- | --- |"]
