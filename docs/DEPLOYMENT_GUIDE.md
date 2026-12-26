@@ -4,7 +4,21 @@ Every setting is an environment variable that starts with `REPOCLEW_`. `.env.exa
 
 ## On your own computer
 
-Needs Node.js 22 and [uv](https://docs.astral.sh/uv/). From the project folder:
+**As a package.** Needs only [uv](https://docs.astral.sh/uv/), no Node.js. Nothing is published yet, so build the package once:
+
+```powershell
+python scripts/build_package.py
+```
+
+Then this file runs anywhere, also on a computer without the source:
+
+```powershell
+uvx --from backend/dist/repoclew-0.1.0-py3-none-any.whl repoclew
+```
+
+It opens the browser. Data is kept in `%LOCALAPPDATA%\RepoClew` on Windows, `~/Library/Application Support/RepoClew` on macOS and `~/.local/share/repoclew` on Linux, and settings are read from `.env` in that folder.
+
+**From the source.** Needs Node.js 22 and uv. From the project folder:
 
 ```powershell
 cd frontend; npm ci; npm run build
@@ -23,16 +37,20 @@ For development with live reload, run `python scripts/dev.py` and open http://lo
 > Not verified: the machine this was written on has no Docker. The files were reviewed, the pinned versions were checked to exist, and the CI workflow builds and starts the stack, but neither has been run yet.
 
 ```powershell
-Copy-Item .env.example .env
-```
-
-Set `REPOCLEW_SECRET_KEY` and `POSTGRES_PASSWORD` in `.env`, then:
-
-```powershell
 docker compose up --detach --build
 ```
 
-This starts PostgreSQL, a migration step, the API with the interface, and a worker. Only this computer can reach it until you put a proxy in front.
+This starts PostgreSQL, a migration step, the API with the interface, and a worker. Only this computer can reach it until you put a proxy in front. Nothing has to be set: the first start makes a secret key (`secret.key` in the volume `data`) and a password for the database (volume `secrets`). Settings of your own go into `.env`.
+
+For one person, one container with SQLite is enough:
+
+```powershell
+docker build --tag repoclew .
+```
+
+```powershell
+docker run --init --detach --publish 127.0.0.1:8000:8000 --volume repoclew:/data repoclew
+```
 
 ## For other people
 

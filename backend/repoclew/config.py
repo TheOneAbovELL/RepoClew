@@ -9,7 +9,9 @@ source code to be sent out or money to be spent.
 
 from __future__ import annotations
 
+import os
 import secrets
+import sys
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -24,11 +26,45 @@ from pydantic_settings import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
+IN_SOURCE = (ROOT / "backend" / "pyproject.toml").is_file()  # false when installed as a package
+BUNDLE = Path(__file__).resolve().parent / "_bundle"  # the interface and the sample inside an installed package
+
+
+def user_folder() -> Path:
+    """Where programs of this person keep their data on this system."""
+    if sys.platform == "win32":
+        return Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "RepoClew"
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "RepoClew"
+    return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "repoclew"
+
+
+# An installed program never reads .env from the folder it is started in: that can be a stranger's project.
+ENV_FILES = (ROOT / ".env", ".env") if IN_SOURCE else (user_folder() / ".env",)
 OLD_PREFIXES = ("REPOWEAVE_", "CODESCOPE_")  # names of the product before
 
 
+def kept_secret(file: Path) -> str:
+    """The secret in a file. The first process that asks creates it; it is complete before others can see it."""
+    if not file.exists():
+        file.parent.mkdir(parents=True, exist_ok=True)
+        partial = file.with_name(f"{file.name}.{secrets.token_hex(6)}")
+        with os.fdopen(os.open(partial, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as f:
+            f.write(secrets.token_urlsafe(48))
+        try:
+            os.link(partial, file)  # unlike a rename, this never replaces a key that another process has just made
+        except FileExistsError:
+            pass
+        except OSError:  # a file system without hard links
+            if not file.exists():
+                os.replace(partial, file)
+        finally:
+            partial.unlink(missing_ok=True)
+    return file.read_text().strip()
+
+
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="REPOCLEW_", env_file=(ROOT / ".env", ".env"), extra="ignore")
+    model_config = SettingsConfigDict(env_prefix="REPOCLEW_", env_file=ENV_FILES, extra="ignore")
 
     @classmethod
     def settings_customise_sources(cls, settings_cls: type[BaseSettings], init_settings: PydanticBaseSettingsSource, env_settings: PydanticBaseSettingsSource,
@@ -39,13 +75,15 @@ class Settings(BaseSettings):
         return init_settings, env_settings, *old_env, dotenv_settings, *old_files, file_secret_settings
 
     env: Literal["development", "production", "test"] = "development"
-    data_dir: Path = ROOT / ".data"
+    data_dir: Path = ROOT / ".data" if IN_SOURCE else user_folder()
     database_url: str = ""
+    database_password_file: Path | None = None  # its content becomes the password in database_url
     secret_key: str = ""
+    secret_key_file: Path | None = None  # used when secret_key is empty; created with a new key when it does not exist
     public_url: str = "http://localhost:8000"
     allowed_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
-    static_dir: Path = ROOT / "frontend" / "out"
-    samples_dir: Path = ROOT / "samples"
+    static_dir: Path = ROOT / "frontend" / "out" if IN_SOURCE else BUNDLE / "interface"
+    samples_dir: Path = ROOT / "samples" if IN_SOURCE else BUNDLE / "samples"
     log_level: str = "INFO"
     log_format: Literal["auto", "text", "json"] = "auto"  # auto: json in production, text elsewhere
     support_email: str = ""
@@ -103,14 +141,14 @@ class Settings(BaseSettings):
             self.database_url = f"sqlite:///{(old if old.exists() and not name.exists() else name).as_posix()}"
         if self.database_url.startswith(("postgres://", "postgresql://")):
             self.database_url = "postgresql+psycopg://" + self.database_url.split("://", 1)[1]
+        if self.database_password_file:
+            from sqlalchemy import make_url
+
+            self.database_url = make_url(self.database_url).set(password=self.database_password_file.read_text("utf-8").strip()).render_as_string(hide_password=False)
         if not self.secret_key:
-            if self.env == "production":
-                raise ValueError("REPOCLEW_SECRET_KEY must be set in production")
-            self.data_dir.mkdir(parents=True, exist_ok=True)
-            key_file = self.data_dir / "dev-secret.key"
-            if not key_file.exists():
-                key_file.write_text(secrets.token_urlsafe(48))
-            self.secret_key = key_file.read_text().strip()
+            if self.env == "production" and not self.secret_key_file:
+                raise ValueError("REPOCLEW_SECRET_KEY or REPOCLEW_SECRET_KEY_FILE must be set in production")
+            self.secret_key = kept_secret(self.secret_key_file or self.data_dir / "dev-secret.key")
         if self.env == "production" and len(self.secret_key) < 32:
             raise ValueError("REPOCLEW_SECRET_KEY must be at least 32 characters")
         if self.ai_provider != "none" and not self.ai_model:

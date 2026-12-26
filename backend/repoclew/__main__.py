@@ -1,9 +1,12 @@
-"""Command line: python -m repoclew <serve|api|worker|migrate|reset-password|backup|restore|health|mcp|watch>."""
+"""Command line: repoclew [serve|api|worker|migrate|reset-password|backup|restore|health|mcp|watch|make-secret].
+
+Without a command it does what a person on their own computer wants: start everything and open the browser."""
 
 from __future__ import annotations
 
 import argparse
 import getpass
+import socket
 import subprocess
 import sys
 import threading
@@ -36,15 +39,20 @@ def migrate() -> None:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(prog="repoclew")
-    sub = p.add_subparsers(dest="cmd", required=True)
+    from . import __version__
+
+    p = argparse.ArgumentParser(prog="repoclew", description="Understand unfamiliar code. Without a command: start RepoClew on this computer and open it in the browser.")
+    p.add_argument("--version", action="version", version=f"RepoClew {__version__}")
+    sub = p.add_subparsers(dest="cmd", metavar="command")
     for name, text in (("serve", "Migrate, then run the API and one worker together"), ("api", "Run only the API"), ("worker", "Run only a worker"), ("migrate", "Bring the database up to date")):
         s = sub.add_parser(name, help=text)
         if name in ("serve", "api"):
             s.add_argument("--host", default="127.0.0.1")
-            s.add_argument("--port", type=int, default=8000)
+            s.add_argument("--port", type=int, default=None, help="8000 when nothing is given; the next free one if a program already uses it" if name == "serve" else "8000 when nothing is given")
             s.add_argument("--reload", action="store_true")
             s.add_argument("--workers", type=int, default=1)
+        if name == "serve":
+            s.add_argument("--open", action=argparse.BooleanOptionalAction, default=None, help="Open the browser when it is ready")
         if name == "worker":
             s.add_argument("--follow", action="store_true", help=argparse.SUPPRESS)  # stop when standard input closes
     r = sub.add_parser("reset-password", help="Set a new password for an account")
@@ -64,7 +72,11 @@ def main() -> None:
     w.add_argument("--account", required=True, help="Email address of the account that gets the repository")
     w.add_argument("--repository", default="", help="Name or id of the repository; without it, the name of the folder. It is made when it does not exist")
     w.add_argument("--once", action="store_true", help="Import the folder once and stop. If no server is running, the import runs in this process")
-    a = p.parse_args()
+    k = sub.add_parser("make-secret", help="Write a new random secret to each file that does not exist yet (for containers)")
+    k.add_argument("file", nargs="+", type=Path)
+    a = p.parse_args(sys.argv[1:] or ["serve"])
+    if a.cmd is None:
+        p.error("choose a command")
     if a.cmd == "migrate":
         migrate()
     elif a.cmd == "worker":
@@ -91,6 +103,12 @@ def main() -> None:
         from .watch import main as watch
 
         sys.exit(watch(a.folder, a.account, a.repository, a.once))
+    elif a.cmd == "make-secret":
+        from .config import kept_secret
+
+        for file in a.file:
+            kept_secret(file)
+            file.chmod(0o644)  # another container with another user reads it; the volume is the boundary
     elif a.cmd == "health":
         sys.exit(0 if _healthy(a.part, a.port) else 1)
     else:
@@ -105,11 +123,48 @@ def synchronised_folder(cfg) -> str:  # noqa: ANN001
     return f"Warning: the data folder {cfg.data_dir} is synchronised by {service}, which can damage a database in use. Set REPOCLEW_DATA_DIR to a folder outside it."
 
 
+def _free(host: str, port: int) -> bool:
+    with socket.socket(socket.AF_INET6 if ":" in host else socket.AF_INET) as s:
+        if sys.platform != "win32":  # there it would allow a second program on the same port
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            s.bind((host, port))
+        except OSError:
+            return False
+    return True
+
+
+def _port(a: argparse.Namespace) -> int:
+    """The port that was asked for, or the first free one from 8000 on when nobody asked."""
+    if a.port:
+        if not _free(a.host, a.port):
+            sys.exit(f"Port {a.port} is used by another program. Choose another one with --port.")
+        return a.port
+    port = next((n for n in range(8000, 8020 if a.cmd == "serve" else 8001) if _free(a.host, n)), 0)
+    return port or sys.exit("Port 8000 is used by another program. Choose another one with --port.")
+
+
+def _open_when_ready(url: str, port: int, stop: threading.Event) -> None:
+    import webbrowser
+
+    while not stop.wait(0.5):
+        if _healthy("api", port):
+            print(f"\nRepoClew is ready: {url}\nKeep this window open. Ctrl+C stops it.\n", file=sys.stderr)
+            webbrowser.open(url)
+            return
+
+
 def _serve(a: argparse.Namespace) -> None:
+    import os
+
     import uvicorn
 
-    from .config import get_settings
+    from .config import IN_SOURCE, get_settings
 
+    port = _port(a)
+    if a.cmd == "serve" and "REPOCLEW_PUBLIC_URL" not in os.environ and "public_url" not in get_settings().model_fields_set and port != 8000:
+        os.environ["REPOCLEW_PUBLIC_URL"] = f"http://localhost:{port}"
+        get_settings.cache_clear()
     # uvicorn believes X-Forwarded-For from this machine unless told otherwise.
     proxy = {"proxy_headers": True, "forwarded_allow_ips": "*"} if get_settings().trust_proxy else {"proxy_headers": False}
     stop = threading.Event()
@@ -120,8 +175,10 @@ def _serve(a: argparse.Namespace) -> None:
         migrate()
         keeper = threading.Thread(target=_keep_worker, args=(stop,))
         keeper.start()
+        if a.open or a.open is None and not IN_SOURCE and sys.stderr.isatty():
+            threading.Thread(target=_open_when_ready, args=(f"http://localhost:{port}", port, stop), daemon=True).start()
     try:
-        uvicorn.run("repoclew.main:create_app", factory=True, host=a.host, port=a.port, reload=a.reload, workers=a.workers, access_log=False, server_header=False, **proxy)
+        uvicorn.run("repoclew.main:create_app", factory=True, host=a.host, port=port, reload=a.reload, workers=a.workers, access_log=False, server_header=False, **proxy)
     finally:
         stop.set()
         if keeper:

@@ -2,6 +2,8 @@
 *
 !backend/pyproject.toml
 !backend/uv.lock
+!backend/README.md
+!backend/hatch_build.py
 !backend/repoclew
 !frontend
 !samples

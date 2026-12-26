@@ -1,7 +1,9 @@
 # PostgreSQL, a migration step, the API with the interface, and a worker.
 #
-#   cp .env.example .env      then set REPOCLEW_SECRET_KEY and POSTGRES_PASSWORD
-#   docker compose up --detach --build
+#   docker compose up --detach --build        then open http://localhost:8000
+#
+# Nothing has to be set. The first start makes a secret key (secret.key in the volume "data") and a password for the
+# database (in the volume "secrets"). Settings of your own go into .env (see .env.example).
 #
 # More workers:          docker compose up --detach --scale worker=2
 # S3-compatible storage: set the four REPOCLEW_S3_* values and REPOCLEW_STORAGE=s3 in .env,
@@ -14,27 +16,38 @@ x-repoclew: &repoclew
   restart: unless-stopped
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
-  env_file: .env
+  env_file: [{ path: .env, required: false }]
   environment: &environment
     REPOCLEW_ENV: production
     REPOCLEW_DATA_DIR: /data
-    REPOCLEW_DATABASE_URL: postgresql://repoclew:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/repoclew
-  volumes: [data:/data]
+    REPOCLEW_DATABASE_URL: ${REPOCLEW_DATABASE_URL:-postgresql://${POSTGRES_USER:-repoclew}@db:5432/${POSTGRES_DB:-repoclew}}
+    REPOCLEW_DATABASE_PASSWORD_FILE: /secrets/database
+  volumes: ["data:/data", "secrets:/secrets:ro"]
 
 services:
+  secrets:
+    <<: *repoclew
+    command: [make-secret, /secrets/database]
+    restart: "no"
+    network_mode: none
+    healthcheck: { disable: true }
+    volumes: ["secrets:/secrets"]
+
   db:
     image: postgres:18-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: repoclew
-      POSTGRES_DB: repoclew
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
-    volumes: [db:/var/lib/postgresql] # the folder that images from version 18 on expect
+      POSTGRES_USER: ${POSTGRES_USER:-repoclew}
+      POSTGRES_DB: ${POSTGRES_DB:-repoclew}
+      POSTGRES_PASSWORD_FILE: /secrets/database
+    volumes: ["db:/var/lib/postgresql", "secrets:/secrets:ro"] # the folder that images from version 18 on expect
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U repoclew -d repoclew"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
       timeout: 3s
       retries: 20
+    depends_on:
+      secrets: { condition: service_completed_successfully }
 
   migrate:
     <<: *repoclew
@@ -80,4 +93,5 @@ services:
 volumes:
   db:
   data:
+  secrets:
   s3:
