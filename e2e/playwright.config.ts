@@ -3,6 +3,11 @@ import { existsSync, rmSync } from "node:fs";
 import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
+// One browser for each run: chromium (default), firefox or webkit.
+const desktop = devices[{ chromium: "Desktop Chrome", firefox: "Desktop Firefox", webkit: "Desktop Safari" }[process.env.E2E_BROWSER ?? "chromium"] ?? ""];
+if (!desktop) throw new Error("E2E_BROWSER is chromium, firefox or webkit");
+const phone = devices[process.env.E2E_BROWSER === "webkit" ? "iPhone 15" : "Pixel 7"]; // Firefox cannot act as a phone
+
 const root = path.resolve(import.meta.dirname, ".."), data = path.join(import.meta.dirname, ".run");
 const port = Number(process.env.E2E_PORT ?? 8111), stub = port + 1;
 export const base = `http://127.0.0.1:${port}`;
@@ -23,9 +28,9 @@ export default defineConfig({
   reporter: [["list"], ["html", { open: "never" }]],
   use: { baseURL: base, trace: "retain-on-failure", screenshot: "only-on-failure" },
   projects: [
-    { name: "account", testMatch: /account\.setup\.ts/ },
-    { name: "laptop", use: { ...devices["Desktop Chrome"], viewport: { width: 1366, height: 768 }, storageState: path.join(data, "state.json") }, dependencies: ["account"], testIgnore: /phone|account\.setup/ },
-    { name: "phone", use: { ...devices["Pixel 7"], storageState: path.join(data, "state.json") }, dependencies: ["account"], testMatch: /phone\.spec\.ts/ },
+    { name: "account", use: { ...desktop }, testMatch: /account\.setup\.ts/ },
+    { name: "laptop", use: { ...desktop, viewport: { width: 1366, height: 768 }, storageState: path.join(data, "state.json") }, dependencies: ["account"], testIgnore: /phone|account\.setup/ },
+    { name: "phone", use: { ...phone, storageState: path.join(data, "state.json") }, dependencies: ["account"], testMatch: /phone\.spec\.ts/ },
   ],
   webServer: [
     { command: `node support/github-stub.mjs ${stub}`, url: `http://127.0.0.1:${stub}/ready`, reuseExistingServer: false },
