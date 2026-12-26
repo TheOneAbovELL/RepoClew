@@ -163,9 +163,7 @@ class Settings(BaseSettings):
         if self.env == "production" and len(self.secret_key) < 32:
             raise ValueError("REPOCLEW_SECRET_KEY must be at least 32 characters")
         if self.ai_provider != "none" and not self.ai_model:
-            if self.ai_provider != "anthropic":
-                raise ValueError(f"REPOCLEW_AI_MODEL must be set when the provider is '{self.ai_provider}'")
-            self.ai_model = "anthropic-model"
+            raise ValueError(f"REPOCLEW_AI_MODEL must be set when the provider is '{self.ai_provider}'")
         if self.require_verified_email and not (self.smtp_host and self.smtp_from):
             raise ValueError("REPOCLEW_REQUIRE_VERIFIED_EMAIL needs REPOCLEW_SMTP_HOST and REPOCLEW_SMTP_FROM")
         texts.use(self.language)
