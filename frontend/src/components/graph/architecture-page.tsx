@@ -55,10 +55,10 @@ export function ArchitecturePage() {
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 items-center gap-4 border-b border-line px-3 md:mx-2 md:border-0">
         <h1 className="sr-only">{say("architecture-page.architecture")}</h1>
-        <div role="tablist" aria-label={say("architecture-page.view")} onKeyDown={arrows()} className="flex min-w-0 overflow-x-auto [scrollbar-width:none] max-sm:flex-wrap">
+        <div role="tablist" aria-label={say("architecture-page.view")} onKeyDown={arrows()} className="flex min-w-0 flex-wrap">
           {VIEWS.map((v) => <button key={v.id} type="button" role="tab" aria-selected={v.id === view.id} tabIndex={v.id === view.id ? 0 : -1} data-testid={`arch-view-${v.id}`} onClick={() => go(v.id, v.id === "flow" || v.id === "impact" ? symbol : undefined)} className={cx("relative h-10 shrink-0 px-2.5 text-[0.8125rem] outline-offset-[-3px] transition-colors max-sm:h-8.5", v.id === view.id ? "font-medium after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:rounded-full after:bg-accent" : "text-muted hover:text-text")}>{v.label}</button>)}
         </div>
-        <p className="ml-auto hidden truncate text-xs text-muted xl:block">{view.about}</p>
+        <p className="hidden min-w-0 flex-1 truncate text-right text-xs text-muted xl:block">{view.about}</p>
       </div>
       {view.id === "flow" ? <FlowView key="flow" repo={id} symbol={symbol} show={show} go={go} /> : view.id === "impact" ? <ImpactPage key="impact" repo={id} symbol={symbol} path={symbol ? "" : path} pasted={show === "pasted"} go={go} />
         : view.id === "history" ? <HistoryView repo={id} /> : view.id === "rules" ? <RulesView repo={id} /> : view.id === "access" ? <AccessView repo={id} go={go} /> : view.id === "map" ? <MapView repo={id} goTo={(v, s, p) => go(v, s, p ? { path: p } : undefined)} /> : <Diagram key={`${view.id}-${symbol}`} repo={id} view={view.id} focus={view.id === "calls" ? symbol : 0} go={go} />}
@@ -186,8 +186,8 @@ function ImpactPage({ repo, symbol, path, pasted, go }: { repo: string; symbol: 
   const top = [...(busiest.data?.nodes ?? [])].filter((n) => uses.has(n.id)).sort((a, b) => uses.get(b.id)! - uses.get(a.id)!).slice(0, 10);
   const row = (key: string, on: boolean, label: string, aside: string, run: () => void) => <button key={key} type="button" aria-current={on || undefined} onClick={run} className={cx("flex w-full justify-between gap-2 rounded-md px-2.5 py-1.5 text-left transition-colors text-[0.8125rem]", on ? "bracketed" : "hover:bg-hover")}><span className="truncate">{label}</span><span className="shrink-0 text-xs text-faint">{aside}</span></button>;
   const side = <><h2 className="mb-3 font-semibold">{say("architecture-page.what-would-you-change")}</h2><div className="mb-4"><Choice on={pasted} testid="impact-show-pasted" title={say("architecture-page.a-change-that-is-not-in")} text={say("architecture-page.a-pull-request-or-the-output")} onClick={() => go("impact", 0, { show: "pasted" })} /></div><SymbolSearch repo={repo} onPick={(s) => go("impact", s)} />
-    {top.length > 0 && <div className="mt-4"><h3 className="mb-1 text-xs text-faint">{say("architecture-page.used-most")}</h3>{top.map((n) => row(n.id, n.symbol_id === symbol, n.label, plural(uses.get(n.id)!, "caller"), () => go("impact", n.symbol_id!)))}</div>}
-    {folders.length > 0 && <div className="mt-4"><h3 className="mb-1 text-xs text-faint">{say("architecture-page.or-a-whole-folder")}</h3>{folders.filter((m) => m.path).slice(0, 10).map((m) => row(m.path, m.path === path, m.name, plural(m.files, "file"), () => go("impact", 0, { path: m.path })))}</div>}</>;
+    <div className="max-md:max-h-56 max-md:overflow-y-auto">{top.length > 0 && <div className="mt-4"><h3 className="mb-1 text-xs text-faint">{say("architecture-page.used-most")}</h3>{top.map((n) => row(n.id, n.symbol_id === symbol, n.label, plural(uses.get(n.id)!, "caller"), () => go("impact", n.symbol_id!)))}</div>}
+    {folders.length > 0 && <div className="mt-4"><h3 className="mb-1 text-xs text-faint">{say("architecture-page.or-a-whole-folder")}</h3>{folders.filter((m) => m.path).slice(0, 10).map((m) => row(m.path, m.path === path, m.name, plural(m.files, "file"), () => go("impact", 0, { path: m.path })))}</div>}</div></>;
   if (pasted) return <Split side={side}><Pasted repo={repo} /></Split>;
   const q = path ? whole : one, d = q.data;
   return <Split side={side}>{!symbol && !path ? <Empty title={say("architecture-page.choose-a-function-a-type-or")}>{say("architecture-page.you-will-see-what-relies-on")}</Empty> : q.isError ? (isMissing(q.error) ? <Gone /> : <ErrorState error={q.error} onRetry={() => void q.refetch()} />) : !d ? <SkeletonText lines={8} /> : "symbol" in d ? (

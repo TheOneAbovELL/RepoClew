@@ -11,7 +11,7 @@ import { LessonPanel } from "@/components/learn/architecture-lesson";
 import { api } from "@/lib/api";
 import { cx } from "@/lib/cx";
 import { num, plural, where } from "@/lib/format";
-import { useDebounced, usePrefs, useProjects } from "@/lib/hooks";
+import { useDebounced, useMedia, usePrefs, useProjects } from "@/lib/hooks";
 import { codeHref, repoHref } from "@/lib/links";
 import { LINK_LEVEL, LINK_WORD } from "@/lib/across";
 import type { ArchitectureLesson, Chapter, Connections, CrossLink, CrossSearch, Spot } from "@/lib/types";
@@ -49,8 +49,11 @@ export function ProjectPage() {
 const Level = ({ level }: { level: CrossLink["level"] }) => <span title={LINK_LEVEL[level][1]} className="inline-flex shrink-0 items-center gap-1.5 text-2xs text-faint"><svg width="18" height="6" aria-hidden><line x2="18" y1="3" y2="3" stroke="currentColor" strokeWidth="1.5" strokeDasharray={level === "verified" ? undefined : level === "strong" ? "5 3" : "1.5 3"} /></svg>{LINK_LEVEL[level][0]}</span>;
 
 /** The repositories as boxes and what connects them as lines, one line for each kind between two boxes. A line leads to what is relied on; with `travel`, an event leads to the one who gets it. */
-function draw(d: Connections, line: (l: CrossLink) => boolean, box: (id: string) => boolean = () => true, travel = false) {
-  const nodes: GNode[] = d.repositories.filter((r) => box(r.id)).map((r) => ({ id: r.id, width: 232, height: 74, label: `${r.name}, ${ROLE[r.role]?.[0] ?? ""}`, layer: ROLE[r.role]?.[1] ?? "", quiet: !r.ready, body: <div className="flex h-full flex-col justify-center px-3.5"><p className="truncate text-[0.875rem] font-semibold">{r.name}</p><p className="truncate text-2xs text-muted">{r.ready ? [ROLE[r.role]?.[0], r.languages.slice(0, 2).join(", ")].filter(Boolean).join(", ") : say("project-page.not-read-yet")}</p><p className="truncate text-2xs text-faint">{[r.endpoints && plural(r.endpoints, "address", "addresses"), plural(r.files, "file")].filter(Boolean).join(", ")}</p></div> }));
+// On a phone the repositories stand above each other in narrower boxes, so that their names can be read.
+const PHONE = "(max-width: 639px)", NARROW = 190;
+
+function draw(d: Connections, line: (l: CrossLink) => boolean, box: (id: string) => boolean = () => true, travel = false, width = 232) {
+  const nodes: GNode[] = d.repositories.filter((r) => box(r.id)).map((r) => ({ id: r.id, width, height: 74, label: `${r.name}, ${ROLE[r.role]?.[0] ?? ""}`, layer: ROLE[r.role]?.[1] ?? "", quiet: !r.ready, body: <div className="flex h-full flex-col justify-center px-3.5"><p className="truncate text-[0.875rem] font-semibold">{r.name}</p><p className="truncate text-2xs text-muted">{r.ready ? [ROLE[r.role]?.[0], r.languages.slice(0, 2).join(", ")].filter(Boolean).join(", ") : say("project-page.not-read-yet")}</p><p className="truncate text-2xs text-faint">{[r.endpoints && plural(r.endpoints, "address", "addresses"), plural(r.files, "file")].filter(Boolean).join(", ")}</p></div> }));
   const sum = new Map<string, GEdge & { n: number; what: string }>();
   for (const l of d.links) if (line(l) && box(l.from) && box(l.to)) {
     const [a, b] = travel && l.kind === "event" ? [l.to, l.from] : [l.from, l.to], key = `${a}\n${b}\n${l.kind}`, e = sum.get(key);
@@ -61,19 +64,19 @@ function draw(d: Connections, line: (l: CrossLink) => boolean, box: (id: string)
 
 /** A lesson about all repositories together, beside a drawing that shows what the chapter speaks about. */
 function Lesson({ project, name, d, turn, go }: { project: string; name: string; d: Connections; turn: number; go: (n: number) => void }) {
-  const level = usePrefs((s) => s.level), [looked, setLooked] = useState<string[] | null>(null);
+  const level = usePrefs((s) => s.level), [looked, setLooked] = useState<string[] | null>(null), phone = useMedia(PHONE);
   const q = useQuery({ queryKey: ["project", project, "lesson", level], queryFn: ({ signal }) => api.get<ArchitectureLesson>(`/projects/${project}/lesson`, { level }, signal), placeholderData: (x) => x, staleTime: 20_000 });
   const chapters = q.data?.chapters ?? [], at = Math.min(turn, Math.max(1, chapters.length)) - 1, c: Chapter | undefined = chapters[at];
   const { nodes, edges } = useMemo(() => {
     const seen = looked && looked.length > 1 ? new Set(looked) : c && c.key !== "purpose" && c.focus.length > 1 ? new Set(c.focus) : null;
     const way = c?.key === "request" ? new Set(c.journey.map((j) => `${j.from}\n${j.to}`)) : null;
     // The way of a request shows only the lines that it takes.
-    return draw(d, (l) => !way || ["api", "event", "package"].includes(l.kind) && (way.has(`${l.from}\n${l.to}`) || way.has(`${l.to}\n${l.from}`)), (id) => !seen || seen.has(id), !!way);
-  }, [d, c, looked]);
+    return draw(d, (l) => !way || ["api", "event", "package"].includes(l.kind) && (way.has(`${l.from}\n${l.to}`) || way.has(`${l.to}\n${l.from}`)), (id) => !seen || seen.has(id), !!way, phone ? NARROW : undefined);
+  }, [d, c, looked, phone]);
   const turnTo = (n: number) => { setLooked(null); go(n); };
   return (
     <div className="flex h-[calc(100dvh-3rem)] flex-col gap-2 p-2 max-md:h-auto max-md:p-0 lg:flex-row" data-testid="project-lesson">
-      <div className="relative min-h-0 min-w-0 flex-1 overflow-hidden border border-line bg-bg max-lg:min-h-72 md:rounded-xl"><Graph key={`${at}-${looked?.join() ?? ""}`} nodes={nodes} edges={edges} selected={looked?.length === 1 ? looked[0]! : null} onSelect={(id) => setLooked(id ? [id] : null)} label={say("project-page.repositories-of-in-this-chapter", name)} nodeTestid="project-node" /></div>
+      <div className="relative min-h-0 min-w-0 flex-1 overflow-hidden border border-line bg-bg max-lg:min-h-72 md:rounded-xl"><Graph key={`${at}-${looked?.join() ?? ""}`} nodes={nodes} edges={edges} selected={looked?.length === 1 ? looked[0]! : null} onSelect={(id) => setLooked(id ? [id] : null)} label={say("project-page.repositories-of-in-this-chapter", name)} nodeTestid="project-node" down={phone} tight={phone} readable={phone ? 0.72 : undefined} /></div>
       {q.data && !chapters.length ? <Empty title={say("project-page.nothing-to-teach-yet")}>{say("project-page.a-lesson-needs-at-least-two")}</Empty> : <LessonPanel after={`/app/project/?project=${project}`} lesson={q.data} error={q.error} retry={() => void q.refetch()} at={at} chosen={looked?.length === 1 ? looked[0]! : null} look={setLooked} go={(i) => turnTo(i + 1)} close={() => turnTo(0)} />}
     </div>
   );
@@ -82,12 +85,12 @@ function Lesson({ project, name, d, turn, go }: { project: string; name: string;
 function System({ d, project }: { d: Connections; project: string }) {
   const [chosen, setChosen] = useState<string | null>(null), [kind, setKind] = useState(""), by = useMemo(() => new Map(d.repositories.map((r) => [r.id, r])), [d]);
   const links = d.links.filter((l) => (!kind || l.kind === kind) && (!chosen || l.from === chosen || l.to === chosen)), kinds = Object.entries(d.counts).filter(([, n]) => n);
-  const { nodes, edges } = useMemo(() => draw(d, (l) => !kind || l.kind === kind), [d, kind]);
+  const phone = useMedia(PHONE), { nodes, edges } = useMemo(() => draw(d, (l) => !kind || l.kind === kind, undefined, false, phone ? NARROW : undefined), [d, kind, phone]);
   if (!d.repositories.length) return <Empty title={say("project-page.no-repositories-yet")} action={<ButtonLink variant="primary" href={`/app/import/?project=${project}`}>{say("project-page.add-a-repository")}</ButtonLink>}>{say("project-page.put-the-repositories-of-one-system")}</Empty>;
   const pairs = new Map<string, CrossLink[]>(); for (const l of links) pairs.set(`${l.from}\n${l.to}`, [...(pairs.get(`${l.from}\n${l.to}`) ?? []), l]);
   return (
     <>
-      <div className="relative h-[26rem] overflow-hidden rounded-xl border border-line bg-bg" data-testid="project-map"><Graph nodes={nodes} edges={edges} selected={chosen} onSelect={setChosen} label={say("project-page.repositories-of-this-project-and-what")} nodeTestid="project-node" /></div>
+      <div className="relative h-[26rem] overflow-hidden rounded-xl border border-line bg-bg" data-testid="project-map"><Graph nodes={nodes} edges={edges} selected={chosen} onSelect={setChosen} label={say("project-page.repositories-of-this-project-and-what")} nodeTestid="project-node" down={phone} tight={phone} readable={phone ? 0.72 : undefined} /></div>
       <div className="mt-8 grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_17rem]">
         <section data-testid="project-links">
           <div className="mb-3 flex flex-wrap items-center gap-2"><h2 className="mr-2 text-[1.0625rem] font-semibold tracking-[-0.01em]">{chosen ? say("project-page.connections-of", by.get(chosen)?.name) : say("project-page.what-connects-them")}</h2>{chosen && <IconButton label={say("project-page.show-all-connections")} className="size-6" onClick={() => setChosen(null)}><X className="size-3.5" /></IconButton>}{kinds.length > 1 && kinds.map(([k, n]) => <button key={k} type="button" aria-pressed={kind === k} className={pill(kind === k)} onClick={() => setKind(kind === k ? "" : k)}>{LINK_WORD[k] ?? k} {num(n)}</button>)}</div>

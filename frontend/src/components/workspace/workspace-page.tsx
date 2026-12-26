@@ -38,7 +38,7 @@ export function WorkspacePage() {
   if (!id) return <NoRepo />;
   if (repo.isError && !repo.data) return <RepoGone error={repo.error} retry={() => void repo.refetch()} />;
   if (!repo.data) return <div className="grid flex-1 grid-cols-[15rem_1fr_22rem] gap-6 p-4 max-md:grid-cols-1"><SkeletonText lines={8} /><SkeletonText lines={10} /><SkeletonText lines={6} /></div>;
-  if (first && !early) return <div className="mx-auto w-full max-w-xl px-4 pt-16"><h1 className="mb-6 text-2xl font-semibold tracking-tight">{rich("workspace-page.preparing", repo.data.name)}</h1>{job && <IndexProgress job={job} repo={repo.data} />}</div>;
+  if (first && !early) return <div className="mx-auto w-full max-w-xl px-4 pt-16"><h1 className="mb-6 text-[1.75rem] leading-tight font-bold tracking-[-0.02em]">{rich("workspace-page.preparing", repo.data.name)}</h1>{job && <IndexProgress job={job} repo={repo.data} />}</div>;
   return <Loaded key={id} repo={repo.data} early={early ? job : null} />;
 }
 

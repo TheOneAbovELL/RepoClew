@@ -30,13 +30,13 @@ const FIT = { padding: { top: "56px", right: "32px", bottom: "72px", left: "60px
 
 export function layout(nodes: Pick<GNode, "id" | "width" | "height">[], edges: Pick<GEdge, "source" | "target" | "label">[], down: boolean): Map<string, Point> { return arrangeGraph(nodes, edges, down).at; }
 /** Where the boxes lie, and the ways of the lines around them, in the order of `edges`. */
-export function arrangeGraph(nodes: Pick<GNode, "id" | "width" | "height">[], edges: Pick<GEdge, "source" | "target" | "label">[], down: boolean): { at: Map<string, Point>; ways: Stop[][] } {
+export function arrangeGraph(nodes: Pick<GNode, "id" | "width" | "height">[], edges: Pick<GEdge, "source" | "target" | "label">[], down: boolean, tight = false): { at: Map<string, Point>; ways: Stop[][] } {
   const g = new dagre.graphlib.Graph({ multigraph: true });
   g.setGraph({ edgesep: 16, rankdir: down ? "TB" : "LR", nodesep: down ? 28 : 22, ranksep: down ? 64 : edges.length > WORDS ? 78 : 132, marginx: 8, marginy: 8 });
   g.setDefaultEdgeLabel(() => ({}));
   const linked = new Set(edges.filter((e) => e.source !== e.target).flatMap((e) => [e.source, e.target])), alone = nodes.filter((n) => !linked.has(n.id));
   for (const n of nodes) if (linked.has(n.id)) g.setNode(n.id, { width: n.width, height: n.height });
-  edges.forEach((e, i) => { if (e.source !== e.target) g.setEdge(e.source, e.target, { width: (e.label?.length ?? 0) * 6 + (e.label ? 30 : 0), height: e.label ? 18 : 0 }, String(i)); });
+  edges.forEach((e, i) => { if (e.source !== e.target) g.setEdge(e.source, e.target, { width: tight || !e.label ? 0 : e.label.length * 6 + 30, height: e.label ? 18 : 0 }, String(i)); });
   dagre.layout(g);
   const at = new Map(nodes.filter((n) => linked.has(n.id)).map((n) => { const p = g.node(n.id); return [n.id, { x: p.x - n.width / 2, y: p.y - n.height / 2 }]; }));
   const known = new Map(nodes.map((n) => [n.id, n])), rectOf = (id: string) => ({ ...at.get(id)!, width: known.get(id)!.width, height: known.get(id)!.height }), rects = nodes.filter((n) => linked.has(n.id)).map((n) => ({ ...at.get(n.id)!, width: n.width, height: n.height })), ways = edges.map((e, i) => (e.source === e.target ? [] : lanesOf(g.edge(e.source, e.target, String(i)).points ?? [], rects, down, [rectOf(e.source), rectOf(e.target)], 9 + (i % 2) * 5)));
@@ -56,14 +56,15 @@ export function arrangeGraph(nodes: Pick<GNode, "id" | "width" | "height">[], ed
 const WORDS = 9;
 
 /** Boxes and cables, laid out automatically. `still` is a picture inside a page: it does not move, and scrolling goes on over it. */
-export function Graph({ nodes, edges, down = false, selected, onSelect, label, nodeTestid = "arch-node", minZoom = 0.25, still, readable }: {
+export function Graph({ nodes, edges, down = false, selected, onSelect, label, nodeTestid = "arch-node", minZoom = 0.25, still, readable, tight }: {
   nodes: GNode[]; edges: GEdge[]; down?: boolean; selected?: string | null; onSelect: (id: string | null) => void; label: string; nodeTestid?: string; minZoom?: number; still?: boolean;
   /** On a small screen: never drawn smaller than this. The drawing starts at its top and the rest is a drag away. */ readable?: number;
+  /** Keeps no room for the words on the lines, so that the boxes stand closer. */ tight?: boolean;
 }) {
   const [only, setOnly] = useState<Family | null>(null), [over, setOver] = useState<Family | null>(null), [line, setLine] = useState<string | null>(null);
   const families = useMemo(() => countFamilies(edges.map((e) => ({ [e.kind]: e.count ?? 1 }))), [edges]), family = over ?? (families.some((f) => f.family === only) ? only : null);
   const lit = useMemo(() => (family ? new Set(edges.filter((e) => familyOf(e.kind) === family).flatMap((e) => [e.source, e.target])) : selected ? new Set([selected, ...edges.filter((e) => e.source === selected || e.target === selected).flatMap((e) => [e.source, e.target])]) : null), [edges, family, selected]);
-  const { at: places, ways } = useMemo(() => arrangeGraph(nodes, edges, down), [nodes, edges, down]);
+  const { at: places, ways } = useMemo(() => arrangeGraph(nodes, edges, down, tight), [nodes, edges, down, tight]);
   const flowNodes: Node<Data>[] = useMemo(() => nodes.map((n) => ({ id: n.id, type: "box", position: places.get(n.id)!, width: n.width, height: n.height, selected: n.id === selected, ariaLabel: n.label, data: { body: n.body, layer: n.layer, quiet: !!n.quiet, faded: !!lit && !lit.has(n.id), down, testid: nodeTestid, onHover: n.onHover, symbol: n.symbol } })), [nodes, places, selected, down, nodeTestid, lit]);
   const ports = useMemo(() => { const size = new Map(nodes.map((n) => [n.id, { ...places.get(n.id)!, width: n.width, height: n.height }])), names = new Map(nodes.map((n) => [n.id, n.label.split(",")[0]!])); const links = edges.map((e, i) => ({ ...e, via: ways[i] })), at = portsOf(links, size, down), count = (key: "source" | "target", id: string) => edges.filter((x) => x[key] === id).length;
     const spots = placeLabels(links.map((l, i) => ({ curve: cableOf(l, at[i]!, size, down), at: labelAt(count("source", l.source), count("target", l.target)), width: 34 + (l.label || l.count ? (l.label?.length ?? 12) * 6.6 : 36) })), [...size.values()]);
