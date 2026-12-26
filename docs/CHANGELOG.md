@@ -8,6 +8,18 @@ No version has been released yet. Entries are grouped by phase, newest first.
 - The product is called RepoClew. It was CodeScope and then RepoWeave. The command is `python -m repoclew`, settings begin with `REPOCLEW_`, the Python package is `repoclew`. Settings with `REPOWEAVE_` or `CODESCOPE_` still work, an existing database file and session are used as they are, and older backups can be read. The commands `python -m repoweave` and `python -m codescope` are gone.
 
 ### Added
+- One command to start: a package with interface and sample inside, data in the user's own folder, no Node.js; Docker with a secret that it makes itself.
+- Shared projects with roles and invitations, shared notes and tours, reasons that people write about the code, rules for allowed dependencies.
+- Password reset and address verification by e-mail, through a server that the operator sets up.
+- One lesson across several repositories; lessons are prepared during the import.
+- The impact of a pull request; two parts of a system side by side; the map filtered by technology; views for sign-in, events and infrastructure.
+- An extension for Visual Studio Code.
+- Elixir, Solidity, Astro and Jupyter notebooks.
+- Pages of React Router, Vue Router, Angular, Remix, Astro and Nuxt; form actions of SvelteKit; Angular templates; folders that Fastify loads; Phoenix.
+- GraphQL, tRPC and gRPC operations with the function behind them and who calls them; addresses that only an OpenAPI document states; messages between the parts of Electron and Tauri programs; WebSocket connections; scripts inside HTML pages; values and named templates of Helm.
+- Requests through helpers with an object as argument, queue names in constants, more forms of routers in Express, Hono, Gin, Echo, Fiber, Laravel and Rails.
+- [What is supported for each framework](SUPPORTED_FRAMEWORKS.md), measured on 54 real projects.
+- All texts of the interface and of the lessons lie in catalogues, ready for translation.
 - Several repositories as one system: connections with evidence, search over all, change impact into the others.
 - Stories: what, why, how, where and what if, for functions, types, files, folders and repositories. A fifth level for people who learn to program.
 - An architecture lesson with a drawing for each chapter, explanations of technologies from zero, learning paths with progress, bookmarks and the place where a person was.
@@ -53,6 +65,11 @@ No version has been released yet. Entries are grouped by phase, newest first.
 - The assistant plans a route through the code for each question instead of matching phrases.
 
 ### Fixed
+- Helm templates that begin with a condition were dropped as a whole.
+- With a Prisma schema and its migrations, queries were connected to neither.
+- A Django model whose base class stands in another file, a class of Entity Framework Core and a GORM model without tags were not known as stored data.
+- JavaScript files with types of Flow lost most of what follows the first type.
+- Handlers of Rust named by their module were taken for the function that registers them.
 - References that a model writes as `【E8】`, `[E1-E3]`, `(see E5)` or with invisible characters are understood, and special spaces and hyphens in names are made ordinary.
 - An answer says when the model names code that it was not shown.
 - Questions such as "what happens when a donation is changed?" start at the address or the function that does it.

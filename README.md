@@ -44,7 +44,10 @@ Then open http://localhost:8000. Nothing has to be set; it makes its own secret 
 | --- | --- |
 | ![What and why, beside the code](docs/images/what-and-why.jpg) | ![Four repositories as one system](docs/images/project.jpg) |
 
-Languages differ in how much is understood. [Language support](docs/SUPPORTED_LANGUAGES.md) lists each one.
+- **Work together**: share a project with roles, write down why something is as it is, and set rules for what may depend on what. [Sharing](docs/SHARING.md)
+- **Stay in your editor**: an extension for Visual Studio Code explains the lines you select. [The extension](editors/vscode/README.md)
+
+Languages and frameworks differ in how much is understood. [Languages](docs/SUPPORTED_LANGUAGES.md) and [frameworks](docs/SUPPORTED_FRAMEWORKS.md) say what is read, what is not, and on which real projects that was checked.
 
 ## Privacy
 
@@ -58,12 +61,12 @@ Explanations, answers, lessons and documents work without any language model. If
 
 | For | Read |
 | --- | --- |
-| Beginning | [Getting started](docs/GETTING_STARTED.md), [learning with RepoClew](docs/LEARNING.md), [projects with several repositories](docs/PROJECTS.md) |
+| Beginning | [Getting started](docs/GETTING_STARTED.md), [learning with RepoClew](docs/LEARNING.md), [projects with several repositories](docs/PROJECTS.md), [sharing](docs/SHARING.md) |
 | Running it | [Deployment guide](docs/DEPLOYMENT_GUIDE.md), `.env.example` |
 | What works and what does not | [Implementation status](docs/IMPLEMENTATION_STATUS.md), [known limitations](docs/KNOWN_LIMITATIONS.md) |
 | How it is built | [Architecture](docs/ARCHITECTURE.md), [diagrams](docs/DIAGRAMS.md), [database](docs/DATABASE_DESIGN.md), [API](docs/API_SPECIFICATION.md), [AI](docs/AI_ARCHITECTURE.md), [decisions](docs/ENGINEERING_DECISIONS.md) |
-| Changing it | [Contributing](CONTRIBUTING.md), [language analysers](docs/LANGUAGE_ANALYZERS.md), [model providers](docs/PROVIDERS.md), [rules and answer shapes](AGENTS.md) |
-| How well it works | [Testing](docs/QUALITY_REPORT.md), [accuracy on unknown code](backend/evaluation/UNSEEN.md) |
+| Changing it | [Contributing](CONTRIBUTING.md), [language analysers](docs/LANGUAGE_ANALYZERS.md), [model providers](docs/PROVIDERS.md), [translating](docs/TRANSLATING.md), [rules and answer shapes](AGENTS.md) |
+| How well it works | [Testing](docs/QUALITY_REPORT.md), [a script for testing with beginners](docs/BEGINNER_TEST.md), [accuracy on unknown code](backend/evaluation/UNSEEN.md) |
 | What it is for and what comes next | [Requirements](docs/PROJECT_VISION.md), [roadmap](docs/ROADMAP.md) |
 
 ## Licence

@@ -5,7 +5,7 @@ A box is ticked only with evidence: a test, a measurement or a recorded check. T
 | Stage | Meaning | Reached |
 | --- | --- | --- |
 | Development complete | Everything planned for this release is implemented and connected | No |
-| Locally verified | All suites pass on one commit-like state, and the main journeys were used in a browser | Yes, 25 December 2026, engine 2026.12.22 |
+| Locally verified | All suites pass on one commit-like state, and the main journeys were used in a browser | Yes, 26 December 2026, engine 2026.12.28 |
 | Release candidate | Locally verified, evaluated on unseen projects, no known release-blocking fault | Not yet: the open boxes below |
 | Deployment-ready | Containers, HTTPS set-up, e-mail, backups and monitoring were tried on a real server | No |
 | Production-validated | Real people used it for a time under observation | No |
@@ -13,7 +13,7 @@ A box is ticked only with evidence: a test, a measurement or a recorded check. T
 ## Release candidate
 
 ### Product
-- [ ] A newcomer imports a project and understands one function without help — *open:* walked through by a script in a browser; no person who is new to it has tried it
+- [ ] A newcomer imports a project and understands one function without help — *open:* walked through by a script in a browser; no person who is new to it has tried it. The script for that is `BEGINNER_TEST.md`
 - [x] No visible control without a function, no invented data — about 590 controls pressed on 19 views by a script, 25 December 2026; none without effect. The data shown was not compared with the source control by control
 - [x] New analysis views reviewed on real projects in both themes and three widths — 29 views, 3 widths, both themes, 25 December 2026: no accessibility violation, console error or sideways scrolling
 - [ ] Errors, empty states, cancelling and slow states were seen and are clear — *open:* all requests and streams reviewed in the code and about 20 faults fixed; ended session, no network and a broken stream were not yet seen in a browser
@@ -37,7 +37,7 @@ A box is ticked only with evidence: a test, a measurement or a recorded check. T
 - [x] No known vulnerable dependency — `npm audit` and `pip-audit`, 25 December 2026
 
 ### Engineering
-- [x] All backend suites pass on SQLite and PostgreSQL; interface and browser suites pass — 25 December 2026, evening: 1,637 on SQLite; 1,633 and 4 skipped on PostgreSQL; 109 interface unit tests; all 30 browser tests in one uninterrupted run
+- [x] All backend suites pass on SQLite and PostgreSQL; interface and browser suites pass — see the numbers and the date in `QUALITY_REPORT.md`
 - [x] Migration from the previous schema with data in it — `tests/test_scaling.py`
 - [x] Clean installation from the README on this machine — copied to an empty folder and installed as the README says, 25 December 2026
 - [x] Backup restored into an empty installation — `tests/test_operations.py`
@@ -47,9 +47,10 @@ A box is ticked only with evidence: a test, a measurement or a recorded check. T
 
 ## Before other people use it (deployment-ready)
 
-- [ ] Containers built and started; CI run once
-- [ ] Linux
-- [ ] E-mail for address verification and password reset
+- [x] Containers built and started, alone and with PostgreSQL, data kept after a restart, backup made — CI
+- [x] Linux — all suites, the package and the containers, in CI
+- [ ] E-mail for address verification and password reset — *open:* built and tested with a local stand-in; no real mail server was used
+- [ ] Package, image and editor extension published — a decision of the owner
 - [ ] HTTPS behind a proxy, backups on a schedule, somebody who receives errors
 - [ ] Privacy and terms reviewed by a person responsible for them
 - [ ] An outside security review

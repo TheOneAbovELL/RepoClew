@@ -19,17 +19,20 @@
 - **Pasted changes** need the version they were made from; places that no longer match are listed as unknown.
 - **Architecture findings** rest on names, folders and imports. Most are marked inferred.
 
-- The frameworks added on 25 December 2026 for Kotlin, Swift, Dart, Scala, Rust, C++, R and Lua were tested on small invented projects only. Play routes and most Drogon handlers are not read.
+- **Frameworks:** `SUPPORTED_FRAMEWORKS.md` says for each one what is not read. The projects were used to improve the engine, so a new project will be understood less well: before the improvements 333 of 552 statements held. Frameworks marked as partial there were tested on small invented projects only.
+- **Notebooks** become scripts when they are taken in. Results and pictures are left out, line numbers are those of the script, and a pasted diff of the JSON file does not fit.
+- **Elixir and Solidity** have no control flow or data flow view. Their lines are explained by their form; what Elixir macros add is not seen.
+- **GraphQL, tRPC and gRPC** operations are found by name. Two services with the same method names in one file can stay without a link.
 - Less and indented Sass are read from their text without a grammar. A name in a template that is not called or handed over is not a use.
-- GraphQL fields, `CREATE PROCEDURE` and scripts inside HTML attributes are not linked.
+- GraphQL fields below the first level, `CREATE PROCEDURE` and scripts inside HTML attributes are not linked.
 - A rename preview does not see names that are put together while a program runs, or names in other repositories. A line on which the name stands twice is only "likely".
 
 ## Teaching and several repositories
 
 - No person outside the project has tried the lessons and stories. Their quality was measured by rules and read by their makers.
 - Where code has no documentation, texts for beginners are thin. "Why" is often only the role in the graph.
-- About 120 technologies are explained. Others are listed as not explained.
-- Connections between repositories do not include gRPC calls, hostnames that no file names, and imported names in C# and PHP. Package manifests of C#, PHP and Ruby were not tested.
+- 197 technologies are explained; others are listed as not explained. What each one is was compared with its official page. Why it is used and what the project would do without it are our words and were not checked one by one.
+- Connections between repositories do not include hostnames that no file names. Package manifests of Ruby were not tested.
 
 ## History and automatic updates
 
@@ -51,8 +54,9 @@
 
 ## Accounts and security
 
-- No e-mail is sent: no address verification, no self-service password reset (an operator can use `reset-password`), and registration reveals whether an address already has an account.
-- No second factor, no teams or shared projects, no billing.
+- E-mail needs an SMTP server that the operator sets up. Without one there is no address verification and no password reset by the person (an operator can use `reset-password`). Registration reveals whether an address already has an account.
+- No second factor, no billing. A member who is removed from a project keeps what they have already read or copied.
+- In somebody else's project a person's own AI key is never used, so members see explanations without a model.
 - Secrets are recognised by file name. A key written inside ordinary source code is imported with it.
 - Source code at rest is not encrypted by RepoClew.
 - There has been no outside security review.
@@ -65,9 +69,7 @@
 
 ## Not tested
 
-- The container files and the CI workflow (no Docker on the development machine).
-- Linux and macOS.
-- GitHub import against the real service: a local stand-in was used.
-- Browsers other than Chromium, screen readers, and real phones.
-- S3 against a real service: tested with an in-process imitation.
+- GitHub import and pull requests against the real service, S3 against a real service, a real mail server: stand-ins were used.
+- Screen readers and real phones. The browser tests use the size of a phone, not the device.
+- A server on the internet with many people at once.
 - PDF or Word export of documents does not exist; documents are Markdown.
