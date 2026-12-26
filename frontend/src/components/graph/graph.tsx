@@ -1,6 +1,7 @@
 "use client";
+import { say } from "@/lib/say";
 import dagre from "@dagrejs/dagre";
-import { Background, BackgroundVariant, Controls, Handle, Position, ReactFlow, useReactFlow, useViewportStore, type Edge, type Node, type NodeProps } from "@xyflow/react";
+import { Background, BackgroundVariant, Controls, Handle, Position, ReactFlow, useReactFlow, useViewportStore, type Edge, type Node, type NodeProps, Panel } from "@xyflow/react";
 import { memo, useEffect, useMemo, useState, type ReactNode } from "react";
 import { layerCard } from "@/components/ui/glyph";
 import { cableOf, labelAt, lanesOf, placeLabels, portsOf, type Point, type Stop } from "@/lib/cables";
@@ -91,7 +92,7 @@ export function Graph({ nodes, edges, down = false, selected, onSelect, label, n
 
 /** Shows the drawing as large as fits the width but never smaller than `least`. What does not fit starts at its left and top. */
 function FromTop({ on, places, least }: { on: GNode[]; places: Map<string, Point>; least: number }) {
-  const { setViewport } = useReactFlow(), width = useViewportStore((s) => s.width), height = useViewportStore((s) => s.height);
+  const { setViewport } = useReactFlow(), width = useViewportStore((s) => s.width), height = useViewportStore((s) => s.height), [more, setMore] = useState(false);
   useEffect(() => {
     if (!width || !on.length) return;
     const t = requestAnimationFrame(() => {
@@ -99,11 +100,12 @@ function FromTop({ on, places, least }: { on: GNode[]; places: Map<string, Point
       const zoom = Math.max(least, Math.min(1, (width - 32) / (right - left))), bottom = Math.max(...on.map((n) => places.get(n.id)!.y + n.height));
       // A small drawing on a wide screen stands in the middle of it, not against its upper edge.
       const spare = width >= 700 && (bottom - top) * zoom < height - 112;
+      setMore((right - left) * zoom > width - 32 || (bottom - top) * zoom > height - 112); // Said, because a cut edge can pass for the end.
       void setViewport({ zoom, x: (right - left) * zoom > width - 32 ? 24 - left * zoom : width / 2 - ((left + right) / 2) * zoom, y: spare ? height / 2 - ((top + bottom) / 2) * zoom : 56 - top * zoom });
     });
     return () => cancelAnimationFrame(t);
   }, [on, places, least, width, height, setViewport]);
-  return null;
+  return more ? <Panel position="top-right" className="pointer-events-none rounded-md border border-line bg-bg px-2.5 py-1 text-xs text-muted shadow-key">{say("graph.drag-to-see-the-rest")}</Panel> : null;
 }
 
 /** Fits the view again when another set of boxes is shown. */

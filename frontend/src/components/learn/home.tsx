@@ -33,7 +33,7 @@ export function LearnHome({ repo, name, aside }: { repo: string; name: string; a
         {d.resume && <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 border-l-2 border-marker pl-3.5"><span className="text-muted">{say("home.you-were-at")}</span><Link href={hrefOf(repo, d.resume)} data-testid="learn-resume" className="font-medium underline decoration-line-strong underline-offset-3">{d.resume.title}</Link></p>}
         {path && <section className="mt-8">
           {d.paths.length > 1 && <><h2 className="mb-2.5 text-[0.8125rem] font-semibold max-lg:sr-only">{say("home.what-you-want-to-do")}</h2>
-            <div role="radiogroup" aria-label={say("home.what-you-want-to-do")} onKeyDown={arrows()} className={cx(segments, "mb-7 flex w-fit max-w-full flex-wrap lg:grid lg:w-auto lg:grid-cols-3 lg:gap-2.5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none min-[1900px]:grid-cols-5")}>{d.paths.map((p) => {
+            <div role="radiogroup" aria-label={say("home.what-you-want-to-do")} onKeyDown={arrows()} className={cx(segments, "mb-7 flex w-fit max-w-full flex-wrap lg:grid lg:w-auto lg:grid-cols-3 lg:gap-2.5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:dark:bg-transparent min-[1900px]:grid-cols-5")}>{d.paths.map((p) => {
               const on = p === path, of = p.steps.length, had = p.steps.filter((x) => x.done).length;
               return (
                 <button key={p.key} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} data-testid={`path-${p.key}`} onClick={() => setPicked(p.key)}
