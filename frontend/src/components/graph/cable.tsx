@@ -87,7 +87,7 @@ export function RelationKey({ list, only, onOnly, onOver, inferred, className }:
   if (!list.length) return null;
   return (
     <div data-testid="relation-key" role="group" aria-label={say("cable.kinds-of-links-choose-one-to")} className={cx("pointer-events-none absolute right-3 bottom-3 left-14 z-10 flex justify-center max-sm:bottom-7 max-sm:left-12", className)}>
-      <div className="pointer-events-auto flex max-w-full items-center gap-0.5 overflow-x-auto rounded-xl border border-line bg-bg p-1 shadow-sheet [scrollbar-width:none]" onMouseLeave={() => onOver(null)}>
+      <div className="pointer-events-auto flex max-w-full items-center gap-0.5 overflow-x-auto rounded-md border border-line bg-bg p-1 [scrollbar-width:none]" onMouseLeave={() => onOver(null)}>
         {list.map(({ family: f, count }) => (
           <Tip key={f} side="top" label={RELATIONS[f].about}>
             <button type="button" data-testid="relation-kind" data-kind={f} aria-pressed={only === f} onMouseEnter={() => onOver(f)} onFocus={() => onOver(f)} onBlur={() => onOver(null)} onClick={() => onOnly(only === f ? null : f)}

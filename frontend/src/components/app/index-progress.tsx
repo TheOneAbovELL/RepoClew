@@ -64,9 +64,9 @@ export function IndexProgress({ job, repo, usable }: { usable?: boolean; job: Jo
         })}
       </ol>
       {lost && !failed && <p role="status" data-testid="index-lost" className="mt-5 text-[0.8125rem] text-muted">{say("index-progress.repoclew-is-not-answering-right-now")}</p>}
-      {usable && !failed && <div role="status" className="mt-6 flex flex-wrap items-center gap-3 rounded-lg border border-line-strong/60 bg-raised px-4 py-3 shadow-key"><p className="mr-auto min-w-0 flex-1 basis-64"><span className="font-medium">{say("index-progress.you-can-read-the-files-already")}</span> <span className="text-muted">{say("index-progress.connections-between-them-are-still-being")}</span></p><ButtonLink size="sm" href={repoHref("workspace", repo.id)} data-testid="index-open-files">{say("index-progress.open-the-files")}</ButtonLink></div>}
+      {usable && !failed && <div role="status" className="mt-6 flex flex-wrap items-center gap-3 border-y border-line py-3"><p className="mr-auto min-w-0 flex-1 basis-64"><span className="font-medium">{say("index-progress.you-can-read-the-files-already")}</span> <span className="text-muted">{say("index-progress.connections-between-them-are-still-being")}</span></p><ButtonLink size="sm" href={repoHref("workspace", repo.id)} data-testid="index-open-files">{say("index-progress.open-the-files")}</ButtonLink></div>}
       {!failed && (stuck ? (
-        <div role="status" data-testid="index-stuck" className="mt-6 rounded-lg border border-line-strong/60 bg-raised p-4 shadow-key">
+        <div role="status" data-testid="index-stuck" className="mt-6 border-y border-line py-4">
           <p className="font-medium">{say("index-progress.no-worker-has-picked-this-up")}</p>
           <p className="mt-1 text-muted">{say("index-progress.imports-are-read-by-a-separate")}</p>
           <div className="mt-3 flex gap-2">
@@ -77,7 +77,7 @@ export function IndexProgress({ job, repo, usable }: { usable?: boolean; job: Jo
       ) : <Button size="sm" variant="ghost" className="mt-5 -ml-2" busy={busy} data-testid="index-cancel" onClick={stop}>{say("index-progress.stop-this-import")}</Button>)}
       <Confirm open={asking && !failed} onOpenChange={setAsking} title={say("index-progress.stop-this-import-2")} action={say("index-progress.stop-import")} onConfirm={() => act("cancel")}>{say("index-progress.there-is-no-earlier-version-of")}</Confirm>
       {cancelled && (
-        <div role="status" data-testid="index-cancelled" className="mt-6 rounded-lg border border-line-strong/60 bg-raised p-4 shadow-key">
+        <div role="status" data-testid="index-cancelled" className="mt-6 border-y border-line py-4">
           <p className="font-medium">{say("index-progress.import-cancelled")}</p>
           <p className="mt-1 text-muted">{repo.version ? say("index-progress.nothing-changed-the-version-below-is") : say("index-progress.nothing-was-indexed-start-again-when")}</p>
           <div className="mt-3 flex gap-2">
@@ -99,7 +99,7 @@ export function IndexProgress({ job, repo, usable }: { usable?: boolean; job: Jo
       </div>
       {side && (
         <aside className="h-fit max-w-md border-line text-[0.875rem] lg:border-l lg:pl-10">
-          <h2 className="mb-3 font-display text-[1.0625rem] font-semibold">{say("index-progress.when-it-is-ready")}</h2>
+          <h2 className="mb-3 text-base font-semibold">{say("index-progress.when-it-is-ready")}</h2>
           <ul className="grid gap-3.5">{READY.map(([page, title, text]) => { const Icon = PAGE_ICON[page]; return <li key={page} className="flex gap-3"><Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" /><span><span className="block font-medium">{title}</span><span className="block text-muted">{text}</span></span></li>; })}</ul>
         </aside>
       )}

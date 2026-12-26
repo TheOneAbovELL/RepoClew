@@ -17,10 +17,10 @@ export function TourPanel({ repo, tour, error, retry, at, go, close }: { repo: s
   useEffect(() => { if (moved.current) head.current?.focus(); moved.current = true; }, [at]);
   const code = stop && file.data ? file.data.content.split("\n").slice(stop.line - 1, Math.min(stop.end, stop.line + SHOWN - 1)).join("\n") : "", more = stop ? stop.end - stop.line + 1 - SHOWN : 0;
   return (
-    <aside data-testid="tour" aria-label={say("tour.guided-tour")} className="flex shrink-0 flex-col overflow-hidden border border-line bg-panel shadow-sheet max-lg:h-[52%] md:rounded-xl lg:w-[25rem]">
+    <aside data-testid="tour" aria-label={say("tour.guided-tour")} className="flex shrink-0 flex-col overflow-hidden border-line bg-panel max-lg:h-[52%] max-lg:border-t lg:w-[25rem] lg:border-l">
       <div className="flex shrink-0 items-start gap-3 border-b border-line px-5 pt-4 pb-3">
         <div className="min-w-0 flex-1"><p className="truncate text-xs text-muted">{tour?.title ?? say("tour.guided-tour")}</p>
-          {tour && <ol className="mt-2.5 flex gap-1" aria-label={say("tour.stops")}>{tour.stops.map((s, i) => <li key={i} className="min-w-0 flex-1"><button type="button" aria-label={say("tour.stop", i + 1, s.title)} aria-current={i === at ? "step" : undefined} title={s.title} onClick={() => go(i)} className="group block w-full py-1.5"><span className={cx("block h-1 rounded-full transition-colors", i === at ? "bg-marker" : i < at ? "bg-accent" : "bg-line-strong/45 group-hover:bg-line-strong")} /></button></li>)}</ol>}
+          {tour && <ol className="mt-2.5 flex gap-1" aria-label={say("tour.stops")}>{tour.stops.map((s, i) => <li key={i} className="min-w-0 flex-1"><button type="button" aria-label={say("tour.stop", i + 1, s.title)} aria-current={i === at ? "step" : undefined} title={s.title} onClick={() => go(i)} className="group block w-full py-1.5"><span className={cx("block h-1 rounded-full transition-colors", i === at ? "bg-text" : i < at ? "bg-accent" : "bg-line-strong/45 group-hover:bg-line-strong")} /></button></li>)}</ol>}
         </div>
         <IconButton label={say("tour.end-the-tour")} className="-mr-1.5" onClick={close}><X className="size-4" /></IconButton>
       </div>

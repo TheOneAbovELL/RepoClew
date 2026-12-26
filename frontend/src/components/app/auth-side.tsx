@@ -12,7 +12,7 @@ export function AuthSide() {
   return (
     <aside aria-label={say("auth-side.an-example-from-the-sample-project")} data-theme="dark" className="stage hidden flex-col justify-center overflow-hidden px-14 py-16 text-text lg:flex xl:px-20">
       <figure ref={box} className="relative mx-auto w-full max-w-xl">
-        <div className="overflow-hidden rounded-2xl border border-line-strong/40 bg-bg shadow-pop">
+        <div className="overflow-hidden rounded-lg border border-line bg-bg">
           <p className="border-b border-line bg-panel px-4 py-2.5 font-mono text-xs text-muted">{file.path}</p>
           <CodeBlock code={file.content.split("\n").slice(passage.start - 1, passage.end).join("\n")} language={file.language} start={passage.start} marked={{ start: line.start, end: line.end }} className="py-4" />
         </div>

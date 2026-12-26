@@ -29,7 +29,7 @@ export function ProviderSettings() {
 function Receivers({ d }: { d: AiProviders }) {
   const [first, ...rest] = d.receivers, some = `${num(d.repositories)} ${d.repositories === 1 ? "repository" : "repositories"}`;
   return (
-    <p className="border-l-2 border-marker-text pl-3 text-[0.8125rem]" data-testid="ai-receivers">
+    <p className="text-[0.8125rem]" data-testid="ai-receivers">
       {!first ? <><span className="font-medium">{say("ai-providers.no-code-leaves-this-server")}</span> <span className="text-muted">{say("ai-providers.everything-is-explained-and-answered-by")}</span></>
         : <><span className="font-medium">{d.repositories ? say("ai-providers.code-from-goes-to", some, first) : say("ai-providers.is-ready-but-receives-nothing-yet", first)}</span>{rest.length > 0 && <span className="font-medium">{say("ai-providers.and-to-when-that-fails", rest.join(" or "))}</span>}<span className="text-muted">{d.repositories ? say("ai-providers.when-you-ask-for-an-explanation") : say("ai-providers.switch-ai-on-in-the-overview")}{d.shared ? say("ai-providers.the-operator-of-this-server-set") : ""}</span></>}
     </p>
@@ -58,7 +58,7 @@ function Add({ vendors, done, first }: { vendors: AiVendor[]; done: (id?: string
     } catch (err) { setError(message(err)); } finally { setBusy(false); await client.invalidateQueries({ queryKey: ["ai-providers"] }); }
   };
   return (
-    <form onSubmit={(e) => void save(e)} className="grid gap-4 rounded-lg border border-line bg-panel p-5" data-testid="ai-add-form" autoComplete="off">
+    <form onSubmit={(e) => void save(e)} className="grid gap-4 border-y border-line py-5" data-testid="ai-add-form" autoComplete="off">
       <div className="grid gap-1.5"><label htmlFor="ai-vendor" className="text-[0.8125rem] font-medium">{say("ai-providers.provider")}</label><select id="ai-vendor" data-testid="ai-vendor" className={selectClass} value={v.id} onChange={(e) => { setVendor(e.target.value); setError(""); }}>{vendors.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
         <p className="text-xs text-muted">{v.note}{v.local ? "" : say("ai-providers.prices-and-limits-are-set-by")}</p></div>
       {v.own_address && <Field label={say("ai-providers.address")} htmlFor="ai-address" hint={v.id === "ollama" ? say("ai-providers.where-ollama-runs-seen-from-this") : say("ai-providers.the-part-before-chat-completions")}><Input key={v.id} id="ai-address" name="address" defaultValue={v.base_url} required placeholder="http://localhost:8001/v1" spellCheck={false} data-testid="ai-address" /></Field>}
@@ -82,7 +82,7 @@ function Row({ p, index, models, found }: { p: AiProvider; index: number; models
     if (await patch({ input_tokens: Number(f.get("input")) || 0, daily_tokens: Number(f.get("daily")) || 0, ...(key ? { key } : {}) })) { toast("Saved", "success"); (form.elements.namedItem("key") as HTMLInputElement | null)?.form?.reset(); }
   };
   return (
-    <div className="grid gap-3 rounded-lg border border-line bg-panel p-5" data-testid="ai-provider" data-vendor={p.vendor}>
+    <div className="grid gap-3 border-y border-line py-5" data-testid="ai-provider" data-vendor={p.vendor}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <p className="font-medium">{p.name}</p>
         <p className="text-xs text-muted">{p.has_key ? say("ai-providers.key-2", p.key_hint ? `ending in ${p.key_hint}` : "stored") : say("ai-providers.no-key")}{p.vendor === "custom" || p.vendor === "ollama" ? `, ${p.base_url}` : ""}</p>

@@ -25,7 +25,7 @@ export function RulesView({ repo }: { repo: string }) {
   const save = async (rules: Rule[]) => { setBusy(true); try { client.setQueryData(["repo", repo, "rules", {}], await api.put<Rules>(`/repositories/${repo}/rules`, { rules })); await client.invalidateQueries({ queryKey: ["repo", repo, "rules"] }); setEditing(null); } finally { setBusy(false); } };
   const all = d.rules.map(plain);
   return (
-    <div data-testid="rules" className="min-h-0 flex-1 overflow-y-auto border-line bg-bg p-5 md:mx-2 md:mb-2 md:rounded-xl md:border md:p-8">
+    <div data-testid="rules" className="min-h-0 flex-1 overflow-y-auto bg-bg p-5 md:p-8">
       <div className="mx-auto max-w-3xl min-[1600px]:max-w-5xl">
         <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-base font-semibold">{say("rules.which-part-may-rely-on-which")}</h2><p className="mt-1 max-w-prose text-muted">{d.rules.length ? <>{d.broken ? say("rules.of-broken-in-this-version", plural(d.broken, "rule"), num(d.rules.length), d.broken === 1 ? "is" : "are") : say("rules.no-rule-is-proven-to-be")}{d.updated_at && say("rules.last-changed-by", d.author, ago(d.updated_at))}</> : say("rules.write-down-how-the-parts-should")}</p></div>
           {may && d.rules.length > 0 && <Button onClick={() => setEditing(all.length)} data-testid="rule-add"><Plus className="size-4" />{say("rules.add-a-rule")}</Button>}</div>

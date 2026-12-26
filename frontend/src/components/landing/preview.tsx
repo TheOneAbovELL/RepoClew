@@ -18,9 +18,9 @@ export function LandingPreview() {
   const x = passage.levels[level], row = rowForLine(x.lines, line), marked = x.lines[row];
   const choose = (i: number) => { setAt(i); setLine(preview.files[i]!.passages[0]!.start + 1); };
   return (
-    <figure data-testid="landing-preview" className="overflow-hidden rounded-2xl border border-line-strong/40 bg-panel shadow-pop">
+    <figure data-testid="landing-preview" className="overflow-hidden rounded-lg border border-line bg-panel">
       <div className="flex items-stretch overflow-x-auto border-b border-line [scrollbar-width:none]" role="group" aria-label={say("preview.sample-files")}>
-        {preview.files.map((f, i) => <button key={f.path} type="button" aria-pressed={i === at} onClick={() => choose(i)} className={cx("flex shrink-0 items-center gap-2 border-r border-line px-4 py-3 font-mono text-xs outline-offset-[-3px] transition-colors", i === at ? "bg-bg shadow-[inset_0_2px_0_var(--marker)]" : "text-muted hover:text-text")}><FileGlyph path={f.path} />{f.path.split("/").at(-1)}</button>)}
+        {preview.files.map((f, i) => <button key={f.path} type="button" aria-pressed={i === at} onClick={() => choose(i)} className={cx("flex shrink-0 items-center gap-2 border-r border-line px-4 py-3 font-mono text-xs outline-offset-[-3px] transition-colors", i === at ? "bg-bg shadow-[inset_0_-2px_0_var(--marker)]" : "text-muted hover:text-text")}><FileGlyph path={f.path} />{f.path.split("/").at(-1)}</button>)}
       </div>
       <div ref={pair} className="relative grid grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_2.75rem_minmax(0,1fr)]">
         <div data-port className="h-[22rem] min-w-0 overflow-y-auto border-line bg-bg max-lg:border-b lg:h-[33rem] lg:border-r"><CodeBlock key={file.path} code={file.content} language={file.language} marked={marked ?? { start: line, end: line }} onLine={setLine} /></div>
@@ -29,7 +29,7 @@ export function LandingPreview() {
           <div className="border-b border-line p-3"><LevelPicker value={level} onChange={setLevel} testid="landing-preview-level" /></div>
           <div className="min-h-0 flex-1 overflow-y-auto pb-4" tabIndex={0} role="group" aria-label={say("preview.explanation")}>
             <div className="px-4 py-4"><p className="mb-1.5 font-mono text-sm font-semibold">{passage.name}</p><p className="text-[0.9375rem] leading-relaxed"><Inline text={x.simple} /></p></div>
-            <ol className="border-t border-line pt-2">{x.lines.map((l, i) => <li key={i}><button type="button" aria-pressed={i === row} onClick={() => setLine(l.start)} className={cx("grid w-full grid-cols-[2.5rem_1fr] gap-2.5 py-1.25 pr-4 text-left text-[0.8125rem] leading-normal outline-offset-[-2px]", i === row ? "bg-marker-wash shadow-[inset_2px_0_0_var(--marker-text)]" : "hover:bg-hover")}><span className="pt-px text-right font-mono text-2xs text-faint">{l.start}</span><span style={{ paddingLeft: l.depth * 8 }}><Inline text={l.text} /></span></button></li>)}</ol>
+            <ol className="border-t border-line pt-2">{x.lines.map((l, i) => <li key={i}><button type="button" aria-pressed={i === row} onClick={() => setLine(l.start)} className={cx("grid w-full grid-cols-[2.5rem_1fr] gap-2.5 py-1.25 pr-4 text-left text-[0.8125rem] leading-normal outline-offset-[-2px]", i === row ? "selected" : "hover:bg-hover")}><span className="pt-px text-right font-mono text-2xs text-faint">{l.start}</span><span style={{ paddingLeft: l.depth * 8 }}><Inline text={l.text} /></span></button></li>)}</ol>
             <div className="mt-3 border-t border-line px-4 pt-3"><p className="mb-1 text-xs text-muted">{say("preview.its-place-in-the-repository")}</p><p className="text-[0.8125rem]"><Inline text={x.role} /></p></div>
           </div>
         </div>

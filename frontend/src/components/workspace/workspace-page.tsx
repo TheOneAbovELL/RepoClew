@@ -118,7 +118,7 @@ function Loaded({ repo, early }: { repo: RepoFull; early: Job | null }) {
       <Breadcrumbs file={file.data} />
       <TrailBar />
       <TraceBar repo={repo.id} />
-      {early && <p role="status" data-testid="early-notice" className="flex shrink-0 items-center gap-2 border-b border-line bg-raised px-4 py-2 text-[0.8125rem]"><span aria-hidden className="size-2 shrink-0 animate-pulse-soft rounded-full bg-marker" /><span><span className="font-medium">{say("workspace-page.you-can-read-and-search-already")}</span> <span className="text-muted">{rich("workspace-page.connections-between-files-are-still-being", early.progress > 0 ? say("workspace-page.now-at", Math.round(early.progress * 100)) : "")}</span></span></p>}
+      {early && <p role="status" data-testid="early-notice" className="flex shrink-0 items-center gap-2 border-b border-line bg-raised px-4 py-2 text-[0.8125rem]"><span aria-hidden className="size-2 shrink-0 animate-pulse-soft rounded-full bg-accent" /><span><span className="font-medium">{say("workspace-page.you-can-read-and-search-already")}</span> <span className="text-muted">{rich("workspace-page.connections-between-files-are-still-being", early.progress > 0 ? say("workspace-page.now-at", Math.round(early.progress * 100)) : "")}</span></span></p>}
       {file.isError ? <ErrorState className="m-4" title={say("workspace-page.this-file-could-not-be-opened")} error={file.error} onRetry={() => void file.refetch()} /> : path && file.data?.path === path ? (
         <>
           {notAnalysed(file.data.note) ? <p role="status" data-testid="file-not-analysed" className="shrink-0 border-b border-line bg-raised px-4 py-2 text-[0.8125rem]"><span className="font-medium">{file.data.note}.</span> <span className="text-muted">{say("workspace-page.you-can-read-this-file-but")}</span></p>
@@ -140,22 +140,20 @@ function Loaded({ repo, early }: { repo: RepoFull; early: Job | null }) {
       </nav>
     </div>
   );
-  const handle = <PanelResizeHandle className="group relative w-2 outline-none before:absolute before:inset-y-3 before:left-[3px] before:w-0.5 before:rounded-full before:transition-colors data-[resize-handle-state=drag]:before:bg-marker-text data-[resize-handle-state=hover]:before:bg-line-strong focus-visible:before:bg-marker-text" />;
+  // The three parts are columns of one page: a line divides them, and the line is what is dragged.
+  const handle = <PanelResizeHandle className="w-px bg-line outline-none transition-colors data-[resize-handle-state=drag]:bg-accent data-[resize-handle-state=hover]:bg-accent focus-visible:bg-accent" />;
   return (
-    <div data-testid="workspace" data-path={path} className="flex min-h-0 flex-1 px-2 pb-2">
+    <div data-testid="workspace" data-path={path} className="flex min-h-0 flex-1">
       <h1 className="sr-only">{repo.name} workspace</h1>
       <PanelGroup direction="horizontal" autoSaveId={wide ? "rc-panels-wide" : "rc-panels-narrow"}>
-        {leftOpen && <><Panel id="left" order={1} className={ISLAND} defaultSize={wide ? 18 : 28} minSize={12} maxSize={40}>{left}</Panel>{handle}</>}
-        <Panel id="center" order={2} className={cx(ISLAND, "bg-bg")} defaultSize={wide ? 48 : 40} minSize={25}>{center}</Panel>
+        {leftOpen && <><Panel id="left" order={1} defaultSize={wide ? 18 : 28} minSize={12} maxSize={40}>{left}</Panel>{handle}</>}
+        <Panel id="center" order={2} className="bg-bg" defaultSize={wide ? 48 : 40} minSize={25}>{center}</Panel>
         {handle}
-        <Panel id="right" order={3} className={ISLAND} defaultSize={wide ? 34 : 45} minSize={22} maxSize={60}>{right}</Panel>
+        <Panel id="right" order={3} defaultSize={wide ? 34 : 45} minSize={22} maxSize={60}>{right}</Panel>
       </PanelGroup>
     </div>
   );
 }
-
-/** The three parts lie side by side on the canvas, each with an edge of its own. */
-const ISLAND = "rounded-xl border border-line shadow-sheet";
 
 function Tabs({ phone }: { phone: boolean }) {
   const { tabs, path, leftOpen } = useWork();
@@ -167,7 +165,7 @@ function Tabs({ phone }: { phone: boolean }) {
       <div role="tablist" aria-label={say("workspace-page.open-files")} onKeyDown={arrows()} className="flex min-w-0 flex-1 overflow-x-auto [scrollbar-width:none]">
         {tabs.map((t) => (
           <WithContextMenu key={t} items={[{ label: say("workspace-page.close"), keys: "alt+W", onSelect: () => closeTab(t) }, { label: say("workspace-page.close-others"), disabled: tabs.length < 2, onSelect: () => { tabs.filter((o) => o !== t).forEach((o) => { if (o !== path) closeTab(o); }); if (t !== path) { openCode(t); closeTab(path); } } }, "line", { label: say("workspace-page.copy-path"), onSelect: () => void copyText(t, say("workspace-page.path-copied")) }]}>
-            <div data-testid="editor-tab" data-path={t} data-active={t === path} className={cx("group flex shrink-0 items-center border-r border-line text-[0.8125rem]", t === path ? "bg-bg font-medium shadow-[inset_0_2px_0_var(--marker),0_1px_0_var(--bg)]" : "text-muted hover:bg-hover/50 hover:text-text")} onAuxClick={(e) => e.button === 1 && closeTab(t)}>
+            <div data-testid="editor-tab" data-path={t} data-active={t === path} className={cx("group flex shrink-0 items-center border-r border-line text-[0.8125rem]", t === path ? "bg-bg font-medium shadow-[0_1px_0_var(--bg)]" : "text-muted hover:bg-hover/50 hover:text-text")} onAuxClick={(e) => e.button === 1 && closeTab(t)}>
               <button type="button" role="tab" aria-selected={t === path} tabIndex={t === path ? 0 : -1} title={t} onClick={() => openCode(t)} onKeyDown={(e) => { if (e.key === "Delete" && tabs.length > 1) closeTab(t); }} className="flex h-full items-center gap-2 pr-1.5 pl-3.5 outline-offset-[-2px]"><FileGlyph path={t} />{baseName(t)}{names.filter((n) => n === baseName(t)).length > 1 && <span className="text-2xs text-faint">{baseName(folderOf(t)) || "top"}</span>}</button>
               {tabs.length > 1 && <button type="button" data-testid="editor-tab-close" tabIndex={-1} aria-hidden title={say("workspace-page.close-delete-or-alt-w")} onClick={() => closeTab(t)} className={cx("mr-1.5 rounded-sm p-0.5 hover:bg-hover focus-visible:opacity-100", t !== path && "opacity-0 group-hover:opacity-100")}><X className="size-3" /></button>}
               {tabs.length === 1 && <span className="w-2" />}

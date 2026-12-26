@@ -41,12 +41,12 @@ export function AuthForm({ mode, side }: { mode: "login" | "register"; side?: Re
     <div className="grid grid-cols-1 min-h-dvh bg-bg lg:grid-cols-[minmax(26rem,1fr)_minmax(0,1.25fr)]">
     <main className="mx-auto flex w-full max-w-sm flex-col justify-center px-4 py-12">
       <Link href="/" className="mb-10 w-fit rounded-sm"><Logo className="text-2xl" /></Link>
-      <h1 className="text-[2rem] leading-[1.15] font-bold tracking-[-0.02em]">{creating ? say("auth-form.create-an-account") : say("auth-form.sign-in")}</h1>
+      <h1 className="text-[1.375rem] leading-tight font-semibold">{creating ? say("auth-form.create-an-account") : say("auth-form.sign-in")}</h1>
       <p className="mt-1.5 text-[0.9375rem] text-muted">{creating ? config.data?.mail ? say("auth-form.accounts-live-on-this-server-only") : say("auth-form.accounts-live-on-this-server-only-2") : say("auth-form.continue-reading-where-you-left-off")}</p>
       {sent ? (
-        <p role="status" data-testid="auth-confirm" className="mt-6 rounded-md border border-line bg-panel p-4">{rich("auth-form.we-have-sent-a-message-to", sent)}</p>
+        <p role="status" data-testid="auth-confirm" className="mt-6">{rich("auth-form.we-have-sent-a-message-to", sent)}</p>
       ) : closed ? (
-        <p className="mt-6 rounded-md border border-line bg-panel p-4">{rich("auth-form.new-accounts-are-not-being-accepted", config.data?.support_email ? ` (${config.data.support_email})` : "")}</p>
+        <p className="mt-6">{rich("auth-form.new-accounts-are-not-being-accepted", config.data?.support_email ? ` (${config.data.support_email})` : "")}</p>
       ) : (
         <form className="mt-7 grid gap-4.5" onSubmit={(e) => void submit(e)} noValidate>
           {creating && <Field label={say("auth-form.name")} htmlFor="name" hint={say("auth-form.optional-people-you-share-a-project")}><Input id="name" name="name" autoComplete="name" maxLength={120} data-testid="auth-name" /></Field>}

@@ -35,7 +35,7 @@ export function CodeBlock({ code, language, start = 1, marked, onLine, className
               <span className="pr-4 whitespace-pre">{tokens.length ? tokens.map((t, k) => <span key={k} className={t.kind && `tok-${t.kind}`}>{t.text}</span>) : " "}</span>
             </>
           );
-          const cls = cx("flex w-full text-left", on && "bg-marker-wash shadow-[inset_2px_0_0_var(--marker-text)]");
+          const cls = cx("flex w-full text-left", on && "bg-marker-wash");
           return onLine ? <button key={n} type="button" data-testid="landing-preview-line" data-line={n} aria-pressed={on} className={cx(cls, !on && "hover:bg-hover", "focus-visible:-outline-offset-2")} onClick={() => onLine(n)}>{body}</button> : <div key={n} data-line={n} className={cls}>{body}</div>;
         })}
       </div>

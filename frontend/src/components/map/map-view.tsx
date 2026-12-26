@@ -31,7 +31,7 @@ import { usePlace } from "@/components/learn/place";
 
 type Form = "map" | "table" | "list";
 const FORMS = [["map", "Map", PAGE_ICON.architecture], ["table", "Table", Table2], ["list", "List", List]] as const;
-const chip = "rounded-md border border-line bg-bg px-2.5 py-1 text-2xs text-muted shadow-key", link = "rounded-sm text-text underline underline-offset-3";
+const chip = "rounded-md bg-bg/90 px-2 py-1 text-2xs text-muted", link = "rounded-sm text-text underline underline-offset-3";
 
 /** One canvas from the whole system down to a function. What is open, and what is looked at, is in the address, so that it can be shared and gone back to. */
 export function MapView({ repo, goTo }: { repo: string; goTo: (view: "impact" | "calls", symbol: number, path?: string) => void }) {
@@ -114,15 +114,15 @@ export function MapView({ repo, goTo }: { repo: string; goTo: (view: "impact" | 
     return drawMap(d, info.data?.name ?? "Map", [root, version ? `Version ${version.number}` : "", linked > LINES && !full ? say("map-view.the-strongest-of-links-dashed-lines", LINES, num(linked)) : say("map-view.dashed-lines-are-inferred")].filter(Boolean).join(". "), (n) => style.getPropertyValue(n).trim(), full ? Infinity : LINES);
   };
   return (
-    <div className="relative flex min-h-0 flex-1 gap-2 max-lg:flex-col md:px-2 md:pb-2" onKeyDownCapture={onKey}>
-      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-line bg-bg md:rounded-xl md:border md:shadow-sheet" aria-busy={q.isPlaceholderData}>
+    <div className="relative flex min-h-0 flex-1 max-lg:flex-col" onKeyDownCapture={onKey}>
+      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-bg" aria-busy={q.isPlaceholderData}>
         <div className="relative order-2 min-h-0 flex-1">{drawn ? <LessonDiagram c={chapter!} map={d} chosen={looked?.length === 1 ? looked[0]! : null} pair={looked?.length === 2 ? looked : null} choose={(k) => setLooked(k ? [k] : null)} small={phone} /> : form === "map" ? <div data-testid="arch-graph" data-root={root} className={cx("absolute inset-0", from && "[&_.react-flow__node]:cursor-crosshair")}><Canvas d={d} chosen={chosenKey ?? from} link={line} way={wayKeys ?? lit ?? held} show={seen} marks={marks} word={overlay.word} all={full} down={narrow} focus={focus} family={family} held={families.some((f) => f.family === only) ? only : null} onChoose={choose} onLink={(id) => { setLine(id); setChosen(null); setWay(null); }} onToggle={toggle} /><RelationKey list={families} only={only} onOnly={setOnly} onOver={setPointed} inferred={d.edges.some((e) => e.certainty === "inferred")} /></div>
           : form === "table" ? <LinkTable d={d} chosen={chosenKey} link={line} onChoose={choose} onLink={(id) => { setLine(id); setChosen(null); setWay(null); }} onToggle={toggle} />
             : <MapList d={d} chosen={chosenKey} onChoose={choose} onToggle={toggle} marks={marks} />}</div>
         {drawn && <div className="absolute top-3 left-3 z-10"><Button size="sm" data-testid="lesson-map" onClick={() => setWhole(true)}>{say("map-view.show-it-on-the-whole-map")}</Button></div>}
         <div hidden={drawn} className={cx("order-1 flex flex-wrap items-center gap-2", drawn && "hidden!", form === "map" || drawn ? "pointer-events-none absolute inset-x-3 top-3 z-10 [&>*]:pointer-events-auto" : "shrink-0 border-b border-line px-3 py-2.5")}>
           <div role="radiogroup" aria-label={say("map-view.form")} onKeyDown={arrows()} className={cx(segments, "flex bg-panel")}>{FORMS.map(([id, label, Icon]) => <button key={id} type="button" role="radio" aria-checked={form === id} tabIndex={form === id ? 0 : -1} data-testid={`map-form-${id}`} onClick={() => setForm(id)} className={cx("flex items-center gap-1.5 px-2.5 py-1 text-xs", segment(form === id))}><Icon className="size-3.5" />{label}</button>)}</div>
-          <nav aria-label={say("map-view.where-you-are-on-the-map")} data-testid="map-crumbs" className="flex min-w-0 items-center rounded-md border border-line bg-bg px-1.5 text-xs shadow-key">{d.crumbs.map((c, i) => <span key={c.key} className="flex min-w-0 items-center">{i > 0 && <ChevronRight className="size-3 text-faint" aria-hidden />}<button type="button" aria-current={i === d.crumbs.length - 1 ? "location" : undefined} onClick={() => into(c.key)} className={cx("truncate rounded-sm px-1 py-1", i === d.crumbs.length - 1 ? "font-medium" : "text-muted hover:text-text")}>{c.label}</button></span>)}</nav>
+          <nav aria-label={say("map-view.where-you-are-on-the-map")} data-testid="map-crumbs" className="flex min-w-0 items-center rounded-md bg-bg/90 px-1.5 text-xs">{d.crumbs.map((c, i) => <span key={c.key} className="flex min-w-0 items-center">{i > 0 && <ChevronRight className="size-3 text-faint" aria-hidden />}<button type="button" aria-current={i === d.crumbs.length - 1 ? "location" : undefined} onClick={() => into(c.key)} className={cx("truncate rounded-sm px-1 py-1", i === d.crumbs.length - 1 ? "font-medium" : "text-muted hover:text-text")}>{c.label}</button></span>)}</nav>
           {cut && <span className={chip}>{rich("map-view.the-strongest-of-links", LINES, num(linked), <button type="button" className={link} onClick={() => setFull(true)}>{say("map-view.draw-all")}</button>)}</span>}
           {(d.hidden.edges > 0 || every) && <span data-testid="map-hidden" className={chip}>{every ? say("map-view.all-links-are-included") : say("map-view.left-out-a-way-over-other", num(d.hidden.edges), d.hidden.edges === 1 ? "link is" : "links are", d.hidden.edges === 1 ? "it" : "them")}<button type="button" className={link} onClick={() => go({ all: !every })}>{every ? say("map-view.leave-out-what-others-explain") : say("map-view.include-them")}</button></span>}
           {(d.truncated || d.hidden.nodes > 0) && <span className={chip}>{rich("map-view.choose-a-folder-and-look-only", d.hidden.nodes ? say("map-view.more-parts-do-not-fit-here", num(d.hidden.nodes)) : say("map-view.not-everything-fits-here"))}</span>}
@@ -146,7 +146,7 @@ export function MapView({ repo, goTo }: { repo: string; goTo: (view: "impact" | 
         : edge ? <EdgePanel d={d} e={edge} close={() => setLine(null)} choose={choose} />
           : node ? <NodePanel key={node.key} d={d} n={node} close={() => choose(null)} choose={choose} toggle={() => toggle(node)} into={() => into(node.key)} connect={() => { setAim("way"); setFrom(node.key); setFocus(null); }} compare={() => { setAim("beside"); setFrom(node.key); setFocus(null); }} mark={marks?.has(node.key) && overlay.word ? say("map-view.here", marks.get(node.key)!.upTo ? say("map-view.up-to") : "", num(marks.get(node.key)!.count), overlay.word) : undefined}
             impact={() => goTo("impact", node.kind === "symbol" ? node.symbol_id! : 0, node.kind === "symbol" ? undefined : node.path)} calls={() => goTo("calls", node.symbol_id!)} />
-            : (notes.length > 0 || !read) && !phone && !root && <aside data-testid={notes.length ? "arch-observations" : "map-help"} aria-label={notes.length ? say("map-view.what-the-structure-shows") : say("map-view.how-to-read-this-map")} className="shrink-0 overflow-y-auto border border-line bg-panel shadow-sheet p-5 max-lg:h-[30%] md:rounded-xl lg:w-64 min-[1440px]:w-80">
+            : (notes.length > 0 || !read) && !phone && !root && <aside data-testid={notes.length ? "arch-observations" : "map-help"} aria-label={notes.length ? say("map-view.what-the-structure-shows") : say("map-view.how-to-read-this-map")} className="shrink-0 overflow-y-auto border-line bg-panel p-5 max-lg:h-[30%] max-lg:border-t lg:w-64 lg:border-l min-[1440px]:w-80">
               {!read && <MapHelp onRead={() => { local.set("rc-map-read", "1"); setRead(true); }} />}
               {notes.length > 0 && <><h2 className="mb-4 text-base font-semibold tracking-[-0.01em]">{say("map-view.what-the-structure-shows")}</h2><Observations repo={repo} list={notes} /></>}</aside>}
     </div>
@@ -172,14 +172,14 @@ function useMarks(repo: string, mark: string): { paths: string[] | null; word: s
   if (!lists) return { paths: null, word: "", bar: <span className="animate-pulse-soft">{say("map-view.working-out-what-to-colour")}</span> };
   if (kind === "pasted" && !pasted) return { paths: null, word: "", bar: <span>{say("map-view.the-pasted-change-is-gone-it")}</span> };
   if (kind === "tech") return { paths: lists.near, word: "with it", bar: <span>{lists.near.length ? <>{rich("map-view.is-in", <span className="font-medium">{tech.data?.find((t) => t.id === rest)?.name}</span>, plural(lists.near.length, "file"))}</> : say("map-view.this-technology-is-not-in-this")}</span> };
-  const choice = (on: boolean, text: string, n: number, set: boolean) => <button type="button" role="radio" aria-checked={on} onClick={() => setWideFor(set ? mark : "")} className={cx("rounded-sm px-1.5 py-0.5 text-xs", on ? "bg-marker-wash font-medium" : "text-muted hover:text-text")}>{text} {num(n)}</button>;
+  const choice = (on: boolean, text: string, n: number, set: boolean) => <button type="button" role="radio" aria-checked={on} onClick={() => setWideFor(set ? mark : "")} className={cx("rounded-sm px-1.5 py-0.5 text-xs", on ? "selected font-medium" : "text-muted hover:text-text")}>{text} {num(n)}</button>;
   return { paths: wide ? lists.far : lists.near, word: changes ? (wide ? "affected" : "changed") : "affected", bar: <><span>{rich("map-view.files", kind === "pasted" ? say("map-view.the-pasted-change") : changes ? say("map-view.version-to", first, second) : <>{rich("map-view.if-changes", <span className="font-medium">{subject}</span>)}</>)}</span><span role="radiogroup" aria-label={say("map-view.which-files")} className="flex gap-0.5">{choice(!wide, changes ? "changed" : "directly", lists.near.length, false)}{choice(wide, changes ? say("map-view.that-use-them") : "in all", lists.far.length, true)}</span></> };
 }
 
 /** How to read the drawing, for somebody who sees one for the first time. It goes away for good once it has been read. */
 function MapHelp({ onRead }: { onRead: () => void }) {
   return (
-    <section data-testid="map-how" className="mb-5 rounded-lg border border-line bg-bg p-3.5 text-[0.8125rem]">
+    <section data-testid="map-how" className="mb-5 border-b border-line pb-4 text-[0.8125rem]">
       <h2 className="mb-2 font-semibold">{say("map-view.how-to-read-this-map")}</h2>
       <ul className="grid gap-1.5 text-muted">
         <li>{say("map-view.each-box-is-a-folder-or")}</li>

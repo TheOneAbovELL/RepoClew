@@ -22,5 +22,5 @@ export function SiteFooter() {
   );
 }
 export function TextPage({ title, children }: { title: string; children: ReactNode }) {
-  return <><SiteHeader /><main className="mx-auto max-w-2xl px-4 py-16 sm:px-6"><h1 className="mb-8 text-[2.5rem] leading-tight font-bold tracking-[-0.022em]">{title}</h1><div className="prose-doc">{children}</div></main><SiteFooter /></>;
+  return <><SiteHeader /><main className="mx-auto max-w-2xl px-4 py-16 sm:px-6"><h1 className="mb-8 text-[1.375rem] leading-tight font-semibold">{title}</h1><div className="prose-doc">{children}</div></main><SiteFooter /></>;
 }

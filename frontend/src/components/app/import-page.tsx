@@ -114,12 +114,12 @@ export function ImportPage() {
       <div role="tablist" aria-label={say("import-page.source")} onKeyDown={arrows()} className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {SOURCES.map((s) => (
           <button key={s.id} type="button" role="tab" id={`tab-${s.id}`} aria-controls="source-panel" aria-selected={source === s.id} tabIndex={source === s.id ? 0 : -1} data-testid={`import-tab-${s.id}`} disabled={!!step} onClick={() => { setSource(s.id); setError(""); }}
-            className={cx("group flex flex-col items-start gap-3 rounded-xl border p-4 text-left text-[0.8125rem] transition-[background-color,border-color,box-shadow] duration-150 [&_svg]:size-5", source === s.id ? "border-text bg-bg shadow-[inset_0_0_0_1px_var(--text)] [&_svg]:text-text" : "border-line bg-bg shadow-sheet enabled:hover:border-line-strong/70 [&_svg]:text-faint")}>{s.icon}<span><span className="block font-semibold">{s.label}</span><span className="block text-xs text-muted">{s.text}</span></span></button>
+            className={cx("flex flex-col items-start gap-2 rounded-md p-3 text-left text-[0.8125rem] transition-colors [&_svg]:size-4.5", source === s.id ? "selected" : "enabled:hover:bg-hover [&_svg]:text-muted")}>{s.icon}<span><span className="block font-semibold">{s.label}</span><span className="block text-xs text-muted">{s.text}</span></span></button>
         ))}
       </div>
 
       <Step n={2} className="mt-9">{source === "github" ? say("import-page.name-it-and-start") : say("import-page.choose-it-and-start")}</Step>
-      <div id="source-panel" role="tabpanel" aria-labelledby={`tab-${source}`} className="sheet grid gap-6 p-6 sm:p-7">
+      <div id="source-panel" role="tabpanel" aria-labelledby={`tab-${source}`} className="grid gap-6 border-t border-line pt-6">
         {source === "zip" && (
           <label onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); takeZip(e.dataTransfer.files[0]); }}
             className="flex min-h-36 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-line-strong bg-panel px-4 py-10 text-center transition-colors hover:border-text hover:bg-hover/60 has-focus-visible:outline-2 has-focus-visible:outline-marker-text">
@@ -189,7 +189,7 @@ export function ImportPage() {
       </div>
       <aside className="grid content-start gap-7 text-[0.8125rem] leading-relaxed text-muted lg:sticky lg:top-16 lg:self-start lg:border-l lg:border-line lg:pl-8">
         <div><h2 className="mb-2 font-semibold text-text">{say("import-page.what-happens-next")}</h2>
-          <ol className="grid gap-2.5">{[say("import-page.it-is-read-here-file-by"), say("import-page.files-functions-and-requests-are-connected"), say("import-page.you-get-an-overview-lessons-a")].map((t, n) => <li key={t} className="flex gap-2.5"><span aria-hidden className="mt-0.5 flex size-4.5 shrink-0 items-center justify-center rounded-full border border-line-strong text-2xs font-medium tabular-nums">{n + 1}</span><span>{t}</span></li>)}</ol></div>
+          <ol className="grid gap-2.5">{[say("import-page.it-is-read-here-file-by"), say("import-page.files-functions-and-requests-are-connected"), say("import-page.you-get-an-overview-lessons-a")].map((t, n) => <li key={t} className="flex gap-2"><span aria-hidden className="shrink-0 tabular-nums">{n + 1}.</span><span>{t}</span></li>)}</ol></div>
         <div><h2 className="mb-1.5 font-semibold text-text">{say("import-page.what-is-left-out")}</h2><p>{rich("import-page.dependencies-such-as-node-modules-version", limits.file_mb, num(limits.files))}</p></div>
         <div><h2 className="mb-1.5 font-semibold text-text">{say("import-page.where-it-goes")}</h2><p>{rich("import-page.the-source-is-stored-on-this", ai.configured ? say("import-page.nothing-is-sent-to-unless-you", ai.all) : say("import-page.you-have-no-ai-provider-set"))}</p></div>
       </aside>
@@ -199,16 +199,16 @@ export function ImportPage() {
 }
 
 const Step = ({ n, children, className }: { n: number; children: ReactNode; className?: string }) => (
-  <h2 className={cx("mb-3 flex items-center gap-2.5 text-[0.9375rem] font-semibold", className)}><span aria-hidden className="flex size-6 items-center justify-center rounded-full border-2 border-thread text-xs tabular-nums">{n}</span>{children}</h2>
+  <h2 className={cx("mb-3 flex gap-2 text-base font-semibold", className)}><span aria-hidden className="text-muted tabular-nums">{n}.</span>{children}</h2>
 );
 
 function LeftOut({ plan: p, skippedFolders }: { plan: Plan; skippedFolders: number }) {
   const left = Object.entries(p.left) as [Reason, { count: number; examples: string[] }][];
   return (
-    <div className="mt-4 rounded-lg border border-line bg-panel" data-testid="import-left-out">
-      <p className="px-4 py-3">{rich("import-page.will-be-uploaded", <span className="font-medium">{p.name}</span>, plural(p.send.length, "file"), bytes(p.bytes))}</p>
+    <div className="mt-4 border-y border-line" data-testid="import-left-out">
+      <p className="py-3">{rich("import-page.will-be-uploaded", <span className="font-medium">{p.name}</span>, plural(p.send.length, "file"), bytes(p.bytes))}</p>
       {(left.length > 0 || skippedFolders > 0) && (
-        <dl className="border-t border-line px-4 py-3 text-[0.8125rem]">
+        <dl className="border-t border-line py-3 text-[0.8125rem]">
           <dt className="mb-1 text-muted">{say("import-page.staying-on-this-computer")}</dt>
           {left.map(([why, { count, examples }]) => <dd key={why} className="flex gap-3 py-0.5"><span className="w-14 shrink-0 text-right tabular-nums">{num(count)}</span><span className="min-w-0"><span>{REASONS[why]}</span> <span className="block truncate font-mono text-xs text-faint">{examples.join(", ")}</span></span></dd>)}
           {skippedFolders > 0 && <dd className="flex gap-3 py-0.5"><span className="w-14 shrink-0 text-right tabular-nums">{num(skippedFolders)}</span><span>{rich("import-page.of-dependencies-or-build-output-not", skippedFolders === 1 ? say("import-page.whole-folder") : say("import-page.whole-folders"))}</span></dd>}

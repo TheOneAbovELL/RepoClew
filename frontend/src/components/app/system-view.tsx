@@ -30,7 +30,7 @@ export function SystemView({ repo, ov }: { repo: string; ov: Overview }) {
   if (!d || !edges.length) return null;
   const families = FAMILIES.filter((f) => edges.some((e) => familyOf(e.kind) === f)), room = down ? 340 : 1040;
   return (
-    <Section title={say("system-view.how-it-fits-together")} testid="repo-system" aside={<Link className="underline underline-offset-3" href={repoHref("architecture", repo)}>{say("system-view.open-the-map")}</Link>}>
+    <Section title={say("system-view.how-it-fits-together")} testid="repo-system" fold="system" aside={<Link className="underline underline-offset-3" href={repoHref("architecture", repo)}>{say("system-view.open-the-map")}</Link>}>
       <div className="sheet">
         <div className="relative bg-[radial-gradient(var(--border)_1px,transparent_1px)] bg-size-[20px_20px]" style={{ height: Math.min(520, Math.max(150, size.height * Math.min(1, room / Math.max(1, size.width)) + 44)) }}>
           <Graph still nodes={nodes} edges={edges} down={down} label={say("system-view.layers-of-the-system")} nodeTestid="system-node" onSelect={(id) => id && router.push(repoHref("architecture", repo))} />

@@ -22,7 +22,7 @@ const LEVELS: { id: ImpactLevel; label: string; about: string }[] = [
 export function RiskNote({ risk }: { risk: Risk }) {
   const [label, level] = risk.level === "not known" ? [say("impact.risk-not-known"), 0] : RISK[risk.level];
   return (
-    <div data-testid="impact-risk" data-level={risk.level} className={cx("mb-6 rounded-xl border bg-panel p-4", level ? "border-line" : "border-dashed border-line-strong")}>
+    <div data-testid="impact-risk" data-level={risk.level} className={cx("mb-6 border-y py-4", level ? "border-line" : "border-dashed border-line-strong")}>
       <p className="flex items-center gap-2.5 text-[0.9375rem] font-semibold">{level ? <><span aria-hidden className="flex items-end gap-0.5">{[1, 2, 3].map((n) => <span key={n} className={cx("w-1", n <= level ? "bg-text" : "bg-line-strong/40")} style={{ height: 4 + n * 3 }} />)}</span>{rich("impact.to-change", label)}</> : label}</p>
       {!level && <p className="mt-0.5 text-[0.8125rem] text-muted">{say("impact.too-little-of-it-could-be")}</p>}
       {risk.reasons.length > 0 && <ul className="mt-2.5 grid gap-1.5 text-[0.8125rem] text-muted">{risk.reasons.map((r, i) => <li key={i} className="relative pl-3.5 before:absolute before:top-[0.55em] before:left-0.5 before:size-1 before:rounded-full before:bg-line-strong"><Inline text={r} /></li>)}</ul>}

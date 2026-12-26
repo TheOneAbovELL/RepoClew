@@ -1,10 +1,10 @@
 "use client";
 import { say, word } from "@/lib/say";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronsUpDown, Keyboard, LogOut, Search, Settings } from "lucide-react";
+import { ChevronRight, ChevronsUpDown, Keyboard, LogOut, Search, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ErrorState, IconLink, Keys } from "@/components/ui/basic";
 import { Logo, Mark } from "@/components/ui/logo";
 import { Menu, toastError } from "@/components/ui/overlay";
@@ -111,11 +111,16 @@ export function Fact({ title, children, testid }: { title: string; children: Rea
   return <section data-testid={testid} className="border-t border-line px-5 py-4.5 first:border-0"><h2 className="mb-2.5 text-[0.8125rem] font-semibold">{title}</h2>{children}</section>;
 }
 
-export function Section({ title, aside, children, testid, id }: { title: string; aside?: ReactNode; children: ReactNode; testid?: string; id?: string }) {
+export function Section({ title, aside, children, testid, id, fold }: { title: string; aside?: ReactNode; children: ReactNode; testid?: string; id?: string; /** A name under which it is remembered that the reader closed this part. */ fold?: string }) {
+  const [open, setOpen] = useState(() => !fold || !local.get(`rc-fold-${fold}`));
+  const turn = () => { local.set(`rc-fold-${fold}`, open ? "1" : ""); setOpen(!open); };
   return (
     <section data-testid={testid} id={id} className="mb-10 scroll-mt-28 last:mb-0">
-      <div className="mb-3 flex items-baseline justify-between gap-4"><h2 className="text-base font-semibold">{title}</h2>{aside && <div className="text-xs text-muted">{aside}</div>}</div>
-      {children}
+      <div className={cx("flex items-baseline justify-between gap-4", open && "mb-3")}>
+        <h2 className="text-base font-semibold">{fold ? <button type="button" aria-expanded={open} onClick={turn} className="group -ml-5 flex items-center gap-1 rounded-sm"><ChevronRight aria-hidden className={cx("size-4 text-muted opacity-0 transition-[opacity,transform] group-hover:opacity-100 group-focus-visible:opacity-100", open ? "rotate-90" : "opacity-100")} />{title}</button> : title}</h2>
+        {aside && open && <div className="text-xs text-muted">{aside}</div>}
+      </div>
+      {open && children}
     </section>
   );
 }

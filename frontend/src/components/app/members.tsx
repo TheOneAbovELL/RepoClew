@@ -63,7 +63,7 @@ export function Join() {
     <Page narrow title={say("members.invitation")}>
       {(code === "" && !look) || error ? <Empty title={say("members.this-invitation-cannot-be-used")} action={<ButtonLink href="/app/">{say("members.your-projects")}</ButtonLink>}>{error || say("members.the-link-is-not-complete-open")}</Empty>
         : !look ? <SkeletonText lines={3} />
-          : <div className="sheet p-7" data-testid="invitation"><h2 className="text-lg font-semibold">{rich("members.invites-you-to", look.owner, look.project)}</h2><p className="mt-1.5 max-w-prose text-muted">{look.already ? say("members.you-are-in-this-project-already") : say("members.you-come-in-as-people-in", look.role === "editor" ? "an editor" : "a reader", MAY[look.role][1].toLowerCase())}</p><Button className="mt-5" variant="primary" busy={busy} data-testid="invitation-accept" onClick={() => void accept()}>{look.already ? say("members.open-the-project") : say("members.join-the-project")}</Button></div>}
+          : <div className="sheet py-7" data-testid="invitation"><h2 className="text-base font-semibold">{rich("members.invites-you-to", look.owner, look.project)}</h2><p className="mt-1.5 max-w-prose text-muted">{look.already ? say("members.you-are-in-this-project-already") : say("members.you-come-in-as-people-in", look.role === "editor" ? "an editor" : "a reader", MAY[look.role][1].toLowerCase())}</p><Button className="mt-5" variant="primary" busy={busy} data-testid="invitation-accept" onClick={() => void accept()}>{look.already ? say("members.open-the-project") : say("members.join-the-project")}</Button></div>}
     </Page>
   );
 }

@@ -91,7 +91,7 @@ function Files({ repo }: { repo: string }) {
               const r = rows[v.index]!, here = r.kind === "file" && r.path === path;
               return (
                 <div key={r.path} role="treeitem" aria-level={r.depth + 1} aria-expanded={r.kind === "dir" ? r.open : undefined} aria-selected={here} tabIndex={v.index === Math.max(0, at) ? 0 : -1} data-testid="tree-item" data-path={r.path} data-kind={r.kind} title={r.file ? `${r.path}${notAnalysed(r.file.note) ? `\n${r.file.note}` : ""}${r.file.summary ? `\n${r.file.summary}` : ""}` : r.path} onClick={() => act(r)}
-                  className={cx("absolute inset-x-1.5 flex h-7 cursor-pointer items-center gap-2 rounded-md pr-2 text-[0.8125rem] outline-offset-[-2px]", here ? "bg-marker-wash font-medium shadow-[inset_2px_0_0_var(--marker-text)]" : "hover:bg-hover")} style={{ transform: `translateY(${v.start}px)`, paddingLeft: 7 + r.depth * 13 }}>
+                  className={cx("absolute inset-x-1.5 flex h-7 cursor-pointer items-center gap-2 rounded-md pr-2 text-[0.8125rem] outline-offset-[-2px]", here ? "bg-marker-wash font-medium" : "hover:bg-hover")} style={{ transform: `translateY(${v.start}px)`, paddingLeft: 7 + r.depth * 13 }}>
                   {r.file ? <FileGlyph path={r.path} language={r.file.language} test={r.file.test} /> : <ChevronRight className={cx("mx-px size-3.5 shrink-0 text-faint transition-transform duration-150", r.open && "rotate-90")} aria-hidden />}
                   <span className={cx("truncate", r.file && !r.file.stored && "text-faint")}>{r.name}</span>
                   {query && r.file && <span className="min-w-0 truncate text-2xs text-faint">{folderOf(r.path)}</span>}
@@ -171,7 +171,7 @@ function Outline({ file }: { file: FileData | undefined }) {
   if (!file) return <Waiting className="p-3" lines={4} />;
   if (!all.length) return <Empty className="px-3" title={say("left.no-symbols-in-this-file")}>{file.parsed ? say("left.it-defines-no-functions-types-or") : file.note || say("left.this-file-type-is-read-as")}</Empty>;
   const row = (s: FileSymbol) => (
-    <button type="button" data-testid="outline-item" data-line={s.start} {...symbolProps({ ...s, path: file.path })} title={s.signature || s.name} aria-current={here === s.id || undefined} onClick={() => openCode(file.path, s.start, s.end)} className={cx("flex h-7 w-full items-center gap-2 rounded-md pr-2 text-left text-[0.8125rem] outline-offset-[-2px] [&_svg]:size-4 [&_svg]:shrink-0", here === s.id ? "bg-marker-wash font-medium shadow-[inset_2px_0_0_var(--marker-text)]" : "hover:bg-hover")} style={{ paddingLeft: 8 + depth.get(s.id)! * 13 }}>
+    <button type="button" data-testid="outline-item" data-line={s.start} {...symbolProps({ ...s, path: file.path })} title={s.signature || s.name} aria-current={here === s.id || undefined} onClick={() => openCode(file.path, s.start, s.end)} className={cx("flex h-7 w-full items-center gap-2 rounded-md pr-2 text-left text-[0.8125rem] outline-offset-[-2px] [&_svg]:size-4 [&_svg]:shrink-0", here === s.id ? "bg-marker-wash font-medium" : "hover:bg-hover")} style={{ paddingLeft: 8 + depth.get(s.id)! * 13 }}>
       <SymbolIcon kind={s.kind} /><span className="truncate">{s.name}</span><span className="ml-auto font-mono text-2xs text-faint">{s.start}</span>
     </button>
   );
@@ -194,7 +194,7 @@ function Recent({ repo }: { repo: string }) {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto py-2">
       {list.length === 0 ? <p className="px-3 text-xs text-muted">{say("left.files-you-open-are-listed-here")}</p> : list.map((p) => (
-        <button key={p} type="button" aria-current={p === path || undefined} onClick={() => openCode(p)} className={cx("flex w-full items-start gap-2.5 px-3 py-1.5 text-left", p === path ? "bg-marker-wash shadow-[inset_2px_0_0_var(--marker-text)]" : "hover:bg-hover")}>
+        <button key={p} type="button" aria-current={p === path || undefined} onClick={() => openCode(p)} className={cx("flex w-full items-start gap-2.5 px-3 py-1.5 text-left", p === path ? "bg-marker-wash" : "hover:bg-hover")}>
           <FileGlyph path={p} className="mt-0.5" /><span className="min-w-0"><span className="block truncate text-[0.8125rem]">{baseName(p)}</span><span className="block truncate text-2xs text-faint">{folderOf(p)}</span></span>
         </button>
       ))}

@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Inline } from "@/components/ui/code";
 import { api } from "@/lib/api";
-import { cx } from "@/lib/cx";
 import { leads, type Lead } from "@/lib/discover";
 import { local, useRepoData } from "@/lib/hooks";
 import { codeHref } from "@/lib/links";
@@ -35,8 +34,8 @@ export function Discover({ repo, ov }: { repo: string; ov: Overview }) {
           const done = seen.includes(l.id);
           return (
             <li key={l.id}>
-              <button type="button" data-testid="discover-question" data-lead={l.id} onClick={() => go(l)} className="group flex w-full items-center gap-3.5 px-4 py-3 text-left -outline-offset-2 transition-colors hover:bg-hover/70">
-                <span className={cx("flex size-5.5 shrink-0 items-center justify-center rounded-full border text-2xs font-medium tabular-nums", done ? "border-text bg-text text-bg" : "border-line-strong text-muted")}>{done ? <Check className="size-3" strokeWidth={3} aria-label={say("discover.opened")} /> : i + 1}</span>
+              <button type="button" data-testid="discover-question" data-lead={l.id} onClick={() => go(l)} className="group flex w-full items-center gap-3 px-2 py-2.5 text-left -outline-offset-2 transition-colors hover:bg-hover/70">
+                <span className="flex w-4 shrink-0 justify-end text-xs text-muted tabular-nums">{done ? <Check className="size-3.5 text-ok" strokeWidth={3} aria-label={say("discover.opened")} /> : `${i + 1}.`}</span>
                 <span className="min-w-0 flex-1 break-words"><Inline text={l.question} /></span><span className="shrink-0 text-xs text-faint max-sm:hidden">{l.answer}</span><ArrowRight className="size-4 shrink-0 text-faint transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-text" aria-hidden />
               </button>
             </li>

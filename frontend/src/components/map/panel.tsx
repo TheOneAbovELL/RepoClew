@@ -24,7 +24,7 @@ export const Strands = ({ kinds }: { kinds: Record<string, number> }) => <span c
 
 export function Side({ title, note, close, children, testid, symbol, tile }: { tile?: ReactNode; title: ReactNode; note?: ReactNode; close: () => void; children: ReactNode; testid: string; symbol?: Parameters<typeof symbolProps>[0] }) {
   return (
-    <aside data-testid={testid} className="shrink-0 overflow-y-auto border border-line bg-panel shadow-sheet p-5 max-lg:h-[42%] md:rounded-xl lg:w-72 xl:w-[22rem]">
+    <aside data-testid={testid} className="shrink-0 overflow-y-auto border-line bg-panel p-5 max-lg:h-[42%] max-lg:border-t lg:w-72 lg:border-l xl:w-[22rem]">
       <div className="flex items-start gap-3">{tile}<div className="min-w-0 flex-1"><h2 className="text-base leading-snug font-semibold tracking-[-0.01em] break-all" {...symbolProps(symbol)}>{title}</h2>{note && <p className="mt-0.5 text-xs break-all text-faint">{note}</p>}</div><IconButton label={say("panel.close")} className="-mt-0.5 -mr-1" onClick={close}><X className="size-4" /></IconButton></div>
       {children}
     </aside>

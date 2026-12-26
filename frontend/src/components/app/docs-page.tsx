@@ -28,10 +28,10 @@ export function DocsPage() {
         <h1 className="text-[1.375rem] font-bold tracking-[-0.015em]">{say("docs-page.documents")}</h1>
         <p className="mt-1 text-[0.8125rem] text-muted">{rich("docs-page.written-from-the-index-of", repo.data?.version ? versionName(repo.data.version).toLowerCase() : say("docs-page.this-repository"))}</p>
         {list.isError ? <ErrorState className="mt-4" error={list.error} onRetry={() => void list.refetch()} /> : !list.data ? <div className="mt-5"><SkeletonText lines={8} /></div> : (
-          <ul className="mt-5 grid gap-0.5">{list.data.map((d) => <li key={d.kind}><Link data-testid="doc-link" data-kind={d.kind} aria-current={d.kind === kind ? "page" : undefined} href={repoHref("docs", id, { doc: d.kind })} className={cx("block rounded-md px-2.5 py-2 transition-colors", d.kind === kind ? "md:selected" : "hover:bg-hover")}><span className="flex items-baseline justify-between gap-2"><span className="text-[0.8125rem] font-medium">{d.title}</span>{d.created_at && <span className="text-2xs text-faint">written</span>}</span><span className="block text-xs text-muted">{d.about}</span></Link></li>)}</ul>
+          <ul className="mt-5 grid gap-0.5">{list.data.map((d) => <li key={d.kind}><Link data-testid="doc-link" data-kind={d.kind} aria-current={d.kind === kind ? "page" : undefined} title={d.about} href={repoHref("docs", id, { doc: d.kind })} className={cx("block rounded-md px-2.5 py-2 transition-colors", d.kind === kind ? "md:selected" : "hover:bg-hover")}><span className="flex items-baseline justify-between gap-2"><span className="text-[0.8125rem] font-medium">{d.title}</span>{d.created_at && <span className="text-2xs text-faint">written</span>}</span></Link></li>)}</ul>
         )}
       </nav>
-      <div className={cx("sheet h-fit min-w-0 flex-1 p-6 sm:p-10 [&>*]:max-w-3xl", !chosen && "max-md:hidden")}>{head ? <DocView key={kind} repo={id} head={head} /> : list.isError ? <ErrorState className="md:hidden" error={list.error} onRetry={() => void list.refetch()} /> : !list.data ? <SkeletonText lines={10} /> : <Empty title={say("docs-page.there-is-no-such-document")} action={<ButtonLink href={repoHref("docs", id)}>{say("docs-page.all-documents")}</ButtonLink>}>{say("docs-page.the-address-names-a-document-that")}</Empty>}</div>
+      <div className={cx("h-fit min-w-0 flex-1 border-line md:border-l md:pl-10 [&>*]:max-w-3xl", !chosen && "max-md:hidden")}>{head ? <DocView key={kind} repo={id} head={head} /> : list.isError ? <ErrorState className="md:hidden" error={list.error} onRetry={() => void list.refetch()} /> : !list.data ? <SkeletonText lines={10} /> : <Empty title={say("docs-page.there-is-no-such-document")} action={<ButtonLink href={repoHref("docs", id)}>{say("docs-page.all-documents")}</ButtonLink>}>{say("docs-page.the-address-names-a-document-that")}</Empty>}</div>
       {head?.created_at && <OnThisPage key={kind} repo={id} kind={kind} />}
     </div>
   );
@@ -55,9 +55,9 @@ function DocView({ repo, head }: { repo: string; head: DocHead }) {
   const back = <Link href={repoHref("docs", repo)} className="mb-4 inline-block rounded-sm text-[0.8125rem] text-muted hover:text-text md:hidden">{say("docs-page.all-documents")}</Link>;
   if (q.isError && !isMissing(q.error)) return <>{back}<ErrorState error={q.error} onRetry={() => void q.refetch()} /></>;
   if (!head.created_at || q.isError) return (
-    <>{back}<h2 className="font-display text-[1.75rem] leading-tight font-bold tracking-[-0.02em]">{head.title}</h2><p className="mt-1 max-w-prose text-muted">{rich("docs-page.it-has-not-been-written-for", head.about)}</p>
+    <>{back}<h2 className="text-[1.375rem] leading-tight font-semibold">{head.title}</h2><p className="mt-1 max-w-prose text-muted">{rich("docs-page.it-has-not-been-written-for", head.about)}</p>
       <Button variant="primary" className="mt-5" busy={busy} onClick={() => void write()} data-testid="doc-generate">{say("docs-page.write-this-document")}</Button>
-      {head.kind === "overview" && <p className="mt-6 max-w-prose border-l-2 border-marker pl-3.5 text-[0.8125rem] text-muted">{say("docs-page.new-to-this-repository")} <Link href={repoHref("docs", repo, { doc: "onboarding" })} className="text-text underline underline-offset-3">{say("docs-page.open-the-onboarding-guide")}</Link></p>}
+      {head.kind === "overview" && <p className="mt-6 max-w-prose text-[0.8125rem] text-muted">{say("docs-page.new-to-this-repository")} <Link href={repoHref("docs", repo, { doc: "onboarding" })} className="text-text underline underline-offset-3">{say("docs-page.open-the-onboarding-guide")}</Link></p>}
       <p className="mt-3 max-w-prose text-xs text-muted">{usesAi ? say("docs-page.writes-the-introduction-from-selected-passages", ai.label) : say("docs-page.it-is-put-together-from-the")}</p></>
   );
   if (!d) return <SkeletonText lines={10} />;

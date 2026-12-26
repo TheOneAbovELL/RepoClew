@@ -43,7 +43,7 @@ export function Story({ repo, of, ask, dense }: { repo: string; of: Subject; /**
   const told = (
     <>
       <header className={cx(pad, dense ? "pt-5 pb-5" : "pb-7")}>
-        <div className="flex items-start justify-between gap-4"><h2 className={cx("break-words", dense ? "text-lg font-semibold tracking-[-0.012em]" : "font-display text-[2rem] leading-[1.15] font-bold tracking-[-0.02em]")}>{s.title}</h2>{s.path && <Button size="sm" variant="ghost" className="shrink-0" onClick={() => void keep()} data-testid="story-bookmark"><Bookmark className="size-3.5" />{say("story.keep")}</Button>}</div>
+        <div className="flex items-start justify-between gap-4"><h2 className={cx("break-words", dense ? "text-base font-semibold" : "text-[1.375rem] leading-tight font-semibold")}>{s.title}</h2>{s.path && <Button size="sm" variant="ghost" className="shrink-0" onClick={() => void keep()} data-testid="story-bookmark"><Bookmark className="size-3.5" />{say("story.keep")}</Button>}</div>
         <p data-testid="story-short" className={cx("mt-2 leading-[1.65]", dense ? "text-[0.9375rem]" : "max-w-prose text-[1.0625rem]")}><Inline text={d.short} /></p>
         {!dense && s.path && <Source path={s.path} line={s.start} className="mt-2" />}
       </header>

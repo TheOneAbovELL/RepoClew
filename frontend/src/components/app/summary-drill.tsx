@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Button, ErrorState, Help, SkeletonText } from "@/components/ui/basic";
 import { Inline } from "@/components/ui/code";
 import { LayerTile } from "@/components/ui/glyph";
+import { More } from "@/components/workspace/shared";
 import { isMissing } from "@/lib/api";
 import { where } from "@/lib/format";
 import { useAi, useRepo, useRepoData } from "@/lib/hooks";
@@ -55,15 +56,15 @@ export function SummaryDrill({ repo, start = { level: "repository", key: "" }, s
         </ul>
       )}
       {s.children.length > 0 && (
-        <ul className="sheet mt-4 divide-y divide-line first:mt-0">
-          {s.children.map((c) => (
+        <More key={id} items={s.children} as="ol" className="sheet mt-4 divide-y divide-line first:mt-0">
+          {(c) => (
             <li key={`${c.level}:${c.key}`}>
-              <button type="button" onClick={() => setAt(c)} className="grid w-full gap-x-4 px-4 py-2.75 text-left -outline-offset-2 transition-colors hover:bg-hover/70 @xl:grid-cols-[minmax(0,15rem)_1fr_auto] @xl:items-center">
-                <span className="flex min-w-0 items-center gap-2.5 [&>svg]:size-4 [&>svg]:shrink-0"><LayerTile layer={layers?.get(c.level === "module" ? c.key : c.key.split("/").slice(0, -1).join("/")) ?? ""} path={c.level === "file" ? c.title : undefined} kind={c.level === "symbol" ? "symbol" : "folder"} className="size-7 rounded-md [&_svg]:size-3.5" /><Path of={c.title} /></span><span className="text-[0.8125rem] text-muted"><Inline text={c.summary} /></span><ChevronRight className="hidden size-4 self-center text-faint @xl:block" />
+              <button type="button" onClick={() => setAt(c)} className="grid w-full gap-x-4 px-2 py-2.5 text-left -outline-offset-2 transition-colors hover:bg-hover/70 @xl:grid-cols-[minmax(0,15rem)_1fr_auto] @xl:items-center">
+                <span className="flex min-w-0 items-center gap-2.5 [&>svg]:size-4 [&>svg]:shrink-0"><LayerTile plain layer={layers?.get(c.level === "module" ? c.key : c.key.split("/").slice(0, -1).join("/")) ?? ""} path={c.level === "file" ? c.title : undefined} kind={c.level === "symbol" ? "symbol" : "folder"} className="size-4" /><Path of={c.title} /></span><span className="text-[0.8125rem] text-muted"><Inline text={c.summary} /></span><ChevronRight className="hidden size-4 self-center text-faint @xl:block" />
               </button>
             </li>
-          ))}
-        </ul>
+          )}
+        </More>
       )}
     </div>
   );

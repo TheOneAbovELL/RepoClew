@@ -106,7 +106,7 @@ function FromTop({ on, places, least }: { on: GNode[]; places: Map<string, Point
     });
     return () => cancelAnimationFrame(t);
   }, [on, places, least, width, height, setViewport]);
-  return more ? <Panel position="top-right" className="pointer-events-none rounded-md border border-line bg-bg px-2.5 py-1 text-xs text-muted shadow-key">{say("graph.drag-to-see-the-rest")}</Panel> : null;
+  return more ? <Panel position="top-right" className="pointer-events-none rounded-md bg-bg/90 px-2 py-1 text-xs text-muted">{say("graph.drag-to-see-the-rest")}</Panel> : null;
 }
 
 /** Fits the view again when another set of boxes is shown. */

@@ -31,7 +31,7 @@ export function LearnPage() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 gap-12 px-4 pt-10 pb-24 max-md:flex-col sm:px-6 xl:max-w-[94rem] xl:gap-10 2xl:gap-14">
       <nav aria-label={say("learn-page.lessons")} className={cx("w-full shrink-0 md:order-none md:block md:w-56 lg:sticky lg:top-16 lg:max-h-[calc(100dvh-5rem)] lg:self-start lg:overflow-y-auto lg:pb-4", (key || view) ? "max-md:hidden" : "max-md:order-2")}>
-        <ul className="mb-6 grid gap-0.5">{([["", say("learn-page.learning-paths")], ["architecture", say("learn-page.how-it-is-built")], ["technologies", say("learn-page.what-it-is-made-with")], ["story", say("learn-page.the-whole-project-in-short")]] as const).map(([v, t]) => { const on = !key && view === v && !symbol && !path; return <li key={v}><Link data-testid={`learn-${v || "home"}`} aria-current={on ? "page" : undefined} href={v === "architecture" ? repoHref("architecture", id, { view: "map", learn: 1 }) : repoHref("learn", id, { view: v || undefined })} className={cx("relative block rounded-md px-2.5 py-1.75 text-[0.8125rem]", on ? "bg-hover font-medium before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-marker" : "text-muted hover:bg-hover hover:text-text")}>{t}</Link></li>; })}</ul>
+        <ul className="mb-6 grid gap-0.5">{([["", say("learn-page.learning-paths")], ["architecture", say("learn-page.how-it-is-built")], ["technologies", say("learn-page.what-it-is-made-with")], ["story", say("learn-page.the-whole-project-in-short")]] as const).map(([v, t]) => { const on = !key && view === v && !symbol && !path; return <li key={v}><Link data-testid={`learn-${v || "home"}`} aria-current={on ? "page" : undefined} href={v === "architecture" ? repoHref("architecture", id, { view: "map", learn: 1 }) : repoHref("learn", id, { view: v || undefined })} className={cx("relative block rounded-md px-2.5 py-1.75 text-[0.8125rem]", on ? "selected font-medium" : "text-muted hover:bg-hover hover:text-text")}>{t}</Link></li>; })}</ul>
         <h2 className="px-2.5 text-[0.8125rem] font-semibold">{say("learn-page.lessons")}</h2>
         {lessons.isError ? <ErrorState className="mt-4" error={lessons.error} onRetry={() => void lessons.refetch()} /> : !lessons.data ? <div className="mt-4"><SkeletonText lines={8} /></div> : (
           <>
@@ -49,8 +49,8 @@ export function LearnPage() {
         {view && !key && <Link href={repoHref("learn", id)} className="mb-5 inline-block rounded-sm text-[0.8125rem] text-muted hover:text-text md:hidden">{say("learn-page.all-ways-to-learn")}</Link>}
         {key ? <LessonView key={key} repo={id} lesson={key} list={list} /> : view === "technologies" ? <Technologies repo={id} /> : view === "story" ? <div className="max-w-3xl xl:max-w-6xl"><Reader className="mb-7 max-w-96" /><Story key={`${symbol}${path}`} repo={id} of={{ symbol: symbol || undefined, path: symbol ? undefined : path || undefined }} /></div> : (
           <LearnHome repo={id} name={repo.data?.name ?? ""} aside={<>
-            <section><h2 className="font-display text-[1.0625rem] font-semibold">{say("learn-page.guided-tours")}</h2><p className="mt-1 mb-3 text-[0.8125rem] text-muted">{say("learn-page.a-walk-over-the-map-one")}</p><Tours repo={id} /></section>
-            <section><h2 className="mb-3 font-display text-[1.0625rem] font-semibold">{say("learn-page.your-notes")}</h2><Notes repo={id} /></section>
+            <section><h2 className="text-base font-semibold">{say("learn-page.guided-tours")}</h2><p className="mt-1 mb-3 text-[0.8125rem] text-muted">{say("learn-page.a-walk-over-the-map-one")}</p><Tours repo={id} /></section>
+            <section><h2 className="mb-3 text-base font-semibold">{say("learn-page.your-notes")}</h2><Notes repo={id} /></section>
           </>} />
         )}
       </div>
@@ -78,7 +78,7 @@ function LessonView({ repo, lesson: key, list }: { repo: string; lesson: string;
     <div className="xl:grid xl:grid-cols-[minmax(0,44rem)_18rem] xl:items-start xl:gap-14">
     <article data-testid="lesson" data-key={key} className="max-w-2xl xl:max-w-none">
       <Link href={repoHref("learn", repo)} className="mb-4 inline-block rounded-sm text-[0.8125rem] text-muted hover:text-text md:hidden">{say("learn-page.all-lessons")}</Link>
-      <h2 className="font-display text-[2rem] leading-[1.15] font-bold tracking-[-0.02em] break-words">{d.title}</h2>
+      <h2 className="text-[1.375rem] leading-tight font-semibold break-words">{d.title}</h2>
       <p className="mt-1.5 text-[0.9375rem] text-muted">{d.about}</p>
       <div className="mt-7 grid gap-4">{d.blocks.map((b, i) => <LessonBlock key={i} b={b} repo={repo} />)}</div>
       {d.questions.length > 0 && <section className="mt-10 border-t border-line pt-7"><h3 className="text-base font-semibold">{say("learn-page.check-what-you-know")}</h3><ol className="mt-4 grid gap-8">{d.questions.map((x, i) => <Quiz key={x.id} n={i + 1} q={x} repo={repo} lesson={key} />)}</ol></section>}
@@ -92,7 +92,7 @@ function LessonView({ repo, lesson: key, list }: { repo: string; lesson: string;
         <p className="font-semibold">{rich("learn-page.lesson-of", at + 1, list.length)}</p>
         <p className="mt-0.5 text-muted">{rich("learn-page.about-minutes", list[at]?.minutes ?? 1)}{d.questions.length > 0 && rich("learn-page.and-questions", d.questions.length)}</p>
       </div>
-      {after && <div><h3 className="mb-1.5 text-xs text-faint">{say("learn-page.up-next")}</h3><Link href={repoHref("learn", repo, { lesson: after.key })} className="block rounded-lg border border-line bg-panel px-3 py-2.5 font-medium transition-colors hover:border-line-strong">{after.title}</Link></div>}
+      {after && <div><h3 className="mb-1.5 text-xs text-faint">{say("learn-page.up-next")}</h3><Link href={repoHref("learn", repo, { lesson: after.key })} className="-mx-2 block rounded-md px-2 py-1.5 font-medium transition-colors hover:bg-hover">{after.title}</Link></div>}
       {places.length > 0 && <div><h3 className="mb-1.5 text-xs text-faint">{say("learn-page.code-shown-here")}</h3><ul className="grid gap-1">{places.slice(0, 10).map((x) => <li key={`${x.path}:${x.start}`}><Link href={codeHref(repo, x.path, x.start, x.end)} className="block truncate rounded-sm font-mono text-xs text-muted underline decoration-line-strong/50 underline-offset-3 hover:text-text" title={x.path}>{x.path.split("/").at(-1)}{x.start > 1 ? `:${x.start}` : ""}</Link></li>)}</ul></div>}
     </aside>
     </div>
@@ -104,10 +104,10 @@ function LessonBlock({ b, repo }: { b: Block; repo: string }) {
   if (b.type === "heading") return <h3 className="mt-4 text-base font-semibold break-words">{b.text}</h3>;
   if (b.type === "list") return <ol className="grid gap-1.5">{b.items.map((t, i) => <li key={i} className="grid grid-cols-[1.5rem_1fr]"><span className="text-faint tabular-nums">{i + 1}</span><span><Inline text={t} /></span></li>)}</ol>;
   if (b.type === "code") return (
-    <figure className="min-w-0 overflow-hidden rounded-lg border border-line bg-panel"><figcaption className="flex items-center justify-between gap-2 border-b border-line px-3.5 py-2 text-xs text-muted"><span className="truncate font-mono">{b.path}</span><Link className="flex shrink-0 items-center rounded-sm hover:text-text" href={codeHref(repo, b.path, b.start, b.end)}>{say("learn-page.open")}<ArrowUpRight className="size-3" /></Link></figcaption><CodeBlock code={b.code} language={b.language} start={b.start} /></figure>
+    <figure className="min-w-0 overflow-hidden rounded-md bg-panel"><figcaption className="flex items-center justify-between gap-2 border-b border-line px-3.5 py-2 text-xs text-muted"><span className="truncate font-mono">{b.path}</span><Link className="flex shrink-0 items-center rounded-sm hover:text-text" href={codeHref(repo, b.path, b.start, b.end)}>{say("learn-page.open")}<ArrowUpRight className="size-3" /></Link></figcaption><CodeBlock code={b.code} language={b.language} start={b.start} /></figure>
   );
-  if (b.type === "links") return <ul className="sheet divide-y divide-line">{b.items.map((x, i) => <li key={i}><Link href={codeHref(repo, x.path, x.start > 1 ? x.start : undefined, x.end)} className="block px-4 py-2.5 -outline-offset-2 transition-colors hover:bg-hover/70"><span className="font-mono text-[0.8125rem] break-all">{x.title}</span>{x.text && <span className="block text-[0.8125rem] text-muted"><Inline text={x.text} /></span>}</Link></li>)}</ul>;
-  return <ol>{b.items.map((x, i) => <li key={i} className="grid grid-cols-[1.5rem_1fr] gap-2"><span className="flex flex-col items-center"><span className="mt-2 size-2.5 rounded-full border-2 border-thread" />{i < b.items.length - 1 && <span className="w-0.5 flex-1 rounded-full bg-thread/55" />}</span><Link href={codeHref(repo, x.path, x.start, x.end)} className="mb-1 rounded-md px-2 py-1.5 transition-colors hover:bg-hover"><span className="font-medium">{x.title}</span> <span className="text-xs text-faint">{x.stage}</span><span className="block text-[0.8125rem] text-muted"><Inline text={x.text} /></span></Link></li>)}</ol>;
+  if (b.type === "links") return <ul className="sheet divide-y divide-line">{b.items.map((x, i) => <li key={i}><Link href={codeHref(repo, x.path, x.start > 1 ? x.start : undefined, x.end)} className="block px-2 py-2.5 -outline-offset-2 transition-colors hover:bg-hover/70"><span className="font-mono text-[0.8125rem] break-all">{x.title}</span>{x.text && <span className="block text-[0.8125rem] text-muted"><Inline text={x.text} /></span>}</Link></li>)}</ul>;
+  return <ol>{b.items.map((x, i) => <li key={i} className="grid grid-cols-[1.5rem_1fr] gap-2"><span className="pt-1.5 text-right text-muted tabular-nums">{i + 1}.</span><Link href={codeHref(repo, x.path, x.start, x.end)} className="mb-1 rounded-md px-2 py-1.5 transition-colors hover:bg-hover"><span className="font-medium">{x.title}</span> <span className="text-xs text-faint">{x.stage}</span><span className="block text-[0.8125rem] text-muted"><Inline text={x.text} /></span></Link></li>)}</ol>;
 }
 
 function Quiz({ q, n, repo, lesson }: { q: Question; n: number; repo: string; lesson: string }) {

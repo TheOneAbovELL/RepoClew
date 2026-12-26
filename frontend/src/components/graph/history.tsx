@@ -44,8 +44,8 @@ export function HistoryView({ repo }: { repo: string }) {
   };
   const file = chosen ? known.get(chosen) : undefined, lines = files.find((f) => f.path === chosen)?.lines ?? 0, told = over ?? null, facts = told && (known.get(told.path) ?? null);
   return (
-    <div className="flex min-h-0 flex-1 gap-2 max-lg:flex-col max-lg:overflow-y-auto md:px-2 md:pb-2">
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-line bg-bg max-lg:min-h-[26rem] md:rounded-xl md:border md:shadow-sheet">
+    <div className="flex min-h-0 flex-1 max-lg:flex-col max-lg:overflow-y-auto">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-bg max-lg:min-h-[26rem]">
         <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-3 py-2.5">
           {h.available && <div role="radiogroup" aria-label={say("history.colour")} onKeyDown={arrows()} className={cx(segments, "flex bg-panel")}>{LOOKS.map(([id, label]) => <button key={id} type="button" role="radio" aria-checked={look === id} tabIndex={look === id ? 0 : -1} data-testid={`history-look-${id}`} onClick={() => setLook(id)} className={cx(segment(look === id), "px-3 py-1 text-xs")}>{label}</button>)}</div>}
           <nav aria-label={say("history.folder")} data-testid="history-crumbs" className="flex min-w-0 flex-wrap items-center text-xs">
@@ -62,7 +62,7 @@ export function HistoryView({ repo }: { repo: string }) {
                 : <p className="text-muted">{say("history.each-area-is-as-large-as")}</p>}
         </div>
       </div>
-      <aside data-testid="history-panel" aria-label={say("history.what-the-history-shows")} className="shrink-0 overflow-y-auto border border-line bg-panel p-5 shadow-sheet max-lg:overflow-visible md:rounded-xl lg:w-[22rem]">
+      <aside data-testid="history-panel" aria-label={say("history.what-the-history-shows")} className="shrink-0 overflow-y-auto border-line bg-panel p-5 max-lg:overflow-visible max-lg:border-t lg:w-[22rem] lg:border-l">
         {chosen ? <OneFile repo={repo} path={chosen} lines={lines} f={file} h={h} close={() => setChosen("")} choose={setChosen} /> : h.available ? <Whole h={h} root={root} choose={setChosen} /> : <NoHistory repo={repo} />}
       </aside>
     </div>

@@ -197,8 +197,7 @@ export function Editor({ repo, file, explained }: { repo: string; file: FileData
     if (!ready) return;
     const { m, e, marks } = ready, all: E.IModelDeltaDecoration[] = [];
     if (explained) {
-      all.push({ range: new m.Range(explained.start, 1, explained.end, 1), options: { isWholeLine: true, className: "rc-explained", linesDecorationsClassName: "rc-margin" } });
-      all.push({ range: new m.Range(explained.start, 1, explained.start, 1), options: { linesDecorationsClassName: "rc-margin-top" } }, { range: new m.Range(explained.end, 1, explained.end, 1), options: { linesDecorationsClassName: "rc-margin-bottom" } });
+      all.push({ range: new m.Range(explained.start, 1, explained.end, 1), options: { isWholeLine: true, className: "rc-explained" } });
     }
     if (pointed) all.push({ range: new m.Range(pointed.start, 1, pointed.end, 1), options: { isWholeLine: true, className: "rc-pointed" } });
     for (const n of notes.data ?? []) if (n.path === file.path) all.push({ range: new m.Range(n.start, 1, n.start, 1), options: { linesDecorationsClassName: "rc-note", hoverMessage: { value: say("editor.you-wrote-a-note-here") } } });

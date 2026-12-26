@@ -14,7 +14,7 @@ type Size = "sm" | "md" | "lg";
 export const buttonClass = (variant: Variant = "secondary", size: Size = "md", extra?: string) =>
   cx(
     "inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors duration-150 [&_svg]:shrink-0",
-    { sm: "h-8 gap-1.5 px-2.5 text-xs", md: "h-8 gap-2 px-3 text-[0.8125rem]", lg: "h-10 gap-2 px-4 text-sm" }[size],
+    { sm: "h-8 gap-1.5 px-2.5 text-xs", md: "h-8 gap-2 px-3 text-[0.8125rem]", lg: "h-8 gap-2 px-4 text-sm" }[size],
     {
       primary: "bg-primary font-semibold text-on-primary enabled:hover:bg-primary-hover [a&]:hover:bg-primary-hover disabled:aria-busy:opacity-70 disabled:not-aria-busy:bg-control disabled:not-aria-busy:text-faint",
       secondary: "border border-line bg-control text-text enabled:hover:bg-control-hover [a&]:hover:bg-control-hover disabled:opacity-50",
@@ -191,8 +191,9 @@ export const LEVELS: { id: Level; name: string; hint: string }[] = [
   { id: "advanced", name: "Senior", hint: say("basic.experienced-engineer-side-effects-cost-security") },
   { id: "deep", name: "Expert", hint: say("basic.about-to-change-or-judge-it") },
 ];
-/** `explain` says in one line who the chosen level is written for: the five names alone do not tell a newcomer which one is theirs. */
-export function LevelPicker({ value, onChange, testid = "level", className, explain = true }: { value: Level; onChange: (l: Level) => void; testid?: string; className?: string; explain?: boolean }) {
+/** `explain` says in one line who the chosen level is written for: the five names alone do not tell a newcomer which one is theirs.
+    Where room is short it is "unseen": read out, and shown when a level is pointed at. */
+export function LevelPicker({ value, onChange, testid = "level", className, explain = true }: { value: Level; onChange: (l: Level) => void; testid?: string; className?: string; explain?: boolean | "unseen" }) {
   const about = useId(), chosen = LEVELS.find((l) => l.id === value);
   const picker = (
     <div role="radiogroup" aria-label={say("basic.explanation-level")} aria-describedby={explain ? about : undefined} className={cx(segments, "flex", !explain && className)}
@@ -213,7 +214,7 @@ export function LevelPicker({ value, onChange, testid = "level", className, expl
     </div>
   );
   if (!explain) return picker;
-  return <div className={cx("min-w-0", className)}>{picker}<p id={about} className="mt-1.5 text-xs leading-snug text-muted">{chosen?.hint}</p></div>;
+  return <div className={cx("min-w-0", className)}>{picker}<p id={about} className={explain === "unseen" ? "sr-only" : "mt-1.5 text-xs leading-snug text-muted"}>{chosen?.hint}</p></div>;
 }
 
 export function Switch({ checked, onChange, label, testid, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; testid?: string; disabled?: boolean }) {

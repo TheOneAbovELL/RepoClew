@@ -22,13 +22,13 @@ export function AccessView({ repo, go }: { repo: string; go: Go }) {
   if (!d.routes.length && !d.ways.length) return <Empty className="px-6" title={say("access.nothing-about-signing-in-was-recognised")}>{say("access.this-view-lists-web-addresses-and")}</Empty>;
   const shown = d.routes.filter((r) => (!state || r.state === state) && (!check || r.checks.some((c) => c.name === check)) && `${r.method} ${r.path}`.toLowerCase().includes(text.trim().toLowerCase()));
   return (
-    <div data-testid="access" className="flex min-h-0 flex-1 gap-2 max-md:flex-col max-md:overflow-y-auto md:px-2 md:pb-2">
-      <aside className="shrink-0 border-line bg-panel p-5 text-[0.8125rem] max-md:border-b md:w-80 md:overflow-y-auto md:rounded-xl md:border">
+    <div data-testid="access" className="flex min-h-0 flex-1 max-md:flex-col max-md:overflow-y-auto">
+      <aside className="shrink-0 border-line bg-panel p-5 text-[0.8125rem] max-md:border-b md:w-72 md:overflow-y-auto md:border-r">
         {d.checks.length > 0 && <section><h2 className="font-semibold">{say("access.what-does-the-asking")}</h2><p className="mt-0.5 mb-2 text-muted">{say("access.choose-one-to-see-where-it")}</p>
           <ul>{d.checks.slice(0, 14).map((c) => <li key={`${c.name}${c.path}${c.line}`}><button type="button" aria-pressed={check === c.name} data-testid="access-check" onClick={() => setCheck(check === c.name ? "" : c.name)} className={`block w-full rounded-md px-2.5 py-1.5 text-left ${check === c.name ? "selected" : "hover:bg-hover"}`}><span className="flex items-baseline justify-between gap-2"><span className="truncate font-mono text-xs font-medium" {...symbolProps(c.symbol)}>{c.name}</span><span className="shrink-0 text-xs text-faint">{plural(c.routes, "address", "addresses")}</span></span><span className="block text-xs text-muted">{c.text || say("access.asks-judging-by-its-name", KIND[c.kind])}</span></button></li>)}</ul></section>}
         {d.ways.map((w) => <section key={w.what} className="mt-6"><h2 className="mb-1 font-semibold">{w.what}</h2><ul>{w.places.map((p) => <li key={`${p.path}${p.line}`}><Link href={codeHref(repo, p.path, p.line, p.symbol.end)} className="-mx-2 block rounded-md px-2 py-1 hover:bg-hover"><span className="block truncate font-mono text-xs">{p.name}</span><span className="block truncate text-xs text-faint">{where(p.path, p.line)}</span></Link></li>)}</ul></section>)}
       </aside>
-      <div className="min-w-0 flex-1 border-line bg-bg p-5 md:overflow-y-auto md:rounded-xl md:border md:p-8">
+      <div className="min-w-0 flex-1 bg-bg p-5 md:overflow-y-auto md:p-8">
         <div className="mx-auto max-w-3xl min-[1600px]:max-w-4xl">
           <h2 className="text-base font-semibold">{say("access.who-may-ask-for-what")}</h2>
           <p className="mt-1 mb-4 max-w-prose text-muted">{d.limits[0]}</p>

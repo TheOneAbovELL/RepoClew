@@ -41,13 +41,13 @@ export function ExplainPanel({ repo, file, selection, x }: { repo: string; file:
   const { level, setLevel } = usePrefs(), d = x.data, view = useWork((s) => s.explainView), label = useAi().label;
   return (
     <div data-testid="explain-panel" data-level={d?.level} data-start={d?.start} data-end={d?.end} data-whole={d?.whole_file} aria-busy={x.stale}>
-      <div className="sticky top-0 z-10 border-b border-line bg-panel px-5 py-2.5">
+      <div className="sticky top-0 z-10 bg-panel px-5 pt-2.5 pb-2">
         <div role="radiogroup" aria-label={say("explain.kind-of-explanation")} onKeyDown={arrows()} className="flex gap-4 text-[0.8125rem]">
           {VIEWS.map(([id, name]) => <button key={id} type="button" role="radio" aria-checked={view === id} tabIndex={view === id ? 0 : -1} data-testid={`explain-view-${id}`} onClick={() => useWork.setState({ explainView: id })} className={cx("rounded-sm py-0.5", view === id ? "font-medium text-text underline decoration-accent decoration-2 underline-offset-4" : "text-muted hover:text-text")}>{name}</button>)}
         </div>
       </div>
       {/* Who it is written for is chosen once, so it does not stay in the way while reading. */}
-      <div className="border-b border-line px-5 py-3">{view !== "behaviour" ? <LevelPicker value={level} onChange={setLevel} /> : <p className="text-xs text-muted">{say("explain.effects-errors-and-conditions-read-from")}</p>}</div>
+      <div className="border-b border-line px-5 pb-2.5">{view !== "behaviour" ? <LevelPicker value={level} onChange={setLevel} explain="unseen" /> : <p className="text-xs text-muted">{say("explain.effects-errors-and-conditions-read-from")}</p>}</div>
       {selection?.whole && file && selection.path === file.path && <FirstSteps file={file} />}
       {view === "story" ? <StoryBeside repo={repo} file={file} selection={selection} /> : view === "behaviour" ? <BehaviourPanel repo={repo} file={file} selection={selection} /> : file && notAnalysed(file.note) && selection?.path === file.path ? <Empty className="px-5" title={say("explain.no-explanation-for-this-file")}>{rich("explain.the-next-import-tries-it-again", file.note)}</Empty> : x.fast.isError && !d ? <ErrorState className="m-4" title={say("explain.no-explanation-this-time")} error={x.fast.error} onRetry={() => void x.fast.refetch()} /> : !selection ? <Empty className="px-5" title={say("explain.nothing-selected")}>{say("explain.select-code-to-have-it-explained")}</Empty> : !d ? <div className="p-4"><SkeletonText lines={7} /></div> : (
         <div className={cx("transition-opacity", x.stale && "opacity-55")}>
@@ -78,7 +78,7 @@ function FirstSteps({ file }: { file: FileData }) {
   const done = () => { local.set(STEPS, "1"); setOn(false); };
   const go = (view: "words" | "behaviour") => { done(); useWork.setState({ explainView: view }); openCode(file.path, fn.start, fn.end); showRight("explain"); };
   return (
-    <div data-testid="first-steps" className="m-4 rounded-lg border border-line-strong/50 bg-raised p-4 text-[0.8125rem] shadow-key">
+    <div data-testid="first-steps" className="border-b border-line px-5 py-4 text-[0.8125rem]">
       <div className="flex items-start justify-between gap-2"><p className="font-medium">{say("explain.select-any-lines-and-they-are")}</p><IconButton label={say("explain.close-this-hint")} className="-mt-1 -mr-1 size-6" onClick={done}><X className="size-3.5" /></IconButton></div>
       <p className="mt-0.5 text-muted">{say("explain.or-begin-with-one-function-of")}</p>
       <p className="mt-1.5 text-muted">{say("explain.right-click-a-name-to-see")}</p>
@@ -137,7 +137,7 @@ function Lines({ d, cite }: { d: Explanation; cite: (id: string) => ReactNode })
             <li key={i}>
               <button type="button" data-testid="explain-line" data-start={l.start} data-end={l.end} onMouseEnter={() => point(range)} onMouseLeave={() => point(null)} onFocus={() => point(range)} onBlur={() => point(null)}
                 onClick={() => useWork.setState((s) => ({ pane: "code", cursor: l.start, reveal: { path: d.path, ...range, nonce: (s.reveal?.nonce ?? 0) + 1000 } }))}
-                className={cx("grid w-full grid-cols-[2.75rem_1fr] gap-2.5 py-1.5 pr-5 text-left text-[0.875rem] leading-[1.55] outline-offset-[-2px]", i === active ? "bg-marker-wash shadow-[inset_2px_0_0_var(--marker-text)]" : "hover:bg-hover")}>
+                className={cx("grid w-full grid-cols-[2.75rem_1fr] gap-2.5 py-1.5 pr-5 text-left text-[0.875rem] leading-[1.55] outline-offset-[-2px]", i === active ? "selected" : "hover:bg-hover")}>
                 <span className="pt-px text-right font-mono text-2xs text-faint">{l.end > l.start ? `${l.start}–${l.end}` : l.start}</span>
                 <span style={{ paddingLeft: Math.min(l.depth, 5) * 10 }}><Inline text={l.text} cite={() => null} /></span>
               </button>
