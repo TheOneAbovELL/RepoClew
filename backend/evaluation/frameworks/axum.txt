@@ -1,0 +1,19 @@
+project: launchbadge/realworld-axum-sqlx@f1b25654773228297e35c292f357d33b7121a101
+licence: AGPL-3.0
+covers: Axum, SQLx
+route POST /api/articles -> create_article
+route GET /api/articles -> list_articles
+route GET /api/articles/feed -> feed_articles
+route DELETE /api/articles/{slug} -> delete_article
+route DELETE /api/articles/{slug}/favorite -> unfavorite_article
+route POST /api/articles/{slug}/comments -> add_comment
+route DELETE /api/articles/{slug}/comments/{comment_id} -> delete_comment
+route GET /api/profiles/{username} -> get_user_profile
+route PUT /api/user -> update_user
+route GET /api/tags -> get_tags
+routes 19
+calls create_user -> hash_password
+model article
+relates article user
+uses add_comment -> article_comment
+entry src/main.rs

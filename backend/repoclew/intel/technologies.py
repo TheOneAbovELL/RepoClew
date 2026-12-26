@@ -3,7 +3,7 @@
 Nothing here is read from a repository. An entry is shown only when the files of a repository prove that it is used, and a
 technology that has no entry is named as unknown instead of being explained from its name.
 
-``keys`` holds the names of packages and imports by ecosystem (py, js, jvm, go, rs, rb, php, net, dart), ``images`` the names of
+``keys`` holds the names of packages and imports by ecosystem (py, js, jvm, go, rs, rb, php, net, dart, hex, swift), ``images`` the names of
 container images, and ``files`` a pattern for files that only this tool reads. The words are in ``texts/en/technologies.json``. What each
 technology is was compared with the official page named here on 26 December 2026; limits and usual faults were reviewed, and
 looked up where they depend on a version. ``terms`` is written as "Term: explanation | Term: explanation".
@@ -77,6 +77,19 @@ _ENTRIES = [
     _t("bash", "Shell scripts", "language", "language", "https://www.gnu.org/software/bash/manual/html_node/What-is-Bash_003f.html"),
     _t("powershell", "PowerShell", "language", "language", "https://learn.microsoft.com/en-us/powershell/scripting/overview"),
     _t("lua", "Lua", "language", "language", "https://www.lua.org/about.html"),
+    _t("elixir", "Elixir", "language", "language", "https://hexdocs.pm/elixir/introduction.html"),
+    _t("solidity", "Solidity", "language", "language", "https://docs.soliditylang.org/en/latest/"),
+    _t("jupyter", "Jupyter notebooks", "tool", "machine learning", "https://docs.jupyter.org/en/latest/", files=r"\.ipynb$"),
+    _t("phoenix", "Phoenix", "framework", "server", "https://www.phoenixframework.org/", keys="hex:phoenix,phoenix_live_view"),
+    _t("ecto", "Ecto", "library", "orm", "https://hexdocs.pm/ecto/Ecto.html", keys="hex:ecto,ecto_sql,phoenix_ecto"),
+    _t("hono", "Hono", "framework", "server", "https://hono.dev/docs/", keys="js:hono,@hono"),
+    _t("remix", "Remix", "framework", "server", "https://v2.remix.run/docs", keys="js:@remix-run"),
+    _t("astro", "Astro", "framework", "server", "https://docs.astro.build/en/concepts/why-astro/", keys="js:astro,@astrojs", files=r"(^|/)astro\.config\.\w+$"),
+    _t("trpc", "tRPC", "library", "api", "https://trpc.io/docs/concepts", keys="js:@trpc"),
+    _t("tauri", "Tauri", "framework", "interface", "https://v2.tauri.app/start/", keys="js:@tauri-apps rs:tauri", files=r"(^|/)tauri\.conf\.json$"),
+    _t("jetpack-compose", "Jetpack Compose", "framework", "interface", "https://developer.android.com/compose", keys="jvm:androidx.compose"),
+    _t("swiftui", "SwiftUI", "framework", "interface", "https://developer.apple.com/documentation/swiftui", keys="swift:swiftui"),
+    _t("room", "Room", "library", "orm", "https://developer.android.com/training/data-storage/room", keys="jvm:androidx.room"),
     _t("fastapi", "FastAPI", "framework", "server", "https://fastapi.tiangolo.com/", keys="py:fastapi"),
     _t("flask", "Flask", "framework", "server", "https://flask.palletsprojects.com/", keys="py:flask"),
     _t("django", "Django", "framework", "server", "https://docs.djangoproject.com/en/stable/intro/overview/", keys="py:django"),
@@ -245,7 +258,7 @@ OF_LANGUAGE = {x: x for x in TECHNOLOGIES} | {"jsx": "javascript", "tsx": "types
 # The first part of a connection string -> entry
 SCHEMES = {"postgres": "postgresql", "postgresql": "postgresql", "mysql": "mysql", "mariadb": "mariadb", "sqlite": "sqlite", "mongodb": "mongodb", "mongodb+srv": "mongodb", "redis": "redis", "rediss": "redis", "amqp": "rabbitmq", "amqps": "rabbitmq",
            "h2": "h2", "sqlserver": "sqlserver", "mssql": "sqlserver", "kafka": "kafka", "nats": "nats"}
-ECOSYSTEM = {"python": "py", "javascript": "js", "jsx": "js", "typescript": "js", "tsx": "js", "vue": "js", "svelte": "js", "java": "jvm", "kotlin": "jvm", "scala": "jvm", "go": "go", "rust": "rs", "ruby": "rb", "php": "php", "csharp": "net", "dart": "dart"}
+ECOSYSTEM = {"python": "py", "javascript": "js", "jsx": "js", "typescript": "js", "tsx": "js", "vue": "js", "svelte": "js", "astro": "js", "java": "jvm", "kotlin": "jvm", "scala": "jvm", "go": "go", "rust": "rs", "ruby": "rb", "php": "php", "csharp": "net", "dart": "dart", "elixir": "hex", "swift": "swift"}
 
 
 def _index() -> dict[tuple[str, str], str]:

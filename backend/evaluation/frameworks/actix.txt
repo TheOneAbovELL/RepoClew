@@ -1,0 +1,18 @@
+project: fairingrey/actix-realworld-example-app@8348aedd51e1462ed38e51c8e66fc1c1995bf756
+licence: None
+covers: Actix Web, Diesel
+route POST /api/users -> register
+route POST /api/users/login -> login
+route PUT /api/user -> update  in mod.rs
+route DELETE /api/profiles/{username}/follow -> unfollow
+route GET /api/articles -> list
+route GET /api/articles/feed -> feed
+route DELETE /api/articles/{slug} -> delete
+route POST /api/articles/{slug}/comments -> add
+route DELETE /api/articles/{slug}/comments/{comment_id}
+route GET /api/tags -> get
+routes 20
+model articles
+model comments
+relates articles users
+entry src/main.rs

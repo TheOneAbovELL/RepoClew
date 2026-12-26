@@ -1,0 +1,16 @@
+project: nsidnev/fastapi-realworld-example-app@029eb7781c60d5f563ee8990a0cbfb79b244538c
+licence: MIT
+covers: FastAPI
+route GET /api/articles -> list_articles
+route GET /api/articles/feed -> get_articles_for_user_feed
+route POST /api/articles/{slug}/favorite -> mark_article_as_favorite
+route DELETE /api/articles/{slug}/comments/{comment_id} -> delete_comment_from_article
+route POST /api/users/login -> login
+route POST /api/users -> register
+route GET /api/user -> retrieve_current_user
+route DELETE /api/profiles/{username}/follow -> unsubscribe_from_user
+route GET /api/tags -> get_all_tags
+routes 19
+calls login -> UsersRepository.get_user_by_email
+guard POST /api/users/login <- get_repository
+entry app/main.py

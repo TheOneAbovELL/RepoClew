@@ -12,7 +12,7 @@ from functools import cached_property
 from typing import TYPE_CHECKING
 
 from .events import _BUILT_IN
-from .frameworks import join_path
+from .frameworks import join_path, norm_path
 from .model import FUNCTION_KINDS, CallRef, Edge
 
 if TYPE_CHECKING:
@@ -103,7 +103,7 @@ class _Guards:
         """(file, what was noted, name, confidence) of everything that runs before a handler."""
         k, found = self.k, []
         for home, w in self.app:
-            if k.fam[home] == k.fam[path] and k.same_program(home, path) and self._same_test(home, path, w, ep.line) and (not w.get("path") or ep.path.startswith(w["path"].rstrip("/"))):
+            if k.fam[home] == k.fam[path] and k.same_program(home, path) and self._same_test(home, path, w, ep.line) and (not w.get("path") or ep.path.startswith(w["path"].rstrip("/"))) and (not w.get("match") or self._listed(ep, ref, w["match"])):
                 found.append((home, w, 0.9))
         if ref is not None:
             found += self._from_routers(ep, path, ref.router, ref.line, ref.symbol, 0.95, frozenset())
@@ -128,6 +128,17 @@ class _Guards:
                     seen.add((home, w["line"], name))
                     out.append((home, w, name, near))
         return out[:30]
+
+    @staticmethod
+    def _listed(ep, ref, match: list) -> bool:  # noqa: ANN001
+        """Whether NestJS runs a middleware for this route. Its list leaves out the prefix that all addresses share."""
+        if ref is None or ref.framework != "NestJS":
+            return False
+        for method, path in match:
+            wanted = norm_path(path.rstrip("*"))
+            if method in ("ALL", ep.method) and (ep.path == wanted or ep.path.endswith(wanted) and ep.path.count("/") - wanted.count("/") <= 1 or path.endswith("*") and (wanted == "/" or f"{ep.path}/".find(f"{wanted}/") in range(0, 12))):
+                return True
+        return False
 
     def _stands_for(self, path: str, w: dict, name: str) -> str:
         """The dependency behind a type such as ``CurrentUser``, which can be declared in another file. Empty for an ordinary type."""
@@ -235,6 +246,10 @@ class _Guards:
 
 def link_events(k: Linker) -> None:
     """``publishes`` from a sender to each receiver, and ``handles`` from a receiver to what it waits for."""
+    for path, pf in k.code.items():
+        for ch in pf.channels:
+            if ch.get("expr") and not ch["name"] and (said := k.text_behind(path, ch["line"], ch["expr"])):
+                ch["name"] = said  # the name of the queue is a constant or a setting in another file
     queues = {(path, ch["on"]): ch["name"] for path, pf in k.code.items() for ch in pf.channels if ch["role"] == "queue" and ch.get("on")}
     receivers: dict[tuple, list[tuple]] = defaultdict(list)  # what identifies the event -> (file, handler, confidence)
     senders = []
@@ -266,7 +281,7 @@ def link_events(k: Linker) -> None:
         elif ch.get("type") and target and (run := k.member(target, "handle")) and k.fam[path] == "php":  # a Laravel job does its own work
             k.out.edges.append(Edge("publishes", path, run[0][0], src, run[0], ch["line"], min(conf, 0.95), "queued to run later in a worker", label))
         elif found and len(found) <= MANY:
-            how = "same event or queue name" if key[0] == "name" else "same signal" if key[0] == "signal" else "same type of event"
+            how = "same event or queue name" if key[0] == "name" else "command of this name" if key[0] == "command" else "same signal" if key[0] == "signal" else "same type of event"
             k.out.edges += [Edge("publishes", path, file, src, ref, ch["line"], min(conf, other, 0.7 if key[0] == "name" else 0.9), how, label) for file, ref, other in dict.fromkeys(found)]
         else:
             k.out.edges.append(Edge("publishes", path, target[0] if target else path, src, target, ch["line"], min(conf, 0.8), f"{len(found)} receivers use this name" if found else "no receiver was found here", label))
@@ -281,6 +296,8 @@ def _event(k: Linker, path: str, ch: dict, queues: dict) -> tuple | None:
             same = [r for r in k.names.get((k.fam[path], ch["target"]), ()) if k.sym(r).meta.get("task")]
             hit = (same[0], 0.8) if len(same) == 1 else None
         return (("task", hit[0]), k.sym(hit[0]).name, hit[0], min(hit[1], 0.95)) if hit else None
+    if command := ch.get("command"):  # between the window of a desktop program and its other half
+        return ("command", re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", command).lower() if ch.get("tauri") else command), command, None, 0.95
     if signal := ch.get("signal"):
         var = k.receiver_type(path, ch["caller"], signal.rpartition(".")[0]) if "." in signal else None
         ref = k._in_module(var[1], signal.rsplit(".", 1)[-1]) if var and var[0] == "module" else (hit[0] if "." not in signal and (hit := k.lookup(path, signal, ch["caller"])) else None)

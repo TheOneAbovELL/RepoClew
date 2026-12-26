@@ -1669,5 +1669,122 @@
   "terms": "Field: one place for input. | Validation: checking what was typed.",
   "limits": "Checks in the browser do not protect the server.",
   "fails": "Fields that lose their value when they are hidden."
+ },
+ "elixir": {
+  "plain": "A programming language made for programs that do very many things at the same time and keep running.",
+  "exact": "A functional language that runs on the virtual machine of Erlang and uses light processes that share no memory.",
+  "why": "Many connections can be served at once, and a part that fails can be restarted on its own.",
+  "without": "Erlang, Go or a language with threads would be used.",
+  "terms": "Module: a named group of functions. | Pipe: |> hands a result on to the next function. | Process: a very light worker with its own memory.",
+  "limits": "Data never changes: a function gives back a new value. Processes only talk by sending messages.",
+  "fails": "A single process that everybody waits for, and a pattern that no value fits."
+ },
+ "phoenix": {
+  "plain": "A kit for building websites and servers in Elixir.",
+  "exact": "A web framework for Elixir with a router, controllers, plugs, channels and LiveView for pages that the server keeps up to date.",
+  "why": "Addresses, pages and live updates come with one structure.",
+  "without": "Plug alone would be used, and the project would build its own structure.",
+  "terms": "Router: the list of addresses. | Plug: a step that every request passes through. | LiveView: a page whose changes are worked out on the server.",
+  "limits": "The order of plugs in a pipeline decides what a later step can rely on.",
+  "fails": "A plug that is missing in one pipeline, and pages that load related data again and again."
+ },
+ "ecto": {
+  "plain": "The part of an Elixir program that talks to the database.",
+  "exact": "A data library for Elixir: a repo runs queries, schemas map tables to structs, and changesets check changes before they are stored.",
+  "why": "Queries are written in Elixir, and changes are checked in one place.",
+  "without": "SQL would be written by hand.",
+  "terms": "Schema: describes a table to the code. | Changeset: a set of changes with their checks. | Repo: the object that talks to the database.",
+  "limits": "Related records are only loaded when the code asks for them.",
+  "fails": "Reading related data that was not loaded, and one query for each row."
+ },
+ "solidity": {
+  "plain": "A language for small programs that run on a blockchain, where nobody can change them quietly.",
+  "exact": "A statically typed language for smart contracts on the Ethereum Virtual Machine.",
+  "why": "Rules about value can be carried out without one party in charge.",
+  "without": "Another contract language such as Vyper would be used.",
+  "terms": "Contract: a program with its own stored data on the chain. | Modifier: a check that runs around a function. | Event: a message that programs outside the chain can read.",
+  "limits": "Everything stored on the chain can be read by anybody, and each step costs a fee. A published contract cannot be edited; changing it needs a design made for that.",
+  "fails": "Calling another contract before the own data is up to date, missing checks on who calls, and loops that become too expensive."
+ },
+ "astro": {
+  "plain": "A kit for websites that are mostly text and pictures, such as blogs and documentation.",
+  "exact": "A web framework that renders pages to HTML and sends JavaScript only for the parts that are marked for it.",
+  "why": "Pages reach the reader quickly because little code comes with them.",
+  "without": "Next.js or a site generator such as Hugo would be used.",
+  "terms": "Island: a part of a page that comes alive in the browser. | Frontmatter: the script at the top of a file, which runs before the page is sent. | Layout: a frame that several pages share.",
+  "limits": "The script at the top runs while the page is built or on the server, never in the browser.",
+  "fails": "Expecting a part to react in the browser without a client: mark."
+ },
+ "remix": {
+  "plain": "A kit for websites with React in which every page says itself what it loads and what it saves.",
+  "exact": "A full-stack web framework; up to version 2 it is built on React and React Router, with loaders for reading and actions for writing.",
+  "why": "Reading, saving and showing one page stand together in one file.",
+  "without": "Next.js or React Router with a server of its own would be used.",
+  "terms": "Loader: fetches the data of a page on the server. | Action: handles a form that was sent. | Nested route: a page inside the frame of another.",
+  "limits": "Version 2 lives on as React Router 7; version 3 is a different framework without React. Loaders of nested pages run side by side.",
+  "fails": "Code for the server that ends up in the browser, and data that a loader gives to everybody."
+ },
+ "tauri": {
+  "plain": "A kit for turning a web page into a program for the desktop or the phone.",
+  "exact": "A framework for applications with a web interface and a core in Rust; it uses the web view of the operating system.",
+  "why": "Programs stay small because no browser is packed in.",
+  "without": "Electron would be used.",
+  "terms": "Command: a Rust function that the page can call. | Web view: the part of the system that shows web pages. | Capability: says which window may use which function.",
+  "limits": "The page can only use what its capabilities allow. The web view differs between systems.",
+  "fails": "A command that was not registered or allowed, and pages that look different on another system."
+ },
+ "trpc": {
+  "plain": "Lets the page and the server of one TypeScript project talk to each other without a separate description.",
+  "exact": "A library for typed procedure calls: the client takes its types from the router of the server.",
+  "why": "A change on the server shows up as an error in the page before anything runs.",
+  "without": "REST with a shared description, or GraphQL, would be used.",
+  "terms": "Procedure: a function of the server that the page can call. | Router: a group of procedures. | Query and mutation: reading and changing.",
+  "limits": "The types only protect TypeScript on both sides. What arrives is checked only where an input check is given.",
+  "fails": "Procedures without an input check, and a missing check of who is calling."
+ },
+ "hono": {
+  "plain": "A small kit for servers that runs in many places.",
+  "exact": "A web framework on web standards that runs on Node.js, Bun, Deno and edge platforms.",
+  "why": "The same server code can run at different providers.",
+  "without": "Express or Fastify would be used.",
+  "terms": "Handler: the function that answers an address. | Middleware: a step before or after the handler. | Context: holds the request and helps with the answer.",
+  "limits": "What is available besides web standards depends on where it runs.",
+  "fails": "Using something of Node.js on a platform that does not have it."
+ },
+ "jupyter": {
+  "plain": "A notebook in which text, code and results stand below each other.",
+  "exact": "An interactive document (.ipynb) of cells that a kernel runs, with their results stored in the file.",
+  "why": "Every step can be tried and explained where it stands.",
+  "without": "A plain script would be used, and the results would be shown elsewhere.",
+  "terms": "Cell: one piece of text or code. | Kernel: the program that runs the cells. | Output: the result that is stored below a cell.",
+  "limits": "Cells can be run in any order, so what is stored need not follow from the code above it.",
+  "fails": "Results that nobody can repeat, because cells ran in another order."
+ },
+ "jetpack-compose": {
+  "plain": "A kit for the screens of Android apps, in which code describes how a screen should look.",
+  "exact": "Android's declarative toolkit for interfaces in Kotlin; functions marked @Composable describe the screen for a given state.",
+  "why": "The screen follows the data without being changed by hand.",
+  "without": "Layouts in XML with views would be used.",
+  "terms": "Composable: a function that describes a part of a screen. | State: data that redraws the screen when it changes. | Recomposition: describing the changed parts again.",
+  "limits": "Composables can run often and in any order, so they must not have side effects.",
+  "fails": "Work inside a composable that is repeated at every redraw, and state that is lost when the screen turns."
+ },
+ "swiftui": {
+  "plain": "A kit for the screens of apps on iPhone, Mac and other Apple devices.",
+  "exact": "Apple's declarative framework for interfaces in Swift; a view's body describes the screen for a given state.",
+  "why": "One description works on several devices and follows the data.",
+  "without": "UIKit or AppKit would be used.",
+  "terms": "View: describes a part of a screen. | State: data that belongs to a view and redraws it. | Binding: lets another view change that data.",
+  "limits": "What is available depends on the version of the system. A view is a short-lived description and not the thing on the screen.",
+  "fails": "State kept in the wrong place, and long work on the main thread."
+ },
+ "room": {
+  "plain": "Stores data in a small database on an Android device.",
+  "exact": "A layer over SQLite for Android with entities, access objects and queries that are checked while building.",
+  "why": "Mistakes in a query are found before the app runs.",
+  "without": "SQLite would be used directly.",
+  "terms": "Entity: a class that stands for a table. | DAO: the list of queries. | Migration: the steps from one version of the tables to the next.",
+  "limits": "It refuses queries on the main thread unless that is allowed.",
+  "fails": "A changed table without a migration."
  }
 }

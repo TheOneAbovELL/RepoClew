@@ -41,6 +41,8 @@ CODE = {
     "bash": ("main.sh", "total_area", "scale", "lib.sh", None, None),
     "powershell": ("Main.ps1", "Get-TotalArea", "Get-Scaled", "Shape.ps1", None, None),
     "lua": ("main.lua", "total_area", "scale", "shape.lua", None, None),
+    "elixir": ("lib/main.ex", "area", "scale", "lib/shape.ex", None, None),
+    "solidity": ("Square.sol", "area", "scale", "Shape.sol", "Square", "Shape"),
 }
 
 
@@ -130,16 +132,17 @@ def test_registry_is_complete_and_honest():
         assert x.capabilities["definitions"] != "full" and x.capabilities["calls"] != "full"
 
 
-SMALL = {"vue": b"<template>\n  <p>{{ a }}</p>\n</template>\n<script>\nexport default {}\n</script>\n", "svelte": b"<script>\n  let a = 1;\n</script>\n<p>{a}</p>\n"}
+SMALL = {"vue": b"<template>\n  <p>{{ a }}</p>\n</template>\n<script>\nexport default {}\n</script>\n", "svelte": b"<script>\n  let a = 1;\n</script>\n<p>{a}</p>\n",
+         "astro": b"---\nconst a = 1;\n---\n<p>{a}</p>\n"}
 
 
 def test_every_claim_of_the_registry_has_a_test():
     """A new claim fails here until the tables of this file, or of the framework tests, cover it."""
     config = {lang for lang, _ in CONFIG.values()}
-    components = {"vue", "svelte", "scss"}  # test_components.py
+    components = {"vue", "svelte", "scss", "astro"}  # test_components.py, test_framework_support.py
     linked = {"terraform", "hcl", "graphql", "proto", "dockerfile", "yaml", "json", "xml", "css", "html", "prisma", "markdown", "ini", "sql"}  # test_config_links.py
     more = {"kotlin", "swift", "dart", "scala", "rust", "cpp", "r", "lua"}  # test_frameworks_more.py
-    frameworks = {"javascript", "jsx", "typescript", "tsx", "python", "java", "go", "php", "ruby", "csharp", "sql", "prisma"} | more | {"vue", "svelte", "yaml"}  # test_frameworks.py, test_components.py, test_workflow_jobs_and_local_actions
+    frameworks = {"javascript", "jsx", "typescript", "tsx", "python", "java", "go", "php", "ruby", "csharp", "sql", "prisma"} | more | {"vue", "svelte", "yaml", "astro", "elixir"}  # test_framework_support.py, test_frameworks.py, test_components.py, test_workflow_jobs_and_local_actions
     shown = {"jsx", "tsx", "html", "css"}
     tree = set(CODE) | config | shown | {"sql"} | components
     proof = {"ast": tree, "syntax": tree, "symbols": tree | {"xml", "ini", "env"}, "definitions": set(CODE) | shown | components | linked, "calls": set(CODE) | shown | components,

@@ -1,0 +1,22 @@
+project: gothinkster/elixir-phoenix-realworld-example-app@8620fb2829703051cdbd032f93be6cd941c4810e
+licence: MIT
+covers: Elixir, Phoenix, Ecto
+route GET /articles/feed -> feed
+route GET /articles -> index  in router.ex
+route DELETE /articles/{id} -> delete
+route POST /articles/{article_id}/comments -> create
+route POST /articles/{slug}/favorite -> favorite
+route GET /tags -> TagController.index
+route GET /user -> current_user
+route POST /users/login -> SessionController.create
+route GET /profiles/{username} -> ProfileController.show
+not route GET /articles/new
+model Article
+model Comment
+model User
+relates Article User
+relates Comment Article
+relates User Comment
+calls ArticleController.feed -> Blog.feed
+symbol function Blog.create_article
+symbol function Users.update_user

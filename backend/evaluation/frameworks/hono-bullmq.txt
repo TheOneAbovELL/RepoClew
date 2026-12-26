@@ -1,0 +1,10 @@
+project: Joker666/hono-starter@87b8d423ef341c3d5d5a05cd5d2fbe32d1169ce4
+licence: MIT
+covers: Hono, BullMQ, Drizzle
+route GET /v1/user/me
+route POST /v1/user/login
+route POST /v1/user/register
+sends sendWelcomeEmailAsync -> default
+sends src/task/client/sendWelcomeEmailAsync.ts -> tasker.ts
+model userSchema
+uses src/repository/user.ts -> userSchema

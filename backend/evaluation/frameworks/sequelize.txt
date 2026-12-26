@@ -1,0 +1,10 @@
+project: sequelize/express-example@7304dc6ff4b842b06301d962bd0bcb07454042b8
+licence: MIT
+covers: Sequelize, Express
+model user
+model instrument
+model orchestra
+relates instrument orchestra
+uses getAll -> user
+uses remove -> orchestra
+route GET /

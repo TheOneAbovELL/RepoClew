@@ -1,0 +1,11 @@
+project: trpc/examples-next-minimal-starter@7be20192da3f20bc33ffa8d57698d644c242556b
+licence: None
+covers: tRPC, Next.js (app)
+route QUERY greeting  in _app.ts
+route SUBSCRIPTION loopData  in _app.ts
+requests Greeting -> QUERY greeting
+requests IndexPage -> QUERY greeting
+requests LoopData -> SUBSCRIPTION loopData
+route GET /
+renders IndexPage -> Greeting
+renders IndexPage -> LoopData

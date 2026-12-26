@@ -1,0 +1,17 @@
+project: realworld-apps/aspnetcore-realworld-example-app@dc4c19f5c55f7f75520033c1b55574fc28532cff
+licence: MIT
+covers: ASP.NET Core, Entity Framework Core
+route GET /articles/feed  in ArticlesController.cs
+route GET /articles/{slug}  in ArticlesController.cs
+route DELETE /articles/{slug}/comments/{id}  in CommentsController.cs
+route POST /profiles/{username}/follow
+route GET /tags
+route PUT /user
+route POST /users/login
+routes 19
+model Article
+model Person
+model ArticleTag
+relates ArticleTag Article
+relates ArticleTag Tag
+guard POST /articles <- Authorize

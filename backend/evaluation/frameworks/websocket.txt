@@ -1,0 +1,10 @@
+project: gorilla/websocket@e064f32e3674d9d79a8fd417b5bc06fa5c6cad8f
+licence: BSD-2-Clause
+covers: WebSocket (Go and browser)
+folder: examples/chat/
+route GET / -> serveHome
+route GET /ws
+requests home.html -> GET /ws
+calls main -> serveWs
+calls serveWs -> Client.readPump
+entry main.go

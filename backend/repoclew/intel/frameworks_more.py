@@ -915,7 +915,7 @@ def _screens(k: Linker) -> None:
             return False
         if ref not in known:
             language = k.files[ref[0]].language
-            word = re.compile(r"(?:^|\.)View$" if language == "swift" else r"Widget$")
+            word = re.compile(r"View$" if language == "swift" else r"Widget$")
             known[ref] = any(word.search(b) for r in k._lineage(ref) for b in k.files[r[0]].symbols[r[1]].bases)
         return known[ref]
 

@@ -1,0 +1,17 @@
+project: remix-run/indie-stack@56abb93bf81f635b574d9ca23eed05602699458a
+licence: MIT
+covers: Remix, Prisma
+route GET /
+route GET /login -> LoginPage
+route GET /notes -> NotesPage
+route GET /notes/new -> NewNotePage
+route GET /notes/{noteId} -> NoteDetailsPage
+route GET /healthcheck -> loader
+route POST /notes/new -> action
+route POST /notes/{noteId} -> action
+route POST /logout -> action
+model Note
+relates Note User
+uses createNote -> Note
+uses getUserById -> User
+calls requireUser -> requireUserId

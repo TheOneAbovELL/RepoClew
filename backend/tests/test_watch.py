@@ -218,7 +218,9 @@ def test_slow_and_long_answers_end(env, folder, monkeypatch):
     monkeypatch.setattr(history, "MAX_BYTES", 10)
     cut = io.BytesIO()
     assert watch.git_log(folder, cut) == "" and len(cut.getvalue()) < len(whole.getvalue())
-    monkeypatch.setattr(watch, "GIT_SECONDS", 0.0)
+    monkeypatch.setattr(watch, "GIT_SECONDS", 0.2)  # a program that certainly takes longer stands in for Git
+    monkeypatch.setattr(watch, "find_git", lambda root: sys.executable)
+    monkeypatch.setattr(history, "GIT_LOG", ["-c", "import time; time.sleep(60)"])
     assert "took longer" in watch.git_log(folder, io.BytesIO())
 
 

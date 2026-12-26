@@ -30,9 +30,11 @@ FRAMEWORKS = {"laravel/framework": "Laravel", "symfony/framework-bundle": "Symfo
               "numpy": "NumPy", "pandas": "pandas", "sklearn": "scikit-learn", "scikit-learn": "scikit-learn", "click": "Click", "typer": "Typer", "pydantic": "Pydantic", "celery": "Celery",
               "electron": "Electron", "react-native": "React Native", "github.com/gin-gonic/gin": "Gin", "github.com/labstack/echo": "Echo", "github.com/gofiber/fiber": "Fiber", "gorm.io/gorm": "GORM", "tokio": "Tokio",
               "axum": "Axum", "actix-web": "Actix", "actix_web": "Actix", "rails": "Rails", "sinatra": "Sinatra", "jekyll": "Jekyll", "tailwindcss": "Tailwind CSS", "zustand": "Zustand",
-              "@tanstack/react-query": "TanStack Query", "graphql": "GraphQL", "werkzeug": "Werkzeug", "jinja2": "Jinja", "vite": "Vite"}
+              "@tanstack/react-query": "TanStack Query", "graphql": "GraphQL", "werkzeug": "Werkzeug", "jinja2": "Jinja", "vite": "Vite",
+              "nuxt": "Nuxt", "@sveltejs/kit": "SvelteKit", "@remix-run/react": "Remix", "astro": "Astro", "hono": "Hono", "@trpc/server": "tRPC", "apollo-server": "GraphQL", "@apollo/server": "GraphQL", "sequelize": "Sequelize", "drizzle-orm": "Drizzle",
+              "bullmq": "BullMQ", "socket.io": "Socket.IO", "@tauri-apps/api": "Tauri", "tauri": "Tauri", "phoenix": "Phoenix", "phoenix_live_view": "Phoenix", "ecto": "Ecto", "ecto_sql": "Ecto", "phoenix_ecto": "Ecto", "androidx.compose": "Jetpack Compose", "androidx.room": "Room"}
 TEST_TOOLS = {"pytest", "Jest", "Vitest", "PHPUnit", "JUnit"}
-MANIFESTS = {"package.json", "composer.json", "requirements.txt", "pyproject.toml", "Cargo.toml", "go.mod", "Gemfile", "pom.xml", "build.gradle", "build.gradle.kts"}
+MANIFESTS = {"package.json", "composer.json", "requirements.txt", "pyproject.toml", "Cargo.toml", "go.mod", "Gemfile", "pom.xml", "build.gradle", "build.gradle.kts", "mix.exs"}
 SECONDARY = re.compile(r"(^|/)(examples?|samples?|docs?|docs_src|documentation|demos?|tutorials?|bench(es|marks?|suite)?|fuzz|playgrounds?)(/|$)", re.I)
 _FOLDERS = [("Infrastructure", re.compile(r"^(infra\w*|deploy\w*|docker|k8s|kubernetes|helm|terraform|\.github|\.circleci|\.devcontainer|scripts?|ci|config|configs|tools?|build|gradle)$", re.I)),
             ("API", re.compile(r"^(routes?|routers?|controllers?|api|apis|handlers?|endpoints?|resolvers?|graphql|rest)$", re.I)),
@@ -479,6 +481,8 @@ def declared(path: str, raw: str) -> tuple[list[str], str]:
         return [x[1] for x in re.finditer(r"[\"']([\w.\-]+\.[\w.\-]+)(?::[\w.\-]+)?(?::[^\"']*)?[\"']", re.sub(r"(?m)^\s*//.*$", "", raw))], ""
     if base.endswith(".csproj"):
         return re.findall(r"<PackageReference\s+[^>]*Include=\"([^\"]+)", raw) + re.findall(r"<(?:Project|FrameworkReference)\s+[^>]*(?:Sdk|Include)=\"([^\"]+)", raw), ""
+    if base == "mix.exs":
+        return re.findall(r"(?m)^\s*\[?\s*\{:(\w+),", raw), ""
     if base == "requirements.txt":
         return [x for ln in raw.splitlines() if not ln.lstrip().startswith(("#", "-")) and (x := _requirement(ln))], ""
     return [], ""

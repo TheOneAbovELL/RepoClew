@@ -18,7 +18,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field, replace
 from functools import cached_property, lru_cache
 
-from . import components
+from . import components, operations, pages, stored
 from .common_names import is_common
 from .config_links import link_config
 from .configuring import link_settings, link_tests
@@ -43,7 +43,7 @@ FAMILY = {"javascript": "js", "jsx": "js", "typescript": "js", "tsx": "js", "c":
 _DATA = {"json", "yaml", "toml", "xml", "ini", "env", "markdown"}  # nothing in them is called or inherited
 _SAME_DIR = {"go", "java", "kotlin", "scala", "swift", "csharp", "terraform"}
 _FQN = {"java", "kotlin", "scala", "csharp", "php"}
-_BARE_MEMBERS = {"java", "csharp", "kotlin", "scala", "swift", "cpp", "dart", "ruby"}  # a class member needs no self or this
+_BARE_MEMBERS = {"java", "csharp", "kotlin", "scala", "swift", "cpp", "dart", "ruby", "solidity", "elixir"}  # a class member needs no self or this
 _SELF_ROOTS = {"self", "this", "cls", "$this", "Self", "static"}
 _STEP = re.compile(r"(@{0,2}\$?[\w$]+[!?]?)(\((?:[^()]|\([^()]*\))*\))?((?:\[[^\[\]]*\])*)\??(\?\.|->|::|\.|\\|:|$)")
 _RETURNS = re.compile(r"\)\s*(?:->|:)\s*(?:Promise<|Awaitable\[|Optional\[|&(?:mut )?|Option<|Result<|Box<dyn |\*|(?:\w+::)+(?=[A-Z]))*[\"']?(?:\w+\.)*([A-Z]\w+)")
@@ -319,6 +319,8 @@ class Linker:
 
     # -- indexing ----------------------------------------------------------
     def _index(self) -> None:
+        tables: list[tuple[str, SymRef]] = []  # a migration creates the table, but the code works with the model of the same name
+        stored.settle(self.files)
         self.top = dict.fromkeys(self.files, {})
         for path, pf in self.code.items():
             fam = FAMILY.get(pf.language, pf.language)
@@ -361,14 +363,19 @@ class Linker:
                 if "owner" in s.meta:
                     self.partial.setdefault((fam, self.dir[path], s.meta["owner"]), {}).setdefault(s.name, (path, i))
                 if s.meta.get("model"):
-                    self.models.setdefault(s.name.lower(), (path, i))
-                    self.models.setdefault(str(s.meta.get("table", "")).lower(), (path, i))
+                    for name in (s.name.lower(), str(s.meta.get("table", "")).lower()):
+                        if pf.language == "sql":
+                            tables.append((name, (path, i)))
+                        else:
+                            self.models.setdefault(name, (path, i))
                 if pf.language in _FQN and (s.parent is None or parent is not None and parent.kind == "namespace"):
                     sep = "\\" if pf.language == "php" else "."
                     self.fqn[f"{pf.package}{sep}{s.name}" if pf.package else s.name].append((path, i))
             self.top[path] = top
             if pf.package:
                 self.packages[pf.package].append(path)
+        for name, ref in tables:
+            self.models.setdefault(name, ref)
 
     def _read_configs(self) -> None:
         self.go_modules: list[tuple[str, str]] = []
@@ -500,8 +507,8 @@ class Linker:
         lang, folder = pf.language, posixpath.dirname(path)
         if lang == "python":
             return self._python(path, module, names)
-        if FAMILY.get(lang) == "js" or lang in ("vue", "svelte"):
-            exts = (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".vue", ".svelte", ".json", ".d.ts", ".css")
+        if FAMILY.get(lang) == "js" or lang in ("vue", "svelte", "astro"):
+            exts = (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".vue", ".svelte", ".astro", ".json", ".d.ts", ".css")
             if module.startswith("."):
                 hit = self._pick(posixpath.join(folder, module), exts)
                 return [(hit, 1.0, "relative path")] if hit else []
@@ -519,6 +526,17 @@ class Linker:
                 root = path[: path.find("src/")] if path.startswith("src/") or "/src/" in path else ""
                 hit = self._pick(posixpath.join(root, "src/lib", module[5:]), exts)
                 return [(hit, 0.95, "SvelteKit $lib alias")] if hit else []
+            if re.match(r"[a-zA-Z][\w-]*(?:/|$)", module):  # import { Button } from "components", with src as a root
+                first, r = module.split("/")[0], folder
+                while True:
+                    base = f"{r}/src".lstrip("/")
+                    if any(d == f"{base}/{first}" or d.startswith(f"{base}/{first}/") for d in self.by_dir) or self._pick(f"{base}/{first}", exts):
+                        if hit := self._pick(f"{base}/{module}", exts):
+                            return [(hit, 0.85, "folder in src")]
+                        break
+                    if not r:
+                        break
+                    r = posixpath.dirname(r)
             if module.startswith(("@/", "~/")):
                 r = folder
                 while True:
@@ -535,6 +553,11 @@ class Linker:
                     d = posixpath.normpath(posixpath.join(root, module[len(mod):].strip("/")))
                     d = "" if d == "." else d
                     return [(p, 1.0, "Go module path") for p in self.by_dir.get(d, []) if p.endswith(".go") and not p.endswith("_test.go")]
+            if not self.go_modules and "/" in module and "." not in module.split("/")[0]:  # a part of a project, without its go.mod
+                tail = module.split("/", 1)[1]
+                found = [d for d in self.by_dir if (d == tail or d.endswith("/" + tail)) and any(p.endswith(".go") for p in self.by_dir[d])]
+                if len(found) == 1:
+                    return [(p, 0.85, "folder of this name") for p in self.by_dir[found[0]] if p.endswith(".go") and not p.endswith("_test.go")]
             return []
         if lang in _FQN and not module.startswith("./"):
             sep = "\\" if lang == "php" else "."
@@ -545,6 +568,12 @@ class Linker:
             return [(p, 1.0, "qualified name") for p in dict.fromkeys(h[0] for h in hits)]
         if lang == "rust":
             return self._rust(path, folder, module, names)
+        if lang == "elixir":
+            return [(p, 1.0, "name of the module") for p in self._elixir_modules.get(module, ()) if p != path][:1]
+        if lang == "solidity":
+            hit = self._pick(posixpath.join(folder, module), (".sol",)) if module.startswith(".") else self._pick(module, (".sol",))
+            far = hit or self._suffix(re.sub(r"^@?[\w\-]+/", "", module) if module.startswith("@") else module, path) or self._suffix(module.split("/contracts/", 1)[-1], path)
+            return [(far, 1.0 if hit else 0.85, "relative path" if hit else "unique file name")] if far else []
         if lang == "dart" and module.startswith("package:"):
             hit = self._suffix("lib/" + module.split("/", 1)[-1], path)
             return [(hit, 0.95, "package path")] if hit else []
@@ -564,6 +593,15 @@ class Linker:
                 if tail and (hit := self._suffix(tail + e, path)):
                     return [(hit, 0.85, "unique file name")]
         return []
+
+    @cached_property
+    def _elixir_modules(self) -> dict[str, list[str]]:
+        out: dict[str, list[str]] = defaultdict(list)
+        for p, pf in self.files.items():
+            for s in pf.symbols if pf.language == "elixir" else ():
+                if (name := s.meta.get("module")) and p not in out[name]:
+                    out[name].append(p)
+        return out
 
     def _rust(self, path: str, folder: str, module: str, names: list[str], level: int = 0) -> list[tuple[str, float, str]]:
         stem = posixpath.splitext(posixpath.basename(path))[0]
@@ -663,7 +701,7 @@ class Linker:
                     self.wildcards[path] += [t[0] for t in targets]
                 if imp.kind == "reexport":
                     self.reexports[path].append((main, dict(imp.aliases)))
-                elif imp.names == ["*"] and pf.language in ("python", "rust"):
+                elif imp.names == ["*"] and pf.language in ("python", "rust", "solidity"):
                     self.reexports[path].append((main, {}))
             self.bindings[path] = binds
 
@@ -1884,7 +1922,7 @@ class Linker:
             if c.kind == "sql":
                 self._deps.add(("model", c.name.lower()))
                 if hit := self.models.get(c.name.lower()):
-                    self._edge(agg, "queries", path, src, hit, c.line, 0.9, "table named in SQL", c.receiver)
+                    self._edge(agg, "queries", path, src, hit, c.line, 0.9, "table named in SQL" if pf.language != "elixir" else "schema given to Ecto", c.receiver)
             elif c.kind == "indirect":
                 self._indirect(agg, path, src, c)
             elif c.kind in ("ref", "event", "type"):
@@ -2201,6 +2239,19 @@ class Linker:
         if steps and self.has_stores and (stored := self._stored_type(path, src, c, steps[-1].lstrip("$@&*"))):
             self._edge(agg, "queries", path, src, stored[0], c.line, 0.85, stored[1], access(c.name))
             return self.resolve_call(path, c) is None
+        if c.name in ("insert", "update", "delete", "from", "leftJoin", "innerJoin", "rightJoin", "fullJoin") and c.args and c.args[0] and self._fam(path) == "js":  # db.insert(users) of Drizzle
+            hit = self.lookup(path, c.args[0], c.caller)
+            if hit and self.sym(hit[0]).meta.get("model"):
+                self._edge(agg, "queries", path, src, hit[0], c.line, min(hit[1], 0.95), f"Drizzle {c.name}()", "writes" if c.name in ("insert", "update", "delete") else "reads")
+                return True
+        if len(steps) > 1 and steps[-2] == "query" and self._fam(path) == "js" and (hit := self.models.get(steps[-1].lower())) and self._fam(hit[0]) == "js":
+            self._deps.add(("model", steps[-1].lower()))
+            self._edge(agg, "queries", path, src, hit, c.line, 0.95, f"Drizzle {c.name}()", access(c.name))
+            return True
+        if len(steps) > 1 and steps[-2] in ("models", "sequelize") and self._fam(path) == "js" and (ref := self.models.get(steps[-1].lower())) and self._fam(ref[0]) == "js":
+            self._deps.add(("model", steps[-1].lower()))
+            self._edge(agg, "queries", path, src, ref, c.line, 0.95, f"Sequelize {c.name}()", access(c.name))
+            return True
         if len(steps) > 1 and self._fam(path) == "js" and re.search(r"(prisma|db|tx)$", steps[-2], re.I):
             self._deps.add(("model", steps[-1].lower()))
             ref = self.models.get(steps[-1].lower())
@@ -2298,7 +2349,7 @@ class Linker:
             related: set[SymRef] = set()
             for r in sorted(s.meta.get("refs", []), key=lambda r: "." not in r) if s.meta.get("model") else []:  # a key column says more than an object link
                 local = self.top[path].get(r) if pf.language in ("sql", "prisma") else None
-                hit = (path, local) if local is not None else self.models.get(r.lower()) or self.models.get(r.split(".")[0].lower())
+                hit = (path, local) if local is not None else self.models.get(r.lower()) or self.models.get(r.split(".")[0].lower()) or ("." in r and r.rsplit(".", 1)[-1][:1].isupper() and self.models.get(r.rsplit(".", 1)[-1].lower()) or None)
                 if pf.language == "prisma" and hit and self.dir[hit[0]] != self.dir[path]:
                     continue  # another schema
                 if hit and hit != (path, i) and hit not in related:
@@ -2328,8 +2379,12 @@ class Linker:
         if path in self._bound_inside:
             binds = self._bound_inside[path] | binds
         if target.startswith("require:"):
-            hits = self.resolve_module(path, pf, target[8:], [])
-            return (hits[0][0], self.files[hits[0][0]].exports.get("default", "")) if hits else None
+            spec, _, name = target[8:].partition("#")
+            hits = self.resolve_module(path, pf, spec, [])
+            if hits and name and name.endswith("Module"):  # an Angular module keeps its routes in itself or in a routing module that it imports
+                near = [hits[0][0], *(t for t, _ in self.bindings.get(hits[0][0], {}).values() if t and "routing" in posixpath.basename(t))]
+                return next(((p, "") for p in near if self.files[p].endpoints), None)
+            return (hits[0][0], name or self.files[hits[0][0]].exports.get("default", "") or ("*default" if any(e.router == "*default" for e in self.files[hits[0][0]].endpoints) else "")) if hits else None
         if target.startswith(("type:", "own:", "fn:")):
             return router_of(self, path, target)
         head, _, var = target.rpartition(".")
@@ -2357,13 +2412,18 @@ class Linker:
         for path, pf in self.files.items():
             for m in pf.mounts:
                 if (child := self._router(path, m["target"])) and child != (path, m["on"]):
-                    out[child].append((path, m["on"], m["prefix"], m["replaces"], m["line"], "the prefix is not known" if m.get("unsure") else ""))
+                    at = m.get("symbol")  # function add(api) { api.route("/user", user) }: api is what the caller gives
+                    on = f"{at}:{m['on']}" if at is not None and m["on"] in pf.symbols[at].params and m["on"] in {pf.symbols[at].params[i] for i in self._takes_router.get(pf.symbols[at].name, {}).get((path, at), ())} else m["on"]
+                    out[child].append((path, on, m["prefix"], m["replaces"], m["line"], "the prefix is not known" if m.get("unsure") else ""))
                     if m.get("unsure") and not m["prefix"] and (known := self._written(path, m["line"], m.get("expr", ""))):
                         out[child][-1] = path, m["on"], known[0], m["replaces"], m["line"], _default_note(m["expr"]) if known[1] else ""
+        for child, places in out.items():  # a test that mounts a router somewhere else does not give it a second address
+            if not is_test_path(child[0]) and (real := [p for p in places if not is_test_path(p[0])]):
+                places[:] = real
         for path, links in self.out.state.links.items() if self._takes_router else ():
             for ref, args, line in links.routed:
                 for at in self._takes_router[self.sym(ref).name][ref]:
-                    if at < len(args) and args[at]:
+                    if at < len(args) and args[at] and (ref[0] == path or not is_test_path(path) or is_test_path(ref[0])):
                         out[(ref[0], f"{ref[1]}:{self.sym(ref).params[at]}")].append((path, args[at], "", False, line, ""))
         return out
 
@@ -2372,10 +2432,21 @@ class Linker:
         """``func Register(rg *gin.RouterGroup) { rg.GET(...) }``: name -> function -> which of its parameters is a router."""
         out: dict[str, dict[SymRef, list[int]]] = {}
         for path, pf in self.files.items():
+            groups = {w["on"]: w["parent"] for w in pf.wires if w["kind"] == "group"}
             for e in pf.endpoints:
-                if e.router and e.symbol is not None and e.router in (params := pf.symbols[e.symbol].params):
+                var = e.router
+                for _ in range(4):  # users := api.Group("/users") inside func Register(api *gin.RouterGroup)
+                    if e.symbol is None or not var or var in pf.symbols[e.symbol].params:
+                        break
+                    var = groups.get(var, "")
+                if var and e.symbol is not None and var in (params := pf.symbols[e.symbol].params):
                     places = out.setdefault(pf.symbols[e.symbol].name, {}).setdefault((path, e.symbol), [])
-                    if (at := params.index(e.router)) not in places:
+                    if (at := params.index(var)) not in places:
+                        places.append(at)
+            for m in pf.mounts:
+                if (i := m.get("symbol")) is not None and m["on"] and m["on"] in (params := pf.symbols[i].params):
+                    places = out.setdefault(pf.symbols[i].name, {}).setdefault((path, i), [])
+                    if (at := params.index(m["on"])) not in places:
                         places.append(at)
         return out
 
@@ -2394,6 +2465,14 @@ class Linker:
         own, seen = self._given_prefix.get((path, var)) or self.files[path].prefixes.get(var, ""), seen | {(path, var)}
         places = mounts.get((path, f"{symbol}:{var}"), []) if symbol is not None else []
         places = places or mounts.get((path, var), []) or (mounts.get((path, ""), []) if var else [])
+        if not places and symbol is not None and (group := self._groups.get((path, var))) and group["parent"] != var:
+            up = group["parent"]  # its own prefix has those of the groups around it in this file, but not that of a parameter
+            for _ in range(4):
+                if up in self.files[path].symbols[symbol].params or (path, up) not in self._groups:
+                    break
+                up = self._groups[(path, up)]["parent"]
+            if mounts.get((path, f"{symbol}:{up}")):
+                return list(dict.fromkeys(join_path(outer, own) for outer in self._prefixes(path, up, mounts, symbol, seen)))[:4]
         out = [join_path(outer, prefix, "" if replaces else own) for home, on, prefix, replaces, *_ in places[:4] for outer in self._prefixes(home, on, mounts, None, seen)]
         return list(dict.fromkeys(out))[:4] or [own]
 
@@ -2439,6 +2518,27 @@ class Linker:
         value = self.sym(ref).signature.partition("=")[2].strip()
         return _address(value) or (self._written(ref[0], self.sym(ref).start_line, value, level + 1) if re.fullmatch(r"[\w.]+", value) else None)
 
+    def text_behind(self, path: str, line: int, expr: str, level: int = 0) -> str:
+        """The text that a name stands for: a constant, an entry of an object, or what a setting falls back to."""
+        if level > 3 or not re.fullmatch(r"[\w$.]+", expr):
+            return ""
+        head, _, last = expr.rpartition(".")
+        hit = self.lookup(path, head.split(".")[0] if head else last, self._around(path, line))
+        if not hit and head and (home := self.bindings.get(path, {}).get(head)) and home[0]:  # import config from "./config"
+            whole = self.configs.get(home[0]) or ""
+            signatures = [whole, *(s.signature for s in self.files[home[0]].symbols)]
+        elif hit:
+            signatures = [self.sym(hit[0]).signature]
+        else:
+            return ""
+        for said in signatures:
+            m = re.search(rf"[{{,]\s*[\"']?{re.escape(last)}[\"']?\s*:\s*([^,}}\n]+)", said) if head else re.search(r"=\s*(.+)", said)
+            if m and (t := re.search(r"(?:^|\|\||\?\?|,)\s*[\"'`]([\w.:\-]+)[\"'`]\s*\)?\s*;?$", m[1].strip())):
+                return t[1]
+            if m and re.fullmatch(r"[\w$.]+", m[1].strip().rstrip(";")):
+                return self.text_behind(hit[0][0] if hit else path, 1, m[1].strip().rstrip(";"), level + 1)
+        return ""
+
     def _doubt(self, path: str, e, var: str, symbol: int | None, seen: frozenset = frozenset()) -> str:  # noqa: ANN001
         """Why the address of a route may be incomplete. Empty when every part of it is known."""
         if e.unsure:
@@ -2470,9 +2570,11 @@ class Linker:
         nest = next((p for p, pf in self.code.items() if "*nest" in pf.prefixes), "")
         everywhere = (self._given_prefix.get((nest, "*nest")) or self.files[nest].prefixes["*nest"]) if nest else ""
         nest_doubt = self._from_default.get((nest, "*nest"), "the prefix is not known") if loose.get((nest, "*nest")) else ""
+        folders = pages.autoloads(self)
         for path, pf in self.files.items():
+            autoloaded = pages.autoloaded(path, folders)
             for e in pf.endpoints:
-                first = everywhere if e.framework == "NestJS" else "api" if e.framework == "Laravel" and path.endswith("routes/api.php") else ""
+                first = autoloaded if autoloaded and e.framework == "Express-style" else everywhere if e.framework == "NestJS" else "api" if e.framework == "Laravel" and path.endswith("routes/api.php") else ""
                 own = e.symbol if e.handler and e.symbol is not None and pf.symbols[e.symbol].name == e.handler else None
                 doubt = self._doubt(path, e, e.router, e.symbol) or (nest_doubt if e.framework == "NestJS" else "")
                 for prefix in self._prefixes(path, e.router, mounts, e.symbol):
@@ -2483,9 +2585,19 @@ class Linker:
             before = len(self.out.endpoints)
             self._file_routes(path, pf)
             self.routes += [(e, None, path) for e in self.out.endpoints[before:]]
+        rows = operations.endpoints(self)
+        for method, name, path, line, fw, handler, ref in rows:
+            self.out.endpoints.append(Endpoint(method, name, path, line, fw, handler or "inline handler", ref, 0.95 if fw == "gRPC" and ref else 1.0))
+            self.routes.append((self.out.endpoints[-1], None, path))
+        for method, name, path, line, fw, handler, ref in operations.described(self):
+            self.out.endpoints.append(Endpoint(method, name, path, line, fw, handler or "inline handler", ref, 0.85 if ref else 0.95, note="described in an API document; the code that answers was found by its name" if ref else "described in an API document; the code that answers was not found"))
+            self.routes.append((self.out.endpoints[-1], None, path))
+        asked = operations.requests(self, rows)
         helpers = Requesters(self)
         for path, pf in self.files.items():
             sent = helpers.of(path, pf) if path in self.code else pf.http_calls
+            if path in asked:
+                sent = sorted([*sent, *asked[path]], key=lambda h: h.line)
             if sent != pf.http_calls:
                 self.out.sent[path] = sent
             for h in sent:
@@ -2494,8 +2606,10 @@ class Linker:
     def _endpoint(self, path: str, pf: ParsedFile, method: str, full: str, line: int, fw: str, handler: str, idx: int | None, host: str = "") -> None:
         ref, conf = ((path, idx), 1.0) if idx is not None else (None, 1.0)
         if ref is None and handler:
+            handler, ref = self._shown_page(path, handler, line)
+        if ref is None and handler:
             parts = re.split(r"[.\\:]+", handler)
-            res = play_handler(self, handler) if fw == "Play" else self.resolve_call(path, CallRef(parts[-1], line, ".".join(parts[:-1]), self._around(path, line)))
+            res = play_handler(self, handler) if fw == "Play" else self.resolve_call(path, CallRef(parts[-1], line, ("::" if pf.language == "rust" else ".").join(parts[:-1]), self._around(path, line), via="::" if pf.language == "rust" and len(parts) > 1 else ""))
             if res is None and len(parts) > 1:
                 owner = self._type_named(path, parts[-2])
                 m = self.member(owner[0], parts[-1]) if owner else None
@@ -2508,6 +2622,24 @@ class Linker:
             if ref and not self.sym(ref).meta.get("route"):
                 self._registrars.add((path, line, ref))
         self.out.endpoints.append(Endpoint(method, full, path, line, fw, handler or "inline handler", ref, conf, host))
+
+    def _shown_page(self, path: str, handler: str, line: int) -> tuple[str, SymRef | None]:
+        """(name, component) for ``() => import("./Home")`` and for a variable that holds one."""
+        if not handler.startswith("import:"):
+            hit = self.lookup(path, handler, self._around(path, line)) if handler.isidentifier() and FAMILY.get(self.files[path].language) == "js" else None
+            m = pages._IMPORT.search(self.sym(hit[0]).signature) if hit and self.sym(hit[0]).kind == "variable" else None
+            if not m:
+                return handler, None
+            path, handler = hit[0][0], f"import:{m[1]}"
+        spec, _, name = handler[7:].partition("#")
+        hits = self.resolve_module(path, self.files[path], spec, [])
+        if not hits:
+            return name or posixpath.basename(spec), None
+        home = hits[0][0]
+        ref = self._exported(home, name or "default")
+        if ref is None and not name and (one := self.files[home].default_export) in self.top[home]:
+            ref = home, self.top[home][one]
+        return (self.sym(ref).name if ref else name or posixpath.basename(spec)), ref
 
     def _around(self, path: str, line: int) -> int | None:
         """The innermost function that contains a line."""
@@ -2530,6 +2662,10 @@ class Linker:
             for i, s in enumerate(pf.symbols):
                 if s.name in ("GET", "POST", "PUT", "PATCH", "DELETE") and s.exported:
                     self.out.endpoints.append(Endpoint(s.name, route, path, s.start_line, "Next.js", s.name, (path, i)))
+            for name in ("GET", "POST", "PUT", "PATCH", "DELETE"):  # export { handler as GET, handler as POST }
+                if (local := pf.exports.get(name)) and local != name and local in self.top[path]:
+                    i = self.top[path][local]
+                    self.out.endpoints.append(Endpoint(name, route, path, pf.symbols[i].start_line, "Next.js", local, (path, i)))
         if FAMILY.get(pf.language) == "js" and pf.default_export in self.top[path] and (page := self._page_route(path)) is not None:
             i = self.top[path][pf.default_export]
             self.out.endpoints.append(Endpoint("GET", page, path, pf.symbols[i].start_line, "Next.js page", pf.default_export, (path, i)))
@@ -2540,6 +2676,8 @@ class Linker:
             for i, s in enumerate(pf.symbols):
                 if s.name in ("GET", "POST", "PUT", "PATCH", "DELETE") and s.exported and s.parent is None:
                     self.out.endpoints.append(Endpoint(s.name, norm_path(address), path, s.start_line, "SvelteKit", s.name, (path, i)))
+        for method, where, line, name, i, fw in pages.by_place(self, path, pf):
+            self.out.endpoints.append(Endpoint(method, norm_path(where), path, line, fw, name or "inline handler", (path, i) if i is not None else None))
         m = re.search(r"(?:^|/)pages/(api/.*?)(?:/index)?\.[jt]sx?$", path)
         if m and pf.default_export in self.top[path]:
             i = self.top[path][pf.default_export]
@@ -2637,7 +2775,7 @@ class Linker:
         near = range(len(routes)) if self._no_case else sorted({i for x in segs or [""] for i in by.get(x, ())})
         out = []
         for e, es in (routes[i] for i in near):
-            if e.method not in (method, "ANY", "ALL") or e.host and not elsewhere:  # a request that names no host cannot be meant for that one
+            if e.method != method and (e.method not in ("ANY", "ALL") or method in operations.METHODS) or e.host and not elsewhere:  # a request that names no host cannot be meant for that one
                 continue
             exact = len(es) == len(segs) and not base
             short, long = (segs, es) if len(segs) <= len(es) else (es, segs)
@@ -2691,6 +2829,10 @@ class Linker:
                 add(path, at.get("app_instance", 1), "server", "Creates the web application object", 1)
             elif "listens" in pf.flags and not library:
                 add(path, at.get("listens", 1), "server", "Starts a network server", 2)
+            if "desktop" in pf.flags and any(i.module.split("/")[0] in ("electron", "electron-better-ipc") for i in pf.imports):
+                add(path, at.get("desktop", 1), "program", "Starts the desktop program (Electron's main process)", 1)
+            if "native_root" in pf.flags:
+                add(path, at.get("native_root", 1), "interface", "Gives the phone the first screen of the app", 1)
             if "react_root" in pf.flags:
                 add(path, at.get("react_root", 1), "interface", "Mounts the user interface into the page", 1)
             if "main_guard" in pf.flags and "app_instance" not in pf.flags:
@@ -2718,6 +2860,17 @@ class Linker:
         elif not any(e.rank < 5 for e in self.out.entry_points):
             for p in ("public/index.php", "index.php", "web/index.php"):
                 add(p, 1, "server", "The page a web server opens first", 2)
+        for p, pf in self.files.items():
+            for w in pf.wires if pf.language == "xml" else ():
+                if w["kind"] == "android" and (ref := next((r for r in self.names.get(("jvm", w["name"]), ()) if self.sym(r).kind == "class"), None)):
+                    add(ref[0], self.sym(ref).start_line, "interface", f"Android starts this screen first: {p} says so", 1, ref)
+        for p, raw in self.configs.items():  # python train.py --batch_size=32
+            if posixpath.basename(p).lower().startswith("readme"):
+                folder = posixpath.dirname(p)
+                for m in re.finditer(r"(?:^|[\s`$>])(?:python3?|torchrun|streamlit run|gradio|node|deno run|bun|ruby|php|Rscript|bash|sh|elixir)[ \t]+(?:-{1,2}[\w=.\-]+[ \t]+)*(?:\./)?([\w./\-]+\.(?:py|js|mjs|ts|rb|php|R|sh|exs))\b", raw[:200_000], re.M):
+                    at = posixpath.normpath(posixpath.join(folder, m[1]))
+                    if at in self.paths and posixpath.basename(at) != "setup.py":
+                        add(at, 1, "script", f"{p} says to run it: {m[0].strip(' `$>')}"[:160], 3)
         for p in self.by_base.get("config.ru", []):
             add(p, 1, "server", "Starts a Ruby web application", 1)
         for p in self.by_base.get("_config.yml", []):  # a Jekyll site
@@ -2734,6 +2887,8 @@ class Linker:
             near = lambda f, folder=folder: self._pick(posixpath.join(folder, f), js) if isinstance(f, str) else None  # noqa: E731
             if base == "package.json":
                 data = _loose_json(raw)
+                if "react-native" in (data.get("dependencies") or {}) and (hit := near("index") or near("App")):
+                    add(hit, 1, "interface", "React Native loads this file first", 1)
                 commands = data.get("bin")
                 for f in commands.values() if isinstance(commands, dict) else [commands]:
                     if hit := near(f):
@@ -2810,12 +2965,23 @@ class Linker:
         link_settings(self)
         link_config(self)
         link_frameworks(self)
+        pages.link(self)
+        stored.link(self)
+        self._events_of_contracts()
         link_tests(self)
         self.find_entry_points()
         self.score()
         self._count_unknown()
         self._compare()
         return self.out
+
+    def _events_of_contracts(self) -> None:
+        """``emit Transfer(...)`` in Solidity announces something. It does not call a function."""
+        for n, e in enumerate(self.out.edges):
+            if e.kind == "calls" and e.dst_symbol and self.sym(e.dst_symbol).kind == "event":
+                failed = self.sym(e.dst_symbol).signature.startswith("error ")
+                self.out.edges[n] = replace(e, kind="references" if failed else "publishes", label=self.sym(e.dst_symbol).name, provenance="reverts with this error" if failed else "event of the contract")
+                self._merged.add(e.src_file)
 
     def _forget(self) -> None:
         self._memos.clear()

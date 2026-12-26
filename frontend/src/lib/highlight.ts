@@ -2,7 +2,7 @@ import { say } from "@/lib/say";
 /** A small tokenizer for short snippets outside the editor. It colours; it does not claim to parse. */
 export interface Token { text: string; kind: "" | "k" | "s" | "n" | "c" | "t" }
 
-const HASH = new Set(["python", "ruby", "bash", "powershell", "yaml", "toml", "dockerfile", "r", "terraform", "hcl", "graphql", "env", "ini"]);
+const HASH = new Set(["python", "ruby", "elixir", "bash", "powershell", "yaml", "toml", "dockerfile", "r", "terraform", "hcl", "graphql", "env", "ini"]);
 const KEYWORDS = new Set(
   (say("highlight.abstract-and-as-async-await-begin") +
     "SELECT FROM WHERE CREATE TABLE PRIMARY KEY NOT NULL REFERENCES INSERT INTO VALUES UPDATE DELETE JOIN ON AND OR DEFAULT UNIQUE FOREIGN INTEGER TEXT WORKDIR COPY RUN CMD EXPOSE ENV ENTRYPOINT").split(" "),

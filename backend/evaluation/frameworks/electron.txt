@@ -1,0 +1,10 @@
+project: sindresorhus/caprine@c3cbcf94e0c2f964fc9a709a8192625e57ce5206
+licence: MIT
+covers: Electron (electron-better-ipc)
+sends source/browser.ts -> titlebar-doubleclick
+sends source/browser/conversation-list.ts -> update-tray-icon
+handles next-conversation -> nextConversation
+handles set-theme -> setTheme
+handles toggle-sounds -> toggleSounds
+sends source/browser.ts -> set-vibrancy
+entry source/index.ts

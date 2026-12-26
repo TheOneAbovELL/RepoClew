@@ -1,0 +1,18 @@
+project: realworld-apps/angular-realworld-example-app@a7a19c511b0b25aab1d929a4c0fe6ba55aaeff5c
+licence: NOASSERTION
+covers: Angular
+route GET /login  in app.routes.ts
+route GET /tag/{tag}  in app.routes.ts
+route GET /settings
+route GET /editor/{slug}
+route GET /article/{slug}
+route GET /profile/{username}/favorites
+requests login -> POST /users/login
+requests favorite -> POST /articles/{slug}/favorite
+requests delete -> DELETE /articles/{slug}/comments/{commentId}
+requests getAll -> GET /tags
+renders AppComponent -> HeaderComponent
+renders ArticleListComponent -> ArticlePreviewComponent
+renders ArticlePreviewComponent -> ArticleMetaComponent
+guard GET /settings <- requireAuth
+entry src/main.ts

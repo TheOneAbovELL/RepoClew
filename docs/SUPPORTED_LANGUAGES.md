@@ -13,11 +13,13 @@ No compiler, type checker or language server is run. That keeps imports safe (no
 | Language | identification | syntax | ast | symbols | definitions | references | dependencies | calls | frameworks | explanations |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | C# | Full | Full | Full | Full | Partial | Partial | Full | Partial | Partial | Full |
+| Elixir | Full | Full | Full | Full | Partial | Partial | Full | Partial | Partial | Partial |
 | Go | Full | Full | Full | Full | Partial | Partial | Full | Partial | Partial | Full |
 | Java | Full | Full | Full | Full | Partial | Partial | Full | Partial | Partial | Full |
 | PHP | Full | Full | Full | Full | Partial | Partial | Full | Partial | Partial | Full |
 | Python | Full | Full | Full | Full | Partial | Partial | Full | Partial | Partial | Full |
 | Ruby | Full | Full | Full | Full | Partial | Partial | Full | Partial | Partial | Full |
+| Solidity | Full | Full | Full | Full | Partial | Partial | Full | Partial | n/a | Partial |
 | Dockerfile | Full | Full | Full | Full | Partial | Partial | n/a | n/a | n/a | Partial |
 | Environment template | Full | n/a | n/a | Full | n/a | n/a | n/a | n/a | n/a | Partial |
 | GraphQL | Full | Full | Full | Full | Partial | Partial | n/a | n/a | n/a | Partial |
@@ -44,6 +46,7 @@ No compiler, type checker or language server is run. That keeps imports safe (no
 | C | Full | Full | Full | Partial | Partial | Partial | Full | Partial | – | Full |
 | C++ | Full | Full | Full | Partial | Partial | Partial | Full | Partial | Partial | Full |
 | Rust | Full | Full | Full | Full | Partial | Partial | Full | Partial | Partial | Full |
+| Astro | Full | Full | Full | Full | Partial | Partial | Full | Partial | Partial | Partial |
 | CSS | Full | Full | Full | Full | Partial | Partial | Partial | n/a | n/a | Partial |
 | HTML | Full | Full | Full | Full | Partial | Partial | Full | – | n/a | Partial |
 | JSX | Full | Full | Full | Full | Partial | Partial | Full | Partial | Partial | Full |

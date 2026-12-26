@@ -102,7 +102,7 @@ def on_call(out: ParsedFile, ref: CallRef, args, items: list, text, lang: str) -
         whole = short(args, text, 600)
         some = lambda key: re.findall(r"\w+", m[1]) if (m := re.search(rf"\b{key}:\s*(\[[^\]]*\]|%i\[[^\]]*\]|:\w+)", whole)) else []  # noqa: E731
         only, skip = ([x for x in some(k) if x != "i"] for k in ("only", "except"))
-        names = [x[1] for x in re.finditer(r"(?:^|,)\s*:(\w+)(?=\s*(?:,|$|\)))", whole.strip("()"))]
+        names = [x[1] for x in re.finditer(r"(?:^|,)\s*:(\w+[!?]?)(?=\s*(?:,|$|\)))", whole.strip("()"))]
         _guard(out, ref.line, names, "class", "skipped" if name.startswith("skip") else name, symbol=ref.caller, only=only, skip=skip)
     elif lang == "csharp" and name.startswith("Use") and re.match(r"^(app|application|builder)$", ref.receiver):
         kind = re.match(r"UseMiddleware<\s*([\w.]+)", short(args.parent, text, 200).split(".", 1)[-1]) if name == "UseMiddleware" else None
@@ -177,8 +177,18 @@ def _js(out: ParsedFile, ref: CallRef, args, items: list, text) -> None:  # noqa
         if name != "addHook" or ref.arg0 in ("onRequest", "preHandler", "preValidation", "preParsing"):
             _guard(out, ref.line, _names(items[1:] if name == "addHook" else items, text), "router" if name == "addHook" else "app", "hook" if name == "addHook" else "global guard", on=ref.receiver if name == "addHook" else "")
     elif name == "forRoutes" and (m := re.search(r"\.apply\(([^()]*)\)", ref.receiver + short(items[0].parent.parent, text, 600))):
+        applied = [name_of(x) for x in m[1].split(",")]
         for target in _names(items, text):
-            _guard(out, ref.line, [name_of(x) for x in m[1].split(",")], "class", "middleware", on=target)
+            _guard(out, ref.line, applied, "class", "middleware", on=target)
+        match = []  # forRoutes({ path: "articles/:slug", method: RequestMethod.PUT }, "tags")
+        for item in items:
+            raw = short(item, text, 300)
+            if item.type == "object" and (path := re.search(r"\bpath\s*:\s*[\"'`]([^\"'`]*)", raw)):
+                match.append([(re.search(r"\bmethod\s*:\s*(?:\w+\.)*(\w+)", raw) or ["", "ALL"])[1].upper(), path[1]])
+            elif item.type == "string":
+                match.append(["ALL", raw[1:-1] if raw[1:-1].endswith("*") else raw[1:-1].rstrip("/") + "/*"])
+        if match:
+            _guard(out, ref.line, applied, "app", "middleware", match=match[:60])
 
 
 def _depends(raw: str) -> list[str]:

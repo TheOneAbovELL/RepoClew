@@ -9,13 +9,24 @@ from __future__ import annotations
 import re
 from functools import lru_cache
 
-from . import config_links, configuring, events, frameworks_more, requesters, rust_routes, stages, wiring
+from . import (
+    config_links,
+    configuring,
+    events,
+    frameworks_more,
+    operations,
+    pages,
+    requesters,
+    rust_routes,
+    stages,
+    wiring,
+)
 from .model import FUNCTION_KINDS, CallRef, EndpointRef, HttpCall, ParsedFile, Symbol
 
 MAX_LINE, MAX_BODY = 400, 1500  # characters of a line and lines of a type that patterns look at
 VERBS = {"get", "post", "put", "patch", "delete", "head", "options"}
 _JS = {"javascript", "jsx", "typescript", "tsx"}
-_ROUTER = re.compile(r"(^|[._])(app|router|routes?|server|fastify|api|mux|group|engine|r|e|g|v\d)$|Router$|Routes$|Mux$|^(Route|Router)$|Group$", re.I)
+_ROUTER = re.compile(r"^\*default$|(^|[._])(app|router|routes?|server|fastify|api|mux|group|engine|r|e|g|v\d)$|Router$|Routes$|Mux$|^(Route|Router)$|Group$", re.I)
 _CLIENT = re.compile(r"(axios|requests|httpx|http|client|api|session|ky|got|superagent|\$http|fetcher|rest)$", re.I)
 _CLIENT_FN = re.compile(r"^(fetch|\$fetch|ofetch|useFetch|useSWR|axios|request|apiFetch|apiRequest|fetchJson|fetchJSON|http|api|call_?api|send_?request)$|(request|fetch)$", re.I)
 _IDENT = re.compile(r"^[\w$.:\\@]+$")
@@ -199,7 +210,7 @@ def _mount(out: ParsedFile, ref: CallRef, target: str, prefix: str, replaces: bo
         target = m[1]
     elif not _IDENT.match(target):
         return
-    out.mounts.append({"target": target, "prefix": prefix, "line": ref.line, "on": ref.receiver, "replaces": replaces} | ({"unsure": True, "expr": expr} if unsure else {}))
+    out.mounts.append({"target": target, "prefix": prefix, "line": ref.line, "on": ref.receiver, "replaces": replaces} | ({"symbol": ref.caller} if ref.caller is not None else {}) | ({"unsure": True, "expr": expr} if unsure else {}))
 
 
 _RESOURCE = [("GET", "", "index"), ("GET", "/create", "create"), ("POST", "", "store"), ("GET", "/{id}", "show"), ("GET", "/{id}/edit", "edit"), ("PUT", "/{id}", "update"), ("DELETE", "/{id}", "destroy")]
@@ -213,9 +224,15 @@ def on_call(out: ParsedFile, ref: CallRef, args, text, lang: str) -> None:  # no
     last = _short(items[-1], text) if items else ""
     handler = last if _IDENT.match(last) else ""
     events.on_call(out, ref, args, items, text, lang, handler)
-    wiring.on_call(out, ref, args, items, text, lang)
+    if lang not in _JS:
+        wiring.on_call(out, ref, args, items, text, lang)
     if lang in _JS:
+        given = ref.receiver
+        if ref.name.lower() in _CHAINED and "(" in given and (made := _made_in_chain(args, text)):
+            ref.receiver = made
+        wiring.on_call(out, ref, args, items, text, lang)
         done = _js_routes(out, ref, args, items, text, handler)
+        ref.receiver = given
     elif lang == "python":
         done = _python_routes(out, ref, args, items, text)
     elif lang == "go":
@@ -235,6 +252,32 @@ def on_call(out: ParsedFile, ref: CallRef, args, text, lang: str) -> None:  # no
         requesters.note(out, ref, args, text)
 
 
+_CHAINED = VERBS | {"all", "use", "route", "register"}
+
+
+def _made_in_chain(args, text) -> str:  # noqa: ANN001
+    """The name of a router that is built in one expression: ``const api = Router().use(users).get("/", list)``.
+    ``*default`` when the file exports the expression itself."""
+    node = args.parent
+    for _ in range(300):  # down to where the chain starts
+        member = node.child_by_field_name("function") if node is not None and node.type == "call_expression" else None
+        if member is None or member.type != "member_expression" or re.search(r"\.Router$", text(member)[-20:]):
+            break
+        node = member.child_by_field_name("object")
+    start = node.child_by_field_name("function") or node.child_by_field_name("constructor") if node is not None and node.type in ("call_expression", "new_expression") else None
+    if start is None or not re.fullmatch(r"(?:\w+\.)?(?:Router|KoaRouter|Hono|Elysia)|express|fastify", _short(start, text, 80)):
+        return ""
+    node = args.parent
+    while node.parent is not None and node.parent.type in ("member_expression", "call_expression", "await_expression", "parenthesized_expression") and not (node.parent.type == "call_expression" and node.parent.child_by_field_name("function") != node):
+        node = node.parent
+    up = node.parent
+    if up is None:
+        return ""
+    if up.type == "variable_declarator":
+        return text(up.child_by_field_name("name"))[:60]
+    return "*default" if up.type in ("export_statement", "return_statement") else ""
+
+
 def _short(node, text, limit: int = 200) -> str:  # noqa: ANN001
     """The text of a node, or its start when it is long. Reading only what is needed keeps nested calls cheap."""
     return text(node)[:limit] if node.end_byte - node.start_byte < 20_000 else ""
@@ -242,15 +285,20 @@ def _short(node, text, limit: int = 200) -> str:  # noqa: ANN001
 
 def _js_routes(out: ParsedFile, ref: CallRef, args, items: list, text, handler: str) -> bool:  # noqa: ANN001
     name, recv, arg0, low = ref.name, ref.receiver, ref.arg0, ref.name.lower()
+    if name == "basePath" and arg0.startswith("/") and (var := _assigned_to(args, text)):  # Hono
+        _set_prefix(out, var, join_path(out.prefixes.get(recv, ""), arg0))
+        return True
     if low in VERBS | {"all"} and items:
         if chain := wiring.route_chain(args, text):  # router.route("/x").get(a).post(b)
             out.endpoints.append(EndpointRef(low.upper(), chain[1], ref.line, handler, "Express-style", chain[0], ref.caller))
             return True
-        if arg0.startswith("/") and len(items) >= 2 and _ROUTER.search(recv) and items[-1].type != "object":
+        if arg0.startswith("/") and len(items) >= 2 and (_ROUTER.search(recv) or any(w["kind"] == "maker" and w["on"] == recv for w in out.wires)) and items[-1].type != "object":
             out.endpoints.append(EndpointRef(low.upper(), arg0, ref.line, handler, "Express-style", recv, ref.caller))
             return True
     if name in ("Router", "KoaRouter") and (var := _assigned_to(args, text)):
         _router(out, var, ref.line)
+    if name in ("Hono", "Elysia", "OpenAPIHono") and (var := _assigned_to(args, text)):  # const user = new Hono()
+        out.wires.append({"kind": "maker", "line": ref.line, "on": var})
     if name == "use" and items and _ROUTER.search(recv):
         if _from_table(out, ref, args, items, text):
             return True
@@ -307,7 +355,7 @@ def _python_routes(out: ParsedFile, ref: CallRef, args, items: list, text) -> bo
         if prefix and var:
             _set_prefix(out, var, prefix[1])
         return True
-    if name in ("Depends", "Security") and _IDENT.match(target := _short(items[0], text)):
+    if name in ("Depends", "Security") and _IDENT.match(target := _short(items[0], text).partition("(")[0]):  # Depends(user), Depends(allow("admin"))
         out.calls.append(CallRef(target.rsplit(".", 1)[-1], ref.line, target.rpartition(".")[0], ref.caller, "depends"))
         return True
     if name == "add_url_rule" and arg0:
@@ -335,6 +383,7 @@ def _python_routes(out: ParsedFile, ref: CallRef, args, items: list, text) -> bo
 
 def _go_routes(out: ParsedFile, ref: CallRef, args, items: list, text, handler: str) -> bool:  # noqa: ANN001
     name, recv, arg0, low = ref.name, ref.receiver, ref.arg0, ref.name.lower()
+    _handed_groups(out, ref, items, text)
     chain = _short(args.parent.child_by_field_name("function"), text, 4000) if args.parent is not None and args.parent.child_by_field_name("function") is not None else ""
     base, before, more = _go_chain(chain, recv)  # r.Group("/user").Use(need).POST("", add)
     if name == "Group" and items and (var := _assigned_to(args.parent, text)):
@@ -345,6 +394,13 @@ def _go_routes(out: ParsedFile, ref: CallRef, args, items: list, text, handler: 
     if name == "Mount" and arg0.startswith("/") and len(items) == 2:
         _mount(out, ref, _short(items[1], text).removesuffix("()"), arg0)
         return True
+    unsure = ""
+    if not arg0 and items and items[0].type == "call_expression" and name in ("HandleFunc", "Handle", "PathPrefix", *(v.upper() for v in VERBS)) and (m := re.fullmatch(r"([\w.]+)\(\s*\"(/[^\"]*)\"\s*\)", _short(items[0], text))):
+        unsure, arg0 = m[1], m[2]  # r.HandleFunc(s.prefixed("/version"), show)
+        ref.arg0 = arg0
+    elif not arg0 and items and items[0].type == "binary_expression" and name in ("HandleFunc", "Handle", *(v.upper() for v in VERBS)) and (m := re.fullmatch(r"([\w.]+)\s*\+\s*\"(/[^\"]*)\"", _short(items[0], text))):
+        unsure, arg0 = m[1], m[2]  # r.HandleFunc(baseURL+"/cart", show)
+        ref.arg0 = arg0
     method, path, fw = "", arg0, "net/http"
     empty = bool(items) and items[0].type in ("interpreted_string_literal", "raw_string_literal") and not arg0
     if name in ("HandleFunc", "Handle") and arg0:
@@ -355,6 +411,8 @@ def _go_routes(out: ParsedFile, ref: CallRef, args, items: list, text, handler: 
             around = args.parent.parent  # gorilla/mux: HandleFunc("/x", h).Methods("GET")
             if around is not None and around.type == "selector_expression" and (m := re.search(r'\.Methods\(\s*"(\w+)"', _short(around.parent, text, 20_000)[-120:])):
                 method = m[1]
+            elif around is not None and around.type == "selector_expression" and (m := re.search(r"\.Methods\(([^()]*)\)", _short(around.parent, text, 20_000)[-200:])):
+                method = ",".join(x.upper() for x in re.findall(r"\bMethod(\w+)|\"(\w+)\"", m[1]) for x in x if x)
     elif name == "Match" and len(items) >= 3 and items[0].type == "composite_literal" and items[1].type in ("interpreted_string_literal", "raw_string_literal"):  # Match([]string{"GET", "PUT"}, "/x", h)
         path, fw = _short(items[1], text).strip('"`'), "Gin/Echo/Chi"
         method = ",".join(dict.fromkeys(m.upper() for m in re.findall(r'"(\w+)"|\bMethod(\w+)', _short(items[0], text, 400)) for m in m if m.lower() in VERBS))
@@ -372,8 +430,21 @@ def _go_routes(out: ParsedFile, ref: CallRef, args, items: list, text, handler: 
     if len(items) > 2 and any("labstack/echo" in i.module for i in out.imports) and _IDENT.match(first := _short(items[2 if name == "Match" else 1], text)):
         handler = first  # echo names the handler first and the middleware after it
     for one in (method or "ANY").split(","):
-        out.endpoints.append(EndpointRef(one, join_path(*(m[1] for m in outer if m), *before, path) if any(outer) or before else path, ref.line, handler, fw, recv, ref.caller))
+        out.endpoints.append(EndpointRef(one, join_path(*(m[1] for m in outer if m), *before, path) if any(outer) or before else path, ref.line, handler, fw, recv, ref.caller, unsure=bool(unsure)))
     return True
+
+
+def _handed_groups(out: ParsedFile, ref: CallRef, items: list, text) -> None:  # noqa: ANN001
+    """``users.Register(v1.Group("/users"))``: the group gets a name, so that the function's routes can be put below it."""
+    for at, item in enumerate(items[:8]):
+        if item.type != "call_expression" or item.end_byte - item.start_byte > 400:
+            continue
+        if m := re.match(r"(\w+(?:\.\w+)*)\.Group\(\s*[\"`]([^\"`]*)[\"`]\s*(,.*)?\)$", text(item), re.S):
+            name = f"{m[1]}@{ref.line}:{at}"
+            out.prefixes[name] = join_path(out.prefixes.get(m[1], ""), m[2])
+            out.wires.append({"kind": "group", "line": ref.line, "on": name, "parent": m[1]})
+            ref.args = [*(ref.args or [""] * min(len(items), 8))]
+            ref.args[at] = name
 
 
 def _go_chain(chain: str, recv: str) -> tuple[str, list[str], list[str]]:
@@ -438,9 +509,10 @@ def _laravel(out: ParsedFile, ref: CallRef, args, items: list, text, last: str) 
     host = next((m[1] for head in [*heads, ref.receiver] if (m := re.search(r"\bdomain\(\s*[\"']([^\"']+)", head))), "")
     add = lambda method, path, h: out.endpoints.append(EndpointRef(method, join_path(*prefixes, path), ref.line, h, "Laravel", "", None, host))  # noqa: E731
     if low in ("resource", "apiresource"):
-        kind = re.search(r"(\w+)::class", _short(args, text, 300))
+        kind = re.search(r"(\w+)::class", _short(args, text, 300)) or re.match(r"[\"'](?:\w+\\+)*(\w+)[\"']$", _short(items[1], text) if len(items) > 1 else "")
+        options = _short(items[2], text, 600) if len(items) > 2 else ""
         chain = _short(args.parent.parent, text)[-200:] if args.parent.parent is not None else ""
-        limits = {k: set(re.findall(r"['\"](\w+)['\"]", m[1])) if (m := re.search(rf"->{k}\(([^)]*)\)", chain)) else set() for k in ("only", "except")}
+        limits = {k: set(re.findall(r"['\"](\w+)['\"]", m[1])) if (m := re.search(rf"->{k}\(([^)]*)\)", chain) or re.search(rf"['\"]{k}['\"]\s*=>\s*(\[[^\]]*\]|['\"]\w+['\"])", options)) else set() for k in ("only", "except")}
         one = "{" + re.split(r"[/.]", arg0)[-1].removesuffix("s") + "}"
         for method, tail, action in _RESOURCE:
             if low == "apiresource" and action in ("create", "edit") or limits["only"] and action not in limits["only"] or action in limits["except"]:
@@ -495,16 +567,19 @@ def _rails_routes(out: ParsedFile, ref: CallRef, args, items: list, text) -> boo
             inside = first[1]
         elif n in ("member", "collection"):
             member = n
+    if on := re.search(r"\bon:\s*:(member|collection)\b", whole):
+        member = on[1]
     add = lambda method, path, h: out.endpoints.append(EndpointRef(method, join_path(*prefix, path), ref.line, h, "Rails", "", None))  # noqa: E731
     if low in ("resources", "resource"):
         only, skip = (set(re.findall(r"\w+", m[1])) - {"i"} if (m := re.search(rf"\b{k}:\s*(\[[^\]]*\]|%i\[[^\]]*\]|:\w+)", whole)) else set() for k in ("only", "except"))
         if inside:
             prefix.append("{" + inside.removesuffix("s") + "_id}")
+        key = f"{{{m[1]}}}" if (m := re.search(r"\bparam:\s*:(\w+)", whole)) else "{id}"
         for sym in (_short(i, text, 60).lstrip(":") for i in items if i.type == "simple_symbol"):
             for method, tail, action in _RAILS:
                 if only and action not in only or action in skip or low == "resource" and action == "index":
                     continue
-                add(method, sym + (tail if low == "resources" else tail.replace("/{id}", "")), f"{_camel(sym if low == 'resources' else sym + 's')}Controller.{action}")
+                add(method, sym + (tail.replace("{id}", key) if low == "resources" else tail.replace("/{id}", "")), f"{_camel(sym if low == 'resources' else sym + 's')}Controller.{action}")
         return True
     path = "" if name == "root" else ref.arg0 or _short(items[0], text).lstrip(":")
     steps = path.strip("/").split("/")
@@ -545,6 +620,11 @@ def _joined(args, text) -> str:  # noqa: ANN001
 def _http_client(out: ParsedFile, ref: CallRef, args, text) -> None:  # noqa: ANN001
     """A request leaving this code."""
     path, name, low = ref.arg0, ref.name, ref.name.lower()
+    if ref.kind == "new" and name in ("WebSocket", "ReconnectingWebSocket", "EventSource"):  # new WebSocket("ws://" + location.host + "/ws")
+        whole = _joined(args, text) or path
+        if (m := re.match(r"^(?:wss?|https?)://(?:\$\{[^}]*\}|[^/$]+)(/.*)$", whole) or re.match(r"^(?:\$\{[^}]*\})*(/.*)$", whole)) and len(m[1]) > 1:
+            out.http_calls.append(HttpCall("GET", norm_path(m[1]), ref.line, ref.caller))
+        return
     if low in VERBS and _CLIENT.search(ref.receiver) or _CLIENT_FN.search(name):
         path = _joined(args, text) or path
     if not path or not re.match(r"^(https?://|/|\$\{[^}]+\}/|\{[^}]+\}/)", path):
@@ -570,7 +650,9 @@ _MODEL_BASES = {"Base", "Model", "SQLModel", "DeclarativeBase", "ApplicationReco
 _FLAGS = {
     "main_guard": re.compile(r"if\s+__name__\s*==\s*[\"']__main__"),
     "app_instance": re.compile(r"=\s*(?:FastAPI|Flask|Starlette|express|fastify|new Hono|Koa|new Elysia|gin\.Default|gin\.New|echo\.New|chi\.NewRouter)\(|WebApplication\.CreateBuilder|@SpringBootApplication|NestFactory\.create"),
-    "react_root": re.compile(r"\b(?:createRoot|hydrateRoot|ReactDOM\.render|createApp)\("),
+    "react_root": re.compile(r"\b(?:createRoot|hydrateRoot|ReactDOM\.render|createApp|bootstrapApplication|bootstrapModule)\("),
+    "desktop": re.compile(r"\bapp\.(?:whenReady\(|on\(\s*[\"']ready[\"'])|\bawait\s+app\.whenReady\b"),
+    "native_root": re.compile(r"\bAppRegistry\.registerComponent\(|\bregisterRootComponent\("),
     "listens": re.compile(r"\.listen\(|uvicorn\.run\(|ListenAndServe\(|app\.run\(|app\.Run\("),
 }
 
@@ -666,6 +748,11 @@ def finish(out: ParsedFile, src: bytes, root) -> None:  # noqa: ANN001
             _wiring(s, body)
         if body:
             _model(out, s, decorators, body)
+    if out.language in ("java", "kotlin") and any(c.kind == "sql" and (c.caller is None or out.symbols[c.caller].kind not in FUNCTION_KINDS) for c in out.calls):
+        functions = [(s.start_line, s.end_line, i) for i, s in enumerate(out.symbols) if s.kind in FUNCTION_KINDS and any('"' in d for d in s.meta.get("decorators", ()))]
+        for c in out.calls:  # @Query("SELECT ...") belongs to the function below it
+            if c.kind == "sql" and (at := next((i for a, b, i in functions if a <= c.line <= b), None)) is not None:
+                c.caller = at
     events.finish(out, decoded)
     wiring.finish(out, decoded, root)
     wiring.after_routes(out, lines)
@@ -674,13 +761,19 @@ def finish(out: ParsedFile, src: bytes, root) -> None:  # noqa: ANN001
     stages.finish(out, root)
     if out.language == "rust":
         rust_routes.find(out, src, root)
+    if out.language == "csharp" and ("DbSet<" in decoded or "Entity" in decoded):
+        _entities(out, decoded)
     if out.language in _MIGRATION and ("Schema::" in decoded or "create_table" in decoded):
         _migrations(out, decoded)
     if out.language in _JS:
         _taken_apart(out, decoded)
+        pages.finish(out, decoded, root)
         _js_models(out, decoded)
         if "useClass" in decoded:
             out.bindings |= dict(re.findall(r"\bprovide\s*:\s*[\"']?(\w+)[\"']?\s*,\s*useClass\s*:\s*(\w+)", decoded))
+    operations.finish(out, decoded, root)
+    if out.language == "xml" and "android.intent.action.MAIN" in decoded:
+        pages.android(out, decoded)
     config_links.finish(out, src, root)
     frameworks_more.finish(out, src, root)
 
@@ -741,20 +834,35 @@ def _own_level(body: str) -> str:
     return "".join(out) + (body[last:] if depth <= 1 else "")
 
 
+def _own_level_cs(body: str) -> str:
+    """The first level of a C# class, where ``{ get; set; }`` still says that a member is a property."""
+    return _own_level(re.sub(r"\{\s*get\b[^{}]*\}", "\x01", body)).replace("\x01", "{ get }")
+
+
+_ENTITY = re.compile(r"\bDbSet<\s*(?:\w+\.)*(\w+)\s*\??>|\bIEntityTypeConfiguration<\s*(?:\w+\.)*(\w+)\s*>|\.Entity<\s*(?:\w+\.)*(\w+)\s*>\s*\(")
+
+
+def _entities(out: ParsedFile, src: str) -> None:
+    """Names that EF Core is told to store, wherever their classes are."""
+    if names := sorted({x for m in _ENTITY.finditer(src) for x in m.groups() if x} - {"T", "TEntity"}):
+        out.wires.append({"kind": "entity", "line": 1, "names": names[:400]})
+
+
 def _model(out: ParsedFile, s, decorators: list[str], body: str) -> None:
-    lang, meta = out.language, s.meta
+    lang, meta, is_model = out.language, s.meta, True
     fields: list[dict] = []
     refs: list[str] = []
     table = ""
     if lang == "python" and s.kind == "class":
+        body = re.sub(r"\((?:[ \t]*\n)+[ \t]*(?=[\"'\w])", "(", body)  # ForeignKey( with its first argument on the next line
         inner = re.search(r":[^\n]*\n(?:\s*\n)*([ \t]+)\S", body)  # fields stand at the first level; deeper lines belong to methods
         whole, body = body, "\n".join(ln for ln in body.split("\n") if not inner or not ln.startswith(inner[1]) or ln[len(inner[1]): len(inner[1]) + 1] not in (" ", "\t")) if inner else body
         columns = re.findall(r"^\s+(\w+)\s*(?::\s*(?:\w+\.)?Mapped\[(.+?)\]\s*)?(?::[^=\n]+)?=\s*(?:\w+\.)?(mapped_column|Column|Field|relationship|[A-Z]\w*Field|ForeignKey|OneToOneField|ManyToManyField)\((.*)", body, re.M)
         columns += [(n, t, "mapped_column", "") for n, t in re.findall(r"^\s+(\w+)\s*:\s*(?:\w+\.)?Mapped\[(.+?)\]\s*$", body, re.M)]
         tm = re.search(r"__tablename__\s*=\s*[\"'](\w+)", body)
-        is_model = bool(tm) or "table=True" in s.signature or any(b.split(".")[-1] in ("Model", "AbstractUser") for b in s.bases) and bool(columns)
-        if not is_model:
-            return
+        is_model = bool(tm) or "table=True" in s.signature or any(b.split(".")[-1] in ("Model", "AbstractUser", "AbstractBaseUser") for b in s.bases) and bool(columns)
+        if not is_model and not (columns and s.bases and any(c[2] not in ("Field", "relationship") for c in columns)):
+            return  # with columns and another base, ``stored`` decides
         table = tm[1] if tm else ""
         for name, typ, ctor, rest in columns:
             if ctor in ("relationship", "ManyToManyField", "OneToOneField") or ctor == "ForeignKey":
@@ -789,11 +897,20 @@ def _model(out: ParsedFile, s, decorators: list[str], body: str) -> None:
             fields = [{"name": a, "type": b} for a, b in re.findall(r"^\s+(?:(?:public|private|protected|readonly|declare)\s+)*(\w+)[?!]?\s*:\s*([\w.<>\[\]]+)", body, re.M)]
         refs += re.findall(r"@(?:ManyToOne|OneToMany|OneToOne|ManyToMany)[^\n]*?(?:=>\s*(\w+))", body)
         if lang == "java":
-            refs += re.findall(r"@(?:ManyToOne|OneToOne|OneToMany|ManyToMany)(?:\([^)]*\))?\s+(?:@\w+(?:\([^)]*\))?\s+)*(?:(?:private|protected|public|final)\s+)*(?:\w+<)?(\w+)", body)
+            refs += re.findall(r"@(?:ManyToOne|OneToOne|OneToMany|ManyToMany)(?:\((?:[^()]|\([^()]*\))*\))?\s+(?:@\w+(?:\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))?\s+)*(?:(?:private|protected|public|final)\s+)*(?:\w+<)?(\w+)", body)
+        named = next((m for d in decorators if (m := re.match(r"@(?:Entity|Table|Document)\b.*?(?:\btableName\s*=\s*|\b(?:name|collection)\s*[=:]\s*|\(\s*)[\"'](\w+)[\"']", d))), None)
+        table = named[1] if named else s.name
+    elif lang == "go" and s.kind == "struct" and re.search(r"`[^`]*\b(gorm|db|bun):|^\s*(?:gorm|bun)\.(?:Base)?Model\b", body, re.M):
+        fields = [{"name": a, "type": b} for a, b in re.findall(r"^\s+(\w+)[ \t]+([\w.*\[\]]+)[ \t]*(?:`|//|$)", body, re.M)]
+        refs += [m[1] for f in fields if (m := re.fullmatch(r"(?:\[\])?\*?(?:\w+\.)?([A-Z]\w*)", f["type"])) and f["type"] != "gorm.Model"]
         table = s.name
-    elif lang == "go" and s.kind == "struct" and re.search(r"`[^`]*\b(gorm|db|bun):", body):
-        fields = [{"name": a, "type": b} for a, b in re.findall(r"^\s+(\w+)\s+([\w.*\[\]]+)\s+`", body, re.M)]
-        table = s.name
+    elif lang == "csharp" and s.kind in ("class", "record"):  # an entity of EF Core is an ordinary class; ``stored`` decides
+        found = re.findall(r"^\s*public\s+(?:(?:virtual|required|override|new)\s+)*([\w.]+(?:<[\w.<>, ]*>)?(?:\[\])?\??)\s+(\w+)\s*\{\s*get\b", _own_level_cs(body), re.M)
+        if not found:
+            return
+        fields = [{"name": b, "type": a} for a, b in found]
+        refs += [t for a, _ in found for t in re.findall(r"[A-Z]\w*", a)[-1:]]
+        is_model = False
     elif lang == "ruby" and s.kind == "class" and any(b.split("::")[-1] in ("ApplicationRecord", "Base") for b in s.bases):
         refs += [r.title().replace("_", "") for r in re.findall(r"belongs_to\s+:(\w+)", body)]
         refs += [r.title().replace("_", "").removesuffix("s") for r in re.findall(r"has_(?:many|one)\s+:(\w+)", body)]
@@ -804,7 +921,8 @@ def _model(out: ParsedFile, s, decorators: list[str], body: str) -> None:
     else:
         return
     fields = list({f["name"]: f for f in reversed(fields)}.values())[::-1]
-    meta.update(model=True, table=table or s.name, fields=fields[:60], refs=[r for r in dict.fromkeys(refs) if r and r != s.name])
+    found = {"table": table or s.name, "fields": fields[:60], "refs": [r for r in dict.fromkeys(refs) if r and r != s.name]}
+    meta.update({"model": True} | found if is_model else {"stored": found})
 
 
 _MIGRATION = {"php": re.compile(r"\bSchema::(?:connection\([^()\n]*\)->)?create\(\s*[\"']([\w.]+)[\"']"), "ruby": re.compile(r"^[ \t]*create_table[ (]+[:\"']([\w.]+)", re.M)}
@@ -834,12 +952,39 @@ _JS_MODEL = re.compile(r"\b(?:const|let|var)\s+(\w+)\s*(?::[^=\n]{1,200})?=\s*(?
                        r"|(?:sequelize|db|connection|database)\.define(?:<[^>\n]*>)?\(\s*[\"'](\w+)[\"']\s*,\s*\{|(?:pgTable|mysqlTable|sqliteTable)\(\s*[\"'](\w+)[\"']\s*,)")
 
 
+_DEFINED = re.compile(r"^[ \t]*(?:return[ \t]+)?(?:\w+\.)*(?:sequelize|db|connection|database)\.define\(\s*[\"'](\w+)[\"']\s*,\s*\{", re.M)
+_EXPORTED = re.compile(r"^(?:module\.exports\s*=|exports\.\w+\s*=|export\s+default|return)?\s*(?:mongoose\.)?model(?:<[^>\n]*>)?\(\s*[\"'](\w+)[\"']\s*,\s*(\w+)", re.M)
+_TOGETHER = re.compile(r"^[ \t]*(?:\w+\.)*(\w+)\.(hasMany|hasOne|belongsTo|belongsToMany)\(\s*(?:\w+\.)*(\w+)\s*[,)]", re.M)
+
+
 def _js_models(out: ParsedFile, src: str) -> None:
-    """Models of Mongoose, Sequelize and Drizzle: a variable that is set to the result of defining one."""
+    """Models of Mongoose, Sequelize and Drizzle: a variable that is set to the result of defining one, or a definition by name."""
+    for m in _EXPORTED.finditer(src):  # module.exports = mongoose.model("Course", CourseSchema)
+        line = src.count("\n", 0, m.start()) + 1
+        schema = next((s for s in out.symbols if s.kind == "variable" and s.name == m[2]), None)
+        if schema is None or any(s.name == m[1] and s.meta.get("model") for s in out.symbols):
+            continue
+        body = "\n".join(src.split("\n")[schema.start_line - 1: schema.end_line])
+        fields = [{"name": a, "type": b} for a, b in re.findall(r"^\s+(\w+)\s*:\s*(?:\[?\{[^{}]*?\btype\s*:\s*)?\[?(?:mongoose\.)?(?:Schema\.)?(?:Types\.)?(String|Number|Date|Boolean|ObjectId|Buffer|Map|Mixed|Decimal128)\b", body, re.M)]
+        refs = re.findall(r"\bref\s*:\s*[\"'](\w+)[\"']", body)
+        out.symbols.append(Symbol(m[1], "model", schema.start_line, schema.end_line, signature=m[0].strip()[:120], exported=True, name_line=line, meta={"model": True, "table": m[1], "fields": fields[:60], "refs": [r for r in dict.fromkeys(refs) if r != m[1]]}))
+        out.default_export = out.default_export or m[1]
+    if "sequelize" in src.lower():
+        for m in _DEFINED.finditer(src):  # sequelize.define("user", {...}) with the result thrown away
+            first, end, depth = src.count("\n", 0, m.start()) + 1, m.end(), 1
+            while depth and end < len(src):
+                depth += {"{": 1, "}": -1}.get(src[end], 0)
+                end += 1
+            body = src[m.end(): end]
+            fields = [{"name": a, "type": b} for a, b in re.findall(r"^\s+(\w+)\s*:\s*(?:\{[^{}]*?\btype\s*:\s*)?(?:DataTypes|Sequelize)\.(\w+)", body, re.M)]
+            out.symbols.append(Symbol(m[1], "model", first, src.count("\n", 0, end) + 1, signature=m[0].strip()[:120], exported=True, name_line=first, meta={"model": True, "table": m[1], "fields": fields[:60], "refs": []}))
+        for m in _TOGETHER.finditer(src):
+            out.wires.append({"kind": "together", "line": src.count("\n", 0, m.start(1)) + 1, "a": m[1], "b": m[3], "how": m[2]})
     for m in _JS_MODEL.finditer(src):
         line = src.count("\n", 0, m.start()) + 1
         for s in out.symbols:
-            if s.kind == "variable" and s.name == m[1] and s.start_line <= line <= s.end_line:
+            if s.kind in ("variable", "function") and s.name == m[1] and s.start_line <= line <= s.end_line:
+                s.kind = "variable"  # a table with a callback for its indexes looks like a function
                 s.meta.update(model=True, table=next(g for g in m.groups()[1:] if g), fields=[], refs=re.findall(r"references\(\(\)\s*=>\s*(\w+)", src[m.end(): m.end() + 2000]))
 
 

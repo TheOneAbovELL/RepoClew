@@ -1,0 +1,16 @@
+project: reck1ess/next-realworld-example-app@be9ef569bc395975d98c1973fac23ba9277797e7
+licence: None
+covers: Next.js (pages)
+route GET /
+route GET /article/{pid}
+route GET /editor/new
+route GET /profile/{pid}
+route GET /user/login
+not route GET /_app
+not route GET /_document
+routes 8
+renders MainView -> ArticleList
+renders ArticleList -> ArticlePreview
+renders ArticleMeta -> ArticleActions
+renders Layout -> Navbar
+renders CommentList -> CommentInput

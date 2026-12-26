@@ -1,0 +1,20 @@
+project: gothinkster/node-express-realworld-example-app@30b68e1e881462b2f4164ea09ab4c4f5699c7b0b
+licence: None
+covers: Express, Prisma
+route GET /api/articles
+route GET /api/articles/feed
+route PUT /api/articles/{slug}
+route DELETE /api/articles/{slug}/comments/{id}
+route POST /api/users/login
+route GET /api/profiles/{username}
+route GET /api/tags
+routes 20
+model Article
+model Tag
+relates Article User
+relates Comment Article
+uses createUser -> User
+uses getTags -> Tag
+uses createArticle -> Article
+guard POST /api/articles <- required
+entry src/main.ts

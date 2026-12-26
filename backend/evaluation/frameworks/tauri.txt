@@ -1,0 +1,12 @@
+project: lencx/ChatGPT@a6de9a8b61077fa63ad5c3ecbe2bc12e0cb4b4b9
+licence: None
+covers: Tauri
+sends Titlebar -> view_reload
+sends Ask.tsx -> ask_send
+calls Titlebar -> view_reload
+calls Titlebar -> open_settings
+calls Ask.tsx -> ask_sync
+symbol function view_reload  in cmd.rs
+symbol function ask_send  in cmd.rs
+entry src-tauri/src/main.rs
+entry src/main.tsx

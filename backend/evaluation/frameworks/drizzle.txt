@@ -1,0 +1,14 @@
+project: mattddean/t3-app-router-edge-drizzle@fef10b2384a8952f03debbabdc27fa462076d5d0
+licence: None
+covers: Drizzle, tRPC
+model users
+model posts
+model sessions
+uses drizzle-orm.ts -> users
+uses drizzle-orm.ts -> sessions
+uses src/server/routers/example.ts -> posts
+route QUERY example.getPost
+route QUERY whoami
+route GET /post/{slug}
+route GET /posts/create
+route GET /api/auth/{nextauth}

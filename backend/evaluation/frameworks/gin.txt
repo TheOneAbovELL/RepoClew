@@ -1,0 +1,22 @@
+project: realworld-apps/golang-gin-realworld-example-app@de2be2ab883217c609a22b3872f200d9fad9cfb9
+licence: MIT
+covers: Gin, GORM
+route POST /api/users -> UsersRegistration
+route POST /api/users/login -> UsersLogin
+route PUT /api/user -> UserUpdate
+route GET /api/profiles/{username} -> ProfileRetrieve
+route DELETE /api/profiles/{username}/follow -> ProfileUnfollow
+route GET /api/articles -> ArticleList
+route GET /api/articles/feed -> ArticleFeed
+route DELETE /api/articles/{slug}/comments/{id} -> ArticleCommentDelete
+route GET /api/tags -> TagList
+route GET /api/ping
+routes 20
+model ArticleModel
+model CommentModel
+model UserModel
+relates ArticleModel TagModel
+relates ArticleModel CommentModel
+relates FollowModel UserModel
+guard POST /api/articles <- AuthMiddleware
+entry hello.go

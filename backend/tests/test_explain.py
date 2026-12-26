@@ -386,3 +386,54 @@ def test_a_question_inside_a_question_is_short():
     src = b"if isinstance(e, KeyError) and (self.debug or self.config['TRAP']):\n    x = 1\n"
     text = explain_selection("python", src, 1, 2, "beginner")["lines"][0]["text"]
     assert "at least one of `self.debug` and `self.config['TRAP']` says yes" in text
+
+
+# ---- Elixir and Solidity, which are read by the form of their lines -----------------------------------
+def test_elixir_line_by_line():
+    source = b"""defmodule Shop.Orders do
+  alias Shop.{Repo, Order}
+  # Two notes
+  # that belong together
+  def get(%Order{id: id}, opts \\\\ []) when is_integer(id) do
+    order = Repo.get(Order, id)
+    case order do
+      nil -> {:error, :missing}
+      _ -> order |> tidy() |> Enum.map(&show/1)
+    end
+  end
+  defp tidy(order), do: order
+end
+"""
+    ex = explain_selection("elixir", source, 1, 13, "advanced")
+    said = {r["start"]: r["text"] for r in ex["lines"]}
+    assert ex["title"] == "Module Orders" and said[2] == "Let `Repo` and `Order` of `Shop` be called by these short names."
+    assert said[3] == "A note for people: Two notes that belong together" and 4 not in said
+    assert "called `get`" in said[5] and "`[]` when it is left out" in said[5] and "only used when `is_integer(id)`" in said[5]
+    assert said[6] == "Read one record of `Order` from the database by its key; the result is `nil` when there is none, and call the result `order`."
+    assert said[8].startswith("When it is `nil`, the result is") and "In every other case" in said[9] and "make a new list" in said[9]
+    assert "only this module can use" in said[12] and "Run `def`" not in " ".join(said.values())
+
+
+def test_solidity_line_by_line():
+    source = b"""contract Token is IToken {
+    mapping(address => uint256) public balances;
+    /**
+     * Moves an amount.
+     */
+    function move(address to, uint256 value) external payable onlyOwner returns (bool) {
+        require(balances[msg.sender] >= value, "too little");
+        unchecked { balances[to] += value; }
+        balances[to] += value;
+        emit Moved(to, value);
+        if (value == 0) revert Nothing();
+        return true;
+    }
+}
+"""
+    ex = explain_selection("solidity", source, 1, 14, "beginner")
+    said = {r["start"]: r["text"] for r in ex["lines"]}
+    assert ex["title"] == "Contract Token" and "for each `address` it holds `uint256`" in said[2] and said[3] == "A note for people: Moves an amount."
+    assert "called from outside the contract" in said[6] and "can receive ether" in said[6] and "First `onlyOwner` has to allow it" in said[6]
+    assert said[7].startswith("Go on only if `balances[msg.sender] >= value`. Otherwise everything done so far in this call is undone")
+    assert said[9].startswith("Add `value` to `balances[to]`") and "Report `Moved`" in said[10] and "with the error `Nothing`" in said[11] and said[12].startswith("Finish, and hand back `true`.")
+    assert explain_selection("solidity", source, 14, 14)["title"] == "Closing line" and explain_selection("elixir", b"\n\n", 1, 1)["title"] == "Empty line"

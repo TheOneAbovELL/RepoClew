@@ -1,0 +1,10 @@
+project: Dimillian/MovieSwiftUI@72eb4ae7117fbf893be533c9a277c47a7287d87e
+licence: Apache-2.0
+covers: SwiftUI
+renders CustomListDetail -> MovieDetail
+renders MyLists -> CustomListDetail
+renders MovieDetail -> MovieReviews
+renders GenresList -> MoviesGenreList
+renders PeopleListItem -> PeopleDetail
+renders MoviesList -> MovieKeywordList
+symbol struct MoviesHome

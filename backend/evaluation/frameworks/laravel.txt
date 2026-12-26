@@ -1,0 +1,22 @@
+project: gothinkster/laravel-realworld-example-app@e45c37c8a5f57131c9d239f1fc104c227e66b6ee
+licence: MIT
+covers: Laravel, Eloquent
+route POST /api/users/login -> login
+route GET /api/user -> UserController.index
+route PUT /api/user -> UserController.update
+route POST /api/profiles/{user}/follow -> follow
+route GET /api/articles/feed -> FeedController.index
+route GET /api/articles -> ArticleController.index
+route DELETE /api/articles/{article} -> ArticleController.destroy
+route DELETE /api/articles/{article}/favorite -> remove
+route POST /api/articles/{article}/comments -> CommentController.store
+route DELETE /api/articles/{article}/comments/{comment} -> CommentController.destroy
+route GET /api/tags -> TagController.index
+not route GET /api/articles/create
+model Article
+model Tag
+relates Article User
+relates Article Comment
+relates Article Tag
+relates Comment User
+guard GET /api/articles/feed <- auth.api

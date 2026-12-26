@@ -1,0 +1,14 @@
+project: sveltejs/realworld@df796708040f5200ec572b28ab7f88ecee5794dd
+licence: MIT
+covers: Svelte, SvelteKit
+route GET /
+route GET /login
+route GET /article/{slug}
+route GET /editor/{slug}
+route GET /profile/@{user}/favorites
+route POST /article/{slug} -> createComment
+renders ArticleList/index.svelte -> ArticlePreview.svelte
+renders routes/+layout.svelte -> Nav.svelte
+renders CommentContainer.svelte -> CommentInput.svelte
+requests load -> GET /tags
+requests load -> GET /articles/{slug}

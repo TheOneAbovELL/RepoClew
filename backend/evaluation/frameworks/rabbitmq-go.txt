@@ -1,0 +1,7 @@
+project: rabbitmq/rabbitmq-tutorials@ec0741cfcd3596525c7c0599fc5841b22193c332
+licence: Apache-2.0
+covers: RabbitMQ (Go)
+folder: go/
+sends new_task.go -> task_queue
+sends new_task.go -> worker.go
+sends send.go -> receive.go

@@ -1,0 +1,8 @@
+project: swagger-api/swagger-petstore@5cb909fc7780bc708151bce0014939acba8b212a
+licence: Apache-2.0
+covers: OpenAPI
+route PUT /pet -> updatePet
+route GET /pet/{petId} -> getPetById
+route POST /store/order -> OrderController.placeOrder
+route DELETE /store/order/{orderId} -> deleteOrder
+route GET /pet/findByStatus -> PetController.findPetsByStatus
