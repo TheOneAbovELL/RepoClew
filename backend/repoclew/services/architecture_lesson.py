@@ -91,7 +91,7 @@ class _World:
         self.files = {r.id: r for r in g.db.execute(select(File.id, File.path, File.language, File.lines, File.is_test, File.importance, File.summary, File.note).where(File.version_id == g.v.id))}
         self.program = {i for i, f in self.files.items() if f.lines and not f.is_test and not beside(f.path) and f.note not in technologies.SET_ASIDE and f.language in BY_ID and BY_ID[f.language].group in PROGRAM and self.d.layer(i) not in ASIDE}
         self.endpoints: dict[int, list] = defaultdict(list)
-        for e in () if self.nature == "library" else g.db.execute(select(Endpoint.id, Endpoint.method, Endpoint.path, Endpoint.file_id, Endpoint.line, Endpoint.symbol_id, Endpoint.confidence).where(Endpoint.version_id == g.v.id).order_by(Endpoint.line).limit(20_000)):
+        for e in () if self.nature == "library" else g.db.execute(select(Endpoint.id, Endpoint.method, Endpoint.path, Endpoint.file_id, Endpoint.line, Endpoint.symbol_id, Endpoint.confidence).where(Endpoint.version_id == g.v.id, Endpoint.framework.not_like("% page")).order_by(Endpoint.line).limit(20_000)):
             if e.file_id in self.program:
                 self.endpoints[e.file_id].append(e)
         self.models: dict[int, list[Symbol]] = defaultdict(list)

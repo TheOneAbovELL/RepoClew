@@ -24,10 +24,11 @@ CASES: dict[str, tuple[dict[str, str], str]] = {
     }, "route GET /api/tags\nguard GET /api/tags <- required"),
     "prisma: the model comes before the table of a migration": ({
         "prisma/schema.prisma": "model User {\n  id Int @id\n  posts Post[]\n}\nmodel Post {\n  id Int @id\n  author User @relation(fields: [authorId], references: [id])\n  authorId Int\n}\n",
+        "a/migrations/0/schema.prisma": "model User {\n  id Int @id\n}\n",
         "prisma/migrations/1/migration.sql": "CREATE TABLE \"User\" (\n  \"id\" INTEGER NOT NULL\n);\n",
         "src/users.ts": "import prisma from './client';\nexport async function add(name: string) {\n  return prisma.user.create({ data: { name } });\n}\n",
         "src/client.ts": "import { PrismaClient } from '@prisma/client';\nconst prisma = new PrismaClient();\nexport default prisma;\n",
-    }, "uses add -> User\nrelates Post User"),
+    }, "uses add -> User\nrelates Post User\nuses src/users.ts -> prisma/schema.prisma"),
     "nestjs: middleware for some routes": ({
         "main.ts": "import { NestFactory } from '@nestjs/core';\nasync function start() { const app = await NestFactory.create(AppModule); app.setGlobalPrefix('api'); await app.listen(3000); }\nstart();\n",
         "cats.controller.ts": "import { Controller, Get, Post } from '@nestjs/common';\n@Controller('cats')\nexport class CatsController {\n  @Get()\n  all() { return []; }\n  @Post(':id/feed')\n  feed() { return 1; }\n}\n",

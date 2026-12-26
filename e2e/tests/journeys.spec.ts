@@ -5,7 +5,7 @@ const repoOf = () => shared().repo;
 test("someone who knows nothing gets from the overview to the first step, and can go on later", async ({ page }) => {
   await page.goto(`/app/repo/?repo=${repoOf()}`);
   await page.getByRole("link", { name: /Understand it from zero/ }).click();
-  await expect(page.getByTestId("learn-home")).toBeVisible();
+  await expect(page.getByTestId("learn-home").filter({ visible: true })).toBeVisible();
   await page.getByTestId("reader-beginner").click();
   expect(await page.getByTestId("path-step").count()).toBeGreaterThan(3);
   const first = page.getByTestId("path-steps").getByRole("checkbox").first();

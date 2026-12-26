@@ -41,6 +41,8 @@ uv run pytest tests/test_api.py          # one suite; run suites side by side to
 uv run ruff check .
 uv run python -m repoclew serve         # API, worker and interface on http://localhost:8000
 uv run python scripts/benchmark.py a.zip # measured import and response times
+uv run python -m evaluation.frameworks   # frameworks on real projects (needs the network)
+uv run python scripts/make_docs.py       # generated parts of docs/
 cd frontend; npm install; npm run dev    # interface on http://localhost:3000, API on :8000
 ```
 
@@ -202,6 +204,12 @@ Fields beyond the shapes above:
 - **`/reach`** paths have `verdict`: `part of the text`, `kept apart` or `not known`, with `note`. Only the first deserves attention; `not known` must not look like an alarm.
 
 `overview.lifecycle` is `[{title, file, kind, steps: [{text, path, line, stage, certainty, when, ordered, target}]}]`. `stage` is one of settings, logging, application, interface, database, middleware, routes, tasks, start, stop, server, call. `when` is the condition under which a step happens, empty when it always does; `ordered: false` means that the source does not settle its place. Read it through `GET /lifecycle`, which turns `target` into a symbol reference.
+
+**Operations are endpoints too.** `intel/operations.py` turns GraphQL, tRPC and gRPC into endpoints whose method is `QUERY`, `MUTATION`, `SUBSCRIPTION` or `RPC` and whose path is the name of the operation (`feed`, `post.byId`, `/shop.Cart/AddItem`, without a slash in front for the first two). Pages of an interface have a framework that ends in ` page`; they never answer a request. `OpenAPI` marks an address that only a document states.
+
+**Stored data can be decided elsewhere.** A parser that cannot tell whether a class is a table writes `meta["stored"]`; `intel/stored.py` sets or removes `model` for every version anew.
+
+**Supported frameworks.** `backend/evaluation/framework_table.py` is the only place that says what is supported. A row needs a real project whose statements were written before the first run, and a case in the tests; `test_support_is_only_claimed_with_a_project_and_a_test` checks both.
 
 **Web addresses can be uncertain.** An endpoint has `certainty` and `note` (why, for example "the prefix is not known"); in the backend read `Endpoint.doubt`. Wherever an address is shown, an uncertain one is marked in the same way as an inferred relationship, with the note on demand.
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 from test_linking import Graph
 
 from repoclew.intel.linking import link
-from repoclew.intel.overview import build_overview
+from repoclew.intel.overview import build_overview, file_summary
 
 SHOP = {
     "compose.yaml": "services:\n  web:\n    build: ./web\n    ports: ['80:80']\n    depends_on: [orders]\n  orders:\n    build: ./orders\n    depends_on: [queue]\n  queue:\n    image: rabbitmq:3\n",
@@ -50,3 +50,16 @@ def test_a_file_tied_to_many_is_named_with_numbers():
 def test_roles_of_files():
     roles = overview(SHOP | {"README.md": "# x\n", "tests/test_x.py": "def test_x(): pass\n"})["roles"]
     assert roles == {"program": 3, "infrastructure": 3, "configuration": 3, "documentation": 1, "test": 1}
+
+
+def test_pages_are_part_of_the_interface_and_not_an_api():
+    from test_framework_support import CASES, packed
+
+    from evaluation.frameworks import Project
+
+    p = Project(packed(CASES["angular: routes, selectors and requests"][0]))
+    made = build_overview("shop", p.parsed, {x: s.count("\n") for x, s in p.sources.items()}, p.out, p.sources)
+    assert made["counts"]["endpoints"] == 0 and made["counts"]["pages"] == 2
+    assert "a browser interface with 2 pages" in made["structure"] and "API" not in made["structure"]
+    assert "API" not in {m["layer"] for m in made["modules"]}
+    assert file_summary("src/app.routes.ts", p.parsed["src/app.routes.ts"], [e for e in p.out.endpoints if e.file == "src/app.routes.ts"]).startswith("Shows the page")

@@ -4,35 +4,29 @@ Ordered by what most improves trust and usefulness. Nothing here is promised by 
 
 ## Next
 
-0. **Watch real beginners.** Five people who do not know the code follow the beginner path; correct what they do not understand. No measure replaces this.
-
-1. **Evaluate a real model.** Run the explanation and answer sets in `backend/evaluation` against a configured provider, measure correctness and unsupported statements, then tune prompts.
-2. **Run what could not be run here:** containers, CI, Linux, real GitHub, other browsers, a screen reader.
-3. **E-mail:** address verification and password reset. They are a condition for opening registration to strangers.
-4. **Independent labels.** One reviewer made the accuracy labels. A second person should check a sample. Go, C#, Rust, Ruby, PHP and Python need more cases on unknown code before a statement about them is proven.
+1. **Watch real beginners** with [this script](BEGINNER_TEST.md), and correct what they do not understand. No measure replaces this.
+2. **Publish** the package, the container image and the editor extension. The owner decides.
+3. **Measure explanations from a model**, once there is a free key for it.
+4. **A second look at frameworks on projects nobody has used here yet**, the most widely used first, to know how well the engine does without having seen them.
 
 ## Deeper understanding
 
-- **Between repositories:** shared client objects, hostnames, gRPC, imported names in C# and PHP.
-- **Architecture lesson for a project** of several repositories.
-
-5. **More compiler indexes.** SCIP indexes are read; only those for TypeScript and Python were tried. Try others, and carry an index over to the next version where files did not change.
-6. **Rust and Java inference** for the gaps in `KNOWN_LIMITATIONS.md`.
-7. **Architecture rules** that an owner writes and RepoClew checks.
-
-- **Type tracking and function summaries for the trace:** follow a library object through returns, fields and arguments, and keep for each function which parameter reaches its result or a sink.
-- **Longer parts of a value in the trace:** two or three levels instead of one (`order.owner.name`), and elements of a list.
+- Which action changes which part of the state in Redux, Vuex, Pinia and Zustand.
+- Server actions of Next.js, hooks of a folder in Fastify, channels of Phoenix, GraphQL in C#, Ruby and PHP.
+- Control flow and data flow for Elixir and Solidity.
+- Rust and C++ inference for the gaps in `KNOWN_LIMITATIONS.md`.
+- Type tracking for the trace: follow a library object through returns, fields and arguments.
+- More compiler indexes than those of TypeScript and Python, and an index carried over to the next version.
 
 ## Product
 
-8. Shared projects with roles.
-9. Pull request view. The impact of a pasted change and the comparison of versions exist; reading a pull request from GitHub does not.
-10. GitLab and Bitbucket.
-11. Desktop build around the same engine and interface.
-12. Billing, only once there is something to sell.
+- A first translation. The texts of the interface and the lessons lie in catalogues ([how](TRANSLATING.md)); the line by line sentences have to be moved first.
+- GitLab and Bitbucket.
+- A desktop build around the same engine and interface.
+- A second factor for signing in.
 
 ## Engineering
 
-13. Split `intel/explain.py` by topic.
-14. Bound memory during imports of very large repositories by linking from stored parser results.
-15. Keep limits on simultaneous requests in the database, for several API processes.
+- Split `intel/explain.py` by topic and move its sentences into a catalogue.
+- Bound the memory of imports of very large repositories by linking from stored parser results.
+- Keep limits on simultaneous requests in the database, for several API processes.
