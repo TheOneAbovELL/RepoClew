@@ -118,7 +118,7 @@ export function Editor({ repo, file, explained }: { repo: string; file: FileData
       if (gone || !host.current) return;
       applyMonacoTheme(m, document.documentElement.dataset.theme !== "light");
       const e = m.editor.create(host.current, {
-        readOnly: true, domReadOnly: true, automaticLayout: true, model: null, fontFamily: '"JetBrains Mono Variable", Consolas, monospace', fontSize: 13, lineHeight: 21, fontLigatures: false, minimap: { enabled: false }, scrollBeyondLastLine: false, padding: { top: 10, bottom: 60 },
+        readOnly: true, domReadOnly: true, automaticLayout: true, model: null, fontFamily: '"IBM Plex Mono", Consolas, monospace', fontSize: 13, lineHeight: 21, fontLigatures: false, minimap: { enabled: false }, scrollBeyondLastLine: false, padding: { top: 10, bottom: 60 },
         lineNumbersMinChars: 4, lineDecorationsWidth: 22, folding: true, showFoldingControls: "mouseover", renderLineHighlight: "none", occurrencesHighlight: "singleFile", selectionHighlight: true, stickyScroll: { enabled: true, maxLineCount: 3 }, overviewRulerLanes: 0, overviewRulerBorder: false, hideCursorInOverviewRuler: true, guides: { indentation: true },
         smoothScrolling: !matchMedia("(prefers-reduced-motion: reduce)").matches, contextmenu: true, links: false, quickSuggestions: false, scrollbar: { verticalScrollbarSize: 10, horizontalScrollbarSize: 10, alwaysConsumeMouseWheel: false }, fixedOverflowWidgets: true, bracketPairColorization: { enabled: false }, accessibilitySupport: "auto", ariaLabel: say("editor.source-code-read-only"), unicodeHighlight: { ambiguousCharacters: false }, readOnlyMessage: { value: say("editor.repoclew-shows-a-copy-your-files") },
       });

@@ -67,7 +67,7 @@ function Way({ to, n, title, text, main }: { to: string; n: number; title: strin
   return (
     <Link href={to} className={cx("group flex items-center gap-4 rounded-xl p-4.5 transition-[background-color,border-color,transform] duration-150 active:translate-y-px", main ? "bg-primary text-on-primary shadow-primary hover:bg-primary-hover" : "border border-line-strong/40 bg-raised shadow-key hover:border-line-strong hover:bg-hover")}>
       <span aria-hidden className={cx("flex size-7 shrink-0 items-center justify-center rounded-full border-2 text-xs font-semibold tabular-nums", main ? "border-marker" : "border-thread")}>{n}</span>
-      <span className="min-w-0 flex-1"><span className="block text-[0.9375rem] font-semibold">{title}</span><span className={cx("block text-[0.8125rem]", main ? "opacity-85" : "text-muted")}>{text}</span></span>
+      <span className="min-w-0 flex-1"><span className="block text-[0.9375rem] font-semibold">{title}</span><span className={cx("block text-[0.8125rem]", main ? "" : "text-muted")}>{text}</span></span>
       <ArrowRight aria-hidden className="size-4 shrink-0 opacity-60 transition-transform duration-150 group-hover:translate-x-0.5" />
     </Link>
   );

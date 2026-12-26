@@ -85,7 +85,7 @@ export function Address({ method, path, doubt }: { method?: string; path: string
 }
 
 /** A list that shows its beginning, so that one busy function does not bury the rest of the panel. */
-export function More<T>({ items, children, first = 6, empty, className = "grid grid-cols-1 gap-0.5", as: Box = "div" }: { /** `ol` when the entries are list items. */ as?: "div" | "ol"; items: T[]; children: (item: T, i: number) => ReactNode; first?: number; empty?: string; className?: string }) {
+export function More<T>({ items, children, first = 8, empty, className = "grid grid-cols-1 gap-0.5", as: Box = "div" }: { /** `ol` when the entries are list items. */ as?: "div" | "ol"; items: T[]; children: (item: T, i: number) => ReactNode; first?: number; empty?: string; className?: string }) {
   const [all, setAll] = useState(false), box = useRef<HTMLDivElement & HTMLOListElement>(null);
   if (!items.length) return empty ? <p className="text-[0.8125rem] text-muted">{empty}</p> : null;
   // The button disappears, so the focus goes on to the first entry that it uncovered.
@@ -93,7 +93,7 @@ export function More<T>({ items, children, first = 6, empty, className = "grid g
   return (
     <>
       <Box ref={box} className={className}>{(all ? items : items.slice(0, first)).map(children)}</Box>
-      {items.length > first && !all && <button type="button" onClick={show} className="mt-1 rounded-sm text-xs text-muted hover:text-text">{rich("shared.show-more", items.length - first)}</button>}
+      {items.length > first && !all && <button type="button" onClick={show} className="mt-1 rounded-sm text-xs text-muted hover:text-text">{rich("basic.show-all", items.length)}</button>}
     </>
   );
 }

@@ -90,7 +90,7 @@ function StepRow({ s, before, on, direction, open }: { s: TraceStep; before?: Tr
     <li ref={row} style={{ paddingLeft: Math.min(s.depth, 4) * 10 }}>
       {fresh && <p className="flex items-baseline gap-1.5 pt-2 pb-0.5 text-xs">{n.symbol.name ? <Name symbol={n.symbol} /> : <span className="font-medium">{say("values.outside-a-function")}</span>}<span className="truncate text-2xs text-faint">{where(n.path)}</span></p>}
       <div className={cx("flex items-start gap-2 border-l-2 pl-2", s.how && s.certainty === "inferred" ? "border-dashed border-line-strong" : "border-line-strong")}>
-        <button type="button" data-testid="trace-step" data-path={n.path} data-line={n.line} data-role={n.role} data-current={on || undefined} aria-current={on ? "step" : undefined} onClick={open} {...pointer} className={cx("min-w-0 flex-1 rounded-sm px-1.5 py-1 text-left", on ? "bracketed" : "hover:bg-hover")}>
+        <button type="button" data-testid="trace-step" data-path={n.path} data-line={n.line} data-role={n.role} data-current={on || undefined} aria-current={on ? "step" : undefined} onClick={open} {...pointer} className={cx("min-w-0 flex-1 rounded-sm px-1.5 py-1 text-left", on ? "selected" : "hover:bg-hover")}>
           <span className="block text-xs text-muted">{rich("values.line", <span className={cx(end && "font-medium text-text")}>{stepWords(s, direction)}</span>, n.line)}</span><code className="line-clamp-2 text-xs break-all">{n.text}</code>
         </button>
         {s.how && <span className="shrink-0 pt-1"><Sure certainty={s.certainty} /></span>}

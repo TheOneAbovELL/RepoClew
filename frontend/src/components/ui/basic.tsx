@@ -10,15 +10,16 @@ import type { Certainty, Level } from "@/lib/types";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
+/** A button is filled and its label is a verb. Information never looks like one: no border, no fill, no pill. */
 export const buttonClass = (variant: Variant = "secondary", size: Size = "md", extra?: string) =>
   cx(
-    "inline-flex shrink-0 items-center justify-center whitespace-nowrap font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 enabled:active:translate-y-px [a&]:active:translate-y-px [&_svg]:shrink-0",
-    { sm: "h-7.5 gap-1.5 rounded-md px-2.5 text-xs", md: "h-9 gap-2 rounded-lg px-3.5 text-[0.8125rem]", lg: "h-12 gap-2 rounded-xl px-6 text-[1rem]" }[size],
+    "inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors duration-150 [&_svg]:shrink-0",
+    { sm: "h-8 gap-1.5 px-2.5 text-xs", md: "h-8 gap-2 px-3 text-[0.8125rem]", lg: "h-10 gap-2 px-4 text-sm" }[size],
     {
-      primary: "bg-primary font-semibold text-on-primary shadow-primary enabled:active:translate-y-0.5 enabled:active:shadow-none [a&]:active:translate-y-0.5 [a&]:active:shadow-none enabled:hover:bg-primary-hover disabled:aria-busy:opacity-70 disabled:not-aria-busy:bg-hover disabled:not-aria-busy:text-faint disabled:not-aria-busy:shadow-none [a&]:hover:bg-primary-hover",
-      secondary: "border border-line-strong/45 bg-raised text-text shadow-key enabled:hover:border-line-strong enabled:hover:bg-hover disabled:opacity-50 [a&]:hover:border-line-strong [a&]:hover:bg-hover",
+      primary: "bg-primary font-semibold text-on-primary enabled:hover:bg-primary-hover [a&]:hover:bg-primary-hover disabled:aria-busy:opacity-70 disabled:not-aria-busy:bg-control disabled:not-aria-busy:text-faint",
+      secondary: "border border-line bg-control text-text enabled:hover:bg-control-hover [a&]:hover:bg-control-hover disabled:opacity-50",
       ghost: "text-muted enabled:hover:bg-hover enabled:hover:text-text disabled:opacity-50 [a&]:hover:bg-hover [a&]:hover:text-text",
-      danger: "border border-danger/45 bg-danger-wash text-danger enabled:hover:border-danger enabled:hover:bg-danger/15 disabled:opacity-50",
+      danger: "border border-line bg-control text-danger enabled:hover:border-danger enabled:hover:bg-danger-wash disabled:opacity-50",
     }[variant],
     extra,
   );
@@ -75,7 +76,7 @@ export function Keys({ combo, className }: { combo: string; className?: string }
   return (
     <span className={cx("inline-flex gap-0.5", className)} suppressHydrationWarning>
       {combo.split("+").map((k) => (
-        <kbd key={k} suppressHydrationWarning className="min-w-5 rounded-[4px] border border-line bg-panel px-1 text-center text-2xs font-medium text-muted shadow-key">{names[k] ?? k}</kbd>
+        <kbd key={k} suppressHydrationWarning className="min-w-4 text-center text-2xs font-medium text-muted">{names[k] ?? k}</kbd>
       ))}
     </span>
   );
@@ -128,32 +129,44 @@ export function ErrorState({ error, onRetry, title = say("basic.this-could-not-b
   );
 }
 
-/** A loose end of thread, leading out of whatever it stands beside and ending in a knot. */
-export function LooseEnd({ className }: { className?: string }) {
-  return <svg viewBox="0 0 76 26" fill="none" aria-hidden="true" className={cx("h-6.5 w-19 shrink-0 text-thread", className)}><path d="M0 13c9 0 12-9 22-8s6 15 16 14 7-13 17-12 6 9 14 9" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" /><circle cx="71.5" cy="16" r="3" fill="currentColor" /></svg>;
-}
-
 export function Empty({ title, children, action, className, icon: Icon }: { title: string; children?: ReactNode; action?: ReactNode; className?: string; icon?: LucideIcon }) {
   return (
     <div data-testid="empty-state" className={cx("py-6", className)}>
-      {Icon && <span aria-hidden className="mb-4 flex items-center"><span className="inline-flex size-11 items-center justify-center rounded-xl border border-line bg-raised text-accent shadow-key"><Icon className="size-5" /></span><LooseEnd /></span>}
-      <p className="font-display text-[1.0625rem] font-semibold">{title}</p>
+      {Icon && <Icon aria-hidden className="mb-3 size-5 text-muted" />}
+      <p className="text-base font-semibold">{title}</p>
       {children && <div className="mt-1 max-w-prose text-[0.8125rem] text-muted">{children}</div>}
       {action && <div className="mt-4 flex flex-wrap gap-2">{action}</div>}
     </div>
   );
 }
 
-/** Solid when resolved from the source, dashed when it is a best guess. Used the same way in lists and diagrams. */
-export function Sure({ certainty, provenance, className }: { certainty: Certainty; provenance?: string; className?: string }) {
+/** The stroke that says how sure a relationship is, wherever it is drawn. */
+export const Stroke = ({ dashed }: { dashed?: boolean }) => <svg width="16" height="6" aria-hidden className="shrink-0"><line x1="0" x2="16" y1="3" y2="3" stroke="currentColor" strokeWidth="1.5" strokeDasharray={dashed ? "3 2.5" : undefined} /></svg>;
+
+/**
+ * Solid when resolved from the source, dashed when it is a best guess. Used the same way in lists and diagrams.
+ * `quiet` is for places with a `Legend`: only the exception is written there, and "verified" is left to screen readers.
+ */
+export function Sure({ certainty, provenance, quiet, className }: { certainty: Certainty; provenance?: string; quiet?: boolean; className?: string }) {
   const verified = certainty === "verified";
+  if (quiet && verified) return <span className="relative"><span className="sr-only">{word(certainty)}</span></span>; // The outer span keeps the hidden word inside its scroll area.
   return (
     <Tip label={<span><b className="font-semibold">{verified ? say("basic.verified") : say("basic.inferred")}</b>{provenance ? `: ${provenance}` : verified ? say("basic.resolved-in-the-source") : say("basic.a-likely-match-not-proven")}</span>}>
-      <span tabIndex={0} className={cx("inline-flex items-center gap-1 rounded-sm text-2xs text-muted", className)}>
-        <svg width="16" height="6" aria-hidden><line x1="0" x2="16" y1="3" y2="3" stroke="currentColor" strokeWidth="1.5" strokeDasharray={verified ? undefined : "3 2.5"} /></svg>
+      <span tabIndex={0} className={cx("inline-flex items-center gap-1 rounded-sm text-2xs text-muted", quiet && "italic", className)}>
+        <Stroke dashed={!verified} />
         {word(certainty)}
       </span>
     </Tip>
+  );
+}
+
+/** What the two strokes mean, said once for a view. */
+export function Legend({ className }: { className?: string }) {
+  return (
+    <p data-testid="legend" className={cx("flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted", className)}>
+      <span className="inline-flex items-center gap-1.5"><Stroke />{say("basic.verified")}{say("basic.resolved-in-the-source")}</span>
+      <span className="inline-flex items-center gap-1.5"><Stroke dashed />{say("basic.inferred")}{say("basic.a-likely-match-not-proven")}</span>
+    </p>
   );
 }
 
@@ -165,11 +178,11 @@ export function Help({ children }: { children: ReactNode }) {
   );
 }
 
-/** A choice of a few: one trough, and the chosen part lies raised in it. */
-export const segments = "rounded-lg border border-line bg-hover/60 p-0.75 dark:bg-canvas";
-export const segment = (on: boolean) => cx("rounded-md transition-[background-color,color,box-shadow] duration-150", on ? "bg-raised font-medium text-text shadow-[0_0_0_1px_var(--border),var(--lift-key)]" : "text-muted hover:text-text");
+/** A choice of a few: one trough, and the chosen part is marked like everything else that is chosen. */
+export const segments = "rounded-md border border-line bg-control p-0.5";
+export const segment = (on: boolean) => cx("rounded-sm transition-colors duration-150", on ? "bg-raised font-medium text-text shadow-[0_0_0_1px_var(--border)]" : "text-muted hover:text-text");
 /** The same choice where there is no room for a trough. */
-export const pill = (on: boolean) => cx("rounded-full border px-2.5 py-0.5 text-xs transition-colors duration-150", on ? "border-line-strong/60 bg-raised font-medium text-text shadow-key" : "border-transparent text-muted hover:bg-hover hover:text-text");
+export const pill = (on: boolean) => cx("rounded-md px-2.5 py-1 text-xs transition-colors duration-150", on ? "selected font-medium text-text" : "text-muted hover:bg-hover hover:text-text");
 
 export const LEVELS: { id: Level; name: string; hint: string }[] = [
   { id: "beginner", name: "New", hint: say("basic.new-to-code-everyday-words-what") },
@@ -206,8 +219,8 @@ export function LevelPicker({ value, onChange, testid = "level", className, expl
 export function Switch({ checked, onChange, label, testid, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; testid?: string; disabled?: boolean }) {
   return (
     <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} data-testid={testid} onClick={() => onChange(!checked)}
-      className={cx("relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors duration-200 disabled:opacity-50", checked ? "border-primary bg-primary" : "border-line-strong bg-hover")}>
-      <span className={cx("flex size-3.5 items-center justify-center rounded-full shadow-key transition-transform duration-200 ease-settle", checked ? "translate-x-[1.1rem] bg-on-primary" : "translate-x-0.5 bg-line-strong")}>{checked && <Check className="size-2.5 text-primary" strokeWidth={3} />}</span>
+      className={cx("relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors duration-200 disabled:opacity-50", checked ? "border-accent bg-accent" : "border-line-strong bg-hover")}>
+      <span className={cx("flex size-3.5 items-center justify-center rounded-full transition-transform duration-200 ease-settle", checked ? "translate-x-[1.1rem] bg-bg" : "translate-x-0.5 bg-line-strong")}>{checked && <Check className="size-2.5 text-accent" strokeWidth={3} />}</span>
     </button>
   );
 }

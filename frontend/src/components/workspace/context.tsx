@@ -48,6 +48,6 @@ function PartOfBlock({ repo, symbol }: { repo: string; symbol: number }) {
 
 const Level = ({ depth, label, title, text, onClick, current }: { depth: number; label: string; title: string; text: string; onClick: () => void; current?: boolean }) => (
   <li style={{ paddingLeft: depth * 12 }}>
-    <button type="button" onClick={onClick} aria-current={current || undefined} className={`w-full rounded-sm px-2 py-1 text-left ${current ? "bracketed" : "border-l border-line hover:bg-hover"}`}><span className="text-[0.8125rem] font-medium break-all">{title}</span> <span className="text-2xs text-faint">{label}</span><span className="block text-xs text-muted">{text}</span></button>
+    <button type="button" onClick={onClick} aria-current={current || undefined} className={`w-full rounded-sm px-2 py-1 text-left ${current ? "selected" : "border-l border-line hover:bg-hover"}`}><span className="text-[0.8125rem] font-medium break-all">{title}</span> <span className="text-2xs text-faint">{label}</span><span className="block text-xs text-muted">{text}</span></button>
   </li>
 );

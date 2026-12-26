@@ -81,16 +81,16 @@ export function Limits({ list: all }: { list: string[] | undefined }) {
 const Through = ({ steps }: { steps: SymbolRef[] }) => steps.length > 0 && <span className="block">{rich("behaviour.through", steps.map((s, i) => <span key={s.id}>{i > 0 && say("behaviour.then")}<Name symbol={s} /></span>))}</span>;
 const Lines = ({ list: all, path }: { list: { text: string; line: number; code?: string }[]; path: string }) => <More items={all}>{(x, i) => <Place key={i} path={path} start={x.line} end={x.line} title={<span className="font-normal break-words">{x.code ? <code className="ic">{x.code}</code> : null}{x.text}</span>} note={say("behaviour.line", x.line)} />}</More>;
 
-export const Guards = ({ list: all }: { list: Guard[] }) => (
+export const Guards = ({ list: all, quiet }: { list: Guard[]; quiet?: boolean }) => (
   <ol className="grid gap-0.5">{all.map((g, i) => <li key={i} className="grid grid-cols-[1.25rem_1fr]"><span className="pt-1 text-xs text-faint tabular-nums">{i + 1}</span>
-    <Place symbol={g.symbol} path={g.symbol.path ?? g.path} start={g.symbol.start ?? g.line} end={g.symbol.end ?? g.line} title={g.name} note={g.how} text={g.text === g.name ? undefined : g.text} aside={<Sure certainty={g.certainty} />} /></li>)}</ol>
+    <Place symbol={g.symbol} path={g.symbol.path ?? g.path} start={g.symbol.start ?? g.line} end={g.symbol.end ?? g.line} title={g.name} note={g.how} text={g.text === g.name ? undefined : g.text} aside={<Sure certainty={g.certainty} quiet={quiet} />} /></li>)}</ol>
 );
 
 /** One kind of error: where it starts, when, and what becomes of it. */
-export function RaiseRow({ r, own }: { r: Raise; own?: number }) {
+export function RaiseRow({ r, own, quiet }: { r: Raise; own?: number; quiet?: boolean }) {
   const by = r.handled_by, at = r.raised_in;
   return (
-    <Place path={r.path} start={r.line} end={r.line} title={<span className="font-mono text-xs">{/^an error/.test(r.type) ? <span className="font-sans">{say("behaviour.an-error-of-unknown-type")}</span> : r.type}</span>} aside={<Sure certainty={r.certainty} />}
+    <Place path={r.path} start={r.line} end={r.line} title={<span className="font-mono text-xs">{/^an error/.test(r.type) ? <span className="font-sans">{say("behaviour.an-error-of-unknown-type")}</span> : r.type}</span>} aside={<Sure certainty={r.certainty} quiet={quiet} />}
       note={`${at.name && at.id !== own ? `in ${at.name}, ` : ""}${where(r.path, r.line)}`}
       below={<><Only when={r.when} />
         <span className="block">{!by ? (r.escapes ? say("behaviour.leaves-it-no-handler-was-found") : say("behaviour.does-not-leave-it")) : <>{r.escapes ? say("behaviour.leaves-it-turned-into-an-answer") : say("behaviour.caught-by")}{by.path ? <Name symbol={{ ...by.symbol, name: by.name, path: by.path, start: by.line, end: by.line }}>{by.name}</Name> : by.name}{by.line ? ` at ${where(by.path, by.line)}` : ""}</>}</span></>} />

@@ -1,10 +1,10 @@
 "use client";
 import { rich, say } from "@/lib/say";
-import { ArrowUpRight, List, X } from "lucide-react";
+import { ArrowUpRight, List, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Fragment, useMemo, useState } from "react";
 import { NoRepo, RepoGone } from "@/components/app/overview-page";
-import { Button, ButtonLink, Empty, ErrorState, IconButton, SearchInput, Skeleton, SkeletonText, Sure } from "@/components/ui/basic";
+import { Button, ButtonLink, Empty, ErrorState, IconButton, Legend, SearchInput, Skeleton, SkeletonText, Sure } from "@/components/ui/basic";
 import { Address, doubtOf } from "@/components/workspace/shared";
 import { LayerTile, PAGE_ICON } from "@/components/ui/glyph";
 import { symbolProps } from "@/components/ui/symbol-menu";
@@ -12,7 +12,7 @@ import { isMissing } from "@/lib/api";
 import { arrows } from "@/lib/arrows";
 import { cx } from "@/lib/cx";
 import { KINDS, num, plural } from "@/lib/format";
-import { useDebounced, useMedia, useRepo, useRepoData, useRepoId } from "@/lib/hooks";
+import { local, useDebounced, useMedia, useRepo, useRepoData, useRepoId } from "@/lib/hooks";
 import { mostConnected } from "@/lib/ranking";
 import { familyOf } from "@/lib/relations";
 import { codeHref, repoHref } from "@/lib/links";
@@ -62,19 +62,19 @@ export function ArchitecturePage() {
   const tab = (v: (typeof VIEWS)[number]) => {
     const on = v.id === view.id;
     return (
-      <button type="button" role="tab" aria-selected={on} aria-describedby={on && sided ? "arch-about" : undefined} title={on ? undefined : v.about} tabIndex={on ? 0 : -1} data-testid={`arch-view-${v.id}`} onClick={() => go(v.id, v.id === "flow" || v.id === "impact" ? symbol : undefined)}
-        className={cx("relative h-10 shrink-0 px-2.5 text-[0.8125rem] outline-offset-[-3px] transition-colors max-sm:h-8.5 lg:h-auto lg:rounded-lg lg:px-3 lg:py-1.5 lg:text-left",
-          on ? "font-medium after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:rounded-full after:bg-accent lg:bg-bg lg:shadow-[0_0_0_1px_var(--border),var(--lift-key)] lg:after:inset-x-auto lg:after:inset-y-2 lg:after:left-0 lg:after:h-auto lg:after:w-0.5 lg:after:bg-thread" : "text-muted hover:text-text lg:hover:bg-hover")}>
+      <button type="button" role="tab" aria-selected={on} title={v.about} tabIndex={on ? 0 : -1} data-testid={`arch-view-${v.id}`} onClick={() => go(v.id, v.id === "flow" || v.id === "impact" ? symbol : undefined)}
+        className={cx("relative h-10 shrink-0 px-2.5 text-[0.8125rem] outline-offset-[-3px] transition-colors max-sm:h-8.5 lg:h-8 lg:rounded-md lg:px-3 lg:text-left",
+          on ? "font-semibold after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:bg-marker lg:selected lg:after:hidden" : "text-muted hover:text-text lg:hover:bg-hover")}>
         {v.label}
       </button>
     );
   };
   return (
     <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-      <div className="flex shrink-0 items-center gap-4 border-b border-line px-3 md:mx-2 md:border-0 lg:mx-0 lg:w-48 min-[1440px]:w-56 lg:flex-col lg:items-stretch lg:gap-0 lg:overflow-y-auto lg:px-2 lg:pt-1 lg:pb-3">
+      <div className="flex shrink-0 items-center gap-4 border-b border-line px-3 lg:w-44 lg:flex-col lg:items-stretch lg:gap-0 lg:overflow-y-auto lg:border-r lg:border-b-0 lg:px-2 lg:py-2 min-[1440px]:w-52">
         <h1 className="sr-only">{say("architecture-page.architecture")}</h1>
         <div role="tablist" aria-label={say("architecture-page.view")} aria-orientation={sided ? "vertical" : undefined} onKeyDown={arrows()} className="flex min-w-0 flex-wrap lg:flex-col lg:flex-nowrap lg:gap-0.5">
-          {GROUPS.map((g) => <Fragment key={g.title}><p role="presentation" aria-hidden className="hidden px-3 pt-4 pb-1 text-xs font-semibold text-faint first:pt-2 lg:block">{g.title}</p>{g.views.map((id) => <Fragment key={id}>{tab(VIEWS.find((v) => v.id === id)!)}{id === view.id && <p id="arch-about" role="presentation" aria-hidden className="hidden px-3 pt-0.5 pb-2 text-xs leading-snug text-muted lg:block">{view.about}</p>}</Fragment>)}</Fragment>)}
+          {GROUPS.map((g) => <Fragment key={g.title}><p role="presentation" aria-hidden className="hidden px-3 pt-4 pb-1 text-xs text-muted first:pt-1 lg:block">{g.title}</p>{g.views.map((id) => <Fragment key={id}>{tab(VIEWS.find((v) => v.id === id)!)}</Fragment>)}</Fragment>)}
         </div>
       </div>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -181,21 +181,37 @@ function Detail({ repo, n, d, go, choose, close, hidden, reveal }: { hidden: str
   );
 }
 
-function Split({ side, children }: { side: React.ReactNode; children: React.ReactNode }) {
-  return <div className="flex min-h-0 flex-1 gap-2 max-md:flex-col max-md:overflow-y-auto md:px-2 md:pb-2"><div className="shrink-0 border-line bg-panel p-4 max-md:border-b md:w-80 md:overflow-y-auto md:rounded-xl md:border md:shadow-sheet">{side}</div><div className="min-w-0 flex-1 border-line bg-bg p-5 md:overflow-y-auto md:rounded-xl md:border md:p-8 md:shadow-sheet"><div className="max-w-2xl">{children}</div></div></div>;
+/** A list to choose from beside what was chosen. The list can be put away, and stays away until it is asked for again. */
+const SIDE = "rc-side-list";
+function Split({ title, side, children }: { title: string; side: React.ReactNode; children: React.ReactNode }) {
+  const [open, setOpen] = useState(() => local.get(SIDE) !== "closed");
+  const show = (on: boolean) => { local.set(SIDE, on ? "open" : "closed"); setOpen(on); };
+  return (
+    <div className="flex min-h-0 flex-1 max-md:flex-col max-md:overflow-y-auto">
+      <div data-testid="side-list" className={cx("relative shrink-0 border-line px-3 py-3 max-md:border-b md:w-72 md:overflow-y-auto md:border-r xl:w-80", !open && "md:hidden")}>
+        <div className="mb-2 flex items-center justify-between gap-2 pl-2"><h2 className="font-semibold">{title}</h2><IconButton label={say("architecture-page.hide-the-list")} className="max-md:hidden" onClick={() => show(false)}><PanelLeftClose className="size-4" /></IconButton></div>
+        {side}
+      </div>
+      <div className="relative min-w-0 flex-1 bg-bg p-5 md:overflow-y-auto md:px-8 md:py-6">
+        {!open && <Button size="sm" className="mb-4 max-md:hidden" onClick={() => show(true)}><PanelLeftOpen className="size-3.5" />{say("architecture-page.show-the-list")}</Button>}
+        <div className="max-w-2xl">{children}</div>
+      </div>
+    </div>
+  );
 }
 
-const Choice = ({ on, onClick, testid, title, text }: { on: boolean; onClick: () => void; testid: string; title: string; text: string }) => <button type="button" data-testid={testid} aria-current={on || undefined} onClick={onClick} className={cx("block w-full rounded-md px-2.5 py-1.5 text-left transition-colors", on ? "bracketed" : "hover:bg-hover")}><span className="block text-[0.8125rem] font-medium">{title}</span><span className="block text-xs text-muted">{text}</span></button>;
+/** Says what it is for only once it is chosen. */
+const Choice = ({ on, onClick, testid, title, text }: { on: boolean; onClick: () => void; testid: string; title: string; text: string }) => <button type="button" data-testid={testid} aria-current={on || undefined} onClick={onClick} title={on ? undefined : text} className={cx("block w-full rounded-md px-2 py-1.5 text-left transition-colors", on ? "selected" : "hover:bg-hover")}><span className="block text-[0.8125rem] font-medium">{title}</span>{on && <span className="block text-xs text-muted">{text}</span>}</button>;
 
 function FlowView({ repo, symbol, show, go }: { repo: string; symbol: number; show: string; go: Go }) {
   const main = useRepoData<Catalogue>(repo, "catalogue", { limit: 8 }), whole = !symbol && (show === "start" || show === "outside");
   const id = whole ? 0 : symbol || mainFlow(main.data?.flows ?? [])?.symbol.id || 0, router = useRouter();
   const flow = useRepoData<Flow>(repo, `flow/${id}`, undefined, { enabled: id > 0, keep: true });
-  const side = <><h2 className="mb-3 font-semibold">{say("architecture-page.where-to-begin")}</h2>
-    <div className="mb-4 grid gap-0.5"><Choice on={whole && show === "start"} testid="flow-show-start" title={say("architecture-page.how-it-starts")} text={say("architecture-page.from-the-command-or-file-that")} onClick={() => go("flow", 0, { show: "start" })} /><Choice on={whole && show === "outside"} testid="flow-show-outside" title={say("architecture-page.values-from-outside")} text={say("architecture-page.where-requests-forms-and-settings-end")} onClick={() => go("flow", 0, { show: "outside" })} /></div>
-    <SymbolSearch repo={repo} onPick={(s) => go("flow", s)} /><h3 className="mt-5 mb-1.5 text-xs text-faint">{say("architecture-page.what-the-program-does")}</h3><div className="max-md:max-h-64 max-md:overflow-y-auto"><FlowList repo={repo} narrow current={id} onPick={(f) => (f.symbol.id ? go("flow", f.symbol.id) : router.push(codeHref(repo, f.path, f.line)))} /></div></>;
-  if (whole) return <Split side={side}>{show === "start" ? <><h2 className="mb-4 text-base font-semibold">{say("architecture-page.how-this-program-starts")}</h2><Lifecycle repo={repo} /></> : <><h2 className="mb-3 text-base font-semibold">{say("architecture-page.where-values-from-outside-end-up")}</h2><ReachView repo={repo} /></>}</Split>;
-  return <Split side={side}>{!id && main.isError ? <ErrorState title={say("architecture-page.the-starting-points-could-not-be")} error={main.error} onRetry={() => void main.refetch()} /> : !id ? <Empty title={main.isPending ? say("architecture-page.looking-for-starting-points") : say("architecture-page.no-starting-point-was-recognised")}>{say("architecture-page.search-for-any-function-to-follow")}</Empty> : flow.isError ? (isMissing(flow.error) ? <Gone /> : <ErrorState error={flow.error} onRetry={() => void flow.refetch()} />) : !flow.data ? <SkeletonText lines={8} /> : <><h2 className="mb-4 text-base font-semibold break-words">{rich("architecture-page.what-happens-in", flow.data.root.symbol.name)}</h2><FlowTree key={id} flow={flow.data} /></>}</Split>;
+  const side = <><div className="mb-3 grid gap-0.5"><Choice on={whole && show === "start"} testid="flow-show-start" title={say("architecture-page.how-it-starts")} text={say("architecture-page.from-the-command-or-file-that")} onClick={() => go("flow", 0, { show: "start" })} /><Choice on={whole && show === "outside"} testid="flow-show-outside" title={say("architecture-page.values-from-outside")} text={say("architecture-page.where-requests-forms-and-settings-end")} onClick={() => go("flow", 0, { show: "outside" })} /></div>
+    <SymbolSearch repo={repo} onPick={(s) => go("flow", s)} /><div className="mt-4 max-md:max-h-64 max-md:overflow-y-auto"><FlowList repo={repo} narrow title={say("architecture-page.what-the-program-does")} current={id} onPick={(f) => (f.symbol.id ? go("flow", f.symbol.id) : router.push(codeHref(repo, f.path, f.line)))} /></div></>;
+  const begin = say("architecture-page.where-to-begin");
+  if (whole) return <Split title={begin} side={side}>{show === "start" ? <><h2 className="mb-2 text-base font-semibold">{say("architecture-page.how-this-program-starts")}</h2><Legend className="mb-4" /><Lifecycle repo={repo} quiet /></> : <><h2 className="mb-2 text-base font-semibold">{say("architecture-page.where-values-from-outside-end-up")}</h2><Legend className="mb-4" /><ReachView repo={repo} quiet /></>}</Split>;
+  return <Split title={begin} side={side}>{!id && main.isError ? <ErrorState title={say("architecture-page.the-starting-points-could-not-be")} error={main.error} onRetry={() => void main.refetch()} /> : !id ? <Empty title={main.isPending ? say("architecture-page.looking-for-starting-points") : say("architecture-page.no-starting-point-was-recognised")}>{say("architecture-page.search-for-any-function-to-follow")}</Empty> : flow.isError ? (isMissing(flow.error) ? <Gone /> : <ErrorState error={flow.error} onRetry={() => void flow.refetch()} />) : !flow.data ? <SkeletonText lines={8} /> : <><h2 className="mb-2 text-base font-semibold break-words">{rich("architecture-page.what-happens-in", flow.data.root.symbol.name)}</h2><FlowTree key={id} flow={flow.data} /></>}</Split>;
 }
 
 function ImpactPage({ repo, symbol, path, pasted, go }: { repo: string; symbol: number; path: string; pasted: boolean; go: Go }) {
@@ -203,13 +219,14 @@ function ImpactPage({ repo, symbol, path, pasted, go }: { repo: string; symbol: 
   const busiest = useRepoData<Architecture>(repo, "architecture", { view: "calls" }), info = useRepo(repo), folders = info.data?.overview.modules ?? [];
   const uses = new Map<string, number>(); for (const e of busiest.data?.edges ?? []) uses.set(e.target, (uses.get(e.target) ?? 0) + 1);
   const top = [...(busiest.data?.nodes ?? [])].filter((n) => uses.has(n.id)).sort((a, b) => uses.get(b.id)! - uses.get(a.id)!).slice(0, 10);
-  const row = (key: string, on: boolean, label: string, aside: string, run: () => void) => <button key={key} type="button" aria-current={on || undefined} onClick={run} className={cx("flex w-full justify-between gap-2 rounded-md px-2.5 py-1.5 text-left transition-colors text-[0.8125rem]", on ? "bracketed" : "hover:bg-hover")}><span className="truncate">{label}</span><span className="shrink-0 text-xs text-faint">{aside}</span></button>;
-  const side = <><h2 className="mb-3 font-semibold">{say("architecture-page.what-would-you-change")}</h2><div className="mb-4"><Choice on={pasted} testid="impact-show-pasted" title={say("architecture-page.a-change-that-is-not-in")} text={say("architecture-page.a-pull-request-or-the-output")} onClick={() => go("impact", 0, { show: "pasted" })} /></div><SymbolSearch repo={repo} onPick={(s) => go("impact", s)} />
+  const row = (key: string, on: boolean, label: string, aside: string, run: () => void) => <button key={key} type="button" aria-current={on || undefined} onClick={run} className={cx("flex w-full justify-between gap-2 rounded-md px-2.5 py-1.5 text-left transition-colors text-[0.8125rem]", on ? "selected" : "hover:bg-hover")}><span className="truncate">{label}</span><span className="shrink-0 text-xs text-faint">{aside}</span></button>;
+  const title = say("architecture-page.what-would-you-change");
+  const side = <><div className="mb-3"><Choice on={pasted} testid="impact-show-pasted" title={say("architecture-page.a-change-that-is-not-in")} text={say("architecture-page.a-pull-request-or-the-output")} onClick={() => go("impact", 0, { show: "pasted" })} /></div><SymbolSearch repo={repo} onPick={(s) => go("impact", s)} />
     <div className="max-md:max-h-56 max-md:overflow-y-auto">{top.length > 0 && <div className="mt-4"><h3 className="mb-1 text-xs text-faint">{say("architecture-page.used-most")}</h3>{top.map((n) => row(n.id, n.symbol_id === symbol, n.label, plural(uses.get(n.id)!, "caller"), () => go("impact", n.symbol_id!)))}</div>}
     {folders.length > 0 && <div className="mt-4"><h3 className="mb-1 text-xs text-faint">{say("architecture-page.or-a-whole-folder")}</h3>{folders.filter((m) => m.path).slice(0, 10).map((m) => row(m.path, m.path === path, m.name, plural(m.files, "file"), () => go("impact", 0, { path: m.path })))}</div>}</div></>;
-  if (pasted) return <Split side={side}><Pasted repo={repo} /></Split>;
+  if (pasted) return <Split title={title} side={side}><Pasted repo={repo} /></Split>;
   const q = path ? whole : one, d = q.data;
-  return <Split side={side}>{!symbol && !path ? <Empty title={say("architecture-page.choose-a-function-a-type-or")}>{say("architecture-page.you-will-see-what-relies-on")}{top.length > 0 && <span className="mt-4 flex flex-wrap items-center justify-center gap-2"><span className="text-xs">{say("architecture-page.try-one-that-is-used-often")}</span>{top.slice(0, 3).map((n) => <Button key={n.id} size="sm" onClick={() => go("impact", n.symbol_id!)}>{n.label}</Button>)}</span>}</Empty> : q.isError ? (isMissing(q.error) ? <Gone /> : <ErrorState error={q.error} onRetry={() => void q.refetch()} />) : !d ? <SkeletonText lines={8} /> : "symbol" in d ? (
+  return <Split title={title} side={side}>{!symbol && !path ? <Empty title={say("architecture-page.choose-a-function-a-type-or")}>{say("architecture-page.you-will-see-what-relies-on")}{top.length > 0 && <span className="mt-4 flex flex-wrap items-center justify-center gap-2"><span className="text-xs">{say("architecture-page.try-one-that-is-used-often")}</span>{top.slice(0, 3).map((n) => <Button key={n.id} size="sm" onClick={() => go("impact", n.symbol_id!)}>{n.label}</Button>)}</span>}</Empty> : q.isError ? (isMissing(q.error) ? <Gone /> : <ErrorState error={q.error} onRetry={() => void q.refetch()} />) : !d ? <SkeletonText lines={8} /> : "symbol" in d ? (
     <><div className="mb-4 flex flex-wrap items-center justify-between gap-2"><div className="min-w-0"><h2 className="text-base font-semibold break-all" {...symbolProps(d.symbol)}>{rich("architecture-page.if-you-change", d.symbol.name)}</h2><p className="text-xs text-faint">{rich("architecture-page.in", d.symbol.kind, d.symbol.path)}</p></div><span className="flex gap-1.5"><ButtonLink size="sm" data-testid="impact-on-map" href={repoHref("architecture", repo, { view: "map", mark: `impact:${d.symbol.id}` })}>{say("architecture-page.show-on-the-map")}</ButtonLink><Button size="sm" onClick={() => router.push(codeHref(repo, d.symbol.path, d.symbol.start, d.symbol.end))}>{say("architecture-page.open-code")}</Button></span></div>
       <ImpactView key={d.symbol.id} impact={d} name={d.symbol.name} /><Across repo={repo} symbol={symbol} /></>
   ) : (

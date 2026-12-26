@@ -1,8 +1,7 @@
-import { AppWindow, BookText, Box, Braces, CircleDot, Cloud, Component, Cpu, Database, FileText, FlaskConical, Folder, Globe, Hash, Layers, Package, Plug, Settings2, SquareFunction, type LucideIcon } from "lucide-react";
+import { AppWindow, BookOpen, BookText, Box, Boxes, Braces, CircleDot, Cloud, Code, Component, Cpu, Database, FileText, FlaskConical, Folder, Folders, Globe, Hash, LayoutDashboard, Layers, Network, Package, Plug, Settings2, SquareFunction, type LucideIcon } from "lucide-react";
 import { cx } from "@/lib/cx";
 import { GLYPH, hueOf, hueVar, languageOfPath, shortOf, type Hue } from "@/lib/hues";
 import { hueOfLayer } from "@/lib/relations";
-import { ClewIcon, CodeIcon, OverviewIcon, PageIcon, PartsIcon, PathIcon, TiedIcon } from "./icons";
 
 const part = (hue: Hue, share: number, rest: string) => `color-mix(in srgb, ${hueVar(hue)} ${share * 100}%, ${rest})`;
 const ground = (hue: Hue) => `color-mix(in srgb, ${hueVar(hue)} var(--tile), transparent)`;
@@ -35,10 +34,10 @@ export function KindTile({ kind, className }: { kind: string; className?: string
 
 const LAYER_ICON: Record<string, LucideIcon> = { Interface: AppWindow, API: Plug, Feature: Component, Logic: Cpu, Data: Database, Infrastructure: Settings2, Tests: FlaskConical, Documentation: BookText, External: Cloud };
 /** A part of the system in the colour of its layer. A file shows its language, a folder or a layer the sign of the layer. */
-export function LayerTile({ layer, path, method, kind, icon, className }: { /** Instead of the sign of the layer. */ icon?: LucideIcon; layer: string; path?: string; method?: string; kind?: string; className?: string }) {
+export function LayerTile({ layer, path, method, kind, icon, plain, className }: { /** Instead of the sign of the layer. */ icon?: LucideIcon; /** The sign alone, in the colour of the layer: for rows of text. */ plain?: boolean; layer: string; path?: string; method?: string; kind?: string; className?: string }) {
   const hue = hueOfLayer(layer), language = path ? languageOfPath(path) : "", Icon = icon ?? (kind === "symbol" ? SquareFunction : LAYER_ICON[layer]) ?? (kind === "group" ? Layers : Folder);
   return (
-    <span aria-hidden style={{ color: part(hue, GLYPH.letters, "var(--text)"), background: ground(hue) }} className={cx("inline-flex shrink-0 items-center justify-center font-mono text-2xs leading-none font-bold tracking-tight select-none", !/(^|\s)size-/.test(className ?? "") && "size-8.5", !/(^|\s)rounded-/.test(className ?? "") && "rounded-lg", className)}>
+    <span aria-hidden style={plain ? { color: method || language ? part(hue, GLYPH.letters, "var(--text)") : hueVar(hue) } : { color: part(hue, GLYPH.letters, "var(--text)"), background: ground(hue) }} className={cx("inline-flex shrink-0 items-center justify-center font-mono text-2xs leading-none font-bold tracking-tight select-none", !/(^|\s)size-/.test(className ?? "") && "size-8.5", !/(^|\s)rounded-/.test(className ?? "") && "rounded-lg", className)}>
       {method ? <span className="text-[0.5625rem] tracking-tighter">{method.slice(0, 4)}</span> : language && layer !== "Tests" ? shortOf(language) : <Icon className="size-4.5" />}
     </span>
   );
@@ -52,4 +51,4 @@ export function IconTile({ icon: Icon, className }: { icon: LucideIcon; classNam
 }
 
 /** One icon for each page, wherever that page is named. */
-export const PAGE_ICON = { project: TiedIcon, home: ClewIcon, repo: OverviewIcon, workspace: CodeIcon, architecture: PartsIcon, learn: PathIcon, docs: PageIcon } as const;
+export const PAGE_ICON = { project: Boxes, home: Folders, repo: LayoutDashboard, workspace: Code, architecture: Network, learn: BookOpen, docs: FileText } as const;

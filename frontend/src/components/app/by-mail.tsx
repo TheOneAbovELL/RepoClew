@@ -9,7 +9,7 @@ import { api, message } from "@/lib/api";
 
 const Sheet = ({ title, text, children }: { title: string; text?: string; children: ReactNode }) => (
   <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center px-4 py-12">
-    <Link href="/" className="mb-10 w-fit rounded-sm"><Logo className="h-7" /></Link>
+    <Link href="/" className="mb-10 w-fit rounded-sm"><Logo className="text-2xl" /></Link>
     <h1 className="text-[2rem] leading-[1.15] font-bold tracking-[-0.02em]">{title}</h1>
     {text && <p className="mt-1.5 text-[0.9375rem] text-muted">{text}</p>}
     <div className="mt-7">{children}</div>

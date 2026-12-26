@@ -59,7 +59,7 @@ export function ScopeBar({ file, selection, phone }: { file: FileData | undefine
           {i > 0 && <span aria-hidden className="px-0.5 text-faint">{say("scope.in")}</span>}
           <Tip label={s.what}>
             <button type="button" data-testid={`scope-${s.id}`} aria-current={s.id === at || undefined} aria-label={s.label === s.what ? s.label : `${s.label}, ${s.what}`} onClick={s.run} {...symbolProps(s.symbol && { ...s.symbol, path: selection.path })}
-              className={cx("max-w-44 shrink-0 truncate rounded-sm px-2 py-0.5", phone && "py-1.5", s.id === at ? "bracketed font-medium" : "text-muted hover:bg-hover hover:text-text")}>
+              className={cx("max-w-44 shrink-0 truncate rounded-sm px-2 py-0.5", phone && "py-1.5", s.id === at ? "selected font-medium" : "text-muted hover:bg-hover hover:text-text")}>
               <span data-testid={s.testid ?? (i === now + 1 && s.symbol ? "explain-widen" : undefined)}>{s.label}</span>
             </button>
           </Tip>
