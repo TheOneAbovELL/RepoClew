@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import getpass
+import os
 import socket
 import subprocess
 import sys
@@ -75,6 +76,10 @@ def main() -> None:
     k = sub.add_parser("make-secret", help="Write a new random secret to each file that does not exist yet (for containers)")
     k.add_argument("file", nargs="+", type=Path)
     a = p.parse_args(sys.argv[1:] or ["serve"])
+    if a.cmd not in ("health", "make-secret"):
+        from .config import get_settings
+
+        os.environ["REPOCLEW_LANGUAGE"] = get_settings().language  # before the lessons are loaded, here and in the processes that are started
     if a.cmd is None:
         p.error("choose a command")
     if a.cmd == "migrate":
@@ -155,8 +160,6 @@ def _open_when_ready(url: str, port: int, stop: threading.Event) -> None:
 
 
 def _serve(a: argparse.Namespace) -> None:
-    import os
-
     import uvicorn
 
     from .config import IN_SOURCE, get_settings
@@ -201,8 +204,6 @@ def _follow(stop: threading.Event) -> None:
         except OSError:
             pass
     else:
-        import os
-
         while os.read(0, 1024):
             pass
     stop.set()

@@ -1,4 +1,5 @@
 "use client";
+import { say } from "@/lib/say";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Fragment, useEffect, useRef } from "react";
 import { IconButton, Tip } from "@/components/ui/basic";
@@ -26,7 +27,7 @@ export function useValues(repo: string, file: FileData | undefined, on: boolean)
   const able = on && !!here && has(here.capabilities.calls) && !notAnalysed(here.note), q = useRepoData<DataFlow>(repo, "data-flow", { path, line }, { enabled: able && line > 0 });
   const d = fn ? q.data : undefined, language = here?.language_name;
   useEffect(() => {
-    useWork.setState({ values: d ? { names: d.names, reason: d.names.length ? "" : d.reason || "This function has no variables to follow." } : fn ? null : { names: [], reason: language && !able ? `Values cannot be followed in ${language}.` : "The cursor is not inside a function." } });
+    useWork.setState({ values: d ? { names: d.names, reason: d.names.length ? "" : d.reason || say("scope.this-function-has-no-variables-to") } : fn ? null : { names: [], reason: language && !able ? say("scope.values-cannot-be-followed-in", language) : say("scope.the-cursor-is-not-inside-a") } });
   }, [d, fn, able, language]);
 }
 
@@ -43,19 +44,19 @@ export function ScopeBar({ file, selection, phone }: { file: FileData | undefine
   }, [at, selection]);
   if (!selection) return null;
   const folder = folderOf(selection.path), steps: { id: string; label: string; what: string; run: () => void; symbol?: FileSymbol; testid?: string }[] = [
-    { id: "line", label: at === "line" ? lineLabel(selection.start, selection.end) : lineLabel(line, line), what: "The selected lines", run: () => select(at === "line" ? selection.start : line, at === "line" ? selection.end : line) },
+    { id: "line", label: at === "line" ? lineLabel(selection.start, selection.end) : lineLabel(line, line), what: say("scope.the-selected-lines"), run: () => select(at === "line" ? selection.start : line, at === "line" ? selection.end : line) },
     ...(fn ? [{ id: "function", label: fn.name, what: fn.kind, run: () => select(fn.start, fn.end), symbol: fn }] : []),
     ...(type ? [{ id: "class", label: type.name, what: type.kind, run: () => select(type.start, type.end), symbol: type }] : []),
     { id: "file", label: baseName(selection.path), what: "File", run: () => select(1, file?.lines ?? 1, true), testid: "explain-whole-file" },
     ...(folder ? [{ id: "folder", label: baseName(folder), what: `Folder ${folder}`, run: () => useWork.setState({ place: { level: "folder", key: folder } }) }] : []),
-    { id: "system", label: "System", what: "The whole repository", run: () => useWork.setState({ place: { level: "system", key: "" } }) },
+    { id: "system", label: say("scope.system"), what: say("scope.the-whole-repository"), run: () => useWork.setState({ place: { level: "system", key: "" } }) },
   ];
   const now = steps.findIndex((s) => s.id === at);
   return (
-    <div ref={box} role="group" aria-label="What this side is about, from the line to the whole system" data-testid="scope" data-level={at} className={cx("relative flex shrink-0 items-center gap-0.5 overflow-x-auto border-b border-line px-3 text-xs whitespace-nowrap [scrollbar-width:none]", phone ? "h-11" : "h-10")}>
+    <div ref={box} role="group" aria-label={say("scope.what-this-side-is-about-from")} data-testid="scope" data-level={at} className={cx("relative flex shrink-0 items-center gap-0.5 overflow-x-auto border-b border-line px-3 text-xs whitespace-nowrap [scrollbar-width:none]", phone ? "h-11" : "h-10")}>
       {steps.map((s, i) => (
         <Fragment key={s.id}>
-          {i > 0 && <span aria-hidden className="px-0.5 text-faint">in</span>}
+          {i > 0 && <span aria-hidden className="px-0.5 text-faint">{say("scope.in")}</span>}
           <Tip label={s.what}>
             <button type="button" data-testid={`scope-${s.id}`} aria-current={s.id === at || undefined} aria-label={s.label === s.what ? s.label : `${s.label}, ${s.what}`} onClick={s.run} {...symbolProps(s.symbol && { ...s.symbol, path: selection.path })}
               className={cx("max-w-44 shrink-0 truncate rounded-sm px-2 py-0.5", phone && "py-1.5", s.id === at ? "bracketed font-medium" : "text-muted hover:bg-hover hover:text-text")}>
@@ -75,8 +76,8 @@ export function BackForward() {
   const { stops, at } = useWork((s) => s.trail);
   return (
     <span className="mr-1 flex shrink-0">
-      <IconButton label="Back to the previous place" keys="alt+←" data-testid="nav-back" className="size-6" disabled={at <= 0} onClick={goBack}><ChevronLeft className="size-4" /></IconButton>
-      <IconButton label="Forward again" keys="alt+→" data-testid="nav-forward" className="size-6" disabled={at >= stops.length - 1} onClick={goForward}><ChevronRight className="size-4" /></IconButton>
+      <IconButton label={say("scope.back-to-the-previous-place")} keys="alt+←" data-testid="nav-back" className="size-6" disabled={at <= 0} onClick={goBack}><ChevronLeft className="size-4" /></IconButton>
+      <IconButton label={say("scope.forward-again")} keys="alt+→" data-testid="nav-forward" className="size-6" disabled={at >= stops.length - 1} onClick={goForward}><ChevronRight className="size-4" /></IconButton>
     </span>
   );
 }
@@ -91,8 +92,8 @@ export function TrailBar() {
   if (stops.length < 2) return null;
   const first = Math.max(0, stops.length - 30);
   return (
-    <nav aria-label="The way you came" className="flex h-8 shrink-0 items-center border-b border-line bg-panel text-xs">
-      <span className="shrink-0 pl-3 text-faint max-sm:hidden">Your way</span>
+    <nav aria-label={say("scope.the-way-you-came")} className="flex h-8 shrink-0 items-center border-b border-line bg-panel text-xs">
+      <span className="shrink-0 pl-3 text-faint max-sm:hidden">{say("scope.your-way")}</span>
       <ol ref={box} data-testid="trail" className="relative flex min-w-0 flex-1 items-center overflow-x-auto px-2 whitespace-nowrap [scrollbar-width:none]">
         {stops.slice(first).map((s, k) => {
           const i = first + k, here = i === at;

@@ -13,6 +13,7 @@ from ..intel.concepts import CONCEPTS
 from ..intel.explain import code, join
 from ..intel.model import FUNCTION_KINDS
 from ..intel.overview import ASIDE, is_secondary
+from ..intel.texts import say
 from ..models import File, Relationship, Symbol
 from . import analysis_jobs, isolated
 from .graph import RepoGraph
@@ -49,25 +50,25 @@ def _journey_start(g: RepoGraph) -> Symbol | None:
 
 def _outline(g: RepoGraph, journey: bool) -> list[dict]:
     ov = g.v.overview
-    out = [{"key": "overview", "title": "The big picture", "kind": "Orientation", "about": f"What {ov['name']} is and how it is divided", "minutes": 4}]
+    out = [{"key": "overview", "title": say("learning.the-big-picture"), "kind": "Orientation", "about": say("learning.what-is-and-how-it-is", ov['name']), "minutes": 4}]
     if ov["entry_points"]:
-        out.append({"key": "start", "title": "Where it starts", "kind": "Orientation", "about": "The first code that runs", "minutes": 3})
+        out.append({"key": "start", "title": say("learning.where-it-starts"), "kind": "Orientation", "about": say("learning.the-first-code-that-runs"), "minutes": 3})
     if any(f["share"] for f in ov["languages"]):
-        out.append({"key": "concepts", "title": "Ideas you will meet", "kind": "Foundations", "about": "Programming concepts, shown with lines from this repository", "minutes": 7})
+        out.append({"key": "concepts", "title": say("learning.ideas-you-will-meet"), "kind": "Foundations", "about": say("learning.programming-concepts-shown-with-lines-from"), "minutes": 7})
     for m in _module_order(ov):
         out.append({"key": key_for(m["path"]), "title": m["name"], "kind": "Module", "about": m["summary"], "minutes": max(3, min(12, 2 + m["files"])), "layer": m["layer"]})
     if g.models():
-        out.append({"key": "data", "title": "What is stored", "kind": "Connections", "about": "The data the program keeps, and how it is linked", "minutes": 4})
+        out.append({"key": "data", "title": say("learning.what-is-stored"), "kind": "Connections", "about": say("learning.the-data-the-program-keeps-and"), "minutes": 4})
     if g.db.scalar(select(Relationship.id).where(Relationship.version_id == g.v.id, Relationship.kind == "requests").limit(1)):
-        out.append({"key": "requests", "title": "How the parts talk", "kind": "Connections", "about": "Requests between the interface and the backend", "minutes": 4})
+        out.append({"key": "requests", "title": say("learning.how-the-parts-talk"), "kind": "Connections", "about": say("learning.requests-between-the-interface-and-the"), "minutes": 4})
     if _richest_handler(g) is not None:
-        out.append({"key": "request", "title": "The life of a request", "kind": "Connections", "about": "What runs before, during and after one web request", "minutes": 5})
+        out.append({"key": "request", "title": say("learning.the-life-of-a-request"), "kind": "Connections", "about": say("learning.what-runs-before-during-and-after"), "minutes": 5})
     if g.handlers():
-        out.append({"key": "value", "title": "Follow one value", "kind": "Connections", "about": "From where it comes in to where it ends up", "minutes": 5})
+        out.append({"key": "value", "title": say("learning.follow-one-value"), "kind": "Connections", "about": say("learning.from-where-it-comes-in-to"), "minutes": 5})
     if len(g.versions()) > 1:
-        out.append({"key": "changes", "title": "What changed last", "kind": "Connections", "about": "The difference to the version before, and what it affects", "minutes": 4})
+        out.append({"key": "changes", "title": say("learning.what-changed-last"), "kind": "Connections", "about": say("learning.the-difference-to-the-version-before"), "minutes": 4})
     if journey:
-        out.append({"key": "journey", "title": "Follow one action", "kind": "Connections", "about": "One operation from beginning to end", "minutes": 5})
+        out.append({"key": "journey", "title": say("learning.follow-one-action"), "kind": "Connections", "about": say("learning.one-operation-from-beginning-to-end"), "minutes": 5})
     return out
 
 
@@ -157,73 +158,73 @@ class Quiz:
 def lesson(g: RepoGraph, key: str) -> dict:
     head = next((x for x in outline(g) if x["key"] == key), None)
     if head is None:
-        raise LookupError("There is no such lesson for this version.")
+        raise LookupError(say("learning.there-is-no-such-lesson-for"))
     ov, quiz, blocks = g.v.overview, Quiz(f"{g.v.id}:{key}"), []
     mods = [m for m in ov["modules"] if m["layer"] not in ASIDE]
     if key == "overview":
         if ov["about"]:
             blocks.append(_text(ov["about"]))
-        blocks += [_text(ov["structure"]), _text("The code is divided into folders. Each has its own job:"),
+        blocks += [_text(ov["structure"]), _text(say("learning.the-code-is-divided-into-folders")),
                    _links([_item(m["key_files"][0], 1, 1, m["name"], m["summary"]) for m in mods[:8] if m["key_files"]]),
-                   _text("You do not need to understand all of it at once. The next lessons take one part at a time, beginning with the parts that others rely on.")]
+                   _text(say("learning.you-do-not-need-to-understand"))]
         for m in sorted(mods, key=lambda m: -m["lines"])[:6]:
             if m["endpoints"]:
-                quiz.ask("Which folder receives requests from the web?", m["name"], [x["name"] for x in mods if not x["endpoints"]], f"{m['name']} defines {m['endpoints']} endpoints.")
+                quiz.ask(say("learning.which-folder-receives-requests-from-the"), m["name"], [x["name"] for x in mods if not x["endpoints"]], say("learning.defines-endpoints", m['name'], m['endpoints']))
                 break
         if ov["languages"]:
             top = ov["languages"][0]
-            quiz.ask("Which language is most of this repository written in?", top["name"], [x["name"] for x in ov["languages"][1:]] + ["Java", "Go", "Ruby"], f"{top['name']} makes up {top['share']:.0%} of the lines of code.")
+            quiz.ask(say("learning.which-language-is-most-of-this"), top["name"], [x["name"] for x in ov["languages"][1:]] + ["Java", "Go", "Ruby"], say("learning.makes-up-of-the-lines-of", top['name'], f"{top['share']:.0%}"))
         k = ov["key_files"]
         if len(k) > 3:
-            quiz.ask("Which of these files is most connected to the rest of the code?", k[0]["path"], [x["path"] for x in k[4:]] or [x["path"] for x in k[2:]], f"More of the code uses or starts from {k[0]['path']} than any other file.")
+            quiz.ask(say("learning.which-of-these-files-is-most"), k[0]["path"], [x["path"] for x in k[4:]] or [x["path"] for x in k[2:]], say("learning.more-of-the-code-uses-or", k[0]['path']))
     elif key == "start":
-        blocks.append(_text("A program has to begin somewhere. The entry point is the first code that runs, and everything else is reached from there."))
+        blocks.append(_text(say("learning.a-program-has-to-begin-somewhere")))
         for e in ov["entry_points"][:3]:
             blocks += [_text(f"{code(e['file'])}: {e['why']}."), _code(g, e["file"], e["line"], e["line"] + 24)]
             f = g.file(e["file"])
             brings = [g.link(x, True) for x in g.edges(Relationship.src_file_id == f.id, Relationship.kind == "imports")][:6]
             if brings:
-                blocks += [_text("From here it brings in:"), _links([_item(b["file"], 1, 1, b["file"], b["summary"]) for b in brings])]
+                blocks += [_text(say("learning.from-here-it-brings-in")), _links([_item(b["file"], 1, 1, b["file"], b["summary"]) for b in brings])]
         steps = [y for x in g.lifecycle()["starts"][:2] for y in x["steps"]][:12]
         if len(steps) > 2:
-            blocks += [_text("Then, in the order of the source, this is set up:"), {"type": "steps", "items": [_item(y["path"], y["line"], y["line"], y["symbol"].get("name") or f"Line {y['line']}", y["text"]) | {"stage": "Start"} for y in steps]}]
+            blocks += [_text(say("learning.then-in-the-order-of-the")), {"type": "steps", "items": [_item(y["path"], y["line"], y["line"], y["symbol"].get("name") or say("learning.line", y['line']), y["text"]) | {"stage": "Start"} for y in steps]}]
         e = ov["entry_points"][0]
-        quiz.ask("Where does this program start?", e["file"], [x["path"] for x in ov["key_files"] if x["path"] not in {y["file"] for y in ov["entry_points"]}], e["why"] + ".")
+        quiz.ask(say("learning.where-does-this-program-start"), e["file"], [x["path"] for x in ov["key_files"] if x["path"] not in {y["file"] for y in ov["entry_points"]}], e["why"] + ".")
     elif key == "concepts":
-        blocks.append(_text("These ideas appear again and again. Each example below is real code from this repository."))
+        blocks.append(_text(say("learning.these-ideas-appear-again-and-again")))
         found = _concept_examples(g)
         for (cid, f, line, end), ex in found:
             c = CONCEPTS[cid]
-            blocks += [{"type": "heading", "text": c.name}, _text(c.beginner + (f" {c.analogy}" if c.analogy else "")), _code(g, f.path, line, end), _text(f"Here: {ex['simple']}")]
+            blocks += [{"type": "heading", "text": c.name}, _text(c.beginner + (f" {c.analogy}" if c.analogy else "")), _code(g, f.path, line, end), _text(say("learning.here", ex['simple']))]
         for (cid, f, line, _), _ in found[:3]:
             snippet = g.lines(f, line, line).strip()
-            quiz.ask(f"What idea does this line show? {code(snippet, 90)}", CONCEPTS[cid].name, [CONCEPTS[x[0]].name for x, _ in found if x[0] != cid] + ["Import", "Class"], CONCEPTS[cid].beginner)
+            quiz.ask(say("learning.what-idea-does-this-line-show", code(snippet, 90)), CONCEPTS[cid].name, [CONCEPTS[x[0]].name for x, _ in found if x[0] != cid] + ["Import", "Class"], CONCEPTS[cid].beginner)
     elif key == "data":
         models = [m for m in g.models() if m.kind != "table"] or g.models()
-        blocks.append(_text("The program keeps some information after it stops. Each kind of record is described in the code, with the pieces of information it holds."))
+        blocks.append(_text(say("learning.the-program-keeps-some-information-after")))
         for m in models[:5]:
             p = g.file_by_id(m.file_id).path
             fields = [x["name"] for x in m.meta.get("fields", [])]
-            blocks += [{"type": "heading", "text": m.name}, _text((m.summary + " " if m.summary else "") + (f"It holds {join([code(x) for x in fields[:8]])}." if fields else "")), _code(g, p, m.start_line, m.end_line)]
+            blocks += [{"type": "heading", "text": m.name}, _text((m.summary + " " if m.summary else "") + (say("learning.it-holds", join([code(x) for x in fields[:8]])) if fields else "")), _code(g, p, m.start_line, m.end_line)]
         all_fields = {m.name: {x["name"] for x in m.meta.get("fields", [])} for m in models}
         for m in models:
             own = [x for x in all_fields[m.name] if not any(x in s for n, s in all_fields.items() if n != m.name)]
             if own:
                 pick = sorted(own)[0]
-                quiz.ask(f"Which kind of record has a field called {code(pick)}?", m.name, [x.name for x in models] + ["None of them", "All of them"], f"{code(pick)} is declared in {m.name}.")
+                quiz.ask(say("learning.which-kind-of-record-has-a", code(pick)), m.name, [x.name for x in models] + [say("learning.none-of-them"), say("learning.all-of-them")], say("learning.is-declared-in", code(pick), m.name))
     elif key == "requests":
         links = g.edges(Relationship.kind == "requests")
-        blocks.append(_text("The interface runs in a browser and the backend on a server. They cannot call each other's functions directly, so one sends a request to an address and the other answers."))
+        blocks.append(_text(say("learning.the-interface-runs-in-a-browser")))
         pairs = []
         for e in links[:6]:
             a, b = g.link(e, False), g.link(e, True)
             if a["symbol"] and b["symbol"]:
                 pairs.append((e.label, a["symbol"], b["symbol"]))
         for label, a, b in pairs[:3]:
-            blocks += [{"type": "heading", "text": label}, _text(f"{code(a['name'])} sends the request:"), _code(g, a["path"], a["start"], a["end"]), _text(f"{code(b['name'])} answers it:"), _code(g, b["path"], b["start"], b["end"])]
+            blocks += [{"type": "heading", "text": label}, _text(say("learning.sends-the-request", code(a['name']))), _code(g, a["path"], a["start"], a["end"]), _text(say("learning.answers-it", code(b['name']))), _code(g, b["path"], b["start"], b["end"])]
         handlers = [e.handler for e in g.endpoints_of()]
         for label, _, b in pairs:
-            quiz.ask(f"Which function answers **{label}**?", b["name"], handlers, f"{b['name']} in {b['path']} is registered for that address.")
+            quiz.ask(say("learning.which-function-answers", label), b["name"], handlers, say("learning.in-is-registered-for-that-address", b['name'], b['path']))
     elif key == "request":
         _request(g, blocks, quiz)
     elif key == "value":
@@ -233,7 +234,7 @@ def lesson(g: RepoGraph, key: str) -> dict:
     elif key == "journey":
         s = _journey_start(g)
         flow = g.flow(s, depth=6, limit=20)
-        blocks.append(_text("Reading files one by one shows the pieces. Following one action shows how they work together."))
+        blocks.append(_text(say("learning.reading-files-one-by-one-shows")))
         steps: list[dict] = [{"symbol": u["symbol"], "stage": u["stage"]} for u in flow["upstream"] if u["symbol"]]
 
         def walk(n: dict) -> None:
@@ -244,12 +245,12 @@ def lesson(g: RepoGraph, key: str) -> dict:
 
         walk(flow["root"])
         blocks.append({"type": "steps", "items": [_item(x["symbol"]["path"], x["symbol"]["start"], x["symbol"]["end"], x["symbol"]["name"], x["symbol"]["summary"] or x["symbol"]["kind"]) | {"stage": x["stage"]} for x in steps]})
-        blocks.append(_text("This order was read from the source. While the program runs, conditions can make it skip steps."))
+        blocks.append(_text(say("learning.this-order-was-read-from-the")))
         for x in (n for n in _all(flow["root"]) if len(n["children"]) and n["children"][0]["symbol"]["kind"] in FUNCTION_KINDS):
             first = next((c["symbol"]["name"] for c in x["children"] if c["provenance"] != "passed as a value"), None)
             if first:
                 me = g.symbol(x["symbol"]["id"])
-                quiz.ask(f"Which of these does {code(me.name)} call?", first, [y["symbol"]["name"] for y in _all(flow["root"]) if y["symbol"]["name"] not in (first, me.name) and not _names(g, me, y["symbol"]["name"])], f"The call is inside {me.name}, in {x['symbol']['path']}.")
+                quiz.ask(say("learning.which-of-these-does-call", code(me.name)), first, [y["symbol"]["name"] for y in _all(flow["root"]) if y["symbol"]["name"] not in (first, me.name) and not _names(g, me, y["symbol"]["name"])], say("learning.the-call-is-inside-in", me.name, x['symbol']['path']))
     else:
         m = next(x for x in ov["modules"] if key_for(x["path"]) == key)
         _module(g, m, blocks, quiz)
@@ -257,7 +258,7 @@ def lesson(g: RepoGraph, key: str) -> dict:
 
 
 def _when(conditions: list[dict]) -> str:
-    return f" It happens only if {join([code(c['text'], 80) for c in conditions[-2:]])}." if conditions else ""
+    return say("learning.it-happens-only-if", join([code(c['text'], 80) for c in conditions[-2:]])) if conditions else ""
 
 
 def _request(g: RepoGraph, blocks: list[dict], quiz: Quiz) -> None:
@@ -268,25 +269,25 @@ def _request(g: RepoGraph, blocks: list[dict], quiz: Quiz) -> None:
     flow = g.flow(s, depth=3, limit=25)
     e = flow["root"]["endpoint"] or {"method": "", "path": s.name}
     path = g.file_by_id(s.file_id).path
-    blocks += [_text(f"A browser or another program sends {code(e['method'] + ' ' + e['path'])}. The framework looks up which function answers that address: {code(s.name)}."), _code(g, path, s.start_line, s.end_line)]
+    blocks += [_text(say("learning.a-browser-or-another-program-sends", code(e['method'] + ' ' + e['path']), code(s.name))), _code(g, path, s.start_line, s.end_line)]
     if flow["guards"]:
-        blocks += [_text("Before it runs, the framework runs these. Each of them can stop the request:"), _links([_item(x["path"], x["symbol"].get("start") or x["line"], x["symbol"].get("end") or x["line"], x["name"], x["text"] or "Runs first") for x in flow["guards"][:6]])]
+        blocks += [_text(say("learning.before-it-runs-the-framework-runs")), _links([_item(x["path"], x["symbol"].get("start") or x["line"], x["symbol"].get("end") or x["line"], x["name"], x["text"] or say("learning.runs-first")) for x in flow["guards"][:6]])]
     steps = [c for c in flow["root"]["children"] if c["provenance"] != "passed as a value"]
     now, later = [c for c in steps if not c["later"]], [c for c in steps if c["later"]]
     if now:
-        blocks += [_text("Then the function does its work:"), {"type": "list", "items": [f"{code(c['symbol']['name'])} on line {c['line']}: {c['symbol']['summary'] or c['stage']}{_when(c['conditions'])}" for c in now[:8]]}]
+        blocks += [_text(say("learning.then-the-function-does-its-work")), {"type": "list", "items": [say("learning.on-line", code(c['symbol']['name']), c['line'], c['symbol']['summary'] or c['stage'], _when(c['conditions'])) for c in now[:8]]}]
     if later:
-        blocks += [_text("This is only handed on. It runs later, and the answer does not wait for it:"), {"type": "list", "items": [f"{code(c['symbol']['name'])}: {c['symbol']['summary'] or c['stage']}" for c in later[:4]]}]
+        blocks += [_text(say("learning.this-is-only-handed-on-it")), {"type": "list", "items": [f"{code(c['symbol']['name'])}: {c['symbol']['summary'] or c['stage']}" for c in later[:4]]}]
     if flow["response"]:
-        blocks += [_text("These answers are possible:"), {"type": "list", "items": [f"Line {x['line']}: {code(x['text'], 90)}{' with status ' + x['status'] if x['status'] else ''}{_when(x['when'])}" for x in flow["response"][:6]]}]
-    blocks.append(_text("All of this was read from the source. Which way a real request takes depends on its data."))
+        blocks += [_text(say("learning.these-answers-are-possible")), {"type": "list", "items": [say("learning.line-2", x['line'], code(x['text'], 90), say("learning.with-status") + x['status'] if x['status'] else '', _when(x['when'])) for x in flow["response"][:6]]}]
+    blocks.append(_text(say("learning.all-of-this-was-read-from")))
     names = [x["name"] for x in flow["guards"]]
     others = [h.name for h in list(g.load(sorted(g.handlers())[:40]).values()) if h.name not in names and h.name != s.name]
     if names:
-        quiz.ask(f"Which of these runs before {code(s.name)}?", names[0], others, f"{names[0]} is a check or dependency of {s.name}.")
+        quiz.ask(say("learning.which-of-these-runs-before", code(s.name)), names[0], others, say("learning.is-a-check-or-dependency-of", names[0], s.name))
     stop = next((x for x in flow["response"] if x["status"] and x["when"]), None)
     if stop:
-        quiz.ask(f"When does {code(s.name)} answer with status {stop['status']}?", f"When {code(stop['when'][-1]['text'], 70)}", ["Always", "Never", "Only when the address is wrong"], f"See line {stop['line']} of {path}.")
+        quiz.ask(say("learning.when-does-answer-with-status", code(s.name), stop['status']), say("learning.when", code(stop['when'][-1]['text'], 70)), ["Always", "Never", say("learning.only-when-the-address-is-wrong")], say("learning.see-line-of", stop['line'], path))
 
 
 def _value(g: RepoGraph, blocks: list[dict], quiz: Quiz) -> None:
@@ -300,19 +301,19 @@ def _value(g: RepoGraph, blocks: list[dict], quiz: Quiz) -> None:
     crossing = lambda p: len({(x["path"], x["symbol"].get("name")) for x in p["steps"]})  # noqa: E731
     best = max(paths, key=lambda p: (crossing(p), p["certainty"] == "verified", -len(p["steps"])), default=None)
     if best is None:
-        blocks.append(_text("No value could be followed from a web request to where it ends up. The connections between the functions were not certain enough."))
+        blocks.append(_text(say("learning.no-value-could-be-followed-from")))
         return
     steps = best["steps"] if len(best["steps"]) <= 14 else [*best["steps"][:8], *best["steps"][-6:]]
     ends = {"database": "the database", "response": "the answer", "network": "another service", "file": "a file", "process": "another program", "page": "the page"}
-    blocks += [_text(f"Data changes its name as it moves from function to function. This value comes in as {code(best['source']['text'])} and ends up in {ends[best['sink']['kind']]}."),
-               {"type": "steps", "items": [_item(x["path"], x["line"], x["line"], x["name"] or code(x["text"], 50), code(x["text"], 110) + (" (inferred)" if x["certainty"] != "verified" else "")) | {"stage": {"parameter": "Passed in", "argument": "Handed on", "returned": "Given back", "field": "Kept", "sink": "Arrives", "origin": "Comes in"}.get(x["role"], "Stored")} for x in steps]}]
+    blocks += [_text(say("learning.data-changes-its-name-as-it", code(best['source']['text']), ends[best['sink']['kind']])),
+               {"type": "steps", "items": [_item(x["path"], x["line"], x["line"], x["name"] or code(x["text"], 50), code(x["text"], 110) + (" (inferred)" if x["certainty"] != "verified" else "")) | {"stage": {"parameter": say("learning.passed-in"), "argument": say("learning.handed-on"), "returned": say("learning.given-back"), "field": "Kept", "sink": "Arrives", "origin": say("learning.comes-in")}.get(x["role"], "Stored")} for x in steps]}]
     if len(steps) < len(best["steps"]):
-        blocks.append(_text(f"{len(best['steps']) - len(steps)} steps in the middle are left out here."))
-    blocks.append(_text((best["cleaned"] or best["note"]) + (" " if best["cleaned"] or best["note"] else "") + "To follow another value, choose a variable in the code view and open its trace."))
+        blocks.append(_text(say("learning.steps-in-the-middle-are-left", len(best['steps']) - len(steps))))
+    blocks.append(_text((best["cleaned"] or best["note"]) + (" " if best["cleaned"] or best["note"] else "") + say("learning.to-follow-another-value-choose-a")))
     names = [x["symbol"]["name"] for x in best["steps"] if x["symbol"].get("name")]
     if len(dict.fromkeys(names)) > 1:
         wrong = [s.name for s in g.load(sorted(g.handlers())[:40]).values() if s.name not in names]
-        quiz.ask("In which function does this value arrive at the end?", names[-1], [*dict.fromkeys(names[:-1]), *wrong], f"Line {best['sink']['line']} of {best['sink']['path']}.")
+        quiz.ask(say("learning.in-which-function-does-this-value"), names[-1], [*dict.fromkeys(names[:-1]), *wrong], say("learning.line-of", best['sink']['line'], best['sink']['path']))
 
 
 def _changes(g: RepoGraph, blocks: list[dict], quiz: Quiz) -> None:
@@ -322,23 +323,23 @@ def _changes(g: RepoGraph, blocks: list[dict], quiz: Quiz) -> None:
     r = between(g, None, None)
     c = r["counts"]
     if not r["files"]:
-        blocks.append(_text(f"Versions {r['from']} and {r['to']} have the same contents."))
+        blocks.append(_text(say("learning.versions-and-have-the-same-contents", r['from'], r['to'])))
         return
-    blocks.append(_text(f"Between version {r['from']} and version {r['to']}, {c['files']} file{'s' if c['files'] != 1 else ''} changed."))
-    words = {"signature": "takes or gives back something else", "body": "has different code", "moved": "moved or has another name", "added": "is new", "removed": "is gone"}
+    blocks.append(_text(say("learning.between-version-and-version-file-changed", r['from'], r['to'], c['files'], say("learning.s") if c['files'] != 1 else '')))
+    words = {"signature": say("learning.takes-or-gives-back-something-else"), "body": say("learning.has-different-code"), "moved": say("learning.moved-or-has-another-name"), "added": "is new", "removed": "is gone"}
     told = [s for how in ("signature", "removed", "body", "added", "moved") for s in r["symbols"] if s["change"] == how][:10]
     here = [s for s in told if s["change"] != "removed"]
     if here:
         blocks.append(_links([_item(s["symbol"]["path"], s["symbol"]["start"], s["symbol"]["end"], s["symbol"]["name"], f"It {words[s['change']]}.") for s in here]))
     if gone := [s for s in told if s["change"] == "removed"]:
-        blocks.append(_text(f"Gone: {join([code(s['symbol']['name']) for s in gone])}."))
+        blocks.append(_text(say("learning.gone", join([code(s['symbol']['name']) for s in gone]))))
     if r["risks"]:
-        blocks += [_text("These places deserve a look:"), _links([_item(x["path"], x["line"], x["line"], x["path"].rsplit("/", 1)[-1], x["text"]) for x in r["risks"][:6]])]
+        blocks += [_text(say("learning.these-places-deserve-a-look")), _links([_item(x["path"], x["line"], x["line"], x["path"].rsplit("/", 1)[-1], x["text"]) for x in r["risks"][:6]])]
     if r["tests"]:
-        blocks.append(_text(f"Tests that use what changed: {join([code(t['path']) for t in r['tests'][:6]])}."))
-    kinds = {"signature": "What it takes or gives back", "body": "The code inside it", "added": "It is new", "removed": "It was removed", "moved": "It moved or has another name"}
+        blocks.append(_text(say("learning.tests-that-use-what-changed", join([code(t['path']) for t in r['tests'][:6]]))))
+    kinds = {"signature": say("learning.what-it-takes-or-gives-back"), "body": say("learning.the-code-inside-it"), "added": say("learning.it-is-new"), "removed": say("learning.it-was-removed"), "moved": say("learning.it-moved-or-has-another-name")}
     for s in told[:2]:
-        quiz.ask(f"What changed about {code(s['symbol']['name'])}?", kinds[s["change"]], [v for k, v in kinds.items() if k != s["change"]], f"Before: {s['before'] or 'nothing'}. After: {s['after'] or 'nothing'}.")
+        quiz.ask(say("learning.what-changed-about", code(s['symbol']['name'])), kinds[s["change"]], [v for k, v in kinds.items() if k != s["change"]], say("learning.before-after", s['before'] or 'nothing', s['after'] or 'nothing'))
 
 
 def _all(n: dict) -> list[dict]:
@@ -352,7 +353,7 @@ def _module(g: RepoGraph, m: dict, blocks: list[dict], quiz: Quiz) -> None:
     used = [x["source"] for x in ov["module_links"] if x["target"] == m["path"]]
     name = lambda p: code(p or "(top level)")  # noqa: E731
     if uses or used:
-        blocks.append(_text(" ".join(filter(None, [f"It relies on {join([name(p) for p in dict.fromkeys(uses)])}." if uses else "No import of another folder was found.", f"It is used by {join([name(p) for p in dict.fromkeys(used)])}." if used else ""]))))
+        blocks.append(_text(" ".join(filter(None, [say("learning.it-relies-on", join([name(p) for p in dict.fromkeys(uses)])) if uses else say("learning.no-import-of-another-folder-was"), say("learning.it-is-used-by", join([name(p) for p in dict.fromkeys(used)])) if used else ""]))))
     blocks.append(_links([_item(p, 1, 1, p.rsplit("/", 1)[-1], g.file(p).summary) for p in m["key_files"]]))
     files = [g.file(p) for p in m["key_files"]]
     syms = [s for f in files for s in g.symbols_in(f) if s.kind in FUNCTION_KINDS and s.kind != "constructor" and s.end_line - s.start_line >= 2]
@@ -370,7 +371,7 @@ def _module(g: RepoGraph, m: dict, blocks: list[dict], quiz: Quiz) -> None:
     others = [s.name for s in syms if s not in top]
     described = [s for s in top if s.summary_source == "documentation"]
     for s in described[:2]:
-        quiz.ask(f"Which function does this? “{s.summary}”", s.name, [x.name for x in syms if x.name != s.name] + others, f"That is how {s.name} is described in {g.file_by_id(s.file_id).path}.")
+        quiz.ask(say("learning.which-function-does-this", s.summary), s.name, [x.name for x in syms if x.name != s.name] + others, say("learning.that-is-how-is-described-in", s.name, g.file_by_id(s.file_id).path))
     for s in top:
         callers = [e for e in g.callers(s) if e.src_symbol_id and e.confidence >= 0.95 and e.kind == "calls"]
         if callers:
@@ -378,7 +379,7 @@ def _module(g: RepoGraph, m: dict, blocks: list[dict], quiz: Quiz) -> None:
             c = known[callers[0].src_symbol_id]
             all_callers = {x.name for x in known.values()}
             pool = list(g.db.scalars(select(Symbol).join(File, File.id == Symbol.file_id).where(Symbol.version_id == g.v.id, Symbol.kind.in_(FUNCTION_KINDS), File.is_test.is_(False)).order_by(File.importance.desc()).limit(40)))
-            quiz.ask(f"Which of these calls {code(s.name)}?", c.name, [n.name for n in pool if n.name not in all_callers and n.name != s.name and not _names(g, n, s.name)], f"{c.name} calls it on line {callers[0].line} of {g.file_by_id(c.file_id).path}.")
+            quiz.ask(say("learning.which-of-these-calls", code(s.name)), c.name, [n.name for n in pool if n.name not in all_callers and n.name != s.name and not _names(g, n, s.name)], say("learning.calls-it-on-line-of", c.name, callers[0].line, g.file_by_id(c.file_id).path))
 
 
 def _names(g: RepoGraph, s: Symbol, name: str) -> bool:

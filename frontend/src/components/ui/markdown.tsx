@@ -1,4 +1,5 @@
 "use client";
+import { say } from "@/lib/say";
 import { memo, useMemo } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -23,7 +24,7 @@ export const Markdown = memo(function Markdown({ text, citations = NONE, onOpen,
     },
     code({ children, className }) { return className || String(children).includes("\n") ? <code>{children}</code> : <code className="ic">{children}</code>; },
     pre({ children }) { return <pre tabIndex={0}>{children}</pre>; },
-    table({ children }) { return <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Table"><table>{children}</table></div>; },
+    table({ children }) { return <div className="overflow-x-auto" tabIndex={0} role="group" aria-label={say("markdown.table")}><table>{children}</table></div>; },
     img: () => null,
   }), [byId, onOpen]);
   return <div className={cx("prose-doc", small && "prose-small")}><ReactMarkdown remarkPlugins={[remarkGfm]} skipHtml components={components}>{source}</ReactMarkdown></div>;

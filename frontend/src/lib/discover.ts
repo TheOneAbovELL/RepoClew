@@ -1,3 +1,4 @@
+import { say } from "@/lib/say";
 import { repoHref } from "./links";
 import type { FileSymbol, Overview, ProgramFlow } from "./types";
 
@@ -21,22 +22,22 @@ export function mainFlow(flows: readonly ProgramFlow[]): ProgramFlow | undefined
 /** A few questions about this repository, in the order in which the answers build on each other. Only questions that a view can answer. */
 export function leads(repo: string, ov: Pick<Overview, "entry_points" | "key_files" | "counts">, flows: readonly ProgramFlow[]): Lead[] {
   const out: Lead[] = [], main = mainFlow(flows), fn = main?.symbol;
-  if (ov.entry_points?.length) out.push({ id: "start", question: "How does it start?", answer: "Execution flow", href: repoHref("architecture", repo, { view: "flow", show: "start" }) });
+  if (ov.entry_points?.length) out.push({ id: "start", question: say("discover.how-does-it-start"), answer: say("discover.execution-flow"), href: repoHref("architecture", repo, { view: "flow", show: "start" }) });
   if (main && fn?.id) {
-    out.push({ id: "flow", question: `What happens in “${titleOf(main).name}”?`, answer: "Execution flow", href: repoHref("architecture", repo, { view: "flow", symbol: fn.id }) });
-    out.push({ id: "behaviour", question: `What does \`${fn.name}\` need, and what can go wrong in it?`, answer: "The code, with what it does and needs", open: { path: fn.path!, start: fn.start!, end: fn.end! } });
+    out.push({ id: "flow", question: say("discover.what-happens-in", titleOf(main).name), answer: say("discover.execution-flow"), href: repoHref("architecture", repo, { view: "flow", symbol: fn.id }) });
+    out.push({ id: "behaviour", question: say("discover.what-does-need-and-what-can", fn.name), answer: say("discover.the-code-with-what-it-does"), open: { path: fn.path!, start: fn.start!, end: fn.end! } });
   }
   const file = ov.key_files?.find((f) => !/test/i.test(f.path));
-  if (file) out.push({ id: "impact", question: `What relies on \`${file.path}\`?`, answer: "The map", href: repoHref("architecture", repo, { view: "map", show: file.path }) });
-  if (ov.counts?.models) out.push({ id: "data", question: "What does it store, and how is that linked?", answer: "Data", href: repoHref("architecture", repo, { view: "data" }) });
+  if (file) out.push({ id: "impact", question: say("discover.what-relies-on", file.path), answer: say("discover.the-map"), href: repoHref("architecture", repo, { view: "map", show: file.path }) });
+  if (ov.counts?.models) out.push({ id: "data", question: say("discover.what-does-it-store-and-how"), answer: "Data", href: repoHref("architecture", repo, { view: "data" }) });
   return out.slice(0, 5);
 }
 
 /** Questions for the assistant. They name what is really there, and nothing is offered that the repository has no answer to. */
 export function questions(ov: Partial<Overview>, flows: readonly ProgramFlow[], subject?: string): string[] {
-  if (subject) return [`What does ${subject} do?`, `What uses ${subject}?`, `What happens if I change ${subject}?`];
+  if (subject) return [say("discover.what-does-do", subject), say("discover.what-uses", subject), say("discover.what-happens-if-i-change", subject)];
   const main = mainFlow(flows);
-  return ["What does this repository do?", main && `What happens when ${main.symbol.name} runs?`, ov.entry_points?.length && "Where does the program start?", ov.counts?.endpoints && "Which endpoints are there?", ov.counts?.models && "What data is stored?"].filter((x): x is string => !!x).slice(0, 4);
+  return [say("discover.what-does-this-repository-do"), main && say("discover.what-happens-when-runs", main.symbol.name), ov.entry_points?.length && say("discover.where-does-the-program-start"), ov.counts?.endpoints && say("discover.which-endpoints-are-there"), ov.counts?.models && say("discover.what-data-is-stored")].filter((x): x is string => !!x).slice(0, 4);
 }
 
 /** The function of a file to read first: one that answers requests, otherwise the largest that is explained by its author. */

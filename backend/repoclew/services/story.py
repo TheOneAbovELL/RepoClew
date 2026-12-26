@@ -10,13 +10,14 @@ import copy
 
 from ..intel import ENGINE_VERSION
 from ..intel.model import FUNCTION_KINDS, TYPE_KINDS
+from ..intel.texts import say
 from ..models import Symbol
 from . import analysis_jobs, story_code, story_facts, story_place
 from .analysis_jobs import Bounded
 from .graph import NotFound, RepoGraph
 from .story_text import LEVELS, Story
 
-TITLES = {"what": "What it does", "why": "Why it exists", "how": "How it works", "where": "Where it belongs", "whatif": "What if it fails or changes"}
+TITLES = {"what": say("story.what-it-does"), "why": say("story.why-it-exists"), "how": say("story.how-it-works"), "where": say("story.where-it-belongs"), "whatif": say("story.what-if-it-fails-or-changes")}
 _facts, _stories = Bounded(64), Bounded(400)
 _BRIEF = ("id", "name", "kind", "path", "start", "end")
 
@@ -84,7 +85,7 @@ def tell(g: RepoGraph, level: str, symbol_id: int | None = None, path: str = "")
         k = _kept(key, lambda: story_place.gather_all(g))
         st = Story(level, {"title": k["ov"]["name"] or g.repo.name, "kind": "repository", "path": "", "start": 1, "end": 1, "symbol": {}})
         story_place.tell_repository(st, k)
-        out = st.out(TITLES | {"what": "What it is"})
+        out = st.out(TITLES | {"what": say("story.what-it-is")})
     _stories.put((*key, level), out)
     return copy.deepcopy(out)
 
@@ -95,7 +96,7 @@ def _of_symbol(g: RepoGraph, s: Symbol, level: str, key: tuple) -> dict:
     st = Story(level, {"title": r["name"], "kind": "type" if k["is_type"] else "function", "path": r["path"], "start": r["start"], "end": r["end"], "symbol": {a: r[a] for a in _BRIEF}})
     told = analysis_jobs.explain(g, g.file_by_id(s.file_id), s.start_line, s.end_line, level)
     story_code.tell(st, k, told)
-    return st.out(TITLES | ({"what": "What it is"} if k["is_type"] else {}))
+    return st.out(TITLES | ({"what": say("story.what-it-is")} if k["is_type"] else {}))
 
 
 def _of_path(g: RepoGraph, path: str, level: str, key: tuple) -> dict:
@@ -103,7 +104,7 @@ def _of_path(g: RepoGraph, path: str, level: str, key: tuple) -> dict:
     own = k["files"][0]
     st = Story(level, {"title": path.rsplit("/", 1)[-1], "kind": "file" if k["single"] else "folder", "path": path, "start": 1, "end": max(1, own["lines"]) if k["single"] else 1, "symbol": {}})
     story_place.tell_place(st, k)
-    return st.out(TITLES | {"what": "What is in it"})
+    return st.out(TITLES | {"what": say("story.what-is-in-it")})
 
 
 __all__ = ["LEVELS", "TITLES", "tell"]

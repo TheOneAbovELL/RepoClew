@@ -1,4 +1,5 @@
 "use client";
+import { rich, say } from "@/lib/say";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { ChevronRight, Clock, FolderTree, ListTree, Search, type LucideIcon } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
@@ -16,14 +17,14 @@ import { openCode, showLeft, showLinks, showRight, useWork, type LeftTab, type R
 import { Waiting } from "./shared";
 
 const TABS: { id: LeftTab; label: string; icon: LucideIcon; keys?: string }[] = [
-  { id: "files", label: "Files", icon: FolderTree }, { id: "search", label: "Search the repository", icon: Search, keys: "mod+shift+F" }, { id: "outline", label: "Outline of this file", icon: ListTree }, { id: "recent", label: "Recent files", icon: Clock },
+  { id: "files", label: say("left.files"), icon: FolderTree }, { id: "search", label: say("left.search-the-repository"), icon: Search, keys: "mod+shift+F" }, { id: "outline", label: say("left.outline-of-this-file"), icon: ListTree }, { id: "recent", label: say("left.recent-files"), icon: Clock },
 ];
 
 export function LeftPanel({ repo, file, early }: { repo: string; file: FileData | undefined; early: boolean }) {
   const left = useWork((s) => s.left);
   return (
     <div className="flex h-full min-h-0 flex-col bg-panel">
-      <div role="tablist" aria-label="Navigation" onKeyDown={arrows(false)} className="flex h-11 shrink-0 items-center gap-0.5 border-b border-line px-2">
+      <div role="tablist" aria-label={say("left.navigation")} onKeyDown={arrows(false)} className="flex h-11 shrink-0 items-center gap-0.5 border-b border-line px-2">
         {TABS.map((t) => (
           <Tip key={t.id} label={t.label} keys={t.keys}>
             <button type="button" role="tab" aria-selected={left === t.id} tabIndex={left === t.id ? 0 : -1} aria-label={t.label} data-testid={`side-${t.id}`} onClick={() => showLeft(t.id)} className={cx("flex h-7.5 items-center gap-1.5 rounded-md px-2 text-xs transition-colors", left === t.id ? "bg-hover font-medium" : "text-muted hover:bg-hover/60 hover:text-text")}>
@@ -32,7 +33,7 @@ export function LeftPanel({ repo, file, early }: { repo: string; file: FileData 
           </Tip>
         ))}
       </div>
-      {left === "files" ? <Files repo={repo} /> : left === "search" ? <RepoSearch key={early ? "early" : "all"} repo={repo} early={early} /> : left === "outline" ? early ? <p className="p-3 text-xs text-muted">The outline appears when the functions and types of this repository are known.</p> : <Outline key={file?.path} file={file} /> : <Recent repo={repo} />}
+      {left === "files" ? <Files repo={repo} /> : left === "search" ? <RepoSearch key={early ? "early" : "all"} repo={repo} early={early} /> : left === "outline" ? early ? <p className="p-3 text-xs text-muted">{say("left.the-outline-appears-when-the-functions")}</p> : <Outline key={file?.path} file={file} /> : <Recent repo={repo} />}
     </div>
   );
 }
@@ -75,16 +76,16 @@ function Files({ repo }: { repo: string }) {
   // One menu serves the whole tree, for the row that was right-clicked last.
   const [target, setTarget] = useState<Row | null>(null);
   const show = (tab: RightTab) => () => { if (target) { setFocus(target.path); openCode(target.path); showRight(tab); } };
-  const copy: MenuEntry = { label: "Copy path", onSelect: () => void copyText(target?.path ?? "", "Path copied") };
+  const copy: MenuEntry = { label: say("left.copy-path"), onSelect: () => void copyText(target?.path ?? "", say("left.path-copied")) };
   const menu: MenuEntry[] = target?.kind === "dir"
-    ? [{ label: target.open ? "Close folder" : "Open folder", onSelect: () => act(target) }, { label: "Close all folders", onSelect: () => setOpen(new Set()) }, { label: "What a change here would reach", onSelect: () => { showLinks("change"); useWork.setState({ place: { level: "folder", key: target.path } }); } }, "line", copy]
-    : [{ label: "Explain this file", onSelect: show("explain") }, { label: "Show what it depends on", onSelect: show("dependencies") }, { label: "Ask about it", onSelect: show("ask") }, "line", copy];
+    ? [{ label: target.open ? say("left.close-folder") : say("left.open-folder"), onSelect: () => act(target) }, { label: say("left.close-all-folders"), onSelect: () => setOpen(new Set()) }, { label: say("left.what-a-change-here-would-reach"), onSelect: () => { showLinks("change"); useWork.setState({ place: { level: "folder", key: target.path } }); } }, "line", copy]
+    : [{ label: say("left.explain-this-file"), onSelect: show("explain") }, { label: say("left.show-what-it-depends-on"), onSelect: show("dependencies") }, { label: say("left.ask-about-it"), onSelect: show("ask") }, "line", copy];
   return (
     <>
-      <div className="shrink-0 p-2"><SearchInput aria-label="Filter files" placeholder="Filter files" data-testid="tree-filter" value={typed} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && rows[0]) act(rows[0]); }} /></div>
-      {tree.isError ? <ErrorState className="mx-2" error={tree.error} onRetry={() => void tree.refetch()} /> : !files ? <div className="px-3 py-2"><SkeletonText lines={8} /></div> : rows.length === 0 ? <p className="px-3 text-xs text-muted">{query ? `No file matches “${query}”.` : "There are no files in this version."}</p> : (
+      <div className="shrink-0 p-2"><SearchInput aria-label={say("left.filter-files")} placeholder={say("left.filter-files")} data-testid="tree-filter" value={typed} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && rows[0]) act(rows[0]); }} /></div>
+      {tree.isError ? <ErrorState className="mx-2" error={tree.error} onRetry={() => void tree.refetch()} /> : !files ? <div className="px-3 py-2"><SkeletonText lines={8} /></div> : rows.length === 0 ? <p className="px-3 text-xs text-muted">{query ? say("left.no-file-matches", query) : say("left.there-are-no-files-in-this")}</p> : (
         <WithContextMenu items={menu}>
-        <div ref={box} role="tree" aria-label="Files" data-testid="tree" onKeyDown={onKey} onContextMenu={(e) => { const row = rows.find((x) => x.path === (e.target as HTMLElement).closest<HTMLElement>("[data-path]")?.dataset.path); if (row) setTarget(row); else e.preventDefault(); }} className="min-h-0 flex-1 overflow-y-auto pb-4">
+        <div ref={box} role="tree" aria-label={say("left.files")} data-testid="tree" onKeyDown={onKey} onContextMenu={(e) => { const row = rows.find((x) => x.path === (e.target as HTMLElement).closest<HTMLElement>("[data-path]")?.dataset.path); if (row) setTarget(row); else e.preventDefault(); }} className="min-h-0 flex-1 overflow-y-auto pb-4">
           <div style={{ height: list.getTotalSize(), position: "relative" }}>
             {list.getVirtualItems().map((v) => {
               const r = rows[v.index]!, here = r.kind === "file" && r.path === path;
@@ -94,8 +95,8 @@ function Files({ repo }: { repo: string }) {
                   {r.file ? <FileGlyph path={r.path} language={r.file.language} test={r.file.test} /> : <ChevronRight className={cx("mx-px size-3.5 shrink-0 text-faint transition-transform duration-150", r.open && "rotate-90")} aria-hidden />}
                   <span className={cx("truncate", r.file && !r.file.stored && "text-faint")}>{r.name}</span>
                   {query && r.file && <span className="min-w-0 truncate text-2xs text-faint">{folderOf(r.path)}</span>}
-                  {r.file && r.file.importance >= 0.6 && <span role="img" className="size-1 shrink-0 rounded-full bg-muted" aria-label="Used by much of the code" title="Used by much of the code" />}
-                  {r.file && notAnalysed(r.file.note) ? <span className="ml-auto shrink-0 pl-1 text-2xs text-muted" data-testid="tree-not-analysed">not analysed</span> : null}
+                  {r.file && r.file.importance >= 0.6 && <span role="img" className="size-1 shrink-0 rounded-full bg-muted" aria-label={say("left.used-by-much-of-the-code")} title={say("left.used-by-much-of-the-code")} />}
+                  {r.file && notAnalysed(r.file.note) ? <span className="ml-auto shrink-0 pl-1 text-2xs text-muted" data-testid="tree-not-analysed">{say("left.not-analysed")}</span> : null}
                 </div>
               );
             })}
@@ -120,16 +121,16 @@ function RepoSearch({ repo, early }: { repo: string; early: boolean }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="grid shrink-0 gap-2 border-b border-line p-2">
-        <SearchInput autoFocus aria-label="Search the repository" data-testid="search-input" placeholder={mode === "meaning" ? "Describe what you look for" : mode === "text" ? "Text in any file" : "Name of a file or symbol"} value={query} onChange={(e) => setQuery(e.target.value)} />
-        <div role="radiogroup" aria-label="Search in" onKeyDown={arrows()} className="-mx-0.5 flex flex-wrap gap-0.5">{MODES.filter(([id]) => !early || EARLY.includes(id)).map(([id, label]) => <button key={id} type="button" role="radio" aria-checked={mode === id} tabIndex={mode === id ? 0 : -1} data-testid={`search-mode-${id}`} onClick={() => setMode(id)} className={cx(pill(mode === id), "px-2")}>{label}</button>)}</div>
-        {mode === "text" && <label className="flex items-center gap-1.5 text-xs text-muted"><input type="checkbox" checked={exact} onChange={(e) => setExact(e.target.checked)} className="accent-(--primary)" />Match capital letters</label>}
-        {mode === "meaning" && <p className="text-xs text-muted">{config.data?.semantic_search ? "Ranked by words, names, connections and meaning." : "Ranked by words, names and connections in the code. Search by embeddings is off on this server."}</p>}
+        <SearchInput autoFocus aria-label={say("left.search-the-repository")} data-testid="search-input" placeholder={mode === "meaning" ? say("left.describe-what-you-look-for") : mode === "text" ? say("left.text-in-any-file") : say("left.name-of-a-file-or-symbol")} value={query} onChange={(e) => setQuery(e.target.value)} />
+        <div role="radiogroup" aria-label={say("left.search-in")} onKeyDown={arrows()} className="-mx-0.5 flex flex-wrap gap-0.5">{MODES.filter(([id]) => !early || EARLY.includes(id)).map(([id, label]) => <button key={id} type="button" role="radio" aria-checked={mode === id} tabIndex={mode === id ? 0 : -1} data-testid={`search-mode-${id}`} onClick={() => setMode(id)} className={cx(pill(mode === id), "px-2")}>{label}</button>)}</div>
+        {mode === "text" && <label className="flex items-center gap-1.5 text-xs text-muted"><input type="checkbox" checked={exact} onChange={(e) => setExact(e.target.checked)} className="accent-(--primary)" />{say("left.match-capital-letters")}</label>}
+        {mode === "meaning" && <p className="text-xs text-muted">{config.data?.semantic_search ? say("left.ranked-by-words-names-connections-and") : say("left.ranked-by-words-names-and-connections")}</p>}
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto py-2" aria-live="polite" aria-busy={r.isFetching}>
-        {!on ? <p className="px-3 text-xs text-muted">Results appear as you type.</p> : r.isError ? <ErrorState className="mx-2" error={r.error} onRetry={() => void r.refetch()} /> : !d ? <div className="px-3"><SkeletonText /></div> : none ? <p className="px-3 text-xs text-muted">Nothing found for “{q}”.{mode === "all" && " Try Text to look inside files."}</p> : (
+        {!on ? <p className="px-3 text-xs text-muted">{say("left.results-appear-as-you-type")}</p> : r.isError ? <ErrorState className="mx-2" error={r.error} onRetry={() => void r.refetch()} /> : !d ? <div className="px-3"><SkeletonText /></div> : none ? <p className="px-3 text-xs text-muted">{rich("left.nothing-found-for", q)}{mode === "all" && say("left.try-text-to-look-inside-files")}</p> : (
           <>
-            {!!d.symbols?.length && <Group title={mode === "all" ? "Symbols" : plural(d.symbols.length, "symbol")}>{d.symbols.map((s) => <Hit key={s.id} symbol={s} onClick={() => openCode(s.path, s.start, s.end)} title={s.name} note={`${s.kind} in ${s.path}`} text={s.summary} icon={<SymbolIcon kind={s.kind} />} />)}</Group>}
-            {!!d.files?.length && <Group title="Files">{d.files.map((f) => <Hit key={f.path} onClick={() => openCode(f.path)} title={baseName(f.path)} note={folderOf(f.path)} text={f.summary} icon={<FileGlyph path={f.path} className="mt-0.5" />} />)}</Group>}
+            {!!d.symbols?.length && <Group title={mode === "all" ? say("left.symbols") : plural(d.symbols.length, "symbol")}>{d.symbols.map((s) => <Hit key={s.id} symbol={s} onClick={() => openCode(s.path, s.start, s.end)} title={s.name} note={`${s.kind} in ${s.path}`} text={s.summary} icon={<SymbolIcon kind={s.kind} />} />)}</Group>}
+            {!!d.files?.length && <Group title={say("left.files")}>{d.files.map((f) => <Hit key={f.path} onClick={() => openCode(f.path)} title={baseName(f.path)} note={folderOf(f.path)} text={f.summary} icon={<FileGlyph path={f.path} className="mt-0.5" />} />)}</Group>}
             {d.text?.files.map((f) => (
               <div key={f.path} className="mb-2">
                 <p className="sticky top-[-0.5rem] truncate bg-panel px-3 py-1 text-xs font-medium" title={f.path}>{baseName(f.path)} <span className="font-normal text-faint">{folderOf(f.path)}</span></p>
@@ -141,7 +142,7 @@ function RepoSearch({ repo, early }: { repo: string; early: boolean }) {
                 ))}
               </div>
             ))}
-            {d.text?.truncated && <p className="px-3 text-xs text-muted">Only the first 200 matches are shown. Add a word to narrow them down.</p>}
+            {d.text?.truncated && <p className="px-3 text-xs text-muted">{say("left.only-the-first-200-matches-are")}</p>}
           </>
         )}
       </div>
@@ -168,7 +169,7 @@ function Outline({ file }: { file: FileData | undefined }) {
   const list = useVirtualizer({ count: shown.length, getScrollElement: () => box.current, estimateSize: () => 28, overscan: 12 });
   useEffect(() => { if (at >= 0) list.scrollToIndex(at, { align: "auto" }); }, [at, list]);
   if (!file) return <Waiting className="p-3" lines={4} />;
-  if (!all.length) return <Empty className="px-3" title="No symbols in this file">{file.parsed ? "It defines no functions, types or sections." : file.note || "This file type is read as plain text."}</Empty>;
+  if (!all.length) return <Empty className="px-3" title={say("left.no-symbols-in-this-file")}>{file.parsed ? say("left.it-defines-no-functions-types-or") : file.note || say("left.this-file-type-is-read-as")}</Empty>;
   const row = (s: FileSymbol) => (
     <button type="button" data-testid="outline-item" data-line={s.start} {...symbolProps({ ...s, path: file.path })} title={s.signature || s.name} aria-current={here === s.id || undefined} onClick={() => openCode(file.path, s.start, s.end)} className={cx("flex h-7 w-full items-center gap-2 rounded-md pr-2 text-left text-[0.8125rem] outline-offset-[-2px] [&_svg]:size-4 [&_svg]:shrink-0", here === s.id ? "bg-marker-wash font-medium shadow-[inset_2px_0_0_var(--marker-text)]" : "hover:bg-hover")} style={{ paddingLeft: 8 + depth.get(s.id)! * 13 }}>
       <SymbolIcon kind={s.kind} /><span className="truncate">{s.name}</span><span className="ml-auto font-mono text-2xs text-faint">{s.start}</span>
@@ -176,12 +177,12 @@ function Outline({ file }: { file: FileData | undefined }) {
   );
   return (
     <>
-      <div className="shrink-0 p-2"><SearchInput aria-label="Filter symbols" placeholder={`Filter ${plural(all.length, "symbol")}`} value={query} onChange={(e) => setQuery(e.target.value)} /></div>
+      <div className="shrink-0 p-2"><SearchInput aria-label={say("left.filter-symbols")} placeholder={say("left.filter", plural(all.length, "symbol"))} value={query} onChange={(e) => setQuery(e.target.value)} /></div>
       <ul ref={box} className="min-h-0 flex-1 overflow-y-auto px-1.5 pb-4">
         <li aria-hidden style={{ height: list.getVirtualItems()[0]?.start ?? 0 }} />
         {list.getVirtualItems().map((v) => <li key={shown[v.index]!.id}>{row(shown[v.index]!)}</li>)}
         <li aria-hidden style={{ height: Math.max(0, list.getTotalSize() - (list.getVirtualItems().at(-1)?.end ?? 0)) }} />
-        {file.symbols_truncated && <li data-testid="outline-truncated" className="px-3 pt-2 text-xs text-muted">This file is very large, so the list is not complete. Search the repository to find the rest.</li>}
+        {file.symbols_truncated && <li data-testid="outline-truncated" className="px-3 pt-2 text-xs text-muted">{say("left.this-file-is-very-large-so")}</li>}
       </ul>
     </>
   );
@@ -192,7 +193,7 @@ function Recent({ repo }: { repo: string }) {
   const known = new Set(tree.data?.files.map((f) => f.path)), list = recent.filter((p) => !tree.data || known.has(p));
   return (
     <div className="min-h-0 flex-1 overflow-y-auto py-2">
-      {list.length === 0 ? <p className="px-3 text-xs text-muted">Files you open are listed here.</p> : list.map((p) => (
+      {list.length === 0 ? <p className="px-3 text-xs text-muted">{say("left.files-you-open-are-listed-here")}</p> : list.map((p) => (
         <button key={p} type="button" aria-current={p === path || undefined} onClick={() => openCode(p)} className={cx("flex w-full items-start gap-2.5 px-3 py-1.5 text-left", p === path ? "bg-marker-wash shadow-[inset_2px_0_0_var(--marker-text)]" : "hover:bg-hover")}>
           <FileGlyph path={p} className="mt-0.5" /><span className="min-w-0"><span className="block truncate text-[0.8125rem]">{baseName(p)}</span><span className="block truncate text-2xs text-faint">{folderOf(p)}</span></span>
         </button>

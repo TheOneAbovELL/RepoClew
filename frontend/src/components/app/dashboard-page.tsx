@@ -1,4 +1,5 @@
 "use client";
+import { rich, say } from "@/lib/say";
 import { useQueryClient } from "@tanstack/react-query";
 import { BookOpenText, FileArchive, FolderOpen, FolderPlus, GitBranch, MoreHorizontal, Pencil, Plus, Trash2, Users } from "lucide-react";
 import Link from "next/link";
@@ -40,30 +41,30 @@ export function DashboardPage() {
   };
 
   return (
-    <Page title="Projects" about={all.length ? undefined : "A project groups the repositories that belong together."}
-      actions={all.length > 0 && <><Button onClick={() => setForm({ open: true })} data-testid="new-project"><FolderPlus className="size-4" />New project</Button><ButtonLink variant="primary" href="/app/import/" data-testid="add-repository"><Plus className="size-4" />Add a repository</ButtonLink></>}>
-      {projects.isPending ? <div className="grid gap-3" role="status" aria-label="Loading projects"><Skeleton className="h-6 w-40" /><Skeleton className="h-18 rounded-xl" /><Skeleton className="h-18 rounded-xl" /></div>
+    <Page title={say("dashboard-page.projects")} about={all.length ? undefined : say("dashboard-page.a-project-groups-the-repositories-that")}
+      actions={all.length > 0 && <><Button onClick={() => setForm({ open: true })} data-testid="new-project"><FolderPlus className="size-4" />{say("dashboard-page.new-project")}</Button><ButtonLink variant="primary" href="/app/import/" data-testid="add-repository"><Plus className="size-4" />{say("dashboard-page.add-a-repository")}</ButtonLink></>}>
+      {projects.isPending ? <div className="grid gap-3" role="status" aria-label={say("dashboard-page.loading-projects")}><Skeleton className="h-6 w-40" /><Skeleton className="h-18 rounded-xl" /><Skeleton className="h-18 rounded-xl" /></div>
         : projects.isError ? <ErrorState error={projects.error} onRetry={() => void projects.refetch()} />
         : all.length === 0 ? (
           <div className="sheet grid grid-cols-1 divide-line max-md:divide-y md:grid-cols-2 md:divide-x">
             <div className="p-7 sm:p-9">
               <IconTile icon={FolderOpen} className="mb-5 size-11 [&_svg]:size-5" />
-              <h2 className="text-lg font-semibold tracking-[-0.012em]">Start with your own code</h2>
-              <p className="mt-1 max-w-prose text-muted">Import a ZIP, a GitHub repository or a folder on this computer. Indexing usually starts right away.</p>
-              <div className="mt-6 flex flex-wrap gap-2"><ButtonLink href="/app/import/" variant="primary" data-testid="add-repository"><Plus className="size-4" />Add a repository</ButtonLink><Button onClick={() => setForm({ open: true })} data-testid="new-project">Create an empty project</Button></div>
+              <h2 className="text-lg font-semibold tracking-[-0.012em]">{say("dashboard-page.start-with-your-own-code")}</h2>
+              <p className="mt-1 max-w-prose text-muted">{say("dashboard-page.import-a-zip-a-github-repository")}</p>
+              <div className="mt-6 flex flex-wrap gap-2"><ButtonLink href="/app/import/" variant="primary" data-testid="add-repository"><Plus className="size-4" />{say("dashboard-page.add-a-repository")}</ButtonLink><Button onClick={() => setForm({ open: true })} data-testid="new-project">{say("dashboard-page.create-an-empty-project")}</Button></div>
             </div>
             <div className="bg-panel p-7 sm:p-9">
               <IconTile icon={BookOpenText} className="mb-5 size-11 [&_svg]:size-5" />
-              <h2 className="text-lg font-semibold tracking-[-0.012em]">Or look around first</h2>
-              <p className="mt-1 max-w-prose text-muted">Bookshop is a small example with a React interface, a FastAPI backend and a database. It goes through the same import as your own code.</p>
-              <Button className="mt-6" busy={trying} onClick={() => void trySample()} data-testid="import-sample">Open the sample</Button>
+              <h2 className="text-lg font-semibold tracking-[-0.012em]">{say("dashboard-page.or-look-around-first")}</h2>
+              <p className="mt-1 max-w-prose text-muted">{say("dashboard-page.bookshop-is-a-small-example-with")}</p>
+              <Button className="mt-6" busy={trying} onClick={() => void trySample()} data-testid="import-sample">{say("dashboard-page.open-the-sample")}</Button>
             </div>
           </div>
         ) : (
           <>
             {recent.length > 1 && (
               <section className="mb-10">
-                <h2 className="mb-3 text-[0.8125rem] font-medium text-muted">Recently opened</h2>
+                <h2 className="mb-3 text-[0.8125rem] font-medium text-muted">{say("dashboard-page.recently-opened")}</h2>
                 <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">{recent.map(({ r, p }) => <li key={r.id}><Link href={repoHref("workspace", r.id)} className="flex items-center gap-3 rounded-lg border border-line bg-bg px-3 py-2.5 transition-colors duration-150 hover:border-line-strong/70 hover:bg-hover/60"><PAGE_ICON.workspace aria-hidden className="size-4 shrink-0 text-faint" /><span className="min-w-0"><span className="block truncate text-[0.8125rem] font-medium">{r.name}</span><span className="block truncate text-xs text-faint">{p.name}, {ago(r.last_opened_at)}</span></span></Link></li>)}</ul>
               </section>
             )}
@@ -72,18 +73,18 @@ export function DashboardPage() {
                 <section key={p.id} data-testid="project" data-project-id={p.id}>
                   <div className="mb-2.5 flex items-center gap-3">
                     <h2 className="min-w-0 truncate text-[1.0625rem] font-semibold tracking-[-0.01em]">{p.name}</h2>
-                    {p.role !== "owner" && <span className="shrink-0 text-xs text-muted">Shared by {p.owner}</span>}
+                    {p.role !== "owner" && <span className="shrink-0 text-xs text-muted">{rich("dashboard-page.shared-by", p.owner)}</span>}
                     {p.description && <p className="hidden min-w-0 truncate text-[0.8125rem] text-muted sm:block">{p.description}</p>}
                     <div className="ml-auto flex items-center gap-1">
-                      {p.role !== "reader" && <ButtonLink size="sm" variant="ghost" href={`/app/import/?project=${p.id}`} data-testid="project-import"><Plus className="size-3.5" />Add</ButtonLink>}
-                      <Menu trigger={<IconButton label={`Options for ${p.name}`} data-testid="project-menu"><MoreHorizontal className="size-4" /></IconButton>} items={[
-                        { label: p.role === "owner" ? "Share with people" : "People", icon: <Users />, testid: "project-share", onSelect: () => setPeople(p) }, ...(p.role !== "owner" ? [] : ["line",
-                        { label: "Rename or describe", icon: <Pencil />, testid: "project-rename", onSelect: () => setForm({ open: true, project: p }) }, "line",
-                        { label: "Delete project", icon: <Trash2 />, danger: true, testid: "project-delete", onSelect: () => setRemoving(p) }] satisfies MenuEntry[]),
+                      {p.role !== "reader" && <ButtonLink size="sm" variant="ghost" href={`/app/import/?project=${p.id}`} data-testid="project-import"><Plus className="size-3.5" />{say("dashboard-page.add")}</ButtonLink>}
+                      <Menu trigger={<IconButton label={say("dashboard-page.options-for", p.name)} data-testid="project-menu"><MoreHorizontal className="size-4" /></IconButton>} items={[
+                        { label: p.role === "owner" ? say("dashboard-page.share-with-people") : say("dashboard-page.people"), icon: <Users />, testid: "project-share", onSelect: () => setPeople(p) }, ...(p.role !== "owner" ? [] : ["line",
+                        { label: say("dashboard-page.rename-or-describe"), icon: <Pencil />, testid: "project-rename", onSelect: () => setForm({ open: true, project: p }) }, "line",
+                        { label: say("dashboard-page.delete-project"), icon: <Trash2 />, danger: true, testid: "project-delete", onSelect: () => setRemoving(p) }] satisfies MenuEntry[]),
                       ]} />
                     </div>
                   </div>
-                  {p.repositories.length === 0 ? <Empty className="sheet px-5" title="No repositories yet">Add one to start reading it. <Link className="text-text underline underline-offset-3" href={`/app/import/?project=${p.id}`}>Choose a source</Link>{!all.some((x) => x.repositories.length) && <>, or <button type="button" disabled={trying} data-testid="import-sample" onClick={() => void trySample(p)} className="rounded-sm text-text underline underline-offset-3">open the sample</button> to look around first</>}.</Empty>
+                  {p.repositories.length === 0 ? <Empty className="sheet px-5" title={say("dashboard-page.no-repositories-yet")}>{rich("dashboard-page.add-one-to-start-reading-it", <Link className="text-text underline underline-offset-3" href={`/app/import/?project=${p.id}`}>{say("dashboard-page.choose-a-source")}</Link>, !all.some((x) => x.repositories.length) && <>{rich("dashboard-page.or-to-look-around-first", <button type="button" disabled={trying} data-testid="import-sample" onClick={() => void trySample(p)} className="rounded-sm text-text underline underline-offset-3">{say("dashboard-page.open-the-sample-2")}</button>)}</>)}</Empty>
                     : <ul className="sheet divide-y divide-line">{p.repositories.map((r) => <RepoRow key={r.id} repo={r} />)}</ul>}
                 </section>
               ))}
@@ -92,9 +93,9 @@ export function DashboardPage() {
         )}
       {people && <People project={people} open onClose={() => setPeople(null)} />}
       <ProjectForm key={`${form.project?.id}-${form.open}`} open={form.open} project={form.project} onClose={() => setForm({ open: false })} onSaved={() => void refresh()} />
-      <Confirm open={!!removing} onOpenChange={(o) => !o && setRemoving(null)} title={`Delete ${removing?.name ?? "project"}?`} action="Delete project" type={removing?.repositories.length ? removing.name : undefined}
-        onConfirm={async () => { await api.del(`/projects/${removing!.id}`); await refresh(); toast("Project deleted", "success"); }}>
-        {removing?.repositories.length ? `This removes ${removing.repositories.length === 1 ? "its repository" : `its ${removing.repositories.length} repositories`} from this server with the stored source, conversations, notes and progress. It cannot be undone.` : "The project is empty. This cannot be undone."}
+      <Confirm open={!!removing} onOpenChange={(o) => !o && setRemoving(null)} title={say("dashboard-page.delete", removing?.name ?? "project")} action={say("dashboard-page.delete-project")} type={removing?.repositories.length ? removing.name : undefined}
+        onConfirm={async () => { await api.del(`/projects/${removing!.id}`); await refresh(); toast(say("dashboard-page.project-deleted"), "success"); }}>
+        {removing?.repositories.length ? say("dashboard-page.this-removes-from-this-server-with", removing.repositories.length === 1 ? "its repository" : `its ${removing.repositories.length} repositories`) : say("dashboard-page.the-project-is-empty-this-cannot")}
       </Confirm>
     </Page>
   );
@@ -111,12 +112,12 @@ function RepoRow({ repo: r }: { repo: Repo }) {
         <Link href={repoHref("repo", r.id)} className="min-w-0 outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-marker-text"><span className="block truncate text-[0.9375rem] font-medium">{r.name}</span><span className="block truncate text-xs text-muted">{sourceName(r)}</span></Link>
         <div className="col-span-3 row-start-2 min-w-0 sm:col-span-1 sm:row-start-auto">
           {working ? <div><div className="h-1 overflow-hidden rounded-full bg-hover"><div className="h-full rounded-full bg-text transition-[width]" style={{ width: `${Math.max(4, r.job!.progress * 100)}%` }} /></div><div className="mt-1 truncate text-xs text-muted">{r.job!.message}</div></div>
-            : wasCancelled(r.job) ? <span className="text-xs text-muted">Import cancelled. Open to start again.</span>
-            : failed ? <span className="text-xs text-danger">Import failed. Open to see why.</span>
-            : <><LanguageBar languages={r.languages} /><div className="mt-2 truncate text-xs text-muted">{r.languages.slice(0, 3).map((l) => l.name).join(", ") || "No code found"}</div></>}
+            : wasCancelled(r.job) ? <span className="text-xs text-muted">{say("dashboard-page.import-cancelled-open-to-start-again")}</span>
+            : failed ? <span className="text-xs text-danger">{say("dashboard-page.import-failed-open-to-see-why")}</span>
+            : <><LanguageBar languages={r.languages} /><div className="mt-2 truncate text-xs text-muted">{r.languages.slice(0, 3).map((l) => l.name).join(", ") || say("dashboard-page.no-code-found")}</div></>}
         </div>
-        <div className="text-right text-xs text-muted tabular-nums max-sm:col-start-3 max-sm:row-start-1">{r.version ? <>{num(r.counts.files)} files<br />{num(r.counts.lines)} lines</> : null}</div>
-        <div className="relative z-1 flex justify-end gap-0.5 max-sm:hidden">{r.version && <><IconLink label="Read the code" href={repoHref("workspace", r.id)}><PAGE_ICON.workspace className="size-4" /></IconLink><IconLink label="See the map" href={repoHref("architecture", r.id)}><PAGE_ICON.architecture className="size-4" /></IconLink></>}</div>
+        <div className="text-right text-xs text-muted tabular-nums max-sm:col-start-3 max-sm:row-start-1">{r.version ? <>{rich("dashboard-page.files-lines", num(r.counts.files), <br />, num(r.counts.lines))}</> : null}</div>
+        <div className="relative z-1 flex justify-end gap-0.5 max-sm:hidden">{r.version && <><IconLink label={say("dashboard-page.read-the-code")} href={repoHref("workspace", r.id)}><PAGE_ICON.workspace className="size-4" /></IconLink><IconLink label={say("dashboard-page.see-the-map")} href={repoHref("architecture", r.id)}><PAGE_ICON.architecture className="size-4" /></IconLink></>}</div>
     </li>
   );
 }
@@ -124,17 +125,17 @@ function RepoRow({ repo: r }: { repo: Repo }) {
 export function ProjectForm({ open, project, onClose, onSaved }: { open: boolean; project?: Project; onClose: () => void; onSaved: (p: Project) => void }) {
   const [error, setError] = useState(""), [saving, setSaving] = useState(false);
   return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()} title={project ? "Edit project" : "New project"}>
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()} title={project ? say("dashboard-page.edit-project") : say("dashboard-page.new-project")}>
       <form className="grid gap-4" onSubmit={async (e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget), body = { name: String(f.get("name")).trim(), description: String(f.get("description")).trim() };
-        if (!body.name) return setError("Give the project a name.");
+        if (!body.name) return setError(say("dashboard-page.give-the-project-a-name"));
         setSaving(true);
         try { onSaved(await (project ? api.patch<Project>(`/projects/${project.id}`, body) : api.post<Project>("/projects", body))); onClose(); } catch (err) { setError(message(err)); setSaving(false); }
       }}>
-        <Field label="Name" htmlFor="p-name" error={error || undefined}><Input id="p-name" name="name" defaultValue={project?.name} maxLength={120} data-testid="project-name" /></Field>
-        <Field label="Description" htmlFor="p-about" hint="Optional"><Input id="p-about" name="description" defaultValue={project?.description} maxLength={600} data-testid="project-description" /></Field>
-        <div className="flex justify-end gap-2"><Button onClick={onClose}>Cancel</Button><Button type="submit" variant="primary" busy={saving} data-testid="project-save">{project ? "Save" : "Create project"}</Button></div>
+        <Field label={say("dashboard-page.name")} htmlFor="p-name" error={error || undefined}><Input id="p-name" name="name" defaultValue={project?.name} maxLength={120} data-testid="project-name" /></Field>
+        <Field label={say("dashboard-page.description")} htmlFor="p-about" hint={say("dashboard-page.optional")}><Input id="p-about" name="description" defaultValue={project?.description} maxLength={600} data-testid="project-description" /></Field>
+        <div className="flex justify-end gap-2"><Button onClick={onClose}>{say("dashboard-page.cancel")}</Button><Button type="submit" variant="primary" busy={saving} data-testid="project-save">{project ? say("dashboard-page.save") : say("dashboard-page.create-project")}</Button></div>
       </form>
     </Dialog>
   );

@@ -1,4 +1,5 @@
 "use client";
+import { say, word } from "@/lib/say";
 import { AlertTriangle, Check, CircleHelp, Loader2, Search, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Tooltip as T } from "radix-ui";
@@ -108,20 +109,20 @@ export function SearchInput({ className, ...rest }: InputHTMLAttributes<HTMLInpu
 export const Skeleton = ({ className }: { className?: string }) => <div aria-hidden className={cx("animate-pulse-soft rounded-sm bg-hover", className)} />;
 export function SkeletonText({ lines = 4 }: { lines?: number }) {
   return (
-    <div role="status" className="grid gap-2.5" aria-label="Loading">
+    <div role="status" className="grid gap-2.5" aria-label={say("basic.loading")}>
       {Array.from({ length: lines }, (_, i) => <Skeleton key={i} className={cx("h-3", ["w-full", "w-11/12", "w-4/5", "w-2/3"][i % 4])} />)}
     </div>
   );
 }
 
-export function ErrorState({ error, onRetry, title = "This could not be loaded", className }: { error: unknown; onRetry?: () => void; title?: string; className?: string }) {
+export function ErrorState({ error, onRetry, title = say("basic.this-could-not-be-loaded"), className }: { error: unknown; onRetry?: () => void; title?: string; className?: string }) {
   return (
     <div role="alert" data-testid="error-state" className={cx("flex items-start gap-3 rounded-lg border border-danger/30 bg-danger-wash p-4", className)}>
       <AlertTriangle className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden />
       <div className="min-w-0">
         <p className="font-medium">{title}</p>
         <p className="mt-0.5 text-[0.8125rem] text-muted">{message(error)}</p>
-        {onRetry && <Button size="sm" className="mt-3" onClick={onRetry} data-testid="error-retry">Try again</Button>}
+        {onRetry && <Button size="sm" className="mt-3" onClick={onRetry} data-testid="error-retry">{say("basic.try-again")}</Button>}
       </div>
     </div>
   );
@@ -142,10 +143,10 @@ export function Empty({ title, children, action, className, icon: Icon }: { titl
 export function Sure({ certainty, provenance, className }: { certainty: Certainty; provenance?: string; className?: string }) {
   const verified = certainty === "verified";
   return (
-    <Tip label={<span><b className="font-semibold">{verified ? "Verified" : "Inferred"}</b>{provenance ? `: ${provenance}` : verified ? ": resolved in the source" : ": a likely match, not proven"}</span>}>
+    <Tip label={<span><b className="font-semibold">{verified ? say("basic.verified") : say("basic.inferred")}</b>{provenance ? `: ${provenance}` : verified ? say("basic.resolved-in-the-source") : say("basic.a-likely-match-not-proven")}</span>}>
       <span tabIndex={0} className={cx("inline-flex items-center gap-1 rounded-sm text-2xs text-muted", className)}>
         <svg width="16" height="6" aria-hidden><line x1="0" x2="16" y1="3" y2="3" stroke="currentColor" strokeWidth="1.5" strokeDasharray={verified ? undefined : "3 2.5"} /></svg>
-        {certainty}
+        {word(certainty)}
       </span>
     </Tip>
   );
@@ -154,7 +155,7 @@ export function Sure({ certainty, provenance, className }: { certainty: Certaint
 export function Help({ children }: { children: ReactNode }) {
   return (
     <Tip label={children}>
-      <button type="button" aria-label="What does this mean?" className="text-faint hover:text-text"><CircleHelp className="size-3.5" /></button>
+      <button type="button" aria-label={say("basic.what-does-this-mean")} className="text-faint hover:text-text"><CircleHelp className="size-3.5" /></button>
     </Tip>
   );
 }
@@ -166,15 +167,15 @@ export const segment = (on: boolean) => cx("rounded-md transition-[background-co
 export const pill = (on: boolean) => cx("rounded-full border px-2.5 py-0.5 text-xs transition-colors duration-150", on ? "border-line-strong/60 bg-raised font-medium text-text shadow-key" : "border-transparent text-muted hover:bg-hover hover:text-text");
 
 export const LEVELS: { id: Level; name: string; hint: string }[] = [
-  { id: "beginner", name: "New", hint: "New to code: everyday words, what it is for" },
-  { id: "learner", name: "Learning", hint: "Learning to program: the ideas in the code, what goes in and out" },
-  { id: "intermediate", name: "Working", hint: "Programs, but not here: flow, data, errors and contracts" },
-  { id: "advanced", name: "Senior", hint: "Experienced engineer: side effects, cost, security and design" },
-  { id: "deep", name: "Expert", hint: "About to change or judge it: hidden links, assumptions and weak spots" },
+  { id: "beginner", name: "New", hint: say("basic.new-to-code-everyday-words-what") },
+  { id: "learner", name: "Learning", hint: say("basic.learning-to-program-the-ideas-in") },
+  { id: "intermediate", name: "Working", hint: say("basic.programs-but-not-here-flow-data") },
+  { id: "advanced", name: "Senior", hint: say("basic.experienced-engineer-side-effects-cost-security") },
+  { id: "deep", name: "Expert", hint: say("basic.about-to-change-or-judge-it") },
 ];
 export function LevelPicker({ value, onChange, testid = "level", className }: { value: Level; onChange: (l: Level) => void; testid?: string; className?: string }) {
   return (
-    <div role="radiogroup" aria-label="Explanation level" className={cx(segments, "flex", className)}
+    <div role="radiogroup" aria-label={say("basic.explanation-level")} className={cx(segments, "flex", className)}
       onKeyDown={(e) => {
         const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
         if (!step) return;

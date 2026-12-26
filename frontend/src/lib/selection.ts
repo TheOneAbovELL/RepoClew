@@ -1,3 +1,4 @@
+import { say } from "@/lib/say";
 import type { ExplainLine, FileSymbol } from "./types";
 
 export interface Selection { path: string; start: number; end: number; whole: boolean }
@@ -32,4 +33,4 @@ export function rowForLine(rows: readonly ExplainLine[], line: number): number {
   return best;
 }
 
-export const lineLabel = (start: number, end: number): string => (end > start ? `Lines ${start}–${end}` : `Line ${start}`);
+export const lineLabel = (start: number, end: number): string => (end > start ? say("selection.lines", start, end) : say("selection.line", start));

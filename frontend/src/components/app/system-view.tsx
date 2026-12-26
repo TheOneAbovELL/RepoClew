@@ -1,4 +1,5 @@
 "use client";
+import { rich, say } from "@/lib/say";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
@@ -20,7 +21,7 @@ export function SystemView({ repo, ov }: { repo: string; ov: Overview }) {
   const q = useRepoData<Architecture>(repo, "architecture", { view: "system" }), d = q.data, router = useRouter(), down = useMedia("(max-width: 767px)");
   const { nodes, edges } = useMemo(() => {
     const nodes: GNode[] = (d?.nodes ?? []).map((n) => ({ id: n.id, label: `${n.label}, ${n.type === "external" ? "outside service" : "layer"}`, width: WIDTH, height: HEIGHT, layer: n.layer, quiet: n.type === "external", body: (
-      <div className="flex h-full items-center gap-3 px-3"><LayerTile layer={n.layer} className="size-9.5" /><div className="min-w-0"><p className="truncate text-sm font-semibold">{n.label}</p><p className="line-clamp-2 text-2xs leading-snug text-muted">{n.type === "external" ? n.detail.replace(/^Outside service: /, "Outside service for ") : n.detail || (n.label === "Feature" ? "Folders that hold one feature each" : "")}</p></div></div>
+      <div className="flex h-full items-center gap-3 px-3"><LayerTile layer={n.layer} className="size-9.5" /><div className="min-w-0"><p className="truncate text-sm font-semibold">{n.label}</p><p className="line-clamp-2 text-2xs leading-snug text-muted">{n.type === "external" ? n.detail.replace(/^Outside service: /, "Outside service for ") : n.detail || (n.label === "Feature" ? say("system-view.folders-that-hold-one-feature-each") : "")}</p></div></div>
     ) }));
     const edges: GEdge[] = (d?.edges ?? []).map((e) => ({ source: e.source, target: e.target, kind: e.kind, certainty: e.certainty, count: Number(/^\d+/.exec(e.label)?.[0] ?? 1) }));
     return { nodes, edges };
@@ -29,12 +30,12 @@ export function SystemView({ repo, ov }: { repo: string; ov: Overview }) {
   if (!d || !edges.length) return null;
   const families = FAMILIES.filter((f) => edges.some((e) => familyOf(e.kind) === f)), room = down ? 340 : 1040;
   return (
-    <Section title="How it fits together" testid="repo-system" aside={<Link className="underline underline-offset-3" href={repoHref("architecture", repo)}>Open the map</Link>}>
+    <Section title={say("system-view.how-it-fits-together")} testid="repo-system" aside={<Link className="underline underline-offset-3" href={repoHref("architecture", repo)}>{say("system-view.open-the-map")}</Link>}>
       <div className="sheet">
         <div className="relative bg-[radial-gradient(var(--border)_1px,transparent_1px)] bg-size-[20px_20px]" style={{ height: Math.min(520, Math.max(150, size.height * Math.min(1, room / Math.max(1, size.width)) + 44)) }}>
-          <Graph still nodes={nodes} edges={edges} down={down} label="Layers of the system" nodeTestid="system-node" onSelect={(id) => id && router.push(repoHref("architecture", repo))} />
+          <Graph still nodes={nodes} edges={edges} down={down} label={say("system-view.layers-of-the-system")} nodeTestid="system-node" onSelect={(id) => id && router.push(repoHref("architecture", repo))} />
         </div>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-line bg-panel px-4 py-2.5 text-xs text-muted">{families.map((f) => <span key={f} className="flex items-center gap-2"><RelationMark family={f} />{RELATIONS[f].label}</span>)}<span className="ml-auto">Solid is proven, broken is a likely match</span></div>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-line bg-panel px-4 py-2.5 text-xs text-muted">{families.map((f) => <span key={f} className="flex items-center gap-2"><RelationMark family={f} />{RELATIONS[f].label}</span>)}<span className="ml-auto">{say("system-view.solid-is-proven-broken-is-a")}</span></div>
         <Layers ov={ov} />
       </div>
     </Section>
@@ -49,8 +50,8 @@ function Layers({ ov }: { ov: Overview }) {
   if (list.length < 2) return null;
   return (
     <div className="border-t border-line px-4 py-4" data-testid="repo-layers">
-      <div className="flex h-2.5 gap-0.5 overflow-hidden rounded-full" role="img" aria-label={list.map(([l, x]) => `${l} ${Math.round((x.lines / all) * 100)}%`).join(", ")}>{list.map(([l, x]) => <span key={l} title={`${l}: ${num(x.lines)} lines`} style={{ width: `${(x.lines / all) * 100}%`, minWidth: 4, background: hueVar(hueOfLayer(l)), opacity: hueOfLayer(l) === "slate" ? 0.5 : 1 }} />)}</div>
-      <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-xs">{list.map(([l, x]) => <li key={l} className="flex items-center gap-2"><LayerTile layer={l} className="size-6 rounded-md [&_svg]:size-3.5" /><span><span className="font-medium">{l}</span> <span className="text-muted tabular-nums">{num(x.lines)} lines in {plural(x.files, "file")}</span></span></li>)}</ul>
+      <div className="flex h-2.5 gap-0.5 overflow-hidden rounded-full" role="img" aria-label={list.map(([l, x]) => `${l} ${Math.round((x.lines / all) * 100)}%`).join(", ")}>{list.map(([l, x]) => <span key={l} title={say("system-view.lines", l, num(x.lines))} style={{ width: `${(x.lines / all) * 100}%`, minWidth: 4, background: hueVar(hueOfLayer(l)), opacity: hueOfLayer(l) === "slate" ? 0.5 : 1 }} />)}</div>
+      <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-xs">{list.map(([l, x]) => <li key={l} className="flex items-center gap-2"><LayerTile layer={l} className="size-6 rounded-md [&_svg]:size-3.5" /><span><span className="font-medium">{l}</span> <span className="text-muted tabular-nums">{rich("system-view.lines-in", num(x.lines), plural(x.files, "file"))}</span></span></li>)}</ul>
     </div>
   );
 }

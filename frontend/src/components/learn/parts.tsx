@@ -1,4 +1,5 @@
 "use client";
+import { rich, say } from "@/lib/say";
 import { BookOpen, PenLine } from "lucide-react";
 import Link from "next/link";
 import { LevelPicker, Sure } from "@/components/ui/basic";
@@ -13,14 +14,14 @@ import { openCode } from "@/lib/workspace";
 const SOURCE = "inline-flex max-w-full items-baseline rounded-sm font-mono text-[0.6875rem] text-faint underline decoration-line-strong/50 underline-offset-3 hover:text-text";
 
 /** The line that proves a sentence. With a repository it leads there; without one the page is inside a repository already. */
-export const Source = ({ path, line = 1, className, repo }: { path?: string; line?: number; className?: string; repo?: string }) => (!path ? null : repo ? <Link href={codeHref(repo, path, line)} title={where(path, line)} className={cx(SOURCE, className)}><span className="truncate">{path.split("/").at(-1)}, line {line}</span></Link> : <button type="button" onClick={() => openCode(path, line)} title={where(path, line)} className={cx(SOURCE, className)}><span className="truncate">{path.split("/").at(-1)}, line {line}</span></button>);
+export const Source = ({ path, line = 1, className, repo }: { path?: string; line?: number; className?: string; repo?: string }) => (!path ? null : repo ? <Link href={codeHref(repo, path, line)} title={where(path, line)} className={cx(SOURCE, className)}><span className="truncate">{rich("parts.line", path.split("/").at(-1), line)}</span></Link> : <button type="button" onClick={() => openCode(path, line)} title={where(path, line)} className={cx(SOURCE, className)}><span className="truncate">{rich("parts.line", path.split("/").at(-1), line)}</span></button>);
 
 /** Facts, each with its source. General knowledge is marked, because this repository does not prove it. */
 export function Points({ items, className }: { items: Point[]; className?: string }) {
   return (
     <ul className={cx("grid gap-3", className)}>
       {items.map((p, i) => <li key={i} className={p.source === "person" ? "border-l-2 border-accent pl-3" : undefined}><p className={cx("leading-relaxed", p.source === "person" && "whitespace-pre-wrap")}>{p.source === "person" ? p.text : <Inline text={p.text} />}</p>
-        {(p.path || p.source === "knowledge" || p.source === "person" || p.certainty === "inferred") && <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5"><Source path={p.path} line={p.line} repo={p.repository} />{p.source === "knowledge" && <span className="inline-flex items-center gap-1 text-2xs text-faint"><BookOpen aria-hidden className="size-3" />General knowledge</span>}{p.source === "person" && <span className="inline-flex flex-wrap items-center gap-1 text-2xs text-faint" data-testid="by-person"><PenLine aria-hidden className="size-3" />Written by {p.author}{p.at && `, ${ago(p.at)}`}{p.changed && ". The code was changed since"}</span>}{p.certainty === "inferred" && <Sure certainty="inferred" />}</p>}</li>)}
+        {(p.path || p.source === "knowledge" || p.source === "person" || p.certainty === "inferred") && <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5"><Source path={p.path} line={p.line} repo={p.repository} />{p.source === "knowledge" && <span className="inline-flex items-center gap-1 text-2xs text-faint"><BookOpen aria-hidden className="size-3" />{say("parts.general-knowledge")}</span>}{p.source === "person" && <span className="inline-flex flex-wrap items-center gap-1 text-2xs text-faint" data-testid="by-person"><PenLine aria-hidden className="size-3" />{rich("parts.written-by", p.author)}{p.at && `, ${ago(p.at)}`}{p.changed && say("parts.the-code-was-changed-since")}</span>}{p.certainty === "inferred" && <Sure certainty="inferred" />}</p>}</li>)}
     </ul>
   );
 }

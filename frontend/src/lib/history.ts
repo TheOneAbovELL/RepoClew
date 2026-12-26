@@ -1,10 +1,11 @@
+import { say } from "@/lib/say";
 import type { History } from "./types";
 
 /** Run by the person, in the folder of the project. The server never runs Git. */
 export const HISTORY_COMMAND = "git -c core.fsmonitor=false log --no-ext-diff --no-textconv --no-merges -M --numstat --date=unix --format=%x01%H%x1f%at%x1f%aN%x1f%aE -n 20000 --output=history.txt";
 
 /** Five steps, so that neighbours can be told apart and named. */
-export const STEPS = ["No recorded change", "Quiet", "Some change", "Busy", "Busiest"] as const;
+export const STEPS = [say("history.no-recorded-change"), "Quiet", say("history.some-change"), "Busy", "Busiest"] as const;
 export const stepOf = (heat: number): number => (heat <= 0 ? 0 : Math.min(4, 1 + Math.floor(Math.min(0.999, heat) * 4)));
 
 /** The people with the most changes, in a steady order. Everyone else is one group. */

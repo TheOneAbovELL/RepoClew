@@ -1,6 +1,7 @@
+import { say } from "@/lib/say";
 import { ButtonLink } from "@/components/ui/basic";
 import { Logo } from "@/components/ui/logo";
 
 export default function NotFound() {
-  return <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4"><Logo className="mb-8 h-6 self-start" /><h1 className="text-2xl font-semibold tracking-[-0.02em]">There is nothing at this address</h1><p className="mt-2 text-muted">The page may have moved, or the link is incomplete.</p><div className="mt-6 flex gap-2"><ButtonLink href="/app/" variant="primary">Go to projects</ButtonLink><ButtonLink href="/">Start page</ButtonLink></div></main>;
+  return <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4"><Logo className="mb-8 h-6 self-start" /><h1 className="text-2xl font-semibold tracking-[-0.02em]">{say("not-found.there-is-nothing-at-this-address")}</h1><p className="mt-2 text-muted">{say("not-found.the-page-may-have-moved-or")}</p><div className="mt-6 flex gap-2"><ButtonLink href="/app/" variant="primary">{say("not-found.go-to-projects")}</ButtonLink><ButtonLink href="/">{say("not-found.start-page")}</ButtonLink></div></main>;
 }

@@ -1,5 +1,6 @@
 "use client";
 /** The map as boxes inside boxes. Its behaviour (open in place, the rest faded for a selection) follows CodeArchy (MIT), see THIRD_PARTY_NOTICES.md. */
+import { say } from "@/lib/say";
 import { Background, BackgroundVariant, Controls, Handle, Position, ReactFlow, useReactFlow, useViewportStore, type Edge, type Node, type NodeProps } from "@xyflow/react";
 import { Minus, Plus, RefreshCcw } from "lucide-react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
@@ -22,8 +23,8 @@ export const refOf = (n: MapNode) => (n.kind === "symbol" ? { id: n.symbol_id ??
 export function metaOf(n: MapNode): string {
   if (n.kind === "outside") return n.key.startsWith("outside:") ? "outside service" : n.path;
   if (n.kind === "symbol") return `line ${n.line}`;
-  if (n.kind === "file") return [n.layer !== "Other" && n.layer, n.lines && `${num(n.lines)} lines`].filter(Boolean).join(", ");
-  return `${n.kind === "package" ? "package, " : n.kind === "group" ? "group, " : ""}${num(n.files)} files`;
+  if (n.kind === "file") return [n.layer !== "Other" && n.layer, n.lines && say("canvas.lines", num(n.lines))].filter(Boolean).join(", ");
+  return say("canvas.files", n.kind === "package" ? "package, " : n.kind === "group" ? "group, " : "", num(n.files));
 }
 
 const Box = memo(function Box({ data }: NodeProps<Node<Data>>) {
@@ -37,9 +38,9 @@ const Box = memo(function Box({ data }: NodeProps<Node<Data>>) {
       <div className={cx("flex min-w-0 items-center px-2.5", n.open ? "h-10 gap-2" : "h-full gap-3")}>
         <LayerTile layer={layer} path={n.kind === "file" ? n.path || n.label : undefined} kind={n.kind} className={n.open ? "size-6 rounded-md [&_svg]:size-3.5" : undefined} />
         <span className={cx("min-w-0 flex-1", n.open && "flex items-baseline gap-2")}><span className={cx("block truncate font-semibold", n.kind === "file" || n.kind === "symbol" ? "font-mono text-xs" : "text-[0.8125rem]")}>{n.label}</span><span className={cx("block truncate text-2xs text-muted", n.open && "shrink-0")}>{lines}</span></span>
-        {n.cycle && <RefreshCcw className="size-3 shrink-0 text-muted" aria-label="Part of a circle" />}
-        {mark && <span className="shrink-0 rounded-md bg-bg px-1.5 py-0.5 text-2xs font-medium" title={mark.upTo ? "They may also lie in the group beside this one" : undefined}>{mark.upTo ? "up to " : ""}{n.kind === "file" ? word : `${mark.count} ${word}`}</span>}
-        {can && <button type="button" tabIndex={-1} aria-label={`${n.open ? "Close" : "Open"} ${n.label}`} title={n.open ? "Close" : `Open: ${num(n.children)} inside`} onClick={(e) => { e.stopPropagation(); toggle(n); }} onDoubleClick={(e) => e.stopPropagation()} className="-mr-0.5 flex size-6 shrink-0 items-center justify-center rounded-md border border-line bg-bg text-muted shadow-key transition-colors hover:border-line-strong hover:text-text"><Icon className="size-3.5" /></button>}
+        {n.cycle && <RefreshCcw className="size-3 shrink-0 text-muted" aria-label={say("canvas.part-of-a-circle")} />}
+        {mark && <span className="shrink-0 rounded-md bg-bg px-1.5 py-0.5 text-2xs font-medium" title={mark.upTo ? say("canvas.they-may-also-lie-in-the") : undefined}>{mark.upTo ? say("canvas.up-to") : ""}{n.kind === "file" ? word : `${mark.count} ${word}`}</span>}
+        {can && <button type="button" tabIndex={-1} aria-label={`${n.open ? "Close" : "Open"} ${n.label}`} title={n.open ? say("canvas.close") : say("canvas.open-inside", num(n.children))} onClick={(e) => { e.stopPropagation(); toggle(n); }} onDoubleClick={(e) => e.stopPropagation()} className="-mr-0.5 flex size-6 shrink-0 items-center justify-center rounded-md border border-line bg-bg text-muted shadow-key transition-colors hover:border-line-strong hover:text-text"><Icon className="size-3.5" /></button>}
       </div>
       <Handle type="source" position={down ? Position.Bottom : Position.Right} isConnectable={false} />
     </div>
@@ -88,11 +89,11 @@ export function Canvas({ d, chosen, link, way, marks, word, all, down, focus, fa
       const shown = strands.length ? strands : every, calm = drawn.length > NUMBERS && !lit ? [strongestOf(shown)] : shown; // Many lines are easier to follow when each is one strand.
       const quiet = !lit && !!(family || roles || way || marks || link);
       return { id, source: e.source, target: e.target, type: "cable", focusable: false, zIndex: lit ? 30 : 10,
-        data: { strands: calm, certainty: e.certainty, down, ...ports[i]!, via: ways.get(id), at: spots[i]!, lit, quiet, label: lit || drawn.length <= WORDS ? "words" : drawn.length <= NUMBERS ? "short" : "none", said: `${names.get(e.source)} relies on ${names.get(e.target)}: ${countKinds(e.kinds)}, ${e.certainty}`, onOpen: (x) => open.current(x) } };
+        data: { strands: calm, certainty: e.certainty, down, ...ports[i]!, via: ways.get(id), at: spots[i]!, lit, quiet, label: lit || drawn.length <= WORDS ? "words" : drawn.length <= NUMBERS ? "short" : "none", said: say("canvas.relies-on", names.get(e.source), names.get(e.target), countKinds(e.kinds), e.certainty), onOpen: (x) => open.current(x) } };
     });
   }, [d, drawn, roles, way, marks, link, over, down, family, ports, spots, ways]);
   return (
-    <ReactFlow zIndexMode="manual" aria-label="Map of the repository" nodes={nodes} edges={edges} nodeTypes={TYPES} edgeTypes={CABLES} fitViewOptions={FIT} minZoom={0.08} maxZoom={2} nodesDraggable={false} nodesConnectable={false} edgesFocusable={false} deleteKeyCode={null} selectionKeyCode={null} multiSelectionKeyCode={null} zoomOnDoubleClick={false} onlyRenderVisibleElements={nodes.length > 120}
+    <ReactFlow zIndexMode="manual" aria-label={say("canvas.map-of-the-repository")} nodes={nodes} edges={edges} nodeTypes={TYPES} edgeTypes={CABLES} fitViewOptions={FIT} minZoom={0.08} maxZoom={2} nodesDraggable={false} nodesConnectable={false} edgesFocusable={false} deleteKeyCode={null} selectionKeyCode={null} multiSelectionKeyCode={null} zoomOnDoubleClick={false} onlyRenderVisibleElements={nodes.length > 120}
       onNodeClick={(_, n) => onChoose(n.id)} onNodeDoubleClick={(_, n) => onToggle((n as Node<Data>).data.n)} onPaneClick={() => onChoose(null)} onEdgeClick={(_, e) => onLink(e.id)} onEdgeMouseEnter={(_, e) => setOver(e.id)} onEdgeMouseLeave={() => setOver(null)}
       onNodesChange={(all) => { for (const c of all) if (c.type === "select" && c.selected) onChoose(c.id); }}>
       <Fit places={places} parents={parents} focus={focus && places.has(focus) ? focus : null} wanted={wanted ?? show ?? null} least={!wanted && show ? 0.46 : READABLE} />

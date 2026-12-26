@@ -18,7 +18,7 @@ from collections.abc import Callable, Iterable
 
 from sqlalchemy import select
 
-from ..intel import ENGINE_VERSION
+from ..intel import ENGINE_VERSION, texts
 from ..intel.explain import join
 from ..intel.linking import is_beside
 from ..intel.overview import _built_in, declared, is_secondary
@@ -87,7 +87,8 @@ def places(g: RepoGraph) -> list[dict]:
 
 
 def fact_key(repo_id: str, version_id: str, what: str, layout: int) -> str:
-    return f"{repo_id}/{version_id}/{what}-{ENGINE_VERSION}-{layout}.json"
+    own = "" if texts.language() == "en" else f"-{texts.language()}"  # facts contain words
+    return f"{repo_id}/{version_id}/{what}-{ENGINE_VERSION}-{layout}{own}.json"
 
 
 def remembered(g: RepoGraph, what: str, layout: int, make: Callable[[RepoGraph], dict]) -> dict:
@@ -637,7 +638,7 @@ def answer(g: RepoGraph, level: str) -> dict:
     out = []
     for row in x["technologies"]:
         t = TECHNOLOGIES[row["id"]]
-        out.append({"id": t.id, "name": t.name, "kind": t.kind} | told(t, level) | {k: row[k] for k in ("role", "files", "main", "where", "works_with", "certainty")})
+        out.append({"id": t.id, "name": t.name, "kind": t.kind, "docs": t.docs} | told(t, level) | {k: row[k] for k in ("role", "files", "main", "where", "works_with", "certainty")})
     unknown = [f"{u['name']}: seen in {u['path']}, line {u['line']}" + (f", and imported by {many(u['files'], 'file')}" if u["files"] > 1 else "") + ". RepoClew has no entry for it, so nothing is said about what it does." for u in x["unknown"]]
     if x["more"]:
         unknown.append(f"{many(x['more'], 'more library', 'more libraries')} without an entry of {'its' if x['more'] == 1 else 'their'} own {'was' if x['more'] == 1 else 'were'} found.")

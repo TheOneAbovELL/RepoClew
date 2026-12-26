@@ -1,4 +1,5 @@
 "use client";
+import { rich, say } from "@/lib/say";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
@@ -12,7 +13,7 @@ const Sheet = ({ title, text, children }: { title: string; text?: string; childr
     <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.022em]">{title}</h1>
     {text && <p className="mt-1.5 text-[0.9375rem] text-muted">{text}</p>}
     <div className="mt-7">{children}</div>
-    <p className="mt-6 text-[0.8125rem]"><Link className="text-muted underline underline-offset-3 hover:text-text" href="/login/">Back to signing in</Link></p>
+    <p className="mt-6 text-[0.8125rem]"><Link className="text-muted underline underline-offset-3 hover:text-text" href="/login/">{say("by-mail.back-to-signing-in")}</Link></p>
   </main>
 );
 const Problem = ({ text }: { text: string }) => (text ? <p role="alert" data-testid="mail-error" className="rounded-md border border-danger/30 bg-danger-wash px-3 py-2 text-[0.8125rem]">{text}</p> : null);
@@ -34,7 +35,7 @@ export function KeepInvitation() {
     if (code) sessionStorage.setItem(INVITATION, code);
     router.replace("/app/join/");
   }, [router]);
-  return <Sheet title="Opening your invitation"><SkeletonText lines={2} /></Sheet>;
+  return <Sheet title={say("by-mail.opening-your-invitation")}><SkeletonText lines={2} /></Sheet>;
 }
 
 export function Forgot() {
@@ -45,10 +46,10 @@ export function Forgot() {
     setBusy(true); setError("");
     try { await api.post("/auth/forgot", { email }); setSent(true); } catch (x) { setError(message(x)); } finally { setBusy(false); }
   };
-  if (sent) return <Sheet title="Look at your messages"><p role="status" data-testid="forgot-sent" className="text-muted">If there is an account with this address, a link is on its way. It works for one hour.</p></Sheet>;
+  if (sent) return <Sheet title={say("by-mail.look-at-your-messages")}><p role="status" data-testid="forgot-sent" className="text-muted">{say("by-mail.if-there-is-an-account-with")}</p></Sheet>;
   return (
-    <Sheet title="Forgot your password?" text="We send you a link with which you choose a new one.">
-      <form className="grid gap-4.5" onSubmit={(e) => void submit(e)}><Field label="Email" htmlFor="email"><Input id="email" name="email" type="email" autoComplete="email" required autoFocus data-testid="forgot-email" /></Field><Problem text={error} /><Button type="submit" variant="primary" size="lg" busy={busy} data-testid="forgot-submit">Send the link</Button></form>
+    <Sheet title={say("by-mail.forgot-your-password")} text={say("by-mail.we-send-you-a-link-with")}>
+      <form className="grid gap-4.5" onSubmit={(e) => void submit(e)}><Field label={say("by-mail.email")} htmlFor="email"><Input id="email" name="email" type="email" autoComplete="email" required autoFocus data-testid="forgot-email" /></Field><Problem text={error} /><Button type="submit" variant="primary" size="lg" busy={busy} data-testid="forgot-submit">{say("by-mail.send-the-link")}</Button></form>
     </Sheet>
   );
 }
@@ -62,11 +63,11 @@ export function Reset() {
     setBusy(true); setError("");
     try { await api.post("/auth/reset", { token: code.current, password }); setDone(true); } catch (x) { setError(message(x)); } finally { setBusy(false); }
   };
-  if (done) return <Sheet title="Your password is changed"><p role="status" className="mb-5 text-muted">Everybody who was signed in to your account is signed out.</p><ButtonLink href="/login/" variant="primary" size="lg" data-testid="reset-done">Sign in</ButtonLink></Sheet>;
-  if (ready === false) return <Sheet title="This link is not complete"><p className="text-muted">Open the link from the message again, or <Link className="text-text underline underline-offset-3" href="/forgot/">ask for a new one</Link>.</p></Sheet>;
+  if (done) return <Sheet title={say("by-mail.your-password-is-changed")}><p role="status" className="mb-5 text-muted">{say("by-mail.everybody-who-was-signed-in-to")}</p><ButtonLink href="/login/" variant="primary" size="lg" data-testid="reset-done">{say("by-mail.sign-in")}</ButtonLink></Sheet>;
+  if (ready === false) return <Sheet title={say("by-mail.this-link-is-not-complete")}><p className="text-muted">{rich("by-mail.open-the-link-from-the-message", <Link className="text-text underline underline-offset-3" href="/forgot/">{say("by-mail.ask-for-a-new-one")}</Link>)}</p></Sheet>;
   return (
-    <Sheet title="Choose a new password">
-      <form className="grid gap-4.5" onSubmit={(e) => void submit(e)}><Field label="New password" htmlFor="password" hint="At least 10 characters."><Input id="password" name="password" type="password" autoComplete="new-password" required autoFocus data-testid="reset-password" /></Field><Problem text={error} /><Button type="submit" variant="primary" size="lg" busy={busy} data-testid="reset-submit">Change the password</Button></form>
+    <Sheet title={say("by-mail.choose-a-new-password")}>
+      <form className="grid gap-4.5" onSubmit={(e) => void submit(e)}><Field label={say("by-mail.new-password")} htmlFor="password" hint={say("by-mail.at-least-10-characters")}><Input id="password" name="password" type="password" autoComplete="new-password" required autoFocus data-testid="reset-password" /></Field><Problem text={error} /><Button type="submit" variant="primary" size="lg" busy={busy} data-testid="reset-submit">{say("by-mail.change-the-password")}</Button></form>
     </Sheet>
   );
 }
@@ -76,7 +77,7 @@ export function Verify() {
   const code = useRef(""), [state, setState] = useState<"ask" | "done" | "none">("ask"), [busy, setBusy] = useState(false), [error, setError] = useState("");
   useEffect(() => { code.current ||= takeCode(); if (!code.current) setState("none"); }, []);
   const go = async () => { setBusy(true); setError(""); try { await api.post("/auth/verify", { token: code.current }); setState("done"); } catch (x) { setError(message(x)); } finally { setBusy(false); } };
-  if (state === "none") return <Sheet title="This link is not complete"><p className="text-muted">Open the link from the message again. If you sign in, we send you a new one.</p></Sheet>;
-  if (state === "done") return <Sheet title="Your address is confirmed"><ButtonLink href="/app/" variant="primary" size="lg" data-testid="verify-done">Go to your projects</ButtonLink></Sheet>;
-  return <Sheet title="Confirm your address" text="This shows that messages to it reach you."><div className="grid gap-4"><Problem text={error} /><Button variant="primary" size="lg" busy={busy} data-testid="verify-submit" onClick={() => void go()}>This is my address</Button></div></Sheet>;
+  if (state === "none") return <Sheet title={say("by-mail.this-link-is-not-complete")}><p className="text-muted">{say("by-mail.open-the-link-from-the-message-2")}</p></Sheet>;
+  if (state === "done") return <Sheet title={say("by-mail.your-address-is-confirmed")}><ButtonLink href="/app/" variant="primary" size="lg" data-testid="verify-done">{say("by-mail.go-to-your-projects")}</ButtonLink></Sheet>;
+  return <Sheet title={say("by-mail.confirm-your-address")} text={say("by-mail.this-shows-that-messages-to-it")}><div className="grid gap-4"><Problem text={error} /><Button variant="primary" size="lg" busy={busy} data-testid="verify-submit" onClick={() => void go()}>{say("by-mail.this-is-my-address")}</Button></div></Sheet>;
 }

@@ -261,7 +261,7 @@ export interface Story {
   level: Level; subject: { title: string; kind: string; path: string; start: number; end: number; symbol: Partial<SymbolRef> | null }; short: string; sections: { key: "what" | "why" | "how" | "where" | "whatif"; title: string; points: Point[] }[];
   steps: StoryStep[]; terms: Term[]; questions: StoryQuestion[]; next: { title: string; why: string; path: string; symbol: Partial<SymbolRef> | null }[]; unknown: string[];
 }
-export interface Technology { id: string; name: string; kind: string; what: string; analogy: string; why: string; role: string; without: string; files: number; main: boolean; where: { path: string; line: number; text: string }[]; works_with: { id: string; how: string }[]; concepts: Term[]; certainty: Certainty }
+export interface Technology { /** Its official page. */ docs: string; id: string; name: string; kind: string; what: string; analogy: string; why: string; role: string; without: string; files: number; main: boolean; where: { path: string; line: number; text: string }[]; works_with: { id: string; how: string }[]; concepts: Term[]; certainty: Certainty }
 export interface TechnologyPlaces { id: string; name: string; kind: string; main: boolean; paths: string[] }
 export interface PartFacts {
   key: string; name: string; kind: string; files: number; lines: number; tests: number; languages: { name: string; lines: number }[]; layer: string; functions: number; types: number; about: string; main_file: string; endpoints: string[]; endpoint_count: number;

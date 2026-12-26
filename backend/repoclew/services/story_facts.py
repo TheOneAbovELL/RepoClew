@@ -14,6 +14,7 @@ from ..intel.explain import join
 from ..intel.linking import is_beside, is_test_path
 from ..intel.model import FUNCTION_KINDS, TYPE_KINDS
 from ..intel.overview import is_secondary
+from ..intel.texts import say
 from ..models import File, Relationship, Symbol
 from . import analysis_jobs, behaviour, execution, flows, history
 from .graph import CONTAINER_KINDS, STEPS, RepoGraph, how_sure, kind_of, plain
@@ -125,7 +126,7 @@ def neighbours(g: RepoGraph, f: File, own: set[int]) -> list[dict]:
     uses: dict[int, set[str]] = defaultdict(set)
     for e in rows:
         if e.src_symbol_id in own and e.dst_symbol_id not in own:
-            uses[e.dst_symbol_id or 0].add("used by it")
+            uses[e.dst_symbol_id or 0].add(say("story_facts.used-by-it"))
         elif e.dst_symbol_id in own and e.src_symbol_id not in own:
             uses[e.src_symbol_id or 0].add("uses it")
     return sorted(({"symbol": _small(g.ref(s)), "how": sorted(uses.get(s.id, ())), "said": tidy(s.summary, 120) if s.summary_source == "documentation" else ""} for s in tops), key=lambda x: (not x["how"], x["symbol"]["start"]))

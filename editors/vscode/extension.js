@@ -97,7 +97,7 @@ function activate(context) {
       provideDocumentLinks(document) {
         const root = vscode.workspace.workspaceFolders?.[0], out = [];
         if (!root) return out;
-        for (const m of document.getText().matchAll(/([\w@.()[\]-]+(?:\/[\w@.()[\]-]+)*\.\w+):(\d+)/g)) {
+        for (const m of document.getText().matchAll(/(?<![\w/])([\w@.-][\w@.()[\]-]*(?:\/[\w@.()[\]-]+)*\.\w+):(\d+)/g)) {
           if (m[1].split("/").includes("..")) continue;
           out.push(new vscode.DocumentLink(new vscode.Range(document.positionAt(m.index), document.positionAt(m.index + m[0].length)), vscode.Uri.joinPath(root.uri, m[1]).with({ fragment: `L${m[2]}` })));
         }

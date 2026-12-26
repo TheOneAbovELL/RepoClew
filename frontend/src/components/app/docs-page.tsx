@@ -1,4 +1,5 @@
 "use client";
+import { rich, say } from "@/lib/say";
 import { useQueryClient } from "@tanstack/react-query";
 import { Download } from "lucide-react";
 import Link from "next/link";
@@ -23,14 +24,14 @@ export function DocsPage() {
   const head = list.data?.find((d) => d.kind === kind);
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 gap-10 px-4 pt-10 pb-24 sm:px-6">
-      <nav aria-label="Documents" className={cx("w-full shrink-0 md:block md:w-64", chosen && "hidden")}>
-        <h1 className="text-xl font-semibold tracking-[-0.018em]">Documents</h1>
-        <p className="mt-1 text-[0.8125rem] text-muted">Written from the index of {repo.data?.version ? versionName(repo.data.version).toLowerCase() : "this repository"}.</p>
+      <nav aria-label={say("docs-page.documents")} className={cx("w-full shrink-0 md:block md:w-64", chosen && "hidden")}>
+        <h1 className="text-xl font-semibold tracking-[-0.018em]">{say("docs-page.documents")}</h1>
+        <p className="mt-1 text-[0.8125rem] text-muted">{rich("docs-page.written-from-the-index-of", repo.data?.version ? versionName(repo.data.version).toLowerCase() : say("docs-page.this-repository"))}</p>
         {list.isError ? <ErrorState className="mt-4" error={list.error} onRetry={() => void list.refetch()} /> : !list.data ? <div className="mt-5"><SkeletonText lines={8} /></div> : (
           <ul className="mt-5 grid gap-0.5">{list.data.map((d) => <li key={d.kind}><Link data-testid="doc-link" data-kind={d.kind} aria-current={d.kind === kind ? "page" : undefined} href={repoHref("docs", id, { doc: d.kind })} className={cx("block rounded-md px-2.5 py-2 transition-colors", d.kind === kind ? "md:bracketed" : "hover:bg-hover")}><span className="flex items-baseline justify-between gap-2"><span className="text-[0.8125rem] font-medium">{d.title}</span>{d.created_at && <span className="text-2xs text-faint">written</span>}</span><span className="block text-xs text-muted">{d.about}</span></Link></li>)}</ul>
         )}
       </nav>
-      <div className={cx("sheet h-fit min-w-0 flex-1 p-6 sm:p-10 [&>*]:max-w-3xl", !chosen && "max-md:hidden")}>{head ? <DocView key={kind} repo={id} head={head} /> : list.isError ? <ErrorState className="md:hidden" error={list.error} onRetry={() => void list.refetch()} /> : !list.data ? <SkeletonText lines={10} /> : <Empty title="There is no such document" action={<ButtonLink href={repoHref("docs", id)}>All documents</ButtonLink>}>The address names a document that RepoClew does not write.</Empty>}</div>
+      <div className={cx("sheet h-fit min-w-0 flex-1 p-6 sm:p-10 [&>*]:max-w-3xl", !chosen && "max-md:hidden")}>{head ? <DocView key={kind} repo={id} head={head} /> : list.isError ? <ErrorState className="md:hidden" error={list.error} onRetry={() => void list.refetch()} /> : !list.data ? <SkeletonText lines={10} /> : <Empty title={say("docs-page.there-is-no-such-document")} action={<ButtonLink href={repoHref("docs", id)}>{say("docs-page.all-documents")}</ButtonLink>}>{say("docs-page.the-address-names-a-document-that")}</Empty>}</div>
     </div>
   );
 }
@@ -50,19 +51,19 @@ function DocView({ repo, head }: { repo: string; head: DocHead }) {
     } catch (e) { toastError(e); } finally { setBusy(false); }
   };
   const body = useMemo(() => d?.content ?? "", [d]);
-  const back = <Link href={repoHref("docs", repo)} className="mb-4 inline-block rounded-sm text-[0.8125rem] text-muted hover:text-text md:hidden">All documents</Link>;
+  const back = <Link href={repoHref("docs", repo)} className="mb-4 inline-block rounded-sm text-[0.8125rem] text-muted hover:text-text md:hidden">{say("docs-page.all-documents")}</Link>;
   if (q.isError && !isMissing(q.error)) return <>{back}<ErrorState error={q.error} onRetry={() => void q.refetch()} /></>;
   if (!head.created_at || q.isError) return (
-    <>{back}<h2 className="text-2xl font-semibold tracking-[-0.02em]">{head.title}</h2><p className="mt-1 max-w-prose text-muted">{head.about}. It has not been written for the current version yet.</p>
-      <Button variant="primary" className="mt-5" busy={busy} onClick={() => void write()} data-testid="doc-generate">Write this document</Button>
-      <p className="mt-3 max-w-prose text-xs text-muted">{usesAi ? `${ai.label} writes the introduction from selected passages. The rest comes from the index.` : "It is put together from the index. No code leaves this server."}</p></>
+    <>{back}<h2 className="text-2xl font-semibold tracking-[-0.02em]">{head.title}</h2><p className="mt-1 max-w-prose text-muted">{rich("docs-page.it-has-not-been-written-for", head.about)}</p>
+      <Button variant="primary" className="mt-5" busy={busy} onClick={() => void write()} data-testid="doc-generate">{say("docs-page.write-this-document")}</Button>
+      <p className="mt-3 max-w-prose text-xs text-muted">{usesAi ? say("docs-page.writes-the-introduction-from-selected-passages", ai.label) : say("docs-page.it-is-put-together-from-the")}</p></>
   );
   if (!d) return <SkeletonText lines={10} />;
   return (
     <>{back}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
-        <p className="text-xs text-muted" data-testid="doc-version">Describes version {d.version}. Written {dateTime(d.created_at)} by {d.engine}.</p>
-        <div className="flex items-center gap-1.5"><CopyButton text={d.content} label="Copy as Markdown" /><Button size="sm" busy={busy} onClick={() => void write()} data-testid="doc-generate">Write again</Button><a className={buttonClass("secondary", "sm")} download={`${head.kind}.md`} href={url(`/repositories/${repo}/documents/${head.kind}`, { download: true })} data-testid="doc-download"><Download className="size-3.5" />Download</a></div>
+        <p className="text-xs text-muted" data-testid="doc-version">{rich("docs-page.describes-version-written-by", d.version, dateTime(d.created_at), d.engine)}</p>
+        <div className="flex items-center gap-1.5"><CopyButton text={d.content} label={say("docs-page.copy-as-markdown")} /><Button size="sm" busy={busy} onClick={() => void write()} data-testid="doc-generate">{say("docs-page.write-again")}</Button><a className={buttonClass("secondary", "sm")} download={`${head.kind}.md`} href={url(`/repositories/${repo}/documents/${head.kind}`, { download: true })} data-testid="doc-download"><Download className="size-3.5" />{say("docs-page.download")}</a></div>
       </div>
       {notice && <p className="mb-4 text-[0.8125rem] text-muted">{notice}</p>}
       <div data-testid="doc-content"><Markdown text={body} onOpen={open} /></div>

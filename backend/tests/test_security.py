@@ -113,7 +113,7 @@ def test_other_accounts_see_nothing(client, new_client, bookshop):
             continue
         for method in ops:
             url = path.format(**values)
-            params = {"path": "README.md", "q": "x", "line": 1, "name": "x"} | ({"from": "backend/app/main.py", "to": "backend/app/models.py"} if path.endswith("/connection") else {"repository": rid} if path.endswith("{project_id}/impact") else {})
+            params = {"path": "README.md", "q": "x", "line": 1, "name": "x"} | ({"from": "backend/app/main.py", "to": "backend/app/models.py"} if path.endswith("/connection") else {"repository": rid} if path.endswith("{project_id}/impact") else {"a": "backend/app/routes", "b": "backend/app/services"} if path.endswith("/side-by-side") else {})
             body = next((b for k, b in sorted(bodies.items(), key=lambda kv: -len(kv[0])) if path.endswith(k)), {})
             kw = {"params": params} if method in ("get", "delete") else {"params": params, "files": {"file": ("x.zip", zip_bytes({"a": "b"}))}} if path.endswith(("/upload", "/update")) else {"params": params, "json": body}
             assert other.request(method, url, **kw).status_code == 404, (method, path)

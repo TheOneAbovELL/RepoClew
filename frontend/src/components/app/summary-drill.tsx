@@ -1,4 +1,5 @@
 "use client";
+import { rich, say } from "@/lib/say";
 import { ArrowUpRight, ChevronRight, CornerLeftUp } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -18,10 +19,10 @@ function Path({ of }: { of: string }) {
 }
 
 export const PROVENANCE: Record<Summary["provenance"], string> = {
-  documentation: "Taken from documentation or comments in the source",
-  structure: "Worked out from the structure of the code",
-  name: "Guessed from a name only; the source says no more",
-  ai: "Written by the AI provider",
+  documentation: say("summary-drill.taken-from-documentation-or-comments-in"),
+  structure: say("summary-drill.worked-out-from-the-structure-of"),
+  name: say("summary-drill.guessed-from-a-name-only-the"),
+  ai: say("summary-drill.written-by-the-ai-provider"),
 };
 const LEVEL_NAME: Record<SummaryLevel, string> = { repository: "Repository", module: "Folder", file: "File", symbol: "Symbol" };
 type Step = { level: SummaryLevel; key: string };
@@ -47,7 +48,7 @@ export function SummaryDrill({ repo, start = { level: "repository", key: "" }, s
       <p className="mt-2 max-w-prose"><Inline text={s.summary} /> <span className="inline-block translate-y-0.5"><Help>{PROVENANCE[s.provenance]}</Help></span></p>
       </>}
       {s.notice && <p className="mt-1 text-xs text-muted">{s.notice}</p>}
-      {canAi && s.provenance !== "ai" && <Button size="sm" className="mt-2" busy={q.isFetching && written === id} onClick={() => setWritten(id)}>Have {ai.label} summarise this</Button>}
+      {canAi && s.provenance !== "ai" && <Button size="sm" className="mt-2" busy={q.isFetching && written === id} onClick={() => setWritten(id)}>{rich("summary-drill.have-summarise-this", ai.label)}</Button>}
       {!listOnly && facts.length > 0 && (
         <ul className="mt-3 grid gap-1 border-l border-line pl-3 text-[0.8125rem] text-muted">
           {facts.map((f, i) => <li key={i}><Inline text={f.text} />{f.path && <> <Link href={codeHref(repo, f.path, f.line)} title={f.path} className="inline-flex items-center rounded-sm text-text underline decoration-line-strong underline-offset-3">{where(f.path, f.line)}<ArrowUpRight className="size-3" /></Link></>}</li>)}
