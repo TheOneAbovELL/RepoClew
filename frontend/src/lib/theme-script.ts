@@ -1,3 +1,3 @@
-/** Runs before the first paint, so the page never flashes in the wrong colours. */
-export const THEME_KEY = "cs-theme";
-export const THEME_SCRIPT = `try{var t=localStorage.getItem("${THEME_KEY}")||"dark";document.documentElement.dataset.theme=t==="system"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):t}catch(e){}`;
+/** Runs before the first paint, so the page never flashes in the wrong colours. Choices saved under the names of earlier versions (cs-) are taken over once. */
+export const THEME_KEY = "rc-theme";
+export const THEME_SCRIPT = `try{for(var k of Object.keys(localStorage))if(k.startsWith("cs-")){var n="rc-"+k.slice(3);if(localStorage.getItem(n)===null)localStorage.setItem(n,localStorage.getItem(k));localStorage.removeItem(k)}var t=localStorage.getItem("${THEME_KEY}")||"dark";document.documentElement.dataset.theme=t==="system"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):t}catch(e){}`;

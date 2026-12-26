@@ -44,9 +44,9 @@ class Snapshot:
     def rows(self) -> dict:
         from sqlalchemy import select
 
-        from codescope.db import session_scope
-        from codescope.models import Endpoint, File, Relationship, Repository, Symbol
-        from codescope.services.graph import how_sure
+        from repoclew.db import session_scope
+        from repoclew.models import Endpoint, File, Relationship, Repository, Symbol
+        from repoclew.services.graph import how_sure
 
         with session_scope() as db:
             vid = db.get(Repository, self.id).current_version_id
@@ -72,33 +72,33 @@ class Snapshot:
 
 class Product:
     def __enter__(self) -> Product:
-        self.data = tempfile.mkdtemp(prefix="codescope-eval-")
-        for k in [k for k in os.environ if k.startswith("CODESCOPE_")]:
+        self.data = tempfile.mkdtemp(prefix="repoclew-eval-")
+        for k in [k for k in os.environ if k.startswith("REPOCLEW_")]:
             del os.environ[k]
-        os.environ.update({"CODESCOPE_ENV": "test", "CODESCOPE_DATA_DIR": self.data, "CODESCOPE_SECRET_KEY": "evaluation-key-evaluation-key-evaluation", "CODESCOPE_STATIC_DIR": os.path.join(self.data, "none"),
-                           "CODESCOPE_MAX_PROJECTS": "1000", "CODESCOPE_MAX_REPOSITORIES": "1000"})
+        os.environ.update({"REPOCLEW_ENV": "test", "REPOCLEW_DATA_DIR": self.data, "REPOCLEW_SECRET_KEY": "evaluation-key-evaluation-key-evaluation", "REPOCLEW_STATIC_DIR": os.path.join(self.data, "none"),
+                           "REPOCLEW_MAX_PROJECTS": "1000", "REPOCLEW_MAX_REPOSITORIES": "1000"})
         from fastapi.testclient import TestClient
 
-        from codescope.__main__ import migrate
-        from codescope.main import create_app
+        from repoclew.__main__ import migrate
+        from repoclew.main import create_app
 
         migrate()
         logging.disable(logging.WARNING)
-        self.client = TestClient(create_app(), headers={"X-RepoWeave": "1"})
+        self.client = TestClient(create_app(), headers={"X-RepoClew": "1"})
         r = self.client.post("/api/auth/register", json={"email": "evaluation@example.com", "password": "evaluation password", "name": "Evaluation"})
         assert r.status_code == 201, r.text
         return self
 
     def __exit__(self, *_: object) -> None:
-        from codescope.db import get_engine
+        from repoclew.db import get_engine
 
         get_engine().dispose()
         shutil.rmtree(self.data, ignore_errors=True)
 
     def _finish(self, repo_id: str) -> Snapshot:
-        from codescope.db import session_scope
-        from codescope.models import RateCounter
-        from codescope.worker import claim, execute
+        from repoclew.db import session_scope
+        from repoclew.models import RateCounter
+        from repoclew.worker import claim, execute
 
         while job := claim("evaluation"):
             execute(job)

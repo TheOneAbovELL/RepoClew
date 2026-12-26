@@ -1,7 +1,7 @@
 [project]
-name = "codescope"
+name = "repoclew"
 version = "0.1.0"
-description = "RepoWeave: code comprehension engine, API and worker"
+description = "Understand unfamiliar code: architecture, flows, change impact and lessons, made from the source itself"
 requires-python = ">=3.12"
 license = "Apache-2.0"
 dependencies = [
@@ -32,14 +32,14 @@ monitoring = ["sentry-sdk>=3.1,<4"]
 dev = ["pytest>=8.3", "ruff>=0.8", "moto[s3]>=5", "boto3>=1.35", "sentry-sdk>=3.1,<4"]
 
 [project.scripts]
-repoweave = "codescope.__main__:main"
+repoclew = "repoclew.__main__:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["codescope", "repoweave"]
+packages = ["repoclew"]
 
 [tool.ruff]
 line-length = 110

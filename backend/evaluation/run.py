@@ -1,4 +1,4 @@
-"""Measure how accurate RepoWeave is: ``uv run python -m evaluation.run [repository ...]``.
+"""Measure how accurate RepoClew is: ``uv run python -m evaluation.run [repository ...]``.
 
 Writes evaluation/results.json (every number and every miss) and evaluation/RESULTS.md.
 Repositories come from the folder in EVALUATION_REPOS, or are downloaded at pinned commits.
@@ -29,7 +29,7 @@ def main(only: list[str]) -> None:
     out: dict = {"date": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"), "python": platform.python_version(), "system": f"{platform.system()} {platform.release()}", "repositories": {}}
     pooled, held, general = M.Tally(), M.Tally(), M.Tally()
     with Product() as p:
-        from codescope.intel import ENGINE_VERSION
+        from repoclew.intel import ENGINE_VERSION
 
         out["engine"] = ENGINE_VERSION
         snaps, sources = {}, {}

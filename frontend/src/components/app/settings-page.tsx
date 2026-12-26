@@ -42,22 +42,22 @@ function Profile() {
   return <Part id="profile"><form onSubmit={(e) => void save(e)} className="grid gap-4"><Field label="Name" htmlFor="s-name"><Input id="s-name" name="name" key={me.data?.name} defaultValue={me.data?.name} maxLength={120} autoComplete="name" data-testid="settings-name" /></Field><Field label="Email" htmlFor="s-email" hint="Used to sign in. It cannot be changed here."><Input id="s-email" value={me.data?.email ?? ""} readOnly className="text-muted" /></Field><Button type="submit" busy={busy} className="w-fit" data-testid="settings-save-profile">Save</Button></form></Part>;
 }
 
-const Ai = () => <Part id="ai" about="Optional. RepoWeave explains code and answers questions without AI. A language model can word them better and connect more. It works from the code that RepoWeave selects for it."><ProviderSettings /></Part>;
+const Ai = () => <Part id="ai" about="Optional. RepoClew explains code and answers questions without AI. A language model can word them better and connect more. It works from the code that RepoClew selects for it."><ProviderSettings /></Part>;
 
 /** In quotes when a shell would split it. */
 const quoted = (s: string) => (/^[\w@.+-]+$/.test(s) ? s : `"${s.replace(/["`$]/g, "")}"`);
 
 function Assistants() {
   const me = useMe(), projects = useProjects(), names = [...new Set((projects.data ?? []).flatMap((p) => p.repositories.filter((r) => r.version).map((r) => r.name)))], [picked, setPicked] = useState(""), name = picked || names[0] || "";
-  const command = `uv run --no-sync python -m repoweave mcp --account ${quoted(me.data?.email ?? "")} --repository ${quoted(name)}`;
+  const command = `uv run --no-sync python -m repoclew mcp --account ${quoted(me.data?.email ?? "")} --repository ${quoted(name)}`;
   return (
-    <Part id="assistants" about="A coding assistant that speaks the Model Context Protocol can ask RepoWeave about a repository. It can only read.">
+    <Part id="assistants" about="A coding assistant that speaks the Model Context Protocol can ask RepoClew about a repository. It can only read.">
       {!names.length ? <p className="text-[0.8125rem] text-muted">Add a repository first. Then the command for it appears here.</p> : (
         <div className="grid gap-4" data-testid="assistant-setup">
           <p className="border-l-2 border-marker-text pl-3 text-[0.8125rem]"><span className="font-medium">What the assistant reads may leave this computer.</span> <span className="text-muted">It is sent to the service behind that assistant. This has nothing to do with the AI switch of a repository. Only the repository that you name here is shown to it.</span></p>
           <div className="grid max-w-sm gap-1.5"><label htmlFor="s-assistant" className="text-[0.8125rem] font-medium">Repository</label><select id="s-assistant" data-testid="assistant-repository" className={selectClass} value={name} onChange={(e) => setPicked(e.target.value)}>{names.map((n) => <option key={n}>{n}</option>)}</select></div>
           <div><p className="mb-1.5 text-[0.8125rem] font-medium">Command for the settings of the assistant</p><div className="flex items-start gap-1 rounded-lg border border-line bg-panel py-2.5 pr-1.5 pl-3.5"><code data-testid="assistant-command" className="min-w-0 flex-1 text-xs leading-relaxed break-all">{command}</code><CopyButton text={command} label="Copy the command" /></div>
-            <p className="mt-1.5 text-xs text-muted">Run it in the backend folder, on the computer that holds the data, with the same REPOWEAVE_DATA_DIR as the server. There is no access over the network.</p></div>
+            <p className="mt-1.5 text-xs text-muted">Run it in the backend folder, on the computer that holds the data, with the same REPOCLEW_DATA_DIR as the server. There is no access over the network.</p></div>
         </div>
       )}
     </Part>

@@ -9,7 +9,7 @@ import time
 import pytest
 from conftest import drain, zip_bytes
 
-from codescope.services import history as H
+from repoclew.services import history as H
 
 DAY = 86_400
 NOW = 1_700_000_000
@@ -199,9 +199,9 @@ def test_a_version_keeps_the_history_of_the_one_before(client):
 
 
 def test_answers_are_made_during_the_import(client, monkeypatch):
-    from codescope.db import session_scope
-    from codescope.models import Repository
-    from codescope.storage import get_storage
+    from repoclew.db import session_scope
+    from repoclew.models import Repository
+    from repoclew.storage import get_storage
 
     rid = send(client, FILES, LOG)["id"]
     real, built = H._build, []
@@ -231,7 +231,7 @@ def test_a_history_of_another_repository_is_pointed_out(client):
 
 
 def test_uploads_are_checked_and_leave_nothing_behind(client, monkeypatch):
-    from codescope.storage import get_storage
+    from repoclew.storage import get_storage
 
     project = client.post("/api/projects", json={"name": "bad"}).json()["id"]
 
@@ -252,9 +252,9 @@ def test_uploads_are_checked_and_leave_nothing_behind(client, monkeypatch):
 
 
 def test_a_damaged_history_does_not_stop_anything(client, repo, monkeypatch):
-    from codescope.db import session_scope
-    from codescope.models import Repository
-    from codescope.storage import get_storage
+    from repoclew.db import session_scope
+    from repoclew.models import Repository
+    from repoclew.storage import get_storage
 
     rid = send(client, FILES, LOG)["id"]
     with session_scope() as db:
@@ -270,7 +270,7 @@ def test_a_damaged_history_does_not_stop_anything(client, repo, monkeypatch):
 
 
 def test_old_versions_take_their_history_with_them(client):
-    from codescope.storage import get_storage
+    from repoclew.storage import get_storage
 
     rid = send(client, FILES, LOG)["id"]
     for i in range(4):

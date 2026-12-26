@@ -16,7 +16,7 @@ if not npm or not uv:
 if not (root / "frontend" / "node_modules").is_dir():
     subprocess.run([npm, "ci"], cwd=root / "frontend", check=True)
 subprocess.run([uv, "sync", "--inexact"], cwd=root / "backend", check=True)
-running = [subprocess.Popen([uv, "run", "--no-sync", "python", "-m", "repoweave", "serve"], cwd=root / "backend"), subprocess.Popen([npm, "run", "dev"], cwd=root / "frontend")]
+running = [subprocess.Popen([uv, "run", "--no-sync", "python", "-m", "repoclew", "serve"], cwd=root / "backend"), subprocess.Popen([npm, "run", "dev"], cwd=root / "frontend")]
 try:
     while all(p.poll() is None for p in running):
         time.sleep(0.5)

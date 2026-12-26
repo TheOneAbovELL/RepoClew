@@ -14,7 +14,7 @@ export const REASONS: Record<Reason, string> = {
 /** Unmistakable at any depth. The same names as SKIP_DIRS on the server. */
 const DEPENDENCIES = new Set("node_modules .git .hg .svn __pycache__ .venv .tox .mypy_cache .pytest_cache .ruff_cache .gradle .idea .vs bower_components .terraform Pods .eggs site-packages .dart_tool __MACOSX".split(" "));
 const BUILD = new Set(".next .nuxt .svelte-kit .turbo .cache .parcel-cache DerivedData".split(" "));
-/** Output in one project and source in the next, so what is inside decides. In step with `output_folders` in backend/codescope/services/archive.py, which decides again. */
+/** Output in one project and source in the next, so what is inside decides. In step with `output_folders` in backend/repoclew/services/archive.py, which decides again. */
 const PROOF: Record<string, RegExp | null> = {
   bin: /^(Debug|Release|x64|x86|net\d|netcoreapp|netstandard)/i, obj: /^(Debug|Release|x64|x86|project\.assets\.json|.*\.nuget\.)/i,
   target: /^(debug|release|classes|test-classes|maven-|surefire-|CACHEDIR\.TAG|\.rustc_info)/i, coverage: /^(lcov|clover\.xml|coverage-final\.json|.*\.gcov$)/i,

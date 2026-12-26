@@ -13,7 +13,7 @@ import type { Catalogue, Languages, Overview, RepoFull } from "@/lib/types";
 import { useWork } from "@/lib/workspace";
 import { Fact, Section } from "./shell";
 
-const key = (repo: string) => `cs-seen-${repo}`;
+const key = (repo: string) => `rc-seen-${repo}`;
 
 /** A way into an unknown repository: a few questions made from what is in it. Each opens the view that answers it. */
 export function Discover({ repo, ov }: { repo: string; ov: Overview }) {

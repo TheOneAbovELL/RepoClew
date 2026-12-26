@@ -18,12 +18,11 @@ ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 ARG EXTRAS="s3 monitoring"
 COPY backend/pyproject.toml backend/uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project $(for e in $EXTRAS; do printf ' --extra %s' "$e"; done)
-COPY backend/codescope ./codescope
-COPY backend/repoweave ./repoweave
+COPY backend/repoclew ./repoclew
 RUN uv sync --frozen --no-dev $(for e in $EXTRAS; do printf ' --extra %s' "$e"; done)
 
 FROM python:3.13-slim
-RUN useradd --uid 10001 --create-home --shell /usr/sbin/nologin codescope && install -d -o codescope -g codescope -m 700 /data
+RUN useradd --uid 10001 --create-home --shell /usr/sbin/nologin repoclew && install -d -o repoclew -g repoclew -m 700 /data
 # The application files belong to root: the running process cannot change them.
 COPY --from=backend /app/backend /app/backend
 COPY --from=interface /build/out /app/frontend/out
@@ -32,12 +31,12 @@ COPY samples /app/samples
 ENV PATH=/app/backend/.venv/bin:$PATH \
     PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
     HF_HOME=/data/models \
-    REPOWEAVE_ENV=production REPOWEAVE_DATA_DIR=/data
+    REPOCLEW_ENV=production REPOCLEW_DATA_DIR=/data
 WORKDIR /app/backend
-USER codescope
+USER repoclew
 VOLUME /data
 EXPOSE 8000
-HEALTHCHECK --interval=15s --timeout=8s --start-period=60s --retries=4 CMD ["python", "-m", "repoweave", "health", "api"]
+HEALTHCHECK --interval=15s --timeout=8s --start-period=60s --retries=4 CMD ["python", "-m", "repoclew", "health", "api"]
 # Alone, the image runs everything with SQLite: migrations, API and one worker. Start it with --init.
-ENTRYPOINT ["python", "-m", "repoweave"]
+ENTRYPOINT ["python", "-m", "repoclew"]
 CMD ["serve", "--host", "0.0.0.0"]

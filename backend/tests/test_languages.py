@@ -5,11 +5,11 @@ from __future__ import annotations
 import pytest
 from conftest import FIXTURES, folder
 
-from codescope.intel.explain import explain_selection
-from codescope.intel.languages import BY_ID, CAPABILITIES, LANGUAGES, detect
-from codescope.intel.linking import link
-from codescope.intel.model import ParsedFile
-from codescope.intel.parsing import parse_source, parse_tree
+from repoclew.intel.explain import explain_selection
+from repoclew.intel.languages import BY_ID, CAPABILITIES, LANGUAGES, detect
+from repoclew.intel.linking import link
+from repoclew.intel.model import ParsedFile
+from repoclew.intel.parsing import parse_source, parse_tree
 
 
 def load(name: str) -> dict[str, tuple[ParsedFile, bytes]]:

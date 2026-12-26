@@ -7,12 +7,12 @@ import re
 import sys
 from pathlib import Path
 
-os.environ.setdefault("CODESCOPE_ENV", "test")
+os.environ.setdefault("REPOCLEW_ENV", "test")
 DOCS = Path(__file__).resolve().parents[2] / "docs"
 
 
 def database() -> str:
-    from codescope.models import Base
+    from repoclew.models import Base
 
     out = ["```mermaid", "erDiagram"]
     for t in Base.metadata.tables.values():
@@ -30,7 +30,7 @@ def database() -> str:
 
 
 def languages() -> str:
-    from codescope.intel.languages import CAPABILITIES, LANGUAGES
+    from repoclew.intel.languages import CAPABILITIES, LANGUAGES
 
     mark = {"full": "Full", "partial": "Partial", "none": "–", "na": "n/a"}
     rows = [f"| Language | {' | '.join(CAPABILITIES)} |", "| --- |" + " --- |" * len(CAPABILITIES)]
@@ -40,7 +40,7 @@ def languages() -> str:
 
 
 def api() -> str:
-    from codescope.main import create_app
+    from repoclew.main import create_app
 
     spec = create_app().openapi()
     schemas = spec.get("components", {}).get("schemas", {})

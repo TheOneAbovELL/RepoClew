@@ -54,7 +54,7 @@ text{stroke:none}
 <path class="line " d="M932 146L932 246Q932 253 939 253L1000 253" marker-end="url(#request-arrow)" data-ends="g|p"/>
 <path class="line " d="M1139 214L1139 146" marker-end="url(#request-arrow)" data-ends="p|out"/>
 <g class="box end" data-id="in"><rect class="s" x="12" y="98" width="90" height="48" rx="24"/><text class="t" x="57" y="126.5">Request</text></g>
-<g class="box ask" data-id="a"><path class="s" d="M196 76L262 122L196 168L130 122Z"/><text class="t" x="196" y="118">Sent by</text><text class="t" x="196" y="135">RepoWeave?</text></g>
+<g class="box ask" data-id="a"><path class="s" d="M196 76L262 122L196 168L130 122Z"/><text class="t" x="196" y="118">Sent by</text><text class="t" x="196" y="135">RepoClew?</text></g>
 <g class="box stop" data-id="an"><rect class="s" x="136" y="226" width="120" height="62" rx="4"/><text class="t" x="196" y="253.5">403</text><text class="d" x="196" y="270.5">Another site</text></g>
 <g class="box ask" data-id="b"><path class="s" d="M334 76L400 122L334 168L268 122Z"/><text class="t" x="334" y="118">Size stated</text><text class="t" x="334" y="135">and fine?</text></g>
 <g class="box stop" data-id="bn"><rect class="s" x="274" y="226" width="120" height="62" rx="4"/><text class="t" x="334" y="253.5">411, 413</text><text class="d" x="334" y="270.5">Unknown, too big</text></g>

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { STYLE } from "./draw.mjs";
 import { figures } from "./figures.mjs";
 
-const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, "..", ".."), CODE = join(ROOT, "backend", "codescope");
+const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, "..", ".."), CODE = join(ROOT, "backend", "repoclew");
 const read = (...p) => readFileSync(join(...p), "utf8");
 const lines = (t) => (t ? t.split("\n").length - (t.endsWith("\n") ? 1 : 0) : 0);
 const matches = (t, rx) => (t.match(rx) ?? []).length;
@@ -41,7 +41,7 @@ for (const { f, id, alt } of all) {
 }
 
 // ---- docs/DIAGRAMS.md -----------------------------------------------------------
-const KEY = "Rounded: start or end. Diamond: a decision. Cylinder: stored data. Double sides: has a diagram or a process of its own. Offset copies: several at once. Grey without a border: outside RepoWeave. Red: refused, failed or not found. Dashed: only when it is switched on. Yellow: what the diagram is about. Brackets: a border between processes, machines or parts.";
+const KEY = "Rounded: start or end. Diamond: a decision. Cylinder: stored data. Double sides: has a diagram or a process of its own. Offset copies: several at once. Grey without a border: outside RepoClew. Red: refused, failed or not found. Dashed: only when it is switched on. Yellow: what the diagram is about. Brackets: a border between processes, machines or parts.";
 writeFileSync(join(ROOT, "docs", "DIAGRAMS.md"), `# Diagrams
 
 Drawn from the source, engine ${/ENGINE_VERSION = "([^"]+)"/.exec(read(CODE, "intel", "__init__.py"))[1]}. The words that belong to them are in [ARCHITECTURE.md](ARCHITECTURE.md) and [AI_ARCHITECTURE.md](AI_ARCHITECTURE.md).
@@ -56,7 +56,7 @@ ${all.map((x) => `## ${x.name}
 
 ![${x.alt}](diagrams/${x.id}.svg)
 
-Drawn from ${x.from.map((p) => `[${p.replace("backend/codescope/", "")}](../${p})`).join(", ")}.`).join("\n\n")}
+Drawn from ${x.from.map((p) => `[${p.replace("backend/repoclew/", "")}](../${p})`).join(", ")}.`).join("\n\n")}
 
 ## Changing a diagram
 
@@ -71,7 +71,7 @@ It counts modules, addresses, tables and question types in the source, and stops
 
 // ---- the page ---------------------------------------------------------------------
 const mark = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M7.5 3.5H4v17h3.5M16.5 3.5H20v17h-3.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="7" y="10" width="10" height="4" fill="var(--marker)"/></svg>';
-const key = [["end", "Start or end"], ["ask", "Decision"], ["store", "Stored data"], ["part", "Has its own part"], ["many", "Several at once"], ["out", "Outside RepoWeave"], ["stop", "Refused or failed"], ["step dash", "Only if switched on"], ["step hl", "What it is about"]];
+const key = [["end", "Start or end"], ["ask", "Decision"], ["store", "Stored data"], ["part", "Has its own part"], ["many", "Several at once"], ["out", "Outside RepoClew"], ["stop", "Refused or failed"], ["step dash", "Only if switched on"], ["step hl", "What it is about"]];
 const shape = (k) => `<svg viewBox="0 0 44 26" width="44" height="26" class="diagram" aria-hidden="true"><g class="box ${k}">${k === "ask" ? '<path class="s" d="M22 1L43 13L22 25L1 13Z"/>' : k === "store" ? '<path class="s" d="M4 5a18 4 0 0 1 36 0V21a18 4 0 0 1-36 0Z"/><path class="s n" d="M4 5a18 4 0 0 0 36 0"/>'
   : `${k === "many" ? '<rect class="s" x="7" y="7" width="34" height="17" rx="3"/>' : ""}<rect class="s" x="2" y="2" width="${k === "many" ? 34 : 40}" height="${k === "many" ? 17 : 22}" rx="${k === "end" ? 11 : 3}"/>${k === "part" ? '<path class="s n" d="M7 2V24M37 2V24"/>' : ""}`}</g></svg>`;
 const section = (x) => `<section id="${x.id}">
@@ -79,14 +79,14 @@ const section = (x) => `<section id="${x.id}">
 <p class="claim">${esc(x.title)}.</p>
 <p>${esc(x.text)}</p>
 <figure><div class="scroll" tabindex="0" role="group" aria-label="${esc(x.name)}">${x.f.svg(x.alt)}</div></figure>
-<p class="from">Drawn from ${x.from.map((p) => `<code>${esc(p.replace("backend/codescope/", ""))}</code>`).join(" ")}</p>
+<p class="from">Drawn from ${x.from.map((p) => `<code>${esc(p.replace("backend/repoclew/", ""))}</code>`).join(" ")}</p>
 </section>`;
 writeFileSync(join(HERE, "index.html"), `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<title>RepoWeave architecture</title>
+<title>RepoClew architecture</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;560;620;640;680&family=JetBrains+Mono:wght@400&display=swap">
 <style>
 :root{color-scheme:light;${vars(LIGHT)}}
@@ -124,7 +124,7 @@ footer{padding-block:20px 48px;font-size:14px;color:var(--muted);border-top:1px 
 ${STYLE}</style>
 </head>
 <body>
-<header>${mark}<h1>RepoWeave architecture</h1><p>How the parts work together, from the browser to the engine. ${all.length} diagrams, drawn from the source and not from the plan.</p></header>
+<header>${mark}<h1>RepoClew architecture</h1><p>How the parts work together, from the browser to the engine. ${all.length} diagrams, drawn from the source and not from the plan.</p></header>
 <nav aria-label="Diagrams"><div>${all.map((x) => `<a href="#${x.id}">${esc(x.name)}</a>`).join("")}</div></nav>
 <main>
 ${section(all[0])}

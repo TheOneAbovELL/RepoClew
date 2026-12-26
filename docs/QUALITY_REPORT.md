@@ -10,7 +10,7 @@
 | Security | `test_security.py` | Every route as a stranger and signed out; hostile archives and source; overload; forged requests |
 | Interface | `frontend`: `npm test` | Logic such as links, redirects, contrast |
 | Whole product | `e2e`: `npm test` | Playwright in Chromium: account, import, reading, explaining, asking, learning, deleting, phone, keyboard, accessibility checks |
-| Accuracy | `backend/evaluation` | How often RepoWeave is right on real projects |
+| Accuracy | `backend/evaluation` | How often RepoClew is right on real projects |
 
 Tests use no network and no AI provider.
 
@@ -32,7 +32,7 @@ cd e2e; npm ci; npx playwright install chromium; npm test
 cd backend; uv run python -m evaluation.run
 ```
 
-To run the backend suites on PostgreSQL, set `REPOWEAVE_TEST_DATABASE_URL` to a database that may be wiped.
+To run the backend suites on PostgreSQL, set `REPOCLEW_TEST_DATABASE_URL` to a database that may be wiped.
 
 ## Accuracy
 

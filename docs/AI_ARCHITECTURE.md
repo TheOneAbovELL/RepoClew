@@ -6,7 +6,7 @@ The graph supplies facts. A model may supply wording. With no provider configure
 
 A request goes to a provider only when both are on:
 
-1. A provider is set up: by the person, with a key of their own (settings, *AI providers*), or by the operator for everybody (`REPOWEAVE_AI_*`). Keys under other names on the machine are ignored on purpose.
+1. A provider is set up: by the person, with a key of their own (settings, *AI providers*), or by the operator for everybody (`REPOCLEW_AI_*`). Keys under other names on the machine are ignored on purpose.
 2. The owner turns AI on for that repository, after reading what will be sent and to whom. It is off by default.
 
 What is sent: the selected lines, what static analysis found, the nearby and related code chosen as evidence, a short overview, and the question. Never the complete repository.
@@ -54,7 +54,7 @@ If the process that reads source is busy, the request ends with "try again". An 
 1. Exact names in the question.
 2. Words, ranked by BM25 over names, documentation, signatures and paths. Names are cut into words. Other forms of a word are searched only if the repository uses them: *configuration* finds `config`, *validated* finds `validate`, *signs in* finds `login`, and *collect static files* finds `collectstatic`.
 3. What the best matches call or are called by.
-4. Local embeddings, if `REPOWEAVE_EMBEDDINGS=model2vec` is set. They are off by default, computed on the server and never sent out. Without them nothing in the interface is called semantic.
+4. Local embeddings, if `REPOCLEW_EMBEDDINGS=model2vec` is set. They are off by default, computed on the server and never sent out. Without them nothing in the interface is called semantic.
 
 The best 30 are then ordered again by how much of the question their name, their first sentence, all their documentation and their source cover. Rare words count more. Data files, tests and examples rank below the program.
 
@@ -89,4 +89,4 @@ The question is first answered without a model. The model gets that answer as "w
 
 ## Cost and caching
 
-An explanation is cached under a hash of the source, range, level, evidence, prompt version and model. A change to an unrelated file keeps it; a change to the file or to its callers does not. For the operator's provider each account has a daily allowance (`REPOWEAVE_AI_DAILY_TOKENS_PER_USER`); for their own, people set a limit themselves. When it is used up, or the provider fails, the static answer is shown with a notice.
+An explanation is cached under a hash of the source, range, level, evidence, prompt version and model. A change to an unrelated file keeps it; a change to the file or to its callers does not. For the operator's provider each account has a daily allowance (`REPOCLEW_AI_DAILY_TOKENS_PER_USER`); for their own, people set a limit themselves. When it is used up, or the provider fails, the static answer is shown with a notice.

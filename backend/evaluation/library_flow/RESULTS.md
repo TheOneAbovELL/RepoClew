@@ -15,7 +15,7 @@ Measured on 2026-12-25 with `python -m evaluation.library_flow.run --held-out`. 
 | Tracing inside Python | 226 | 176 | 176 (78%) | 49 of 89 | 49 of 89 |
 
 - **Expected:** lines marked as an alert. **Found:** a value from outside reaches a sink there, or at most two lines away, and it is not called safe. "Not known" counts as found.
-- **False:** lines without a mark for which RepoWeave says that the value becomes part of the text.
+- **False:** lines without a mark for which RepoClew says that the value becomes part of the text.
 - **Tracing:** calls of `SINK` that `SOURCE` must reach, and calls that it must not reach.
 - The cases are small programs made to be hard, and they come from the same project as the library data for Java, Go and C#. The figures say how the engine changes, not how often it is right on ordinary code.
 - Lines about which CodeQL itself is said to be wrong are left out.

@@ -2,8 +2,7 @@
 *
 !backend/pyproject.toml
 !backend/uv.lock
-!backend/codescope
-!backend/repoweave
+!backend/repoclew
 !frontend
 !samples
 !LICENSE

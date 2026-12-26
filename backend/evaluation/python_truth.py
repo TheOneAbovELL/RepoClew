@@ -1,9 +1,9 @@
 """Ground truth for Python repositories, computed with the standard library only: ``ast`` for structure and ``symtable`` for scoping.
 
-Nothing here uses RepoWeave, and no repository code is imported or run. The resolver
+Nothing here uses RepoClew, and no repository code is imported or run. The resolver
 answers only when the language rules settle the target: names bound in a scope or by an
 import, ``module.name``, ``self.method`` and ``super().method`` through known bases.
-Everything else is reported as undecided and is never held for or against RepoWeave.
+Everything else is reported as undecided and is never held for or against RepoClew.
 """
 
 from __future__ import annotations

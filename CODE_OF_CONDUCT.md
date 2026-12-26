@@ -1,6 +1,6 @@
 # Code of conduct
 
-RepoWeave should be a place where everybody can ask, contribute and disagree without fear, whatever their experience, origin, gender, age, disability, belief or language.
+RepoClew should be a place where everybody can ask, contribute and disagree without fear, whatever their experience, origin, gender, age, disability, belief or language.
 
 **We do:** assume good intentions, explain instead of mocking, criticise code and not people, accept that others decide differently, and admit mistakes.
 

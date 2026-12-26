@@ -101,7 +101,7 @@ def test_a_key_goes_in_and_never_comes_out(person, company, env):
     p = add(c, company("One"))
     assert p["key_hint"] == "1234" and p["has_key"]
     everything = c.get("/api/ai/providers").text + json.dumps(p) + c.get("/api/me").text
-    assert KEY not in everything and KEY.encode() not in b"".join(f.read_bytes() for f in env.glob("codescope.db*"))
+    assert KEY not in everything and KEY.encode() not in b"".join(f.read_bytes() for f in env.glob("repoclew.db*"))
 
 
 def test_checking_sends_no_code_and_lists_models_for_text(person, company):
@@ -232,7 +232,7 @@ def test_strangers_and_wrong_input(person, company, new_client):
 
 def test_a_public_server_allows_only_known_companies(person, company, monkeypatch):
     """Otherwise a stranger could make the server call addresses in the operator's own network."""
-    from codescope.config import get_settings
+    from repoclew.config import get_settings
 
     c, repo = person
     s = company("One")
@@ -250,8 +250,8 @@ def explain(c, repo: str, start: int = 7, end: int = 12) -> dict:
 
 
 def test_switching_off_does_not_pass_code_to_the_operator(person, company, monkeypatch):
-    from codescope.ai import routing
-    from codescope.ai.providers import OpenAICompatibleProvider
+    from repoclew.ai import routing
+    from repoclew.ai.providers import OpenAICompatibleProvider
 
     c, repo = person
     own, theirs = company("Own"), company("Operator")
@@ -293,10 +293,10 @@ def test_a_structured_answer_clears_the_last_failure(person, company):
 
 
 def test_leaving_early_does_not_avoid_the_limit(person, company):
-    from codescope.ai import assistant
-    from codescope.db import session_scope
-    from codescope.models import Repository, User
-    from codescope.services.graph import RepoGraph
+    from repoclew.ai import assistant
+    from repoclew.db import session_scope
+    from repoclew.models import Repository, User
+    from repoclew.services.graph import RepoGraph
 
     c, repo = person
     add(c, company("One"))
@@ -310,8 +310,8 @@ def test_leaving_early_does_not_avoid_the_limit(person, company):
 
 
 def test_a_second_try_is_never_long_or_charged_twice(monkeypatch):
-    from codescope.ai import routing
-    from codescope.ai.providers import AIUnavailable, AnthropicProvider, OpenAICompatibleProvider
+    from repoclew.ai import routing
+    from repoclew.ai.providers import AIUnavailable, AnthropicProvider, OpenAICompatibleProvider
 
     slept, asked = [], []
     monkeypatch.setattr(routing.time, "sleep", slept.append)
@@ -335,7 +335,7 @@ def test_a_second_try_is_never_long_or_charged_twice(monkeypatch):
 
 
 def test_a_failure_inside_the_stream_is_not_a_whole_answer():
-    from codescope.ai.providers import AIUnavailable, OpenAICompatibleProvider, Usage
+    from repoclew.ai.providers import AIUnavailable, OpenAICompatibleProvider, Usage
 
     text = 'data: {"choices": [{"delta": {"content": "Half"}}]}\n\ndata: {"error": {"message": "x"}}\n\n'
     p = OpenAICompatibleProvider("m", "k", "https://one.example/v1", 5, transport=httpx.MockTransport(lambda _: httpx.Response(200, text=text)))
@@ -344,7 +344,7 @@ def test_a_failure_inside_the_stream_is_not_a_whole_answer():
 
 
 def test_a_proxy_does_not_see_what_stays_near(company, monkeypatch):
-    from codescope.ai.providers import OpenAICompatibleProvider
+    from repoclew.ai.providers import OpenAICompatibleProvider
 
     s, proxy = company("One"), company("Proxy")
     for name in ("NO_PROXY", "no_proxy"):
@@ -370,8 +370,8 @@ def test_a_file_name_is_no_instruction(person, company):
 
 def test_a_new_rule_does_not_send_code_to_the_operators_company(person, company, monkeypatch):
     """Somebody chose a server of their own. When the operator forbids those, nobody else gets the code instead."""
-    from codescope.ai import routing
-    from codescope.config import get_settings
+    from repoclew.ai import routing
+    from repoclew.config import get_settings
 
     c, repo = person
     add(c, company("One"))
@@ -383,7 +383,7 @@ def test_a_new_rule_does_not_send_code_to_the_operators_company(person, company,
 
 def test_what_the_first_real_answers_showed():
     """Seen with a real model: special spaces and hyphens inside names, ranges of references, and names from general knowledge."""
-    from codescope.ai.assistant import _PLAIN, _markers, _remarks, unseen_names
+    from repoclew.ai.assistant import _PLAIN, _markers, _remarks, unseen_names
 
     assert "`access\u2011token` in\u202fuse".translate(_PLAIN) == "`access-token` in use"
     assert _markers("a [E1-E3], b [E2, E5], c [E4\u2013E5], d [E7], e [E1-2]") == "a [E1][E2][E3], b [E2][E5], c [E4][E5], d [E7], e [E1][E2]"

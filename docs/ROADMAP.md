@@ -18,7 +18,7 @@ Ordered by what most improves trust and usefulness. Nothing here is promised by 
 
 5. **More compiler indexes.** SCIP indexes are read; only those for TypeScript and Python were tried. Try others, and carry an index over to the next version where files did not change.
 6. **Rust and Java inference** for the gaps in `KNOWN_LIMITATIONS.md`.
-7. **Architecture rules** that an owner writes and RepoWeave checks.
+7. **Architecture rules** that an owner writes and RepoClew checks.
 
 - **Type tracking and function summaries for the trace:** follow a library object through returns, fields and arguments, and keep for each function which parameter reaches its result or a sink.
 - **Longer parts of a value in the trace:** two or three levels instead of one (`order.owner.name`), and elements of a list.

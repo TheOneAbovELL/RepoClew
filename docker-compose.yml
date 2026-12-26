@@ -1,14 +1,14 @@
 # PostgreSQL, a migration step, the API with the interface, and a worker.
 #
-#   cp .env.example .env      then set REPOWEAVE_SECRET_KEY and POSTGRES_PASSWORD
+#   cp .env.example .env      then set REPOCLEW_SECRET_KEY and POSTGRES_PASSWORD
 #   docker compose up --detach --build
 #
 # More workers:          docker compose up --detach --scale worker=2
-# S3-compatible storage: set the four REPOWEAVE_S3_* values and REPOWEAVE_STORAGE=s3 in .env,
+# S3-compatible storage: set the four REPOCLEW_S3_* values and REPOCLEW_STORAGE=s3 in .env,
 #                        then add "--profile s3" to run a local SeaweedFS, or point them at any other service.
 
-x-repoweave: &repoweave
-  image: ${APP_IMAGE:-repoweave:latest}
+x-repoclew: &repoclew
+  image: ${APP_IMAGE:-repoclew:latest}
   build: .
   init: true # collects ended parsing processes
   restart: unless-stopped
@@ -16,9 +16,9 @@ x-repoweave: &repoweave
   security_opt: ["no-new-privileges:true"]
   env_file: .env
   environment: &environment
-    REPOWEAVE_ENV: production
-    REPOWEAVE_DATA_DIR: /data
-    REPOWEAVE_DATABASE_URL: postgresql://codescope:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/codescope
+    REPOCLEW_ENV: production
+    REPOCLEW_DATA_DIR: /data
+    REPOCLEW_DATABASE_URL: postgresql://repoclew:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/repoclew
   volumes: [data:/data]
 
 services:
@@ -26,18 +26,18 @@ services:
     image: postgres:18-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: codescope
-      POSTGRES_DB: codescope
+      POSTGRES_USER: repoclew
+      POSTGRES_DB: repoclew
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes: [db:/var/lib/postgresql] # the folder that images from version 18 on expect
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U codescope -d codescope"]
+      test: ["CMD-SHELL", "pg_isready -U repoclew -d repoclew"]
       interval: 5s
       timeout: 3s
       retries: 20
 
   migrate:
-    <<: *repoweave
+    <<: *repoclew
     command: [migrate]
     restart: "no"
     healthcheck: { disable: true }
@@ -45,20 +45,20 @@ services:
       db: { condition: service_healthy }
 
   app:
-    <<: *repoweave
+    <<: *repoclew
     command: [api, --host, 0.0.0.0]
     # Only this computer can reach it. Put a proxy with HTTPS in front before opening it to others,
-    # and then set REPOWEAVE_PUBLIC_URL and REPOWEAVE_TRUST_PROXY=true.
+    # and then set REPOCLEW_PUBLIC_URL and REPOCLEW_TRUST_PROXY=true.
     ports: ["127.0.0.1:${APP_PORT:-8000}:8000"]
     depends_on:
       migrate: { condition: service_completed_successfully }
 
   worker:
-    <<: *repoweave
+    <<: *repoclew
     command: [worker]
     stop_grace_period: 30s # gives a running import back to the queue
     healthcheck:
-      test: ["CMD", "python", "-m", "repoweave", "health", "worker"]
+      test: ["CMD", "python", "-m", "repoclew", "health", "worker"]
       interval: 20s
       timeout: 8s
       start_period: 60s
@@ -72,9 +72,9 @@ services:
     command: [mini, -dir=/data]
     restart: unless-stopped
     environment:
-      AWS_ACCESS_KEY_ID: ${REPOWEAVE_S3_ACCESS_KEY:-}
-      AWS_SECRET_ACCESS_KEY: ${REPOWEAVE_S3_SECRET_KEY:-}
-      S3_BUCKET: ${REPOWEAVE_S3_BUCKET:-${CODESCOPE_S3_BUCKET:-codescope}}
+      AWS_ACCESS_KEY_ID: ${REPOCLEW_S3_ACCESS_KEY:-}
+      AWS_SECRET_ACCESS_KEY: ${REPOCLEW_S3_SECRET_KEY:-}
+      S3_BUCKET: ${REPOCLEW_S3_BUCKET:-repoclew}
     volumes: [s3:/data]
 
 volumes:

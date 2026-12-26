@@ -29,7 +29,7 @@ Follow "Start" in the [README](../README.md). Then open http://localhost:8000 an
 | What you see | What it means |
 | --- | --- |
 | "inferred" or a broken line | The source makes this likely but does not prove it |
-| "What the source does not say" | Nothing in the code or its documents answers it. RepoWeave does not guess |
+| "What the source does not say" | Nothing in the code or its documents answers it. RepoClew does not guess |
 | A connection that you know is missing | It is decided while the program runs, or written in a way that is not read yet. See [known limitations](KNOWN_LIMITATIONS.md) |
 | A page or lesson with old content | Update the repository. New abilities apply from the next update on |
 

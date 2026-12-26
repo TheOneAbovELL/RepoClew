@@ -1,7 +1,7 @@
 {
  "repository": "express",
  "commit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
- "method": "Read by hand from the source at this commit, before looking at any RepoWeave output. Each function lists every call it makes to code defined in this repository; 'unclear' names are dynamic or cross an external type and count neither for nor against.",
+ "method": "Read by hand from the source at this commit, before looking at any RepoClew output. Each function lists every call it makes to code defined in this repository; 'unclear' names are dynamic or cross an external type and count neither for nor against.",
  "notes": "Prototype-style JavaScript: most methods are assigned to properties.",
  "functions": [
   {

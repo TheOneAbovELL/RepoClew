@@ -1,4 +1,4 @@
-"""Make ``codescope/intel/library_models.json.gz`` from the library models of CodeQL. Run by hand; only the result is part of the product.
+"""Make ``repoclew/intel/library_models.json.gz`` from the library models of CodeQL. Run by hand; only the result is part of the product.
 
     uv run python scripts/build_library_models.py path/to/codeql-main.zip
 
@@ -26,7 +26,7 @@ import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parents[1] / "codescope" / "intel" / "library_models.json.gz"
+OUT = Path(__file__).resolve().parents[1] / "repoclew" / "intel" / "library_models.json.gz"
 LANGUAGES = {"java": "java", "go": "go", "csharp": "csharp", "unified": "swift", "cpp": "cpp", "rust": "rust"}
 SINKS = {"sql-injection": "database", "nosql-injection": "database", "database-store": "database", "command-injection": "process", "code-injection": "process", "groovy-injection": "process", "ognl-injection": "process", "jexl-injection": "process",
          "mvel-injection": "process", "template-injection": "process", "js-injection": "page", "html-injection": "page", "path-injection": "file", "file-content-store": "written", "request-forgery": "network", "request-url": "network", "remote-sink": "network",

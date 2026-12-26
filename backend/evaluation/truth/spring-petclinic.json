@@ -1,7 +1,7 @@
 {
  "repository": "spring-petclinic",
  "commit": "3be767b4d6ebde5e331302c546d31a3e6884737c",
- "method": "Read by hand from the source at this commit, before looking at any RepoWeave output. Each function lists every call it makes to code defined in this repository; 'unclear' names are dynamic or cross an external type and count neither for nor against.",
+ "method": "Read by hand from the source at this commit, before looking at any RepoClew output. Each function lists every call it makes to code defined in this repository; 'unclear' names are dynamic or cross an external type and count neither for nor against.",
  "notes": "Calls through inherited methods and overloads; the overload that is called is part of the label.",
  "functions": [
   {

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-People meet code that they did not write and cannot follow. RepoWeave lets them point at any part of a repository and learn what it does, why it is there, how it runs and what depends on it, at the depth they need, with the source as proof.
+People meet code that they did not write and cannot follow. RepoClew lets them point at any part of a repository and learn what it does, why it is there, how it runs and what depends on it, at the depth they need, with the source as proof.
 
 ## Who it is for
 

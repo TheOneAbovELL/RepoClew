@@ -7,6 +7,6 @@ about: An error, a page that breaks, an import that fails
 
 **What happened, and what I expected:**
 
-**System, browser, how RepoWeave was started:**
+**System, browser, how RepoClew was started:**
 
 **Lines from the log, without private names:**

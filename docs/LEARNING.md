@@ -1,4 +1,4 @@
-# Learning with RepoWeave
+# Learning with RepoClew
 
 ![A learning path](images/learning-path.jpg)
 

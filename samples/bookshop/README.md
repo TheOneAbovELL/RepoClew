@@ -6,4 +6,4 @@ A small online bookshop. Customers browse books, put them in a cart and place an
 - `web/` is a React interface that talks to the backend over HTTP.
 - `db/schema.sql` is the database layout.
 
-This repository is the sample project that ships with RepoWeave.
+This repository is the sample project that ships with RepoClew.

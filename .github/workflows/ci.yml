@@ -23,12 +23,12 @@ jobs:
       postgres:
         image: postgres:18-alpine
         env:
-          POSTGRES_USER: codescope
+          POSTGRES_USER: repoclew
           POSTGRES_PASSWORD: ci-only
           POSTGRES_DB: test
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U codescope -d test" --health-interval 5s --health-timeout 3s --health-retries 12
+          --health-cmd "pg_isready -U repoclew -d test" --health-interval 5s --health-timeout 3s --health-retries 12
     defaults:
       run:
         working-directory: backend
@@ -42,7 +42,7 @@ jobs:
       - run: uv run --no-sync ruff check .
       - run: uv run --no-sync pytest
         env:
-          REPOWEAVE_TEST_DATABASE_URL: ${{ matrix.database == 'postgresql' && 'postgresql+psycopg://codescope:ci-only@localhost:5432/test' || '' }}
+          REPOCLEW_TEST_DATABASE_URL: ${{ matrix.database == 'postgresql' && 'postgresql+psycopg://repoclew:ci-only@localhost:5432/test' || '' }}
 
   interface:
     runs-on: ubuntu-latest
@@ -110,12 +110,12 @@ jobs:
         with:
           context: .
           load: true
-          tags: repoweave:ci
+          tags: repoclew:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: The whole stack starts and answers
         run: |
-          printf 'REPOWEAVE_SECRET_KEY=%s\nPOSTGRES_PASSWORD=%s\nAPP_IMAGE=repoweave:ci\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 16)" > .env
+          printf 'REPOCLEW_SECRET_KEY=%s\nPOSTGRES_PASSWORD=%s\nAPP_IMAGE=repoclew:ci\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 16)" > .env
           docker compose up --detach --no-build --wait --wait-timeout 180
           curl --fail http://127.0.0.1:8000/readyz
           curl --fail --silent --output /dev/null http://127.0.0.1:8000/

@@ -5,10 +5,10 @@ from __future__ import annotations
 import pytest
 from conftest import import_zip
 
-from codescope.intel import library
-from codescope.intel.flow_effects import effect_of
-from codescope.intel.flow_facts import function_facts
-from codescope.services.verdict import compared, inside
+from repoclew.intel import library
+from repoclew.intel.flow_effects import effect_of
+from repoclew.intel.flow_facts import function_facts
+from repoclew.services.verdict import compared, inside
 
 
 def calls(language: str, source: str, line: int) -> dict[str, dict | None]:

@@ -78,7 +78,7 @@ export function useSignedOutRedirect(error: unknown) {
 
 // ---- preferences of this browser ----
 export type Theme = "system" | "light" | "dark";
-const LEVEL_KEY = "cs-level";
+const LEVEL_KEY = "rc-level";
 const store = {
   get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* Private mode: the choice lasts for this visit. */ } },

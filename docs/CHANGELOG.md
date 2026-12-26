@@ -5,7 +5,7 @@ No version has been released yet. Entries are grouped by phase, newest first.
 ## Unreleased, second phase (from 24 December 2026)
 
 ### Changed names
-- The product is called RepoWeave. The command is `python -m repoweave`, settings begin with `REPOWEAVE_`. `python -m codescope` and `CODESCOPE_` still work. The Python package and stored data keep their names.
+- The product is called RepoClew. It was CodeScope and then RepoWeave. The command is `python -m repoclew`, settings begin with `REPOCLEW_`, the Python package is `repoclew`. Settings with `REPOWEAVE_` or `CODESCOPE_` still work, an existing database file and session are used as they are, and older backups can be read. The commands `python -m repoweave` and `python -m codescope` are gone.
 
 ### Added
 - Several repositories as one system: connections with evidence, search over all, change impact into the others.
@@ -18,7 +18,7 @@ No version has been released yet. Entries are grouped by phase, newest first.
 - Ktor, Exposed, Vapor, Fluent, SwiftUI, Flutter, shelf, go_router, http4s, Akka and Pekko HTTP, Diesel, sqlx, GoogleTest, Catch2, Qt, Crow, plumber, Shiny and Lapis.
 - Size and history: every file as an area, coloured by how often it changes or who changed it, from a Git log that the person exports.
 - Guided tours over the map, made from the analysis or from one's own notes.
-- `python -m repoweave watch`: a new version whenever the files of a folder change.
+- `python -m repoclew watch`: a new version whenever the files of a folder change.
 - A preview of a new name for a function, type or method, with a patch of the proven places.
 - The map saved as SVG or PNG.
 - "Does not apply" in the table of languages, apart from "not supported yet".

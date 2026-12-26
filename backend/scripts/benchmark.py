@@ -3,7 +3,7 @@
 For each archive: a first import, an update with identical contents, an update with one changed file,
 and the time and size of the answers that the interface asks for. One JSON object per step.
 
-Uses a throwaway data folder. Set CODESCOPE_DATABASE_URL to measure PostgreSQL instead of SQLite, KEEP=folder
+Uses a throwaway data folder. Set REPOCLEW_DATABASE_URL to measure PostgreSQL instead of SQLite, KEEP=folder
 to keep the data, and STEPS to choose from import,read,same,one,compare. Every request goes through the complete
 application, including sign-in and ownership checks. Stops itself when less than MIN_FREE_MB (1000) stays free.
 """
@@ -62,7 +62,7 @@ class Watch:
 
 def one_changed(path: str) -> str:
     """A copy of the archive in which one source file, neither the smallest nor the largest, has one more function."""
-    out = Path(tempfile.gettempdir()) / f"codescope-one-{Path(path).stem}.zip"
+    out = Path(tempfile.gettempdir()) / f"repoclew-one-{Path(path).stem}.zip"
     with zipfile.ZipFile(path) as a, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as b:
         code = sorted((i for i in a.infolist() if re.search(r"\.(py|go|ts|js|rs|java)$", i.filename) and not re.search(r"test|vendor|\.d\.ts|zz_", i.filename)), key=lambda i: i.file_size)
         chosen = code[len(code) * 3 // 4]
@@ -74,19 +74,19 @@ def one_changed(path: str) -> str:
 
 
 def main(paths: list[str]) -> None:
-    data = os.environ.get("KEEP") or tempfile.mkdtemp(prefix="codescope-bench-")
-    os.environ.update({"CODESCOPE_ENV": "test", "CODESCOPE_DATA_DIR": data, "CODESCOPE_SECRET_KEY": "benchmark-key-benchmark-key-benchmark"})
+    data = os.environ.get("KEEP") or tempfile.mkdtemp(prefix="repoclew-bench-")
+    os.environ.update({"REPOCLEW_ENV": "test", "REPOCLEW_DATA_DIR": data, "REPOCLEW_SECRET_KEY": "benchmark-key-benchmark-key-benchmark"})
     from fastapi.testclient import TestClient
     from sqlalchemy import text
 
-    from codescope import worker
-    from codescope.__main__ import migrate
-    from codescope.db import get_engine, session_scope
-    from codescope.main import create_app
+    from repoclew import worker
+    from repoclew.__main__ import migrate
+    from repoclew.db import get_engine, session_scope
+    from repoclew.main import create_app
 
     migrate()
     logging.disable(logging.INFO)
-    c = TestClient(create_app(), headers={"X-RepoWeave": "1"})
+    c = TestClient(create_app(), headers={"X-RepoClew": "1"})
     c.post("/api/auth/register", json={"email": f"bench{time.time()}@example.com", "password": "benchmark password", "name": "b"})
     pid = c.post("/api/projects", json={"name": "bench"}).json()["id"]
 

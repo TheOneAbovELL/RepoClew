@@ -16,4 +16,4 @@ Not a vulnerability: wrong explanations or missing links (please open an issue),
 
 Until the first release, only the newest state is supported.
 
-How RepoWeave protects imported code, and where the limits are: [docs/SECURITY.md](docs/SECURITY.md).
+How RepoClew protects imported code, and where the limits are: [docs/SECURITY.md](docs/SECURITY.md).

@@ -58,7 +58,7 @@ test("the story of a function differs between readers and answers the five quest
 
 test("two repositories of one project are connected, searched and followed for a change", async ({ page }) => {
   test.setTimeout(150_000);
-  const made = await page.request.post("/api/projects", { data: { name: "Shop system" }, headers: { "X-RepoWeave": "1" } }), project = (await made.json()).id;
+  const made = await page.request.post("/api/projects", { data: { name: "Shop system" }, headers: { "X-RepoClew": "1" } }), project = (await made.json()).id;
   const service = await importZip(page, project, { "requirements.txt": "fastapi\n", "app/main.py": 'from fastapi import FastAPI\n\nfrom app.stock import find_stock\n\napp = FastAPI()\n\n\n@app.get("/api/stock/{book_id}")\ndef read_stock(book_id: int):\n    """How many copies of a book are left."""\n    return find_stock(book_id)\n', "app/stock.py": "def find_stock(book_id):\n    return {\"left\": 3}\n", "app/__init__.py": "" });
   await importZip(page, project, { "package.json": '{"name": "shop-web", "dependencies": {"react": "19"}}', "src/api.ts": "export async function loadStock(id: number) {\n  const r = await fetch(`/api/stock/${id}`);\n  return r.json();\n}\n", "src/Book.tsx": "import { loadStock } from './api';\nexport function Book() {\n  loadStock(1);\n  return <p>Book</p>;\n}\n" });
   await page.goto(`/app/project/?project=${project}`);

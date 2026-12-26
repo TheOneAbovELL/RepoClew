@@ -10,7 +10,7 @@ import { num, plural } from "@/lib/format";
 import type { Rename } from "@/lib/types";
 import { openCode } from "@/lib/workspace";
 
-/** What another name would change, and a patch for it. The code itself is never touched: RepoWeave only reads. */
+/** What another name would change, and a patch for it. The code itself is never touched: RepoClew only reads. */
 export function RenameButton({ repo, id, name }: { repo: string; id: number; name: string }) {
   const [open, setOpen] = useState(false);
   return <><Button size="sm" className="mt-2.5" onClick={() => setOpen(true)} data-testid="rename-open">Preview a new name</Button><Dialog open={open} onOpenChange={setOpen} title={`A new name for ${name}`} description="Shows every place that would change and makes a patch for it. Your code stays as it is." wide testid="rename">{open && <Form repo={repo} id={id} name={name} leave={() => setOpen(false)} />}</Dialog></>;

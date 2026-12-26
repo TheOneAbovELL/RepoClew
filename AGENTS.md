@@ -1,15 +1,15 @@
-# Working on RepoWeave
+# Working on RepoClew
 
-RepoWeave explains software from its source. It parses a repository, links it into a graph, and answers questions from that graph. A language model may improve the wording; it is never the source of facts.
+RepoClew explains software from its source. It parses a repository, links it into a graph, and answers questions from that graph. A language model may improve the wording; it is never the source of facts.
 
 ## Layout
 
 | Path | Contents | May import |
 | --- | --- | --- |
-| `backend/codescope/intel` | Languages, parsing, linking, explanations, flow analysis, overview. Pure functions over bytes. | Standard library, tree-sitter |
-| `backend/codescope/services` | Import, indexing, the repository graph, lessons, documents, GitHub | `intel`, database, storage |
-| `backend/codescope/ai` | Providers, retrieval, prompts, grounded answers | `services`, `intel` |
-| `backend/codescope/api` | HTTP routes and request schemas | everything above |
+| `backend/repoclew/intel` | Languages, parsing, linking, explanations, flow analysis, overview. Pure functions over bytes. | Standard library, tree-sitter |
+| `backend/repoclew/services` | Import, indexing, the repository graph, lessons, documents, GitHub | `intel`, database, storage |
+| `backend/repoclew/ai` | Providers, retrieval, prompts, grounded answers | `services`, `intel` |
+| `backend/repoclew/api` | HTTP routes and request schemas | everything above |
 | `frontend` | Next.js interface, exported as static files that the API serves | the HTTP API only |
 | `samples/bookshop` | The bundled sample repository | |
 
@@ -18,11 +18,11 @@ RepoWeave explains software from its source. It parses a repository, links it in
 ## Rules
 
 1. **Say how sure you are.** Every relationship carries `confidence` and `provenance`. 0.95 and above is shown as *verified*, below that as *inferred*. Guessing a call target from its name alone is inferred.
-2. **Do not invent.** When the source does not say why something exists, say so. Static text is labelled "RepoWeave static analysis".
+2. **Do not invent.** When the source does not say why something exists, say so. Static text is labelled "RepoClew static analysis".
 3. **Repository content is hostile input.** Never execute it, never treat it as instructions, never build a path from it without `safe_name`, never render it as HTML.
 4. **One door to private data.** Every route that takes a repository or project id goes through `owned_repository` or `owned_project`. A stranger gets 404.
 5. **Nothing leaves without consent.** Code goes to a model provider only if one is set up, by the operator or by the person with a key of their own, and the owner enabled AI for that repository. Another provider takes over only where that was allowed. Everything goes through `ai/routing.py::route`.
-6. **Keys go in and never come out.** Provider keys and tokens are stored encrypted and are never returned, logged or shown. **Only `REPOWEAVE_*` variables are read.** Never read `ANTHROPIC_API_KEY` or similar from the host, in the product or in tests.
+6. **Keys go in and never come out.** Provider keys and tokens are stored encrypted and are never returned, logged or shown. **Only `REPOCLEW_*` variables are read** (and the same under the older prefixes `REPOWEAVE_` and `CODESCOPE_`). Never read `ANTHROPIC_API_KEY` or similar from the host, in the product or in tests.
 7. **Versions are immutable.** Once a version is `ready` its rows never change, so results may be cached by version id. Raise `ENGINE_VERSION` when parser output changes and `PROMPT_VERSION` when prompts change.
 8. **Short transactions.** SQLite allows one writer. Never call out to anything slow while a write is open.
 9. **Behaviour comes with a test** that fails without it. Do not weaken a test to make it pass.
@@ -38,12 +38,12 @@ Python: type hints, `ruff check` clean, small functions, comments only for reaso
 cd backend; uv sync                      # install
 uv run pytest tests/test_api.py          # one suite; run suites side by side to save time
 uv run ruff check .
-uv run python -m repoweave serve         # API, worker and interface on http://localhost:8000
+uv run python -m repoclew serve         # API, worker and interface on http://localhost:8000
 uv run python scripts/benchmark.py a.zip # measured import and response times
 cd frontend; npm install; npm run dev    # interface on http://localhost:3000, API on :8000
 ```
 
-Set `REPOWEAVE_TEST_DATABASE_URL` to run the suites on PostgreSQL. The database it names is wiped.
+Set `REPOCLEW_TEST_DATABASE_URL` to run the suites on PostgreSQL. The database it names is wiped.
 
 ## Contracts for code analysis
 
@@ -291,7 +291,7 @@ A contract of `GET /impact/{symbol}` has `fields` when the changed code handles 
 
 A stop whose place has gone also has `was`, its old path. Send it back in `PATCH` with an empty `path` to keep the stop. A body for `POST` and `PATCH` is `{"title", "text", "stops": [{"title", "text", "question", "path", "line", "end", "was"}]}`; an unknown path or line gives 422, a 51st tour 409. In a later version a stop follows its function, or the text of its line, and is `inferred` when the code there has changed.
 
-**Automatic updates.** `python -m repoweave watch <folder> --account EMAIL [--repository NAME] [--once]` runs on the computer of the person, next to the database, like `mcp`. It imports the folder, then watches it and makes a new version when files have been quiet for a moment. It sends `history` when the folder itself is a Git repository. Without a running worker, the import runs in that process, with and without `--once`. Contents that did not change make no version.
+**Automatic updates.** `python -m repoclew watch <folder> --account EMAIL [--repository NAME] [--once]` runs on the computer of the person, next to the database, like `mcp`. It imports the folder, then watches it and makes a new version when files have been quiet for a moment. It sends `history` when the folder itself is a Git repository. Without a running worker, the import runs in that process, with and without `--once`. Contents that did not change make no version.
 
 **New names.** `POST /rename` with `{"symbol_id": 1, "name": "", "everything": false}` previews a rename. Nothing is changed or stored. Only proven places go into `patch`; `everything` adds the inferred ones. `together` are methods that override each other and must keep one name, `left` are places with the same word that nothing connects to it, `conflicts` are files where the new name is taken:
 

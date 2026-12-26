@@ -182,7 +182,7 @@
   overflow-wrap: anywhere;
 }
 
-/* The mark of RepoWeave: a highlighted passage held between brackets. */
+/* A highlighted passage held between brackets. */
 @utility bracketed {
   position: relative;
   background: var(--marker-wash);
@@ -191,7 +191,7 @@
   &::after { right: 0; border-left: 0; }
 }
 
-/* The same mark on the first screen, where it is drawn once: the highlighter sweeps, then the brackets close. */
+/* The same on the first screen, where it is drawn once: the highlighter sweeps, then the brackets close. */
 @utility bracketed-in {
   position: relative;
   background: linear-gradient(var(--marker-wash), var(--marker-wash)) no-repeat 0 0 / 100% 100%;
@@ -233,12 +233,12 @@
 
 /* Monaco: the explained passage, its bracket in the margin, and the line that a row points at. */
 .monaco-editor, .monaco-editor .overflow-guard { outline: 0 !important; }
-.cs-explained { background: var(--marker-soft); }
-.cs-pointed { background: var(--marker-wash); }
-.cs-margin { border-left: 2px solid var(--marker-text); margin-left: 7px; width: 6px !important; }
-.cs-margin-top { border-top: 2px solid var(--marker-text); }
-.cs-margin-bottom { border-bottom: 2px solid var(--marker-text); }
-.cs-note { background: var(--muted); border-radius: 1px; width: 5px !important; height: 5px !important; margin-top: 7px; margin-left: 5px; }
+.rc-explained { background: var(--marker-soft); }
+.rc-pointed { background: var(--marker-wash); }
+.rc-margin { border-left: 2px solid var(--marker-text); margin-left: 7px; width: 6px !important; }
+.rc-margin-top { border-top: 2px solid var(--marker-text); }
+.rc-margin-bottom { border-bottom: 2px solid var(--marker-text); }
+.rc-note { background: var(--muted); border-radius: 1px; width: 5px !important; height: 5px !important; margin-top: 7px; margin-left: 5px; }
 .monaco-editor .margin-view-overlays .line-numbers { cursor: pointer !important; }
 
 .react-flow { --xy-background-color: transparent; --xy-edge-stroke: var(--border-strong); --xy-attribution-background-color: transparent; }

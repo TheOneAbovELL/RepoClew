@@ -1,6 +1,6 @@
 # Database design
 
-SQLite is the default for one machine. PostgreSQL is the choice for production and for more than one worker. The same schema and the same tests run on both. Alembic migrations live in `backend/codescope/migrations`; `python -m repoweave migrate` applies them.
+SQLite is the default for one machine. PostgreSQL is the choice for production and for more than one worker. The same schema and the same tests run on both. Alembic migrations live in `backend/repoclew/migrations`; `python -m repoclew migrate` applies them.
 
 ## What is stored where
 
@@ -10,11 +10,11 @@ SQLite is the default for one machine. PostgreSQL is the choice for production a
 | Source text and parser results | Object storage, as packs of compressed chunks. A `files` row holds the pack, offset and length. |
 | Passwords | Argon2 hash |
 | Session tokens | SHA-256 hash; the token itself exists only in the browser's cookie |
-| GitHub tokens, keys of model providers | Encrypted with a key derived from `REPOWEAVE_SECRET_KEY` |
+| GitHub tokens, keys of model providers | Encrypted with a key derived from `REPOCLEW_SECRET_KEY` |
 
 ## Decisions
 
-- **Versions are immutable snapshots.** An import writes a new `repository_versions` row and all index rows under it. `repositories.current_version_id` moves only when the version is `ready`, so readers never see a half-built index. The newest three versions are kept (`REPOWEAVE_KEEP_VERSIONS`).
+- **Versions are immutable snapshots.** An import writes a new `repository_versions` row and all index rows under it. `repositories.current_version_id` moves only when the version is `ready`, so readers never see a half-built index. The newest three versions are kept (`REPOCLEW_KEEP_VERSIONS`).
 - **Unchanged files are reused.** A file with the same SHA-256 and language points at the pack written by an earlier version. A pack is deleted when no row refers to it.
 - **Relationships are one table.** `kind` is `imports`, `calls`, `inherits`, `renders`, `requests`, `queries`, `relates` and similar. Each row has `confidence` and `provenance`. Indexes on both ends make walking in either direction cheap.
 - **The queue is a table.** PostgreSQL claims with `FOR UPDATE SKIP LOCKED`; SQLite uses a conditional update. A running job writes a heartbeat; a job whose heartbeat stops is claimed again, up to three attempts.
@@ -22,7 +22,7 @@ SQLite is the default for one machine. PostgreSQL is the choice for production a
 
 ## Diagram
 
-Generated from `codescope/models.py` by `scripts/make_docs.py`.
+Generated from `repoclew/models.py` by `scripts/make_docs.py`.
 
 <!-- generated -->
 ```mermaid

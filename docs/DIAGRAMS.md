@@ -2,7 +2,7 @@
 
 Drawn from the source, engine 2026.12.22. The words that belong to them are in [ARCHITECTURE.md](ARCHITECTURE.md) and [AI_ARCHITECTURE.md](AI_ARCHITECTURE.md).
 
-Rounded: start or end. Diamond: a decision. Cylinder: stored data. Double sides: has a diagram or a process of its own. Offset copies: several at once. Grey without a border: outside RepoWeave. Red: refused, failed or not found. Dashed: only when it is switched on. Yellow: what the diagram is about. Brackets: a border between processes, machines or parts.
+Rounded: start or end. Diamond: a decision. Cylinder: stored data. Double sides: has a diagram or a process of its own. Offset copies: several at once. Grey without a border: outside RepoClew. Red: refused, failed or not found. Dashed: only when it is switched on. Yellow: what the diagram is about. Brackets: a border between processes, machines or parts.
 
 - [The whole system](#the-whole-system)
 - [Layers and modules](#layers-and-modules)
@@ -27,7 +27,7 @@ Rounded: start or end. Diamond: a decision. Cylinder: stored data. Double sides:
 
 ![Browser, API process, worker, engine, database, object storage and the optional GitHub, model provider and MCP connections](diagrams/system.svg)
 
-Drawn from [main.py](../backend/codescope/main.py), [guard.py](../backend/codescope/guard.py), [worker.py](../backend/codescope/worker.py), [mcp.py](../backend/codescope/mcp.py), [services/isolated.py](../backend/codescope/services/isolated.py), [storage.py](../backend/codescope/storage.py), [db.py](../backend/codescope/db.py).
+Drawn from [main.py](../backend/repoclew/main.py), [guard.py](../backend/repoclew/guard.py), [worker.py](../backend/repoclew/worker.py), [mcp.py](../backend/repoclew/mcp.py), [services/isolated.py](../backend/repoclew/services/isolated.py), [storage.py](../backend/repoclew/storage.py), [db.py](../backend/repoclew/db.py).
 
 ## Layers and modules
 
@@ -35,7 +35,7 @@ Drawn from [main.py](../backend/codescope/main.py), [guard.py](../backend/codesc
 
 ![Five layers: interface, api, ai, services and intel, with their modules, and the shared modules beside them](diagrams/layers.svg)
 
-Drawn from [AGENTS.md](../AGENTS.md), [services/documents.py](../backend/codescope/services/documents.py), [services/indexer.py](../backend/codescope/services/indexer.py), [intel/__init__.py](../backend/codescope/intel/__init__.py).
+Drawn from [AGENTS.md](../AGENTS.md), [services/documents.py](../backend/repoclew/services/documents.py), [services/indexer.py](../backend/repoclew/services/indexer.py), [intel/__init__.py](../backend/repoclew/intel/__init__.py).
 
 ## Inside the worker
 
@@ -43,7 +43,7 @@ Drawn from [AGENTS.md](../AGENTS.md), [services/documents.py](../backend/codesco
 
 ![The queue feeds two lanes of the worker, each with a job process and parsing processes](diagrams/worker.svg)
 
-Drawn from [worker.py](../backend/codescope/worker.py), [services/isolated.py](../backend/codescope/services/isolated.py), [housekeeping.py](../backend/codescope/housekeeping.py).
+Drawn from [worker.py](../backend/repoclew/worker.py), [services/isolated.py](../backend/repoclew/services/isolated.py), [housekeeping.py](../backend/repoclew/housekeeping.py).
 
 ## States of a job
 
@@ -51,7 +51,7 @@ Drawn from [worker.py](../backend/codescope/worker.py), [services/isolated.py](.
 
 ![A job goes from queued to running to done or failed; a version from queued over indexing and readable to ready](diagrams/states.svg)
 
-Drawn from [worker.py](../backend/codescope/worker.py), [models.py](../backend/codescope/models.py), [services/indexer.py](../backend/codescope/services/indexer.py), [api/repositories.py](../backend/codescope/api/repositories.py).
+Drawn from [worker.py](../backend/repoclew/worker.py), [models.py](../backend/repoclew/models.py), [services/indexer.py](../backend/repoclew/services/indexer.py), [api/repositories.py](../backend/repoclew/api/repositories.py).
 
 ## Importing a repository
 
@@ -59,7 +59,7 @@ Drawn from [worker.py](../backend/codescope/worker.py), [models.py](../backend/c
 
 ![Flowchart of the import: read, parse, link, store, publish, with what each step leaves in the database and the storage](diagrams/import.svg)
 
-Drawn from [services/indexer.py](../backend/codescope/services/indexer.py), [services/archive.py](../backend/codescope/services/archive.py), [services/classify.py](../backend/codescope/services/classify.py), [services/rows.py](../backend/codescope/services/rows.py), [ai/wordindex.py](../backend/codescope/ai/wordindex.py).
+Drawn from [services/indexer.py](../backend/repoclew/services/indexer.py), [services/archive.py](../backend/repoclew/services/archive.py), [services/classify.py](../backend/repoclew/services/classify.py), [services/rows.py](../backend/repoclew/services/rows.py), [ai/wordindex.py](../backend/repoclew/ai/wordindex.py).
 
 ## Order of linking
 
@@ -67,7 +67,7 @@ Drawn from [services/indexer.py](../backend/codescope/services/indexer.py), [ser
 
 ![Twelve linking steps from imports to differences, and the parts of a relationship row](diagrams/linking.svg)
 
-Drawn from [intel/linking.py](../backend/codescope/intel/linking.py), [intel/connecting.py](../backend/codescope/intel/connecting.py), [intel/configuring.py](../backend/codescope/intel/configuring.py), [intel/scip_merge.py](../backend/codescope/intel/scip_merge.py), [intel/linkstate.py](../backend/codescope/intel/linkstate.py).
+Drawn from [intel/linking.py](../backend/repoclew/intel/linking.py), [intel/connecting.py](../backend/repoclew/intel/connecting.py), [intel/configuring.py](../backend/repoclew/intel/configuring.py), [intel/scip_merge.py](../backend/repoclew/intel/scip_merge.py), [intel/linkstate.py](../backend/repoclew/intel/linkstate.py).
 
 ## How a call finds its target
 
@@ -75,7 +75,7 @@ Drawn from [intel/linking.py](../backend/codescope/intel/linking.py), [intel/con
 
 ![Decision tree for resolving one call, with the confidence of each result between 0.6 and 1.0](diagrams/call.svg)
 
-Drawn from [intel/linking.py](../backend/codescope/intel/linking.py), [intel/common_names.py](../backend/codescope/intel/common_names.py), [services/unresolved.py](../backend/codescope/services/unresolved.py).
+Drawn from [intel/linking.py](../backend/repoclew/intel/linking.py), [intel/common_names.py](../backend/repoclew/intel/common_names.py), [services/unresolved.py](../backend/repoclew/services/unresolved.py).
 
 ## What reads the graph
 
@@ -83,7 +83,7 @@ Drawn from [intel/linking.py](../backend/codescope/intel/linking.py), [intel/com
 
 ![RepoGraph reads the index and the packs, and six groups of features read through it](diagrams/readers.svg)
 
-Drawn from [services/graph.py](../backend/codescope/services/graph.py), [services/reader.py](../backend/codescope/services/reader.py), [services/analysis_jobs.py](../backend/codescope/services/analysis_jobs.py), [api/comprehension.py](../backend/codescope/api/comprehension.py), [api/analysis.py](../backend/codescope/api/analysis.py).
+Drawn from [services/graph.py](../backend/repoclew/services/graph.py), [services/reader.py](../backend/repoclew/services/reader.py), [services/analysis_jobs.py](../backend/repoclew/services/analysis_jobs.py), [api/comprehension.py](../backend/repoclew/api/comprehension.py), [api/analysis.py](../backend/repoclew/api/analysis.py).
 
 ## Checks before an answer
 
@@ -91,7 +91,7 @@ Drawn from [services/graph.py](../backend/codescope/services/graph.py), [service
 
 ![A request passes the guard and the access checks before the graph is read; each refusal has its status code](diagrams/request.svg)
 
-Drawn from [guard.py](../backend/codescope/guard.py), [security.py](../backend/codescope/security.py), [api/comprehension.py](../backend/codescope/api/comprehension.py), [main.py](../backend/codescope/main.py).
+Drawn from [guard.py](../backend/repoclew/guard.py), [security.py](../backend/repoclew/security.py), [api/comprehension.py](../backend/repoclew/api/comprehension.py), [main.py](../backend/repoclew/main.py).
 
 ## From a question to an answer
 
@@ -99,7 +99,7 @@ Drawn from [guard.py](../backend/codescope/guard.py), [security.py](../backend/c
 
 ![Flowchart from a question over the graph to a checked answer, with an optional second lane through a model](diagrams/ask.svg)
 
-Drawn from [ai/pipeline.py](../backend/codescope/ai/pipeline.py), [ai/question.py](../backend/codescope/ai/question.py), [ai/resolve.py](../backend/codescope/ai/resolve.py), [ai/retrieval.py](../backend/codescope/ai/retrieval.py), [ai/absence.py](../backend/codescope/ai/absence.py), [ai/compose.py](../backend/codescope/ai/compose.py), [ai/assistant.py](../backend/codescope/ai/assistant.py).
+Drawn from [ai/pipeline.py](../backend/repoclew/ai/pipeline.py), [ai/question.py](../backend/repoclew/ai/question.py), [ai/resolve.py](../backend/repoclew/ai/resolve.py), [ai/retrieval.py](../backend/repoclew/ai/retrieval.py), [ai/absence.py](../backend/repoclew/ai/absence.py), [ai/compose.py](../backend/repoclew/ai/compose.py), [ai/assistant.py](../backend/repoclew/ai/assistant.py).
 
 ## Explaining a selection
 
@@ -107,7 +107,7 @@ Drawn from [ai/pipeline.py](../backend/codescope/ai/pipeline.py), [ai/question.p
 
 ![Flowchart from a selection to a static explanation or one that a model worded](diagrams/explain.svg)
 
-Drawn from [ai/comprehension.py](../backend/codescope/ai/comprehension.py), [services/analysis_jobs.py](../backend/codescope/services/analysis_jobs.py), [intel/explain.py](../backend/codescope/intel/explain.py), [intel/concepts.py](../backend/codescope/intel/concepts.py), [ai/prompts.py](../backend/codescope/ai/prompts.py).
+Drawn from [ai/comprehension.py](../backend/repoclew/ai/comprehension.py), [services/analysis_jobs.py](../backend/repoclew/services/analysis_jobs.py), [intel/explain.py](../backend/repoclew/intel/explain.py), [intel/concepts.py](../backend/repoclew/intel/concepts.py), [ai/prompts.py](../backend/repoclew/ai/prompts.py).
 
 ## Which provider answers
 
@@ -115,7 +115,7 @@ Drawn from [ai/comprehension.py](../backend/codescope/ai/comprehension.py), [ser
 
 ![Decision tree for choosing a model provider, ending in an answer or in the static one](diagrams/provider.svg)
 
-Drawn from [ai/routing.py](../backend/codescope/ai/routing.py), [ai/providers.py](../backend/codescope/ai/providers.py), [ai/vendors.py](../backend/codescope/ai/vendors.py), [api/providers.py](../backend/codescope/api/providers.py).
+Drawn from [ai/routing.py](../backend/repoclew/ai/routing.py), [ai/providers.py](../backend/repoclew/ai/providers.py), [ai/vendors.py](../backend/repoclew/ai/vendors.py), [api/providers.py](../backend/repoclew/api/providers.py).
 
 ## What a change can reach
 
@@ -123,7 +123,7 @@ Drawn from [ai/routing.py](../backend/codescope/ai/routing.py), [ai/providers.py
 
 ![Flowchart from a change over the incoming links to four levels of effect and a risk](diagrams/impact.svg)
 
-Drawn from [services/impact.py](../backend/codescope/services/impact.py), [services/contracts.py](../backend/codescope/services/contracts.py), [services/pending.py](../backend/codescope/services/pending.py), [services/signature.py](../backend/codescope/services/signature.py), [services/owners.py](../backend/codescope/services/owners.py).
+Drawn from [services/impact.py](../backend/repoclew/services/impact.py), [services/contracts.py](../backend/repoclew/services/contracts.py), [services/pending.py](../backend/repoclew/services/pending.py), [services/signature.py](../backend/repoclew/services/signature.py), [services/owners.py](../backend/repoclew/services/owners.py).
 
 ## Data model
 
@@ -131,7 +131,7 @@ Drawn from [services/impact.py](../backend/codescope/services/impact.py), [servi
 
 ![Entity diagram: users, projects, repositories, versions, files and symbols, with the tables that belong to them](diagrams/data.svg)
 
-Drawn from [models.py](../backend/codescope/models.py), [docs/DATABASE_DESIGN.md](../docs/DATABASE_DESIGN.md).
+Drawn from [models.py](../backend/repoclew/models.py), [docs/DATABASE_DESIGN.md](../docs/DATABASE_DESIGN.md).
 
 ## A person's way through the interface
 
@@ -147,7 +147,7 @@ Drawn from [frontend/src/components/app/shell.tsx](../frontend/src/components/ap
 
 ![Deployment on one computer with SQLite, and with containers and PostgreSQL](diagrams/deploy.svg)
 
-Drawn from [__main__.py](../backend/codescope/__main__.py), [docker-compose.yml](../docker-compose.yml), [Dockerfile](../Dockerfile), [docs/DEPLOYMENT_GUIDE.md](../docs/DEPLOYMENT_GUIDE.md).
+Drawn from [__main__.py](../backend/repoclew/__main__.py), [docker-compose.yml](../docker-compose.yml), [Dockerfile](../Dockerfile), [docs/DEPLOYMENT_GUIDE.md](../docs/DEPLOYMENT_GUIDE.md).
 
 ## Changing a diagram
 

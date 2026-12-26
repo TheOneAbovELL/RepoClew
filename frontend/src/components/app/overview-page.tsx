@@ -211,7 +211,7 @@ function Manage({ repo, refresh, working }: { repo: Repo; refresh: () => void; w
   const [indexing, setIndexing] = useState(false), [index, setIndex] = useState<File | null>(null), [indexRoot, setIndexRoot] = useState(""), [remembering, setRemembering] = useState(false), [watching, setWatching] = useState(false), me = useMe().data, [past, setPast] = useState<File | null>(null);
   const sync = async () => { setBusy(true); try { await api.post(`/repositories/${repo.id}/sync`); refresh(); } catch (e) { toastError(e); } finally { setBusy(false); } };
   const limits = useConfig().data?.limits ?? LIMITS, local = repo.source === "local";
-  const watch = `uv run python -m repoweave watch "C:\\path\\to\\project" --account ${me?.email ?? "you@example.com"} --repository "${repo.name.replace(/["`$\\]/g, "")}"`;
+  const watch = `uv run python -m repoclew watch "C:\\path\\to\\project" --account ${me?.email ?? "you@example.com"} --repository "${repo.name.replace(/["`$\\]/g, "")}"`;
   const send = async (picked: File[]) => {
     if (!picked.length) return;
     setBusy(true);
@@ -237,7 +237,7 @@ function Manage({ repo, refresh, working }: { repo: Repo; refresh: () => void; w
       ]} />
       <Dialog open={watching} onOpenChange={setWatching} title="Update by itself">
         <div className="grid gap-4 text-[0.8125rem]" data-testid="watch-help">
-          <p className="text-muted">This command watches the folder of your project and makes a new version a moment after you save. It has to run on the computer where RepoWeave is installed, in its <code className="font-mono text-xs">backend</code> folder. Put the path of your project in place of the first part.</p>
+          <p className="text-muted">This command watches the folder of your project and makes a new version a moment after you save. It has to run on the computer where RepoClew is installed, in its <code className="font-mono text-xs">backend</code> folder. Put the path of your project in place of the first part.</p>
           <div className="flex items-start gap-2 rounded-lg border border-line bg-panel p-3"><code className="min-w-0 flex-1 text-xs leading-relaxed break-all">{watch}</code><CopyButton text={watch} label="Copy the command" /></div>
           <p className="text-muted">It also brings the Git history along when the folder is a Git repository. It stops with Ctrl+C. Nothing in your project is changed or run.</p>
         </div>
@@ -252,7 +252,7 @@ function Manage({ repo, refresh, working }: { repo: Repo; refresh: () => void; w
       </Dialog>
       <Dialog open={indexing} onOpenChange={(open) => { setIndexing(open); if (!open) { setIndex(null); setIndexRoot(""); } }} title="Update with a compiler index">
         <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); if (index) { setIndexing(false); input.current?.click(); } }}>
-          <p className="text-[0.8125rem] text-muted">An index belongs to one version. An update without one goes back to the links that RepoWeave works out itself.</p>
+          <p className="text-[0.8125rem] text-muted">An index belongs to one version. An update without one goes back to the links that RepoClew works out itself.</p>
           <Field label="Index file" htmlFor="u-scip" hint="Usually called index.scip"><input id="u-scip" type="file" accept=".scip" data-testid="update-scip-input" onChange={(e) => setIndex(e.target.files?.[0] ?? null)} className="block w-full text-xs file:mr-3 file:h-7 file:rounded-md file:border file:border-line file:bg-raised file:px-2.5 file:text-xs file:text-text" /></Field>
           <Field label="Folder it was made in" htmlFor="u-scip-root" hint="Inside the project, such as web. Empty means the top"><Input id="u-scip-root" value={indexRoot} onChange={(e) => setIndexRoot(e.target.value)} spellCheck={false} autoCapitalize="none" /></Field>
           <div className="flex justify-end gap-2"><Button onClick={() => { setIndexing(false); setIndex(null); }}>Cancel</Button><Button type="submit" variant="primary" disabled={!index} data-testid="update-scip-next">{local ? "Choose the folder" : "Choose the archive"}</Button></div>

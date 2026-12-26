@@ -43,7 +43,7 @@ export function applyMonacoTheme(monaco: M, dark: boolean) {
   const v = (name: string) => longHex(css.getPropertyValue(`--${name}`).trim());
   const bare = (name: string) => v(name).slice(1);
   const rule = (token: string, name: string, fontStyle?: string) => ({ token, foreground: bare(name), ...(fontStyle ? { fontStyle } : {}) });
-  monaco.editor.defineTheme("codescope", {
+  monaco.editor.defineTheme("repoclew", {
     base: dark ? "vs-dark" : "vs", inherit: true,
     rules: [
       { token: "", foreground: bare("text"), background: bare("bg") }, rule("comment", "code-comment", "italic"), rule("keyword", "code-keyword"), rule("string", "code-string"), rule("string.escape", "code-number"),
@@ -61,5 +61,5 @@ export function applyMonacoTheme(monaco: M, dark: boolean) {
       "peekViewTitle.background": v("panel"), "peekViewTitleLabel.foreground": v("text"), "peekViewTitleDescription.foreground": v("muted"), "peekViewEditorGutter.background": v("panel"), "peekViewEditor.matchHighlightBackground": v("marker-wash"), "peekViewResult.matchHighlightBackground": v("marker-wash"), "peekViewResult.lineForeground": v("text"), "peekViewResult.fileForeground": v("text"), "badge.background": v("hover"), "badge.foreground": v("text"), "list.focusOutline": v("marker-text"), "list.activeSelectionBackground": v("hover"), "list.activeSelectionForeground": v("text"), "list.inactiveSelectionBackground": v("hover"), "peekViewResult.selectionBackground": v("hover"), "peekViewResult.selectionForeground": v("text"), "list.hoverBackground": v("hover"), "list.focusBackground": v("hover"), "quickInput.background": v("raised"), "editorOverviewRuler.border": "#00000000", "editorStickyScroll.background": v("bg"), "editorStickyScrollHover.background": v("hover"), "editorStickyScroll.border": v("border"), "widget.shadow": "#00000040",
     },
   });
-  monaco.editor.setTheme("codescope");
+  monaco.editor.setTheme("repoclew");
 }

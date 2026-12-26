@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from conftest import drain, import_zip, zip_bytes
 
-from codescope.intel import fields
+from repoclew.intel import fields
 
 FILES = {
     "api/main.py": """from fastapi import FastAPI, HTTPException

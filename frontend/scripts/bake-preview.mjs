@@ -1,13 +1,13 @@
 // Writes src/data/preview.json: real engine output on samples/bookshop, shown on the landing page.
-// Needs a running server (REPOWEAVE_API, default http://127.0.0.1:8000). Uses a throwaway account and deletes it.
+// Needs a running server (REPOCLEW_API, default http://127.0.0.1:8000). Uses a throwaway account and deletes it.
 import { randomBytes } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const base = `${process.env.REPOWEAVE_API ?? "http://127.0.0.1:8000"}/api`;
+const base = `${process.env.REPOCLEW_API ?? "http://127.0.0.1:8000"}/api`;
 let cookie = "";
 async function call(method, path, body) {
-  const res = await fetch(base + path, { method, headers: { "X-RepoWeave": "1", "Content-Type": "application/json", cookie }, body: body && JSON.stringify(body) });
+  const res = await fetch(base + path, { method, headers: { "X-RepoClew": "1", "Content-Type": "application/json", cookie }, body: body && JSON.stringify(body) });
   cookie = res.headers.get("set-cookie")?.split(";")[0] ?? cookie;
   const text = await res.text();
   if (!res.ok) throw new Error(`${method} ${path}: ${res.status} ${text}`);

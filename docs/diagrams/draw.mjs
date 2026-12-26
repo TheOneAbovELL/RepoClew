@@ -9,7 +9,7 @@ export class Figure {
     Object.assign(this, { id, width, height, zones: [], shapes: [], lines: [], texts: [], at: {} });
   }
 
-  /** A border between processes, machines or parts: two brackets, as in the mark of RepoWeave. */
+  /** A border between processes, machines or parts: two brackets, as in the mark of RepoClew. */
   zone(x, y, w, h, label, note = "", kind = "") {
     const arm = 14;
     this.zones.push(`<g class="zone ${kind}"><rect class="ground" x="${x}" y="${y}" width="${w}" height="${h}"/><path class="bracket" d="M${x + arm} ${y}H${x}V${y + h}H${x + arm}M${x + w - arm} ${y}H${x + w}V${y + h}H${x + w - arm}"/>`
@@ -19,7 +19,7 @@ export class Figure {
   }
 
   /**
-   * kind: step, end (start or end), ask (decision), store, part (its own diagram), many (several at once), out (outside RepoWeave), stop (refused or not found).
+   * kind: step, end (start or end), ask (decision), store, part (its own diagram), many (several at once), out (outside RepoClew), stop (refused or not found).
    * opts: hl (what the diagram is about), dash (only when switched on), left (align left), mono (lines in the code font).
    */
   box(id, x, y, w, h, title, lines = [], kind = "step", opts = {}) {

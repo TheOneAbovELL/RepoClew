@@ -6,7 +6,7 @@ import os
 import re
 import time
 
-from codescope.services.parse_job import parse_file
+from repoclew.services.parse_job import parse_file
 
 
 def hang() -> None:

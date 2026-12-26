@@ -1,9 +1,9 @@
 ---
 name: Wrong or missing link, explanation or answer
-about: RepoWeave said something false, or did not find something
+about: RepoClew said something false, or did not find something
 ---
 
-**What RepoWeave says** (and whether it is marked verified or inferred):
+**What RepoClew says** (and whether it is marked verified or inferred):
 
 **What is right:**
 
@@ -12,4 +12,4 @@ about: RepoWeave said something false, or did not find something
 ```
 ```
 
-**Language and framework, and the commit of RepoWeave that you use:**
+**Language and framework, and the commit of RepoClew that you use:**

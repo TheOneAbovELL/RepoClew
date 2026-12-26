@@ -34,7 +34,7 @@ One run each on the same laptop while other programs were open (AMD Ryzen 5 7530
 | Peak memory in use, update | 503 MB | 1,624 MB | 1,405 MB | 2,266 MB |
 | Database | 48 MB | 340 MB | 302 MB | 549 MB |
 
-Kubernetes and VS Code were measured with 4 to 5 GB free. Kubernetes leaves out 5,299 vendored files. A Go or TypeScript project of this size needs about 2.5 GB for RepoWeave alone.
+Kubernetes and VS Code were measured with 4 to 5 GB free. Kubernetes leaves out 5,299 vendored files. A Go or TypeScript project of this size needs about 2.5 GB for RepoClew alone.
 
 The overview step was made faster afterwards. Kubernetes measured again: import 270 s, update with nothing changed 66 s instead of 80 s, same contents. The other columns were not repeated.
 

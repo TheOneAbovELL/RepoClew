@@ -31,7 +31,7 @@ export function LandingPreview() {
           </div>
         </div>
       </div>
-      <figcaption className="border-t border-line px-4 py-2.5 text-xs text-muted">Sample project: {preview.sample.name}, {preview.sample.files} files. This text was written by RepoWeave static analysis, without an AI model. Choose any line.</figcaption>
+      <figcaption className="border-t border-line px-4 py-2.5 text-xs text-muted">Sample project: {preview.sample.name}, {preview.sample.files} files. This text was written by RepoClew static analysis, without an AI model. Choose any line.</figcaption>
     </figure>
   );
 }

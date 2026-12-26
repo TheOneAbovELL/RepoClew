@@ -9,11 +9,11 @@ import pytest
 from conftest import drain, zip_bytes
 from scip_writer import document, index, named, number, occurrence, part, varint
 
-from codescope.intel import scip
-from codescope.intel.linking import link
-from codescope.intel.parsing import parse_source
-from codescope.intel.scip import Facts, ScipError, last_name, parts, path_of, read_document
-from codescope.intel.scip_merge import Index, IndexedFile
+from repoclew.intel import scip
+from repoclew.intel.linking import link
+from repoclew.intel.parsing import parse_source
+from repoclew.intel.scip import Facts, ScipError, last_name, parts, path_of, read_document
+from repoclew.intel.scip_merge import Index, IndexedFile
 
 P = "scip-test npm shop 1.0 "
 A = """class Card {
@@ -175,7 +175,7 @@ FILES = {"web/a.js": A, "web/b.js": B}
 
 
 def test_upload_update_and_archive(client):
-    from codescope.storage import get_storage
+    from repoclew.storage import get_storage
 
     repo = upload(client, FILES, index(DOC_A, DOC_B, document("gone.js", b"")), "web")
     rid = repo["id"]

@@ -319,7 +319,7 @@ def _blob(repo: str, texts: dict[str, bytes]) -> str:
 
 # ---- explanations ------------------------------------------------------------------------------
 def explanations(t: Tally) -> None:
-    from codescope.intel.explain import explain_selection
+    from repoclew.intel.explain import explain_selection
 
     def flat(x: object) -> str:
         return x if isinstance(x, str) else " \n ".join(map(flat, x.values() if isinstance(x, dict) else x)) if isinstance(x, dict | list | tuple) else ""
@@ -342,7 +342,7 @@ def explanations(t: Tally) -> None:
 
 # ---- languages, parsing, hard constructs, updates --------------------------------------------------
 def languages(t: Tally) -> None:
-    from codescope.intel.languages import detect
+    from repoclew.intel.languages import detect
 
     d = load("languages")
     cases = [(n, b"", x) for n, x in d["names"].items()] + [(c["name"], c["text"].encode(), c["language"]) for c in d["contents"]]

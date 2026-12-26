@@ -1,7 +1,7 @@
 {
  "repository": "ripgrep",
  "commit": "496a9db8afade4e21334133af92fabff15f7cf4e",
- "method": "Read by hand from the source at this commit, before looking at any RepoWeave output. Each function lists every call it makes to code defined in this repository; 'unclear' names are dynamic or cross an external type and count neither for nor against.",
+ "method": "Read by hand from the source at this commit, before looking at any RepoClew output. Each function lists every call it makes to code defined in this repository; 'unclear' names are dynamic or cross an external type and count neither for nor against.",
  "notes": "Methods and free functions that share names, re-exports under new names, macros.",
  "functions": [
   {

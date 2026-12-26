@@ -28,7 +28,7 @@ export async function readError(res: Response): Promise<ApiError> {
   } catch {
     // Not JSON: a proxy answered instead of the API.
   }
-  if (!detail) detail = res.status >= 500 ? "The server did not answer properly. Check that RepoWeave is running." : `The request failed (${res.status}).`;
+  if (!detail) detail = res.status >= 500 ? "The server did not answer properly. Check that RepoClew is running." : `The request failed (${res.status}).`;
   return new ApiError(detail, res.status, field);
 }
 
@@ -38,12 +38,12 @@ async function send<T>(method: string, path: string, query?: Query, body?: unkno
   try {
     res = await fetch(url(path, query), {
       method, signal, credentials: "same-origin",
-      headers: { ...(method === "GET" ? {} : { "X-RepoWeave": "1" }), ...(body !== undefined && !form ? { "Content-Type": "application/json" } : {}) },
+      headers: { ...(method === "GET" ? {} : { "X-RepoClew": "1" }), ...(body !== undefined && !form ? { "Content-Type": "application/json" } : {}) },
       body: body === undefined ? undefined : form ? body : JSON.stringify(body),
     });
   } catch (e) {
     if (e instanceof DOMException && e.name === "AbortError") throw e;
-    throw new ApiError("RepoWeave could not be reached. Check your connection, then try again.", 0);
+    throw new ApiError("RepoClew could not be reached. Check your connection, then try again.", 0);
   }
   // The server refuses a few parallel requests of one kind for a moment. It did nothing yet, so asking again is safe.
   const wait = Number(res.headers.get("Retry-After"));
@@ -76,7 +76,7 @@ export function upload<T>(path: string, form: FormData, onProgress: (share: numb
     if (signal?.aborted) return reject(new DOMException("Stopped", "AbortError"));
     const x = new XMLHttpRequest();
     x.open("POST", url(path));
-    x.setRequestHeader("X-RepoWeave", "1");
+    x.setRequestHeader("X-RepoClew", "1");
     x.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
     x.onload = () => {
       const good = x.status >= 200 && x.status < 300;

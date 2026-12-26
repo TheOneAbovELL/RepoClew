@@ -30,7 +30,7 @@ export function DocsPage() {
           <ul className="mt-5 grid gap-0.5">{list.data.map((d) => <li key={d.kind}><Link data-testid="doc-link" data-kind={d.kind} aria-current={d.kind === kind ? "page" : undefined} href={repoHref("docs", id, { doc: d.kind })} className={cx("block rounded-md px-2.5 py-2 transition-colors", d.kind === kind ? "md:bracketed" : "hover:bg-hover")}><span className="flex items-baseline justify-between gap-2"><span className="text-[0.8125rem] font-medium">{d.title}</span>{d.created_at && <span className="text-2xs text-faint">written</span>}</span><span className="block text-xs text-muted">{d.about}</span></Link></li>)}</ul>
         )}
       </nav>
-      <div className={cx("sheet h-fit min-w-0 flex-1 p-6 sm:p-10 [&>*]:max-w-3xl", !chosen && "max-md:hidden")}>{head ? <DocView key={kind} repo={id} head={head} /> : list.isError ? <ErrorState className="md:hidden" error={list.error} onRetry={() => void list.refetch()} /> : !list.data ? <SkeletonText lines={10} /> : <Empty title="There is no such document" action={<ButtonLink href={repoHref("docs", id)}>All documents</ButtonLink>}>The address names a document that RepoWeave does not write.</Empty>}</div>
+      <div className={cx("sheet h-fit min-w-0 flex-1 p-6 sm:p-10 [&>*]:max-w-3xl", !chosen && "max-md:hidden")}>{head ? <DocView key={kind} repo={id} head={head} /> : list.isError ? <ErrorState className="md:hidden" error={list.error} onRetry={() => void list.refetch()} /> : !list.data ? <SkeletonText lines={10} /> : <Empty title="There is no such document" action={<ButtonLink href={repoHref("docs", id)}>All documents</ButtonLink>}>The address names a document that RepoClew does not write.</Empty>}</div>
     </div>
   );
 }

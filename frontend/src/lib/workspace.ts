@@ -42,13 +42,13 @@ export const useWork = create<State>(() => ({ repo: "", path: "", tabs: [], rece
 const get = useWork.getState, set = useWork.setState;
 let nonce = 0;
 
-const key = (repo: string) => `cs-work-${repo}`;
+const key = (repo: string) => `rc-work-${repo}`;
 function remember() {
   const { repo, tabs, recent } = get();
   local.set(key(repo), JSON.stringify({ tabs, recent }));
 }
 // The trail belongs to one browser tab, like the history it mirrors.
-const trailKey = (repo: string) => `cs-trail-${repo}`;
+const trailKey = (repo: string) => `rc-trail-${repo}`;
 function setTrail(trail: Trail) {
   set({ trail });
   try { sessionStorage.setItem(trailKey(get().repo), JSON.stringify(trail)); } catch { /* Private mode: the trail lasts until the page is reloaded. */ }
@@ -176,7 +176,7 @@ export const useChat = create<Chat>(() => ({ id: "", messages: [], live: null, h
 let local_id = -1, opening = 0;
 
 /** The browser's own words for a lost connection, such as "Failed to fetch", help nobody. */
-export const broken = (e: unknown, begun: boolean): string => (e instanceof TypeError ? (begun ? "The connection broke before the answer was complete. Ask again to get all of it." : "RepoWeave could not be reached. Check your connection, then ask again.") : message(e));
+export const broken = (e: unknown, begun: boolean): string => (e instanceof TypeError ? (begun ? "The connection broke before the answer was complete. Ask again to get all of it." : "RepoClew could not be reached. Check your connection, then ask again.") : message(e));
 
 /** Lives outside the panel, so an answer keeps arriving while another tab is open. */
 export async function ask(question: string, selection: Selection | null) {
@@ -190,7 +190,7 @@ export async function ask(question: string, selection: Selection | null) {
   let finished = false;
   try {
     const res = await fetch(url(`/repositories/${repo}/ask`, { conversation_id: useChat.getState().id }), {
-      method: "POST", signal: stop.signal, headers: { "Content-Type": "application/json", "X-RepoWeave": "1" },
+      method: "POST", signal: stop.signal, headers: { "Content-Type": "application/json", "X-RepoClew": "1" },
       body: JSON.stringify({ question, selection: selection && !selection.whole ? { path: selection.path, start: selection.start, end: selection.end } : selection ? { path: selection.path, start: 1, end: 1 } : null }),
     });
     if (!res.ok || !res.body) throw await readError(res);

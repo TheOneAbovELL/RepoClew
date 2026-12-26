@@ -12,13 +12,13 @@ from conftest import SAMPLE, drain, folder, import_zip, zip_bytes
 from sqlalchemy import event, func, select
 from sqlalchemy import update as change
 
-from codescope import worker
-from codescope.config import get_settings
-from codescope.db import get_engine, session_scope
-from codescope.intel.linking import LinkState
-from codescope.intel.model import CallRef, ParsedFile
-from codescope.intel.parsing import parse_source
-from codescope.models import (
+from repoclew import worker
+from repoclew.config import get_settings
+from repoclew.db import get_engine, session_scope
+from repoclew.intel.linking import LinkState
+from repoclew.intel.model import CallRef, ParsedFile
+from repoclew.intel.parsing import parse_source
+from repoclew.models import (
     NOT_ANALYSED,
     Endpoint,
     File,
@@ -27,14 +27,14 @@ from codescope.models import (
     RepositoryVersion,
     Symbol,
 )
-from codescope.services import indexer, parsed, rows
-from codescope.services.classify import classify, coverage
-from codescope.storage import get_storage
+from repoclew.services import indexer, parsed, rows
+from repoclew.services.classify import classify, coverage
+from repoclew.storage import get_storage
 
 
 @pytest.fixture(autouse=True)
 def no_limits(env, monkeypatch):
-    monkeypatch.setattr("codescope.api.repositories.hit", lambda *_: None)
+    monkeypatch.setattr("repoclew.api.repositories.hit", lambda *_: None)
     monkeypatch.setattr(get_settings(), "max_projects", 1000)
     monkeypatch.setattr(get_settings(), "max_repositories", 1000)
 
@@ -478,15 +478,15 @@ def test_upgrading_a_database_with_data(client):
     from alembic import command
     from alembic.config import Config
 
-    import codescope
-    from codescope.__main__ import migrate
+    import repoclew
+    from repoclew.__main__ import migrate
 
     files = folder(SAMPLE)
     repo = import_zip(client, files, "upgrade")
     version = repo["version"]["id"]
     before = contents(version)
     cfg = Config()
-    cfg.set_main_option("script_location", str(Path(codescope.__file__).parent / "migrations"))
+    cfg.set_main_option("script_location", str(Path(repoclew.__file__).parent / "migrations"))
     command.downgrade(cfg, "0001")
     with get_engine().connect() as c:
         assert not c.dialect.has_table(c, "id_blocks")
@@ -636,7 +636,7 @@ def test_code_of_others_never_describes_this_program(client):
     ("out", ["src/out/writer.py"], False), ("env", ["src/env/server.ts"], False), ("env", ["env/pyvenv.cfg", "env/lib/python3.12/x.py"], True), ("coverage", ["coverage/lcov.info", "coverage/a.html"], True),
     ("coverage", ["pkg/coverage/report.go"], False), ("vendor", ["vendor/modules.txt", "vendor/github.com/a/b.go"], True), ("vendor", ["vendor/autoload.php", "vendor/acme/x.php"], True), ("vendor", ["static/vendor/chart.js"], False)])
 def test_only_folders_that_a_build_has_filled_are_left_out(folder, inside, skipped):
-    from codescope.services.archive import output_folders
+    from repoclew.services.archive import output_folders
 
     for root in ("", "repo/"):  # an archive with and without its own top folder
         found = output_folders([root + x for x in inside])
@@ -663,7 +663,7 @@ def test_a_call_into_generated_code_does_not_break_the_import(client):
 
 
 def test_a_fault_in_an_extra_reading_costs_only_that_part(client, monkeypatch):
-    from codescope.intel import overview
+    from repoclew.intel import overview
 
     monkeypatch.setattr(overview, "lifecycles", lambda *_: 1 / 0)
     repo = import_zip(client, {"main.py": "def main():\n    return 1\n"}, "fault")
@@ -683,7 +683,7 @@ def test_the_search_index_of_an_update_equals_a_fresh_one(client):
     """Unchanged symbols are carried over. Not a single number may differ from an index made from nothing."""
     import numpy as np
 
-    from codescope.ai import wordindex
+    from repoclew.ai import wordindex
 
     files = folder(SAMPLE) | {f"m{i}.py": f"class Box{i}:\n    \"\"\"Holds shoes. Number {i}.\"\"\"\n    def open_lid(self, key{i}):\n        return key{i}\n\ndef pack_{i}(box):\n    return box\n".encode() for i in range(12)}
     repo = import_zip(client, files, "words")
@@ -698,7 +698,7 @@ def test_the_search_index_of_an_update_equals_a_fresh_one(client):
 
 
 def test_an_update_reads_only_new_symbols_for_the_search_index(client, monkeypatch):
-    from codescope.ai import wordindex
+    from repoclew.ai import wordindex
 
     files = folder(SAMPLE)
     repo = import_zip(client, files, "words-few")

@@ -139,7 +139,7 @@ def test_owners_of_a_file_and_of_a_change(ask):
 
 
 def test_owner_rules():
-    from codescope.intel.ownership import read_owners
+    from repoclew.intel.ownership import read_owners
 
     def owners(rules: str, path: str) -> list[str]:
         return (read_owners("CODEOWNERS", rules.encode()).of(path) or {"owners": []})["owners"]

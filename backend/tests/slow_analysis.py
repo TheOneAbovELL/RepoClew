@@ -6,7 +6,7 @@ import os
 
 from hostile import hang
 
-from codescope.services import analysis_jobs as real
+from repoclew.services import analysis_jobs as real
 
 
 def explain(items, sources):  # noqa: ANN001, ANN201

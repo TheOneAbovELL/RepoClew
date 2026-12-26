@@ -1,5 +1,5 @@
 {
- "about": "Small repositories that each isolate one hard construct. 'expect' is the honest answer: verified (the language rules settle it), inferred (likely, but decided at run time or by convention) or absent (must not be claimed). Written before looking at RepoWeave's output.",
+ "about": "Small repositories that each isolate one hard construct. 'expect' is the honest answer: verified (the language rules settle it), inferred (likely, but decided at run time or by convention) or absent (must not be claimed). Written before looking at RepoClew's output.",
  "cases": [
   {
    "name": "dynamic import by constant name (Python)",

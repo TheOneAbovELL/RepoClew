@@ -10,8 +10,8 @@ from datetime import timedelta
 import pytest
 from conftest import SAMPLE, drain, import_zip, zip_bytes
 
-from codescope.config import Settings
-from codescope.services.archive import ArchiveError, Skipped, read_archive, safe_name
+from repoclew.config import Settings
+from repoclew.services.archive import ArchiveError, Skipped, read_archive, safe_name
 
 
 def read(data: bytes, **limits):
@@ -163,9 +163,9 @@ def test_password_change_signs_out_other_sessions(new_client):
 
 
 def test_abandoned_job_is_picked_up_again(client):
-    from codescope.db import session_scope
-    from codescope.models import Job, now
-    from codescope.worker import claim, execute
+    from repoclew.db import session_scope
+    from repoclew.models import Job, now
+    from repoclew.worker import claim, execute
 
     pid = client.post("/api/projects", json={"name": "crash"}).json()["id"]
     rid = client.post(f"/api/projects/{pid}/repositories/upload", files={"file": ("x.zip", zip_bytes({"a.py": "x = 1\n"}))}).json()["id"]
@@ -186,7 +186,7 @@ def test_abandoned_job_is_picked_up_again(client):
 def test_two_workers_never_take_the_same_job(client):
     from concurrent.futures import ThreadPoolExecutor
 
-    from codescope.worker import claim
+    from repoclew.worker import claim
 
     pid = client.post("/api/projects", json={"name": "race"}).json()["id"]
     for _ in range(6):
@@ -194,7 +194,7 @@ def test_two_workers_never_take_the_same_job(client):
     with ThreadPoolExecutor(6) as ex:
         got = [j for j in ex.map(lambda i: claim(f"w{i}"), range(12)) if j]
     assert len(got) == len(set(got))
-    from codescope.worker import execute
+    from repoclew.worker import execute
 
     for j in got:
         execute(j)
@@ -356,8 +356,8 @@ def test_zero_byte_late_in_a_file(client):
     """PostgreSQL refuses text that contains a zero byte, so none may reach a column."""
     from sqlalchemy import select
 
-    from codescope.db import session_scope
-    from codescope.models import File, Symbol
+    from repoclew.db import session_scope
+    from repoclew.models import File, Symbol
 
     repo = import_zip(client, {"late.py": "# padding\n" * 900 + "def before():\n    '''doc \0 text'''\n    return 'a\0b'\n\n\nclass Af\0ter:\n    pass\n"}, "zero")
     with session_scope() as db:
@@ -382,15 +382,15 @@ HOSTILE = {
 }
 CHILD = """
 import sys
-from codescope.intel.explain import explain_selection
-from codescope.intel.parsing import parse_source
+from repoclew.intel.explain import explain_selection
+from repoclew.intel.parsing import parse_source
 lang, mode, src = sys.argv[1], sys.argv[2], sys.stdin.buffer.read()
 if mode == "parse":
     parse_source(lang, src)
 elif mode == "explain":
     explain_selection(lang, src, 1, min(400, src.count(b"\\n") + 1), "deep")
 else:
-    from codescope.intel import flow
+    from repoclew.intel import flow
     flow.control_flow(lang, src, 1)
 """
 
@@ -443,7 +443,7 @@ def test_get_requests_change_nothing_important(client, bookshop):
 
 
 def test_other_origins_get_no_cors_permission(client):
-    for headers in ({"Origin": "https://evil.example"}, {"Origin": "https://evil.example", "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "x-codescope"}):
+    for headers in ({"Origin": "https://evil.example"}, {"Origin": "https://evil.example", "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "x-repoclew"}):
         for r in (client.get("/api/me", headers=headers), client.options("/api/projects", headers=headers)):
             assert not any(h.startswith("access-control-") for h in r.headers)
 
@@ -451,21 +451,21 @@ def test_other_origins_get_no_cors_permission(client):
 def test_session_lifecycle(app, new_client):
     from fastapi.testclient import TestClient
 
-    from codescope.db import session_scope
-    from codescope.models import AuthSession, now
+    from repoclew.db import session_scope
+    from repoclew.models import AuthSession, now
 
     c = new_client("life@example.com")
-    token = c.cookies["codescope_session"]
-    thief = TestClient(app, headers={"X-RepoWeave": "1"}, cookies={"codescope_session": token})
+    token = c.cookies["repoclew_session"]
+    thief = TestClient(app, headers={"X-RepoClew": "1"}, cookies={"repoclew_session": token})
     assert thief.get("/api/me").status_code == 200
     assert c.post("/api/auth/logout").status_code == 204
     assert thief.get("/api/me").status_code == 401, "signing out must end the session on the server"
-    planted = TestClient(app, headers={"X-RepoWeave": "1"}, cookies={"codescope_session": "planted-by-an-attacker"})
+    planted = TestClient(app, headers={"X-RepoClew": "1"}, cookies={"repoclew_session": "planted-by-an-attacker"})
     planted.post("/api/auth/login", json={"email": "life@example.com", "password": "correct horse battery"})
-    assert TestClient(app, cookies={"codescope_session": "planted-by-an-attacker"}).get("/api/me").status_code == 401
+    assert TestClient(app, cookies={"repoclew_session": "planted-by-an-attacker"}).get("/api/me").status_code == 401
     d = new_client("late@example.com")
     with session_scope() as db:
-        assert not any(d.cookies["codescope_session"] in (s.token_hash, s.id) for s in db.query(AuthSession)), "only a digest is stored"
+        assert not any(d.cookies["repoclew_session"] in (s.token_hash, s.id) for s in db.query(AuthSession)), "only a digest is stored"
         mine = d.get("/api/me").json()["id"]
         db.query(AuthSession).filter(AuthSession.user_id == mine).update({AuthSession.expires_at: now() - timedelta(seconds=1)})
     assert d.get("/api/me").status_code == 401
@@ -482,8 +482,8 @@ def test_login_limit_cannot_be_sidestepped(new_client):
 
 
 def test_sign_in_does_not_reveal_accounts(new_client):
-    from codescope.db import session_scope
-    from codescope.models import RateCounter
+    from repoclew.db import session_scope
+    from repoclew.models import RateCounter
 
     with session_scope() as db:
         db.query(RateCounter).delete()
@@ -504,13 +504,13 @@ def test_secrets_do_not_reach_logs_or_errors(client, new_client, env, caplog):
            c.post("/api/auth/login", json={"email": "x@example.com", "password": secret * 20}).text, client.put("/api/github/token", json={"token": "ghp_" + "a" * 5}).text,
            client.put("/api/github/token", json={"token": f"{secret} with space {secret}"}).text]
     text = "\n".join(out) + caplog.text + "".join(p.read_text("utf-8", "replace") for p in env.glob("*.jsonl"))
-    assert secret not in text and client.cookies["codescope_session"] not in text
+    assert secret not in text and client.cookies["repoclew_session"] not in text
 
 
 @pytest.mark.parametrize("text", ["http://127.0.0.1/a/b", "https://github.com.evil.example/a/b", "https://evil.example/github.com/a/b", "https://github.com@evil.example/a/b", "file:///etc/passwd", "a/b/../../user", "../user", "a/..", "./b", "http://[::1]/a/b",
                                   "https://github.com/a/b?x=http://evil", "a/b#c", "git@evil.example:a/b", "a b/c", "a/b\nHost: evil", "gopher://github.com/a/b", "https://github.com:8080/a/b", "a%2f..%2fb/c"])
 def test_only_github_names_are_accepted(text):
-    from codescope.services.github import GithubError, parse_repo
+    from repoclew.services.github import GithubError, parse_repo
 
     with pytest.raises(GithubError):
         parse_repo(text)
@@ -520,7 +520,7 @@ def test_download_never_leaves_github(client, monkeypatch):
     """Redirects to other hosts are refused, the token stays with GitHub's API, and a branch cannot change the address."""
     import httpx
 
-    from codescope.services import github
+    from repoclew.services import github
 
     seen: list[httpx.Request] = []
     target = {"url": "https://169.254.169.254/latest/meta-data"}
@@ -597,8 +597,8 @@ def test_repository_text_cannot_command_the_static_assistant(client):
 
 # ---- deletion ----------------------------------------------------------------------------------
 def test_deleting_leaves_nothing_behind(new_client, env):
-    from codescope.db import session_scope
-    from codescope.models import Base
+    from repoclew.db import session_scope
+    from repoclew.models import Base
 
     c = new_client("leaver@example.com")
     marker = "zebra_marker_function"
@@ -618,8 +618,8 @@ def test_deleting_leaves_nothing_behind(new_client, env):
 
 def test_deleting_during_an_import_leaves_no_source_behind(client, env, monkeypatch):
     """The owner deletes the repository while a worker is still writing it."""
-    from codescope.services import indexer
-    from codescope.worker import claim, execute
+    from repoclew.services import indexer
+    from repoclew.worker import claim, execute
 
     pid = client.post("/api/projects", json={"name": "race2"}).json()["id"]
     rid = client.post(f"/api/projects/{pid}/repositories/upload", files={"file": ("x.zip", zip_bytes({"a.py": "secret_source = 1\n"}))}).json()["id"]
@@ -642,7 +642,7 @@ def test_explanations_at_the_same_time():
     """Parsers are cached and must not be shared by requests that run at the same time."""
     from concurrent.futures import ThreadPoolExecutor
 
-    from codescope.intel.explain import explain_selection
+    from repoclew.intel.explain import explain_selection
 
     source = (SAMPLE / "backend/app/services/checkout.py").read_bytes()
 
@@ -666,9 +666,9 @@ def server(tmp_path_factory):
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
     data = tmp_path_factory.mktemp("server")
-    env = {k: v for k, v in os.environ.items() if not k.startswith("CODESCOPE_")} | {"CODESCOPE_ENV": "test", "CODESCOPE_DATA_DIR": str(data), "CODESCOPE_SECRET_KEY": "s" * 40}
+    env = {k: v for k, v in os.environ.items() if not k.startswith("REPOCLEW_")} | {"REPOCLEW_ENV": "test", "REPOCLEW_DATA_DIR": str(data), "REPOCLEW_SECRET_KEY": "s" * 40}
     with (data / "log.txt").open("wb") as log:
-        p = subprocess.Popen([sys.executable, "-m", "codescope", "serve", "--port", str(port)], env=env, stdout=log, stderr=log)
+        p = subprocess.Popen([sys.executable, "-m", "repoclew", "serve", "--port", str(port)], env=env, stdout=log, stderr=log)
         base = f"http://127.0.0.1:{port}"
         for _ in range(120):
             try:
@@ -690,7 +690,7 @@ def _account(base: str, name: str, files: dict[str, str]):  # noqa: ANN202
 
     import httpx
 
-    c = httpx.Client(base_url=base, headers={"X-RepoWeave": "1"}, timeout=60)
+    c = httpx.Client(base_url=base, headers={"X-RepoClew": "1"}, timeout=60)
     assert c.post("/api/auth/register", json={"email": f"{name}@example.com", "password": "correct horse battery", "name": name}).status_code == 201
     pid = c.post("/api/projects", json={"name": name}).json()["id"]
     rid = c.post(f"/api/projects/{pid}/repositories/upload", files={"file": ("x.zip", zip_bytes(files))}).json()["id"]
@@ -746,7 +746,7 @@ def test_one_account_cannot_stop_the_server_for_others(server, greedy, normal, r
     def go(i: int) -> None:
         method, path, kw = requests[i % len(requests)]
         try:
-            codes.append((path, httpx.request(method, f"{server}{b}{path}", headers={"X-RepoWeave": "1"}, cookies=dict(bad.cookies), timeout=60, **kw).status_code))
+            codes.append((path, httpx.request(method, f"{server}{b}{path}", headers={"X-RepoClew": "1"}, cookies=dict(bad.cookies), timeout=60, **kw).status_code))
         except httpx.HTTPError:
             codes.append((path, 0))
 
@@ -782,7 +782,7 @@ def test_a_slow_part_does_not_block_the_rest_of_a_file(server):
 
 def test_a_failed_lesson_batch_keeps_the_healthy_examples(client, monkeypatch):
     """Examples are explained in one call. When one file makes it too slow, the others must still be taught, also later."""
-    from codescope.services import analysis_jobs, isolated
+    from repoclew.services import analysis_jobs, isolated
 
     code = "def {0}(items):\n    for item in items:\n        print(item)\n    if items:\n        return {0}\n    return None\n"
     repo = import_zip(client, {"good.py": code.format("good"), "slow.py": code.format("slow") + "MARK = 'too-slow-here'\n"}, "batch")
@@ -803,8 +803,8 @@ def test_failures_inside_do_not_write_private_values_to_logs(client, env, caplog
     """An unexpected database error during a change must not put passwords, addresses or source code into the log."""
     from sqlalchemy import text
 
-    from codescope.db import session_scope
-    from codescope.services import indexer
+    from repoclew.db import session_scope
+    from repoclew.services import indexer
 
     marker = "private-marker-4711"
     with session_scope() as db, pytest.raises(Exception, match="no_such_table") as err:

@@ -106,7 +106,7 @@ export function ImportPage() {
   };
 
   return (
-    <Page narrow title="Add a repository" about="RepoWeave reads a copy of the source. It never runs it, and never changes your files.">
+    <Page narrow title="Add a repository" about="RepoClew reads a copy of the source. It never runs it, and never changes your files.">
       <div role="tablist" aria-label="Source" onKeyDown={arrows()} className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {SOURCES.map((s) => (
           <button key={s.id} type="button" role="tab" id={`tab-${s.id}`} aria-controls="source-panel" aria-selected={source === s.id} tabIndex={source === s.id ? 0 : -1} data-testid={`import-tab-${s.id}`} disabled={!!step} onClick={() => { setSource(s.id); setError(""); }}
@@ -183,7 +183,7 @@ export function ImportPage() {
 
       <div className="mt-10 grid gap-8 text-[0.8125rem] leading-relaxed text-muted sm:grid-cols-2">
         <div><h2 className="mb-1.5 font-semibold text-text">What is left out</h2><p>Dependencies such as node_modules, version control data, lock files, images and other binaries, and files that usually hold secrets, such as .env and private keys. Folders such as build, dist, bin or vendor are left out only when their contents show that a tool filled them; your own code in them is kept. Files above {limits.file_mb} MB are listed but not read. At most {num(limits.files)} files are kept.</p></div>
-        <div><h2 className="mb-1.5 font-semibold text-text">Where it goes</h2><p>The source is stored on this RepoWeave server, readable only through your account, until you delete the repository. {ai.configured ? `Nothing is sent to ${ai.all} unless you switch AI on for the repository.` : "You have no AI provider set up, so nothing is sent anywhere else."}</p></div>
+        <div><h2 className="mb-1.5 font-semibold text-text">Where it goes</h2><p>The source is stored on this RepoClew server, readable only through your account, until you delete the repository. {ai.configured ? `Nothing is sent to ${ai.all} unless you switch AI on for the repository.` : "You have no AI provider set up, so nothing is sent anywhere else."}</p></div>
       </div>
     </Page>
   );

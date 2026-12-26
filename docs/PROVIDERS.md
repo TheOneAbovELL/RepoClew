@@ -1,8 +1,8 @@
 # Model providers
 
-RepoWeave works without any model. A model can word explanations better and connect more. It gets what RepoWeave found and selected, never a whole repository.
+RepoClew works without any model. A model can word explanations better and connect more. It gets what RepoClew found and selected, never a whole repository.
 
-## For people who use RepoWeave
+## For people who use RepoClew
 
 **Settings, AI providers.** Choose a provider, enter your key, press *Save and look for models*, choose a model. Then switch AI on in the overview of each repository for which you want it. Nothing is sent before both are done.
 
@@ -15,11 +15,11 @@ RepoWeave works without any model. A model can word explanations better and conn
 | Ollama | no | Runs on a computer of yours; nothing leaves it. `http://localhost:11434/v1` |
 | Another server | if it wants one | Anything that speaks the chat-completions protocol: vLLM, LM Studio and others |
 
-Prices, free plans and what a provider does with your text are its own matter and can change at any time. RepoWeave promises nothing about them.
+Prices, free plans and what a provider does with your text are its own matter and can change at any time. RepoClew promises nothing about them.
 
-- **Limits:** *Most tokens in 24 hours* makes RepoWeave stop by itself. It counts what the provider reports, so one request can go slightly over. To be sure never to pay, use an account without a means of payment.
+- **Limits:** *Most tokens in 24 hours* makes RepoClew stop by itself. It counts what the provider reports, so one request can go slightly over. To be sure never to pay, use an account without a means of payment.
 - **Several providers:** the first one answers. Another one takes over only if you tick *Use it when the one before it fails*, because it would see your code too.
-- **When a provider fails,** the answer comes from static analysis, and a line says why. After "too many requests" RepoWeave waits as long as the provider asks.
+- **When a provider fails,** the answer comes from static analysis, and a line says why. After "too many requests" RepoClew waits as long as the provider asks.
 - **Keys** are encrypted with the secret key of the server. They are never shown again, never written to logs, and never sent to the browser.
 
 ## For operators
@@ -27,14 +27,14 @@ Prices, free plans and what a provider does with your text are its own matter an
 One provider for everybody on the server:
 
 ```
-REPOWEAVE_AI_PROVIDER=groq
-REPOWEAVE_AI_API_KEY=...
-REPOWEAVE_AI_MODEL=...
+REPOCLEW_AI_PROVIDER=groq
+REPOCLEW_AI_API_KEY=...
+REPOCLEW_AI_MODEL=...
 ```
 
-`REPOWEAVE_AI_PROVIDER` is `groq`, `openai`, `anthropic`, `gemini`, `openrouter`, `ollama` or `none`. People who set up their own provider use only that one.
+`REPOCLEW_AI_PROVIDER` is `groq`, `openai`, `anthropic`, `gemini`, `openrouter`, `ollama` or `none`. People who set up their own provider use only that one.
 
-`REPOWEAVE_AI_USER_PROVIDERS` decides what people may add: `off`, `known` (the companies above at their fixed addresses) or `any` (also Ollama and other servers). The default `auto` is `any` in development and `known` in production. Do not choose `any` on a server that strangers can use: the address is called by the server, so they could reach machines inside your network.
+`REPOCLEW_AI_USER_PROVIDERS` decides what people may add: `off`, `known` (the companies above at their fixed addresses) or `any` (also Ollama and other servers). The default `auto` is `any` in development and `known` in production. Do not choose `any` on a server that strangers can use: the address is called by the server, so they could reach machines inside your network.
 
 Keys on the machine such as `OPENAI_API_KEY` are ignored on purpose.
 
@@ -42,10 +42,10 @@ Keys on the machine such as `OPENAI_API_KEY` are ignored on purpose.
 
 | File | Holds |
 | --- | --- |
-| `backend/codescope/ai/vendors.py` | The list: name, address, limits, where keys are made |
-| `backend/codescope/ai/providers.py` | Two protocols: `OpenAICompatibleProvider` and `AnthropicProvider` |
-| `backend/codescope/ai/routing.py` | Order, short waits, pauses, fallback, daily limit |
-| `backend/codescope/api/providers.py` | The routes behind the settings page |
+| `backend/repoclew/ai/vendors.py` | The list: name, address, limits, where keys are made |
+| `backend/repoclew/ai/providers.py` | Two protocols: `OpenAICompatibleProvider` and `AnthropicProvider` |
+| `backend/repoclew/ai/routing.py` | Order, short waits, pauses, fallback, daily limit |
+| `backend/repoclew/api/providers.py` | The routes behind the settings page |
 
 **A provider that speaks the chat-completions protocol** needs one entry in `VENDORS`. Set `check` to an address that fails with a wrong key and costs nothing.
 

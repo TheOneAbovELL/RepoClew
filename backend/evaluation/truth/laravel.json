@@ -1,7 +1,7 @@
 {
  "repository": "laravel",
  "commit": "a61022aaf79c999f26d5e3054ec5cd59d7cce6a2",
- "method": "Read by hand from the source at this commit, before looking at any RepoWeave output. Each function lists every call it makes to code defined in this repository; 'unclear' names are dynamic or cross an external type and count neither for nor against.",
+ "method": "Read by hand from the source at this commit, before looking at any RepoClew output. Each function lists every call it makes to code defined in this repository; 'unclear' names are dynamic or cross an external type and count neither for nor against.",
  "notes": "The Laravel skeleton contains little application code. Most labels here say that something is NOT defined in the repository, which tests restraint rather than reach.",
  "functions": [
   {

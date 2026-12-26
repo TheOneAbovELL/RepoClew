@@ -59,7 +59,7 @@ function Add({ vendors, done, first }: { vendors: AiVendor[]; done: (id?: string
   return (
     <form onSubmit={(e) => void save(e)} className="grid gap-4 rounded-lg border border-line bg-panel p-5" data-testid="ai-add-form" autoComplete="off">
       <div className="grid gap-1.5"><label htmlFor="ai-vendor" className="text-[0.8125rem] font-medium">Provider</label><select id="ai-vendor" data-testid="ai-vendor" className={selectClass} value={v.id} onChange={(e) => { setVendor(e.target.value); setError(""); }}>{vendors.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
-        <p className="text-xs text-muted">{v.note}{v.local ? "" : " Prices and limits are set by the provider, not by RepoWeave."}</p></div>
+        <p className="text-xs text-muted">{v.note}{v.local ? "" : " Prices and limits are set by the provider, not by RepoClew."}</p></div>
       {v.own_address && <Field label="Address" htmlFor="ai-address" hint={v.id === "ollama" ? "Where Ollama runs, seen from this server." : "The part before /chat/completions."}><Input key={v.id} id="ai-address" name="address" defaultValue={v.base_url} required placeholder="http://localhost:8001/v1" spellCheck={false} data-testid="ai-address" /></Field>}
       {(v.needs_key || v.id === "custom") && <Field label={v.needs_key ? "Key" : "Key, if the server wants one"} htmlFor="ai-key" hint="Stored encrypted on this server. It is not shown again and never reaches the browser."><Input id="ai-key" name="key" type="password" autoComplete="off" required={v.needs_key} data-testid="ai-key" /></Field>}
       {v.keys_at && <p className="text-xs text-muted">Make a key at <a className="text-text underline underline-offset-3" href={v.keys_at} target="_blank" rel="noreferrer">{v.keys_at.replace("https://", "")}</a>.</p>}
@@ -97,7 +97,7 @@ function Row({ p, index, models, found }: { p: AiProvider; index: number; models
       <details className="text-[0.8125rem]">
         <summary className="w-fit rounded-sm text-muted hover:text-text">Limits and key</summary>
         <form onSubmit={(e) => void limits(e)} className="mt-3 grid gap-3 border-l border-line pl-4" autoComplete="off">
-          <Field label="Most tokens in 24 hours" htmlFor={`${id}-daily`} hint="RepoWeave stops using this provider when it is reached. 0 means no limit here."><Input id={`${id}-daily`} name="daily" type="number" min={0} step={1000} defaultValue={p.daily_tokens} data-testid="ai-daily" /></Field>
+          <Field label="Most tokens in 24 hours" htmlFor={`${id}-daily`} hint="RepoClew stops using this provider when it is reached. 0 means no limit here."><Input id={`${id}-daily`} name="daily" type="number" min={0} step={1000} defaultValue={p.daily_tokens} data-testid="ai-daily" /></Field>
           <Field label="Most tokens in one request" htmlFor={`${id}-input`} hint={`0 means what suits this provider: ${num(p.usual_input_tokens)}. More code gives better answers, but uses up limits faster.`}><Input id={`${id}-input`} name="input" type="number" min={0} step={500} defaultValue={p.input_tokens} /></Field>
           <Field label="New key" htmlFor={`${id}-key`} hint="Leave it empty to keep the present one."><Input id={`${id}-key`} name="key" type="password" autoComplete="off" /></Field>
           <Button type="submit" className="w-fit">Save</Button>

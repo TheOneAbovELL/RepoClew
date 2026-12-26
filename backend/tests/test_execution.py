@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from conftest import import_zip
 
-from codescope.intel.flow_facts import function_facts
+from repoclew.intel.flow_facts import function_facts
 
 API = '''\
 from celery import Celery

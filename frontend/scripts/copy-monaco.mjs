@@ -1,4 +1,4 @@
-// Monaco is served from our own origin. The TypeScript service (6 MB) is left out: RepoWeave answers those questions itself.
+// Monaco is served from our own origin. The TypeScript service (6 MB) is left out: RepoClew answers those questions itself.
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

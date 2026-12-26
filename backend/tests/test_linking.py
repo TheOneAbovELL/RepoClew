@@ -8,10 +8,10 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from codescope.intel.explain import explain_selection
-from codescope.intel.languages import detect
-from codescope.intel.linking import link
-from codescope.intel.parsing import parse_source
+from repoclew.intel.explain import explain_selection
+from repoclew.intel.languages import detect
+from repoclew.intel.linking import link
+from repoclew.intel.parsing import parse_source
 
 CONFIG = {"go.mod", "package.json", "tsconfig.json", "Cargo.toml", "pyproject.toml"}
 
@@ -284,7 +284,7 @@ def test_work_grows_with_the_size_of_the_file(case):
 
 def test_an_ordinary_file_is_parsed_quickly():
     """Reading node text must not copy the file each time. Compared with the bare grammar, so a slow machine does not matter."""
-    from codescope.intel.parsing import parse_bytes
+    from repoclew.intel.parsing import parse_bytes
 
     body = "".join(f"// Handle{i} answers.\nfunc (s *Server) Handle{i}(w Writer, r *Request) error {{\n\tuser, err := s.users.Find(r.ID)\n\tif err != nil {{\n\t\treturn err\n\t}}\n\treturn w.Write(user.Name)\n}}\n\n" for i in range(600))
     src = ("package web\n\n" + body).encode()

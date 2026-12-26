@@ -7,8 +7,8 @@ import { THEME_SCRIPT } from "@/lib/theme-script";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "RepoWeave: understand the system, not just the code", template: "%s · RepoWeave" },
-  description: "RepoWeave is open-source software for understanding unfamiliar codebases: architecture, execution and data flow, dependencies, change impact, and lessons made from the code itself.",
+  title: { default: "RepoClew: understand the system, not just the code", template: "%s · RepoClew" },
+  description: "RepoClew is open-source software for understanding unfamiliar codebases: architecture, execution and data flow, dependencies, change impact, and lessons made from the code itself.",
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: [{ media: "(prefers-color-scheme: light)", color: "#e8ebea" }, { media: "(prefers-color-scheme: dark)", color: "#14181a" }] };
 

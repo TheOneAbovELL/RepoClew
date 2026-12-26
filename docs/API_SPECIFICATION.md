@@ -3,7 +3,7 @@
 Base address: the server's own origin. JSON in, JSON out. An interactive version is at `/api/docs` outside production.
 
 - **Signing in** sets an `HttpOnly`, `SameSite=Lax` cookie. There are no API keys.
-- **Every change** (`POST`, `PUT`, `PATCH`, `DELETE`) needs the header `X-RepoWeave: 1`, and an `Origin`, if sent, must be allowed.
+- **Every change** (`POST`, `PUT`, `PATCH`, `DELETE`) needs the header `X-RepoClew: 1`, and an `Origin`, if sent, must be allowed.
 - **Errors** are `{"detail": "..."}` in words meant for people; validation errors add `errors: [{field, message}]`. Status 404 is also the answer for something that belongs to another account. 429 means a limit was reached.
 - **Every response** carries `X-Request-Id`, which also appears in the server log.
 - **`POST /api/repositories/{id}/ask`** answers as server-sent events, each `data: {json}` with a `type`: `start` (conversation id), `meta` (engine), `text` (a piece of the answer), then `done` (complete content, citations, notice) or `error`.

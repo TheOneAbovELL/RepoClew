@@ -38,23 +38,23 @@ def main() -> None:
     ap.add_argument("--show", action="store_true", help="print every answer")
     a = ap.parse_args()
     questions = [json.loads(x) for x in (BACKEND / "tests" / "questions.jsonl").read_text("utf-8").splitlines() if x.strip()]
-    for k in [k for k in os.environ if k.startswith("CODESCOPE_")]:
+    for k in [k for k in os.environ if k.startswith("REPOCLEW_")]:
         del os.environ[k]
-    os.environ.update({"CODESCOPE_ENV": "test", "CODESCOPE_DATA_DIR": tempfile.mkdtemp(prefix="codescope-questions-"), "CODESCOPE_SECRET_KEY": "questions-questions-questions-questions"})
+    os.environ.update({"REPOCLEW_ENV": "test", "REPOCLEW_DATA_DIR": tempfile.mkdtemp(prefix="repoclew-questions-"), "REPOCLEW_SECRET_KEY": "questions-questions-questions-questions"})
     from fastapi.testclient import TestClient
 
-    from codescope.__main__ import migrate
-    from codescope.ai.pipeline import respond
-    from codescope.db import session_scope
-    from codescope.main import create_app
-    from codescope.models import Repository
-    from codescope.services.graph import RepoGraph
-    from codescope.worker import claim, execute
     from evaluation.repos import SAMPLES, contents, pack
+    from repoclew.__main__ import migrate
+    from repoclew.ai.pipeline import respond
+    from repoclew.db import session_scope
+    from repoclew.main import create_app
+    from repoclew.models import Repository
+    from repoclew.services.graph import RepoGraph
+    from repoclew.worker import claim, execute
 
     migrate()
     logging.disable(logging.WARNING)
-    c = TestClient(create_app(), headers={"X-RepoWeave": "1"})
+    c = TestClient(create_app(), headers={"X-RepoClew": "1"})
     c.post("/api/auth/register", json={"email": "questions@example.com", "password": "a long enough password", "name": "q"})
     pid = c.post("/api/projects", json={"name": "questions"}).json()["id"]
     good, asked = collections.Counter(), collections.Counter()

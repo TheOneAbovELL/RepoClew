@@ -27,10 +27,10 @@ export function Shell({ children }: { children: ReactNode }) {
   useEffect(() => onLeave((href) => router.push(href)), [router]);
   useEffect(() => {
     const level = me.data?.preferences.default_level;
-    if (isLevel(level) && !local.get("cs-level")) usePrefs.getState().setLevel(level);
+    if (isLevel(level) && !local.get("rc-level")) usePrefs.getState().setLevel(level);
   }, [me.data]);
   const signedOut = me.error instanceof ApiError && me.error.status === 401;
-  if (me.isError && !signedOut && !me.data) return <div className="mx-auto max-w-lg px-4 pt-[20vh]"><ErrorState error={me.error} title="RepoWeave is not answering" onRetry={() => void me.refetch()} /></div>;
+  if (me.isError && !signedOut && !me.data) return <div className="mx-auto max-w-lg px-4 pt-[20vh]"><ErrorState error={me.error} title="RepoClew is not answering" onRetry={() => void me.refetch()} /></div>;
   if (!me.data) return <div role="status" aria-label="Loading" className="flex h-dvh items-center justify-center"><Mark className="size-8 animate-pulse-soft" /></div>;
 
   const project = projects.data?.find((p) => p.id === repo.data?.project_id);

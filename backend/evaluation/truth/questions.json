@@ -1,4 +1,4 @@
-{"about": "Questions with a known answer in the source, written before looking at RepoWeave's output. Phrased the way a newcomer would ask, so the exact symbol name is mostly avoided. An answer counts when any listed file and symbol is returned.",
+{"about": "Questions with a known answer in the source, written before looking at RepoClew's output. Phrased the way a newcomer would ask, so the exact symbol name is mostly avoided. An answer counts when any listed file and symbol is returned.",
  "answerable": [
  {"repo": "flask", "q": "How are secure cookies signed for sessions?", "answers": [["src/flask/sessions.py", "SecureCookieSessionInterface"], ["src/flask/sessions.py", "get_signing_serializer"], ["src/flask/sessions.py", "save_session"]]},
  {"repo": "flask", "q": "Where is a URL built from an endpoint name?", "answers": [["src/flask/app.py", "url_for"], ["src/flask/helpers.py", "url_for"]]},

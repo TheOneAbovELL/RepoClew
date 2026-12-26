@@ -2,7 +2,7 @@
 // Each one names the source files it was drawn from: when those change, read the diagram again.
 import { Figure } from "./draw.mjs";
 
-const B = "backend/codescope/";
+const B = "backend/repoclew/";
 
 export function figures(count) {
   const all = [];
@@ -27,7 +27,7 @@ export function figures(count) {
     f.box("services", 420, 322, 380, 46, "Graph readers (services)", ["RepoGraph and everything that reads through it"]);
     f.box("iso", 420, 408, 370, 52, "Analysis processes, up to 3", ["Parse source for one request, killed when too slow"], "many");
 
-    f.box("engine", 400, 512, 420, 56, "Engine: codescope.intel", ["Languages, parsing, linking, explanations, flow. Pure functions."], "step", { hl: true });
+    f.box("engine", 400, 512, 420, 56, "Engine: repoclew.intel", ["Languages, parsing, linking, explanations, flow. Pure functions."], "step", { hl: true });
 
     f.zone(400, 594, 420, 242, "Worker");
     f.box("parse", 420, 634, 168, 74, ["Parsing processes", "1 to 6"], ["One file at a time"], "many");
@@ -42,7 +42,7 @@ export function figures(count) {
 
     f.zone(16, 512, 290, 324, "Same computer, on request", "", "off");
     f.box("assistant", 36, 552, 250, 46, "Coding assistant", [], "out");
-    f.box("mcp", 36, 672, 250, 126, "MCP server", ["python -m repoweave mcp", "", "Read-only, 10 tools, and only the", "repositories named at the start"], "step");
+    f.box("mcp", 36, 672, 250, 126, "MCP server", ["python -m repoclew mcp", "", "Read-only, 10 tools, and only the", "repositories named at the start"], "step");
 
     f.line([306, 77], "guard:l", { label: ["HTTPS,", "cookie"], at: [353, 77] });
     f.line("guard:b-99", "static:t").line("guard:b+99", "routes:t").line("routes:b", "access:t+99").line("access:b", "ai:t").line("ai:b", "services:t").line("services:b-5", "iso:t");
@@ -289,7 +289,7 @@ export function figures(count) {
     f.zone(424, 16, 436, 298, "Access", "every route of a repository");
     const y = 76, ask = (id, x, t) => f.box(id, x, y, 132, 92, t, [], "ask"), no = (id, x, c, t) => f.box(`${id}n`, x + 6, 226, 120, 62, c, t, "stop");
     f.box("in", 12, 98, 90, 48, "Request", [], "end");
-    ask("a", 130, ["Sent by", "RepoWeave?"]); no("a", 130, "403", ["Another site"]);
+    ask("a", 130, ["Sent by", "RepoClew?"]); no("a", 130, "403", ["Another site"]);
     ask("b", 268, ["Size stated", "and fine?"]); no("b", 268, "411, 413", ["Unknown, too big"]);
     ask("c", 434, ["Signed", "in?"]); no("c", 434, "401", ["No session"]);
     ask("d", 574, ["Under the", "limits?"]); no("d", 574, "429", ["Too many"]);
@@ -357,7 +357,7 @@ export function figures(count) {
     f.box("m", 936, 58, 116, 92, "Model", ["Fills a fixed", "form, within", "the budget"], "out");
     f.box("v", 1080, 58, 104, 92, "Validate", ["Lines and", "marks must", "exist"]);
     f.line("s:r", "a:l").line("a:r", "c:l").line("c:r", "q1:l").line("q1:r", "q2:l", { label: "yes" }).line("q2:r", "m:l", { label: "no" }).line("m:r", "v:l");
-    f.box("o1", 517, 300, 220, 62, "Static explanation", ["RepoWeave static analysis"], "end", { hl: true });
+    f.box("o1", 517, 300, 220, 62, "Static explanation", ["RepoClew static analysis"], "end", { hl: true });
     f.box("o2", 772, 300, 180, 62, "The same, with a line", ["that says what failed"], "end");
     f.box("o3", 1004, 300, 180, 62, "Worded by a model", ["over the static one"], "end");
     f.line("q1:b", "o1:t", { label: "no" }).line("q2:b", "o3:t-60", { mid: 236, label: "yes, from the cache", at: [880, 236] });
@@ -494,12 +494,12 @@ export function figures(count) {
   // ---- deployment -----------------------------------------------------------------------------
   {
     const f = new Figure("deploy", 1200, 480);
-    f.zone(16, 16, 500, 448, "One computer", "python -m repoweave serve");
+    f.zone(16, 16, 500, 448, "One computer", "python -m repoclew serve");
     f.box("m", 176, 60, 180, 46, "Migrate", ["schema, once at the start"]);
     f.box("api", 40, 176, 200, 62, "API and interface", ["localhost:8000"], "step", { hl: true });
     f.box("wk", 292, 176, 200, 62, "Worker", ["Started again if it ends"]);
     f.line("m:b-20", "api:t", { mid: 140 }).line("m:b+20", "wk:t", { mid: 140 }).line("api:r", "wk:l", { label: "starts", on: true });
-    f.box("sq", 50, 316, 180, 104, "SQLite", ["codescope.db", "in the data folder"], "store", {}).box("lf", 302, 316, 180, 104, "Folder", ["storage", "in the data folder"], "store", {});
+    f.box("sq", 50, 316, 180, 104, "SQLite", ["repoclew.db", "in the data folder"], "store", {}).box("lf", 302, 316, 180, 104, "Folder", ["storage", "in the data folder"], "store", {});
     f.line("api:b", "sq:t").line("wk:b", "lf:t").line("api:b+40", "lf:t-60", { mid: 276 }).line("wk:b-30", "sq:t+50", { mid: 292 });
 
     f.zone(540, 16, 644, 448, "Containers", "docker compose, written and reviewed, never run", "off");

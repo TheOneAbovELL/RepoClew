@@ -10,7 +10,7 @@ import sys
 import pytest
 from conftest import import_zip
 
-from codescope.mcp import Server
+from repoclew.mcp import Server
 
 
 @pytest.fixture(scope="module")
@@ -73,6 +73,6 @@ def test_broken_input_does_not_stop_it(server):
 
 def test_the_real_command_speaks_only_the_protocol(server, bookshop):
     asked = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}, {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "find", "arguments": {"query": "Order"}}}]
-    done = subprocess.run([sys.executable, "-m", "codescope", "mcp", "--account", "owner@example.com", "--repository", "bookshop"], input="".join(json.dumps(x) + "\n" for x in asked), capture_output=True, text=True, encoding="utf-8", timeout=90)
+    done = subprocess.run([sys.executable, "-m", "repoclew", "mcp", "--account", "owner@example.com", "--repository", "bookshop"], input="".join(json.dumps(x) + "\n" for x in asked), capture_output=True, text=True, encoding="utf-8", timeout=90)
     replies = [json.loads(x) for x in done.stdout.splitlines()]
     assert [r["id"] for r in replies] == [1, 2] and "class Order" in replies[1]["result"]["content"][0]["text"], done.stderr[-500:]

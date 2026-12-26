@@ -13,9 +13,9 @@ from pathlib import Path
 import pytest
 from conftest import drain, import_zip
 
-from codescope import watch
-from codescope.config import get_settings
-from codescope.services import history
+from repoclew import watch
+from repoclew.config import get_settings
+from repoclew.services import history
 
 GIT = watch.find_git(Path(__file__).resolve().parent)
 needs_git = pytest.mark.skipif(GIT is None, reason="Git is not installed")
@@ -76,7 +76,7 @@ def test_the_rules_of_an_import_hold(env, folder):
 
 
 def test_our_own_data_is_never_imported(env, tmp_path, monkeypatch):
-    write(tmp_path, {"p/a.py": "x", "p/data/codescope.sql": "secret"})
+    write(tmp_path, {"p/a.py": "x", "p/data/repoclew.sql": "secret"})
     monkeypatch.setattr(get_settings(), "data_dir", tmp_path / "p" / "data")
     assert names(tmp_path / "p") == {"a.py"}
     with pytest.raises(watch.Stopped):
@@ -181,10 +181,10 @@ def test_the_configuration_of_a_repository_starts_nothing(env, folder, tmp_path)
 
 
 def test_the_environment_of_git(env, monkeypatch, tmp_path):
-    for k in ("GIT_DIR", "GIT_EXTERNAL_DIFF", "GIT_CONFIG_PARAMETERS", "GIT_SSH_COMMAND", "PAGER", "CODESCOPE_SECRET_KEY"):
+    for k in ("GIT_DIR", "GIT_EXTERNAL_DIFF", "GIT_CONFIG_PARAMETERS", "GIT_SSH_COMMAND", "PAGER", "REPOCLEW_SECRET_KEY"):
         monkeypatch.setenv(k, "x")
     e = watch.git_environment(tmp_path)
-    assert not {"GIT_DIR", "GIT_EXTERNAL_DIFF", "GIT_CONFIG_PARAMETERS", "GIT_SSH_COMMAND", "PAGER", "CODESCOPE_SECRET_KEY"} & set(e)
+    assert not {"GIT_DIR", "GIT_EXTERNAL_DIFF", "GIT_CONFIG_PARAMETERS", "GIT_SSH_COMMAND", "PAGER", "REPOCLEW_SECRET_KEY"} & set(e)
     assert e["GIT_CONFIG_NOSYSTEM"] == "1" and e["GIT_OPTIONAL_LOCKS"] == "0" and e["GIT_NO_LAZY_FETCH"] == "1"
 
 
@@ -317,12 +317,12 @@ def test_the_limits_of_the_web_route_hold(client, folder, monkeypatch):
     monkeypatch.setattr(watch, "POLL", 0)
     assert not w.run(once=True) and "can hold 0 repositories" in said[-1]
     monkeypatch.undo()
-    monkeypatch.setattr("codescope.api.repositories.hit", lambda *a: (_ for _ in ()).throw(watch.HTTPException(429, "Too many requests.", headers={"Retry-After": "7"})))
+    monkeypatch.setattr("repoclew.api.repositories.hit", lambda *a: (_ for _ in ()).throw(watch.HTTPException(429, "Too many requests.", headers={"Retry-After": "7"})))
     assert not w.run(once=True) and said[-1] == "Too many requests."
 
 
 def test_a_running_server_does_the_work(client, folder, monkeypatch):
-    from codescope import logs
+    from repoclew import logs
 
     folder = folder.rename(folder.with_name("served"))
     w, said = watcher(folder)
@@ -354,8 +354,8 @@ def test_a_removed_repository_ends_it(client, folder):
 
 
 def test_ctrl_c_gives_the_import_back(client, folder, monkeypatch, capsys):
-    from codescope.db import session_scope
-    from codescope.models import Job
+    from repoclew.db import session_scope
+    from repoclew.models import Job
 
     folder = folder.rename(folder.with_name("stopped"))
     seen = []
@@ -364,7 +364,7 @@ def test_ctrl_c_gives_the_import_back(client, folder, monkeypatch, capsys):
         seen.append(lease.job_id)
         raise KeyboardInterrupt
 
-    monkeypatch.setattr("codescope.worker.run_index", interrupted)
+    monkeypatch.setattr("repoclew.worker.run_index", interrupted)
     assert watch.main(folder, OWNER, once=True) == 0
     assert capsys.readouterr().out.splitlines()[-1].endswith("Stopped.")
     with session_scope() as db:
@@ -381,7 +381,7 @@ def test_names_of_files_cannot_draw_on_the_terminal(capsys):
 
 def test_the_real_command(client, folder):
     folder = folder.rename(folder.with_name("command"))
-    call = [sys.executable, "-m", "codescope", "watch", str(folder), "--account", OWNER, "--once"]
+    call = [sys.executable, "-m", "repoclew", "watch", str(folder), "--account", OWNER, "--once"]
     done = subprocess.run(call, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120, cwd=folder, check=False)
     assert done.returncode == 0 and done.stdout.splitlines()[-1].endswith("Version 1 of command is ready."), done.stdout + done.stderr[-2000:]
     wrong = subprocess.run([*call[:-2], "nobody@example.com", "--once"], capture_output=True, text=True, timeout=120, check=False)

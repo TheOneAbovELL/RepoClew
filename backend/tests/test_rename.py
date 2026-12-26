@@ -58,6 +58,6 @@ def test_names_that_cannot_be_are_refused_and_taken_ones_are_shown(client, shop)
 
 
 def test_a_stranger_learns_nothing(client, app, shop):
-    with TestClient(app, headers={"X-RepoWeave": "1"}) as other:
+    with TestClient(app, headers={"X-RepoClew": "1"}) as other:
         assert other.post("/api/auth/register", json={"email": "rename-stranger@example.com", "password": "a-long-password-1", "name": "S"}).status_code == 201
         assert other.post(f"/api/repositories/{shop}/rename", json={"symbol_id": 1, "name": "x"}).status_code == 404

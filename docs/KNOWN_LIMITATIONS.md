@@ -54,7 +54,7 @@
 - No e-mail is sent: no address verification, no self-service password reset (an operator can use `reset-password`), and registration reveals whether an address already has an account.
 - No second factor, no teams or shared projects, no billing.
 - Secrets are recognised by file name. A key written inside ordinary source code is imported with it.
-- Source code at rest is not encrypted by RepoWeave.
+- Source code at rest is not encrypted by RepoClew.
 - There has been no outside security review.
 
 ## Compiler indexes

@@ -5,9 +5,9 @@ from __future__ import annotations
 import pytest
 from test_linking import Graph
 
-from codescope.intel.linking import link
-from codescope.intel.overview import build_overview
-from codescope.intel.parsing import parse_source
+from repoclew.intel.linking import link
+from repoclew.intel.overview import build_overview
+from repoclew.intel.parsing import parse_source
 
 
 def routes(g: Graph) -> set[str]:
@@ -383,8 +383,8 @@ def test_the_function_that_registers_a_route_is_not_its_handler():
 
 def test_tables_of_migrations_are_stored_data_and_not_functions():
     """Laravel and Rails write the columns in a migration, not in the class of the model."""
-    from codescope.intel.linking import link
-    from codescope.intel.parsing import parse_source
+    from repoclew.intel.linking import link
+    from repoclew.intel.parsing import parse_source
 
     php = b"""<?php
 return new class extends Migration {
@@ -419,8 +419,8 @@ end
 
 
 def test_routers_that_are_connected_in_a_loop_get_the_prefix():
-    from codescope.intel.linking import link
-    from codescope.intel.parsing import parse_source
+    from repoclew.intel.linking import link
+    from repoclew.intel.parsing import parse_source
 
     main = b"""from fastapi import APIRouter, FastAPI
 from . import orders, users
@@ -444,8 +444,8 @@ def show():
 
 def test_a_name_with_something_before_it_is_not_the_bare_name():
     """Found by a compiler index: ``typing.Mapping`` was called a proven use of the class ``Mapping`` in the same file."""
-    from codescope.intel.linking import link
-    from codescope.intel.parsing import parse_source
+    from repoclew.intel.linking import link
+    from repoclew.intel.parsing import parse_source
 
     def seen(lang: str, files: dict[str, bytes]) -> set[tuple[int, str]]:
         parsed = {n: parse_source(lang, s) for n, s in files.items()}
@@ -474,8 +474,8 @@ def far(a: other.Mapping): ...
 
 def test_a_package_that_is_imported_by_name_is_followed():
     """``from db import models`` where ``models`` is a folder: what stands behind it is found, also inside a function."""
-    from codescope.intel.linking import link
-    from codescope.intel.parsing import parse_source
+    from repoclew.intel.linking import link
+    from repoclew.intel.parsing import parse_source
 
     use = b"from db import models\n\ndef go(f):\n    models.save(f)\n    return isinstance(f, models.Star)\n"
     inner = b"def go(f):\n    from db import models\n    models.save(f)\n    return isinstance(f, models.Star)\n"
@@ -485,8 +485,8 @@ def test_a_package_that_is_imported_by_name_is_followed():
 
 
 def _linked(files: dict[str, tuple[str, str]]):
-    from codescope.intel.linking import link
-    from codescope.intel.parsing import parse_source
+    from repoclew.intel.linking import link
+    from repoclew.intel.parsing import parse_source
 
     parsed = {n: parse_source(lang, s.encode()) for n, (lang, s) in files.items()}
     out = link(parsed)
@@ -498,7 +498,7 @@ def test_cpp_fields_with_notes_and_classes_written_in_one_file():
     code = "class Keeper {\n public:\n  void feed();\n  void rest(int a) REQUIRES(m_);\n};\nvoid Keeper::feed() {}\nvoid Keeper::rest(int a) { feed(); }\nclass Zoo {\n  void run() { k_->feed(); }\n  Keeper* k_ GUARDED_BY(m_);\n};\n"
     _, rows = _linked({"a.cc": ("cpp", code)})
     assert {("calls", "run", "feed", True), ("calls", "rest", "feed", True)} <= rows
-    from codescope.intel.templates import neutralise
+    from repoclew.intel.templates import neutralise
 
     kept = b"static int FOO(int x);\n  if (x) CHECK(y);\n  return FOO(x);\n  int a = FOO(b);\nfoo_t BAR(z);\n"
     assert neutralise("cpp", kept) == kept
@@ -568,12 +568,3 @@ def test_forms_of_calls_that_were_missed_on_unseen_projects():
 ])
 def test_addresses_put_together_with_plus(language, source, wanted):
     assert [(h.method, h.path) for h in parse_source(language, source.encode()).http_calls] == ([wanted] if wanted else [])
-
-
-def test_settings_under_both_names(monkeypatch):
-    from codescope.config import Settings
-
-    monkeypatch.setenv("CODESCOPE_SESSION_DAYS", "3")
-    assert Settings().session_days == 3
-    monkeypatch.setenv("REPOWEAVE_SESSION_DAYS", "5")
-    assert Settings().session_days == 5

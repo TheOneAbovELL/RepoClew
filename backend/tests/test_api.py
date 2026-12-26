@@ -250,8 +250,8 @@ def test_account_deletion(new_client, env):
     assert not (env / "storage" / repo["id"]).exists() and c.get("/api/me").status_code == 401
     from sqlalchemy import func, select
 
-    from codescope.db import session_scope
-    from codescope.models import Repository
+    from repoclew.db import session_scope
+    from repoclew.models import Repository
 
     with session_scope() as db:
         assert db.scalar(select(func.count()).select_from(Repository).where(Repository.id == repo["id"])) == 0

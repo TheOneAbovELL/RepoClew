@@ -9,10 +9,10 @@ import re
 import pytest
 from conftest import FIXTURES, folder
 
-from codescope.intel.languages import detect
-from codescope.intel.linking import link
-from codescope.intel.linkstate import LinkState
-from codescope.intel.parsing import parse_source
+from repoclew.intel.languages import detect
+from repoclew.intel.linking import link
+from repoclew.intel.linkstate import LinkState
+from repoclew.intel.parsing import parse_source
 
 SAMPLE = FIXTURES.parents[3] / "samples" / "bookshop"
 CONFIG = {"go.mod", "package.json", "tsconfig.json", "Cargo.toml", "pyproject.toml"}
@@ -143,5 +143,5 @@ def test_a_damaged_or_foreign_state_is_refused(monkeypatch):
     blob = state.dump()
     assert LinkState.load(blob) == state
     assert LinkState.load(b"") is None and LinkState.load(blob[:-3]) is None and LinkState.load(blob[:40] + b"x" + blob[41:]) is None
-    monkeypatch.setattr("codescope.intel.ENGINE_VERSION", "other")
+    monkeypatch.setattr("repoclew.intel.ENGINE_VERSION", "other")
     assert LinkState.load(blob) is None

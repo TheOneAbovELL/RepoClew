@@ -55,7 +55,7 @@ export function IndexProgress({ job, repo, usable }: { usable?: boolean; job: Jo
           );
         })}
       </ol>
-      {lost && !failed && <p role="status" data-testid="index-lost" className="mt-5 text-[0.8125rem] text-muted">RepoWeave is not answering right now, so this may be out of date. The page keeps asking.</p>}
+      {lost && !failed && <p role="status" data-testid="index-lost" className="mt-5 text-[0.8125rem] text-muted">RepoClew is not answering right now, so this may be out of date. The page keeps asking.</p>}
       {usable && !failed && <div role="status" className="mt-6 flex flex-wrap items-center gap-3 rounded-lg border border-line-strong/60 bg-raised px-4 py-3 shadow-key"><p className="mr-auto min-w-0 flex-1 basis-64"><span className="font-medium">You can read the files already.</span> <span className="text-muted">Connections between them are still being worked out.</span></p><ButtonLink size="sm" href={repoHref("workspace", repo.id)} data-testid="index-open-files">Open the files</ButtonLink></div>}
       {!failed && (stuck ? (
         <div role="status" data-testid="index-stuck" className="mt-6 rounded-lg border border-line-strong/60 bg-raised p-4 shadow-key">

@@ -1,4 +1,4 @@
-# How accurate RepoWeave is
+# How accurate RepoClew is
 
 Measured 2026-12-24 04:59 UTC with engine 2026.12.5 on Windows 11, Python 3.12.15, in 107 seconds. No language model was used. Written by `uv run python -m evaluation.run`; every miss is listed in `results.json`.
 
@@ -406,7 +406,7 @@ Expected is the honest answer decided beforehand. The second set (the last 18 ro
 
 - **Python (flask, requests, click):** the truth comes from Python's own `ast` and `symtable`, run without importing any repository code. It decides a call only when the language rules settle it. Calls on objects of unknown type are counted as not judged, so call precision covers the decidable calls only. A decorator counts as a call, and is matched by any of its lines; how often the engine gives the line that names it is a row of its own. An inferred edge to a subclass's version of a method is not judged.
 - **Open calls judged by hand:** a sample of the calls that `ast` could not settle was judged by reading the source, after seeing the output (`truth/judged_sample.json` says which). It measures precision only. An edge to a typing overload of the right function counts as right.
-- **express, gin, ripgrep, spring-petclinic, laravel, bookshop:** read by hand (`truth/*.json`, with file and line) before any RepoWeave output was seen. Each listed function has its complete list of calls into the repository, so an extra edge counts as wrong and a missing one as missed. The functions were chosen by hand for their variety, not at random, so the limits describe these functions rather than the whole repository.
+- **express, gin, ripgrep, spring-petclinic, laravel, bookshop:** read by hand (`truth/*.json`, with file and line) before any RepoClew output was seen. Each listed function has its complete list of calls into the repository, so an extra edge counts as wrong and a missing one as missed. The functions were chosen by hand for their variety, not at random, so the limits describe these functions rather than the whole repository.
 - **Laravel** is a skeleton with little code. Its labels mostly test that nothing is claimed.
 - **Relationships between a function and itself** (recursion) are left out of recall, and counted for flask under "recursive calls shown".
 - **Questions** avoid the exact names where possible. "Hit rate at 5" uses the meaning search. "Names in answers that are real" checks every name in code style against the repository's text.

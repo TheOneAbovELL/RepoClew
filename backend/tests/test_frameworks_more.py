@@ -8,11 +8,11 @@ import pytest
 from test_incremental import Project, result
 from test_linking import Graph
 
-from codescope.intel.frameworks_more import play_routes
-from codescope.intel.languages import detect
-from codescope.intel.linking import link
-from codescope.intel.model import ParsedFile
-from codescope.intel.parsing import parse_source
+from repoclew.intel.frameworks_more import play_routes
+from repoclew.intel.languages import detect
+from repoclew.intel.linking import link
+from repoclew.intel.model import ParsedFile
+from repoclew.intel.parsing import parse_source
 
 
 def routes(files: dict[str, str]) -> set[tuple[str, str, str, bool]]:

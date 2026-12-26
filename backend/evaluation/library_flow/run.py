@@ -1,4 +1,4 @@
-"""How often RepoWeave finds the flows that the tests of CodeQL expect.
+"""How often RepoClew finds the flows that the tests of CodeQL expect.
 
     python -m evaluation.library_flow.run                   # the half for tuning
     python -m evaluation.library_flow.run --held-out        # the other half: figures only, no lines
@@ -82,8 +82,8 @@ def marks(source: str) -> tuple[set[int], set[int]]:
 
 def functions(language: str, source: bytes) -> list[int]:
     """One line inside each function of a file, and one outside all of them."""
-    from codescope.intel.flow import find_function
-    from codescope.intel.parsing import parse_tree
+    from repoclew.intel.flow import find_function
+    from repoclew.intel.parsing import parse_tree
 
     tree, seen = parse_tree(language, source), {}
     for line in range(1, source.count(b"\n") + 2):
@@ -94,8 +94,8 @@ def functions(language: str, source: bytes) -> list[int]:
 
 def from_outside(g, f, kinds: set[str]) -> dict[int, bool]:  # noqa: ANN001
     """Lines of a file where a value from outside arrives in a sink -> whether it is said to become part of the text there."""
-    from codescope.services.trace import reaches
-    from codescope.services.verdict import TEXT
+    from repoclew.services.trace import reaches
+    from repoclew.services.verdict import TEXT
 
     found: dict[int, bool] = {}
     for line in functions(f.language, g.source(f)):
@@ -107,8 +107,8 @@ def from_outside(g, f, kinds: set[str]) -> dict[int, bool]:  # noqa: ANN001
 
 def traced(g, f) -> dict[int, bool]:  # noqa: ANN001
     """Lines with a call of SINK in this file -> whether a use of SOURCE reaches it."""
-    from codescope.services.reader import Reader
-    from codescope.services.trace import Tracer
+    from repoclew.services.reader import Reader
+    from repoclew.services.trace import Tracer
 
     reader = Reader(g, seconds=600, functions=5000)
     out: dict[int, bool] = {}
@@ -130,9 +130,9 @@ def traced(g, f) -> dict[int, bool]:  # noqa: ANN001
 
 
 def measure(held: bool, show: bool, only: str = "") -> dict:
-    from codescope.db import session_scope
-    from codescope.models import File, Repository
-    from codescope.services.graph import RepoGraph
+    from repoclew.db import session_scope
+    from repoclew.models import File, Repository
+    from repoclew.services.graph import RepoGraph
 
     from ..product import Product
 
@@ -203,7 +203,7 @@ def main() -> None:
     if o.show and o.held_out:
         a.error("the held-out half is not for looking at")
     if o.without_library:
-        from codescope.services import analysis_jobs
+        from repoclew.services import analysis_jobs
 
         with_library = analysis_jobs.facts  # the facts are made in another process, so what the library said is taken out here
 

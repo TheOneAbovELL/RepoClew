@@ -16,7 +16,7 @@ flowchart LR
 - **Interface.** Static files, served by the API from the same origin. There is no Node server in production.
 - **API.** Accounts, projects, reading, explaining, asking. Stateless: any number can run against one database.
 - **Worker.** Takes jobs from the database, reads the archive, parses, links and stores. `serve` runs it beside the API for one machine; `worker` runs it alone.
-- **Engine** (`codescope.intel`). Pure Python over bytes, with no knowledge of the web or the database. A desktop version can use it as it is.
+- **Engine** (`repoclew.intel`). Pure Python over bytes, with no knowledge of the web or the database. A desktop version can use it as it is.
 
 ## From archive to understanding
 
@@ -34,7 +34,7 @@ Explanations, flows, impact, architecture views, lessons and documents all read 
 | --- | --- |
 | More imports at once | Start more workers |
 | More readers | Start more API processes on PostgreSQL |
-| Storage | `REPOWEAVE_STORAGE=s3` |
+| Storage | `REPOCLEW_STORAGE=s3` |
 | Types from a compiler | Import a SCIP index with the archive (`scip.py`, `scip_merge.py`). Another analyser can add edges with their own provenance in the link step; everything downstream already handles confidence |
 | A desktop version | Wrap the static interface and the engine; both are free of server assumptions |
 | Very large repositories | The limits are settings; measured behaviour is in `BENCHMARKS.md` |

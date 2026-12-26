@@ -1,4 +1,4 @@
-"""Every test module gets its own database and storage folder. Set CODESCOPE_TEST_DATABASE_URL to run on PostgreSQL."""
+"""Every test module gets its own database and storage folder. Set REPOCLEW_TEST_DATABASE_URL to run on PostgreSQL."""
 
 from __future__ import annotations
 
@@ -11,14 +11,14 @@ import pytest
 
 FIXTURES = Path(__file__).parent / "fixtures" / "langs"
 SAMPLE = Path(__file__).resolve().parents[2] / "samples" / "bookshop"
-for key in [k for k in os.environ if k.startswith("CODESCOPE_") and not k.startswith("CODESCOPE_TEST")]:
+for key in [k for k in os.environ if k.startswith(("REPOCLEW_", "REPOWEAVE_", "CODESCOPE_")) and not k.startswith("REPOCLEW_TEST")]:
     del os.environ[key]
 
 
 def clear_caches() -> None:
-    from codescope import config, db, storage
-    from codescope.ai import providers, retrieval
-    from codescope.services import graph, semantic
+    from repoclew import config, db, storage
+    from repoclew.ai import providers, retrieval
+    from repoclew.services import graph, semantic
 
     if db.get_engine.cache_info().currsize:
         db.get_engine().dispose()
@@ -30,13 +30,13 @@ def clear_caches() -> None:
 def env(tmp_path_factory):
     """Configure the application for this module and create its schema."""
     data = tmp_path_factory.mktemp("data")
-    os.environ.update({"CODESCOPE_ENV": "test", "CODESCOPE_DATA_DIR": str(data), "CODESCOPE_SECRET_KEY": "test-secret-key-that-is-long-enough", "CODESCOPE_STATIC_DIR": str(data / "none")})
-    if url := (os.environ.get("REPOWEAVE_TEST_DATABASE_URL") or os.environ.get("CODESCOPE_TEST_DATABASE_URL")):
-        os.environ["CODESCOPE_DATABASE_URL"] = url
+    os.environ.update({"REPOCLEW_ENV": "test", "REPOCLEW_DATA_DIR": str(data), "REPOCLEW_SECRET_KEY": "test-secret-key-that-is-long-enough", "REPOCLEW_STATIC_DIR": str(data / "none")})
+    if url := os.environ.get("REPOCLEW_TEST_DATABASE_URL"):
+        os.environ["REPOCLEW_DATABASE_URL"] = url
     clear_caches()
-    from codescope.__main__ import migrate
-    from codescope.db import get_engine
-    from codescope.models import Base
+    from repoclew.__main__ import migrate
+    from repoclew.db import get_engine
+    from repoclew.models import Base
 
     if url:
         from sqlalchemy import text
@@ -47,13 +47,13 @@ def env(tmp_path_factory):
     assert Base.metadata.tables
     yield data
     clear_caches()
-    for k in [k for k in os.environ if k.startswith("CODESCOPE_") and not k.startswith("CODESCOPE_TEST")]:
+    for k in [k for k in os.environ if k.startswith("REPOCLEW_") and not k.startswith("REPOCLEW_TEST")]:
         del os.environ[k]
 
 
 @pytest.fixture(scope="module")
 def app(env):
-    from codescope.main import create_app
+    from repoclew.main import create_app
 
     return create_app()
 
@@ -63,7 +63,7 @@ def new_client(app):
     from fastapi.testclient import TestClient
 
     def make(email: str | None = None, password: str = "correct horse battery"):
-        c = TestClient(app, headers={"X-RepoWeave": "1"})
+        c = TestClient(app, headers={"X-RepoClew": "1"})
         if email:
             r = c.post("/api/auth/register", json={"email": email, "password": password, "name": "Test"})
             assert r.status_code == 201, r.text
@@ -91,7 +91,7 @@ def folder(path: Path) -> dict[str, bytes]:
 
 def drain() -> None:
     """Run queued jobs in this process, exactly as a worker would."""
-    from codescope.worker import claim, execute
+    from repoclew.worker import claim, execute
 
     while job := claim("test-worker"):
         execute(job)

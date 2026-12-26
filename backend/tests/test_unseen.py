@@ -285,7 +285,7 @@ def test_php_names_mean_their_own_namespace():
 
 
 def test_php_helpers_and_self():
-    from codescope.intel.linking import link
+    from repoclew.intel.linking import link
     g = Graph({"src/helpers.php": "<?php\nfunction money($x) {}\n", "src/other.php": "<?php\nfunction rare_thing() {}\n", "src/Pet.php": "<?php\nnamespace App;\nclass Pet {\n  static function make() { self::check(); return new self(1); }\n  static function late() { return new static(2); }\n  static function check() { money(1); rare_thing(); }\n}\n"})
     linked = link(g.files, {"composer.json": '{"autoload": {"files": ["src/helpers.php"]}}'})
     rows = {(g.name(e.src_symbol), g.name(e.dst_symbol)): (e.confidence, e.label) for e in linked.edges if e.kind == "calls"}
@@ -374,7 +374,7 @@ def test_an_index_of_a_compiler_takes_the_place_of_what_was_worked_out(monkeypat
     import types
     from dataclasses import replace
 
-    from codescope.intel.linking import link
+    from repoclew.intel.linking import link
 
     def merge(linker, index):  # noqa: ANN001, ANN202
         rows = [i for i, e in enumerate(linker.out.edges) if e.kind == "calls" and e.src_file in index]
@@ -382,7 +382,7 @@ def test_an_index_of_a_compiler_takes_the_place_of_what_was_worked_out(monkeypat
             linker.out.edges[i] = replace(linker.out.edges[i], confidence=1.0, provenance="compiler index")
         return {linker.out.edges[i].src_file for i in rows}
 
-    monkeypatch.setitem(sys.modules, "codescope.intel.scip_merge", types.SimpleNamespace(merge=merge))
+    monkeypatch.setitem(sys.modules, "repoclew.intel.scip_merge", types.SimpleNamespace(merge=merge))
     files = Graph({"a.rb": "def go(x)\n  x.settle_invoice\nend\n", "b.rb": "class Bill\n  def settle_invoice\n  end\nend\n"}).files
     plain = link(files)
     with_index = link(files, prior=plain.state, index={"a.rb"})

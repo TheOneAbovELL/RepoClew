@@ -69,15 +69,15 @@ def differences(a: dict, b: dict) -> dict[str, list]:
     return {k: [f"- {x}"[:400] for x in list((a[k] - b[k]).elements())[:4]] + [f"+ {x}"[:400] for x in list((b[k] - a[k]).elements())[:4]] for k in a if a[k] != b[k]}
 
 
-STEP = "from codescope.worker import claim, execute\nwhile j := claim('victim'): execute(j)\n"
+STEP = "from repoclew.worker import claim, execute\nwhile j := claim('victim'): execute(j)\n"
 
 
 def killed(p: Product, name: str, data: bytes, rnd: random.Random, longest: float) -> tuple[Snapshot, int]:
     """Import in a process of its own that is killed at random moments, then let it finish."""
     from sqlalchemy import select
 
-    from codescope.db import session_scope
-    from codescope.models import Job, now
+    from repoclew.db import session_scope
+    from repoclew.models import Job, now
 
     pid = p.client.post("/api/projects", json={"name": name}).json()["id"]
     rid = p.client.post(f"/api/projects/{pid}/repositories/upload", files={"file": (f"{name}.zip", data)}, data={"name": name}).json()["id"]

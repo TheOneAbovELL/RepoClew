@@ -8,7 +8,7 @@ import time
 import pytest
 from conftest import import_zip
 
-from codescope.services import patch
+from repoclew.services import patch
 
 FILES = {
     "app/prices.py": "RATE = 3\n\n\ndef total(items, rate):\n    amount = sum(items)\n    return amount * rate\n\n\ndef label(text):\n    return text.strip()\n\n\ndef spare(x):\n    return x\n",

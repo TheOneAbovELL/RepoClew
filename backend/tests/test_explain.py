@@ -7,8 +7,8 @@ import re
 import pytest
 from conftest import SAMPLE
 
-from codescope.intel import naming
-from codescope.intel.explain import LEVELS, explain_selection
+from repoclew.intel import naming
+from repoclew.intel.explain import LEVELS, explain_selection
 
 PRICING = (SAMPLE / "backend/app/services/pricing.py").read_bytes()
 

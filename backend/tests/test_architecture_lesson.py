@@ -8,8 +8,8 @@ import re
 import pytest
 from conftest import import_zip
 
-from codescope.intel.technologies import LEVELS
-from codescope.services.architecture_lesson import documented
+from repoclew.intel.technologies import LEVELS
+from repoclew.services.architecture_lesson import documented
 
 ORDER = ["purpose", "parts", "jobs", "talk", "request", "data", "important", "dependencies", "failure", "change"]
 CHAPTER = {"key", "title", "question", "minutes", "points", "focus", "open", "components", "journey", "check"}

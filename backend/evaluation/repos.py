@@ -15,7 +15,7 @@ REPOS: dict[str, dict] = json.loads((HERE / "repos.json").read_text("utf-8"))
 
 
 def cache_dir() -> Path:
-    d = Path(os.environ.get("EVALUATION_REPOS") or Path(tempfile.gettempdir()) / "codescope-evaluation")
+    d = Path(os.environ.get("EVALUATION_REPOS") or Path(tempfile.gettempdir()) / "repoclew-evaluation")
     d.mkdir(parents=True, exist_ok=True)
     return d
 

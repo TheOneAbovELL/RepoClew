@@ -127,7 +127,7 @@ def test_a_saved_tour_is_listed_changed_and_removed(client, shop):
 
 
 def test_what_cannot_be_saved(client, shop, monkeypatch):
-    from codescope.services import tours
+    from repoclew.services import tours
 
     before = len(get(client, shop)["tours"])
     for bad in (stop("app/none.py"), stop("../../etc/passwd"), stop(line=5000), {"title": "No place"}, stop(title=" \x00 "), stop(text="x" * 2001), stop(line=0), stop(path="", was="app/shop.py")):
@@ -161,8 +161,8 @@ def test_stops_find_their_place_in_a_later_version(client):
 def test_a_tour_goes_with_its_repository(client):
     from sqlalchemy import func, select
 
-    from codescope.db import session_scope
-    from codescope.models import Tour
+    from repoclew.db import session_scope
+    from repoclew.models import Tour
 
     rid = import_zip(client, FILES, "leaving")["id"]
     save(client, rid, stop())
@@ -175,8 +175,8 @@ def test_the_migration_matches_the_model(env):
     from alembic.autogenerate import compare_metadata
     from alembic.migration import MigrationContext
 
-    from codescope.db import get_engine
-    from codescope.models import Base
+    from repoclew.db import get_engine
+    from repoclew.models import Base
 
     with get_engine().connect() as c:
         found = compare_metadata(MigrationContext.configure(c), Base.metadata)
@@ -185,7 +185,7 @@ def test_the_migration_matches_the_model(env):
 
 @pytest.mark.parametrize("ref,expected", [({"summary": "---- imports ----", "summary_source": "documentation"}, ""), ({"summary": "Adds `a`. Then b. Then c.", "summary_source": "documentation"}, "Adds a. Then b."), ({"summary": "Adds a.", "summary_source": "name"}, "")])
 def test_only_descriptions_are_quoted(ref, expected):
-    from codescope.services import tours
+    from repoclew.services import tours
 
     assert tours._says(ref) == expected
 

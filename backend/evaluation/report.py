@@ -12,7 +12,7 @@ def pct(m: dict | None) -> str:
 def write(r: dict) -> str:
     o, c = r["overall"], r["certainty"]
     row = lambda *x: "| " + " | ".join(str(v).replace("|", "\\|") for v in x) + " |"  # noqa: E731
-    out = ["# How accurate RepoWeave is", "", "**The figures to quote are in [UNSEEN.md](UNSEEN.md)**: they come from repositories that the engine had never seen. This file measures repositories on which it was improved.", "",
+    out = ["# How accurate RepoClew is", "", "**The figures to quote are in [UNSEEN.md](UNSEEN.md)**: they come from repositories that the engine had never seen. This file measures repositories on which it was improved.", "",
            f"Measured {r['date']} with engine {r['engine']} on {r['system']}, Python {r['python']}, in {r['seconds']:.0f} seconds. No language model was used. Written by `uv run python -m evaluation.run`; every miss is listed in `results.json`.", "",
            "## What these numbers do not show", "",
            "- **One reviewer.** All labels and all judgements by hand were made by one reviewer. Nobody has checked them independently.",
@@ -54,7 +54,7 @@ def write(r: dict) -> str:
     out += ["", "## Method", "",
             "- **Python (flask, requests, click):** the truth comes from Python's own `ast` and `symtable`, run without importing any repository code. It decides a call only when the language rules settle it. Calls on objects of unknown type are counted as not judged, so call precision covers the decidable calls only. A decorator counts as a call, and is matched by any of its lines; how often the engine gives the line that names it is a row of its own. An inferred edge to a subclass's version of a method is not judged.",
             "- **Open calls judged by hand:** a sample of the calls that `ast` could not settle was judged by reading the source, after seeing the output (`truth/judged_sample.json` says which). It measures precision only. An edge to a typing overload of the right function counts as right.",
-            "- **express, gin, ripgrep, spring-petclinic, laravel, bookshop:** read by hand (`truth/*.json`, with file and line) before any RepoWeave output was seen. Each listed function has its complete list of calls into the repository, so an extra edge counts as wrong and a missing one as missed. The functions were chosen by hand for their variety, not at random, so the limits describe these functions rather than the whole repository.",
+            "- **express, gin, ripgrep, spring-petclinic, laravel, bookshop:** read by hand (`truth/*.json`, with file and line) before any RepoClew output was seen. Each listed function has its complete list of calls into the repository, so an extra edge counts as wrong and a missing one as missed. The functions were chosen by hand for their variety, not at random, so the limits describe these functions rather than the whole repository.",
             "- **Laravel** is a skeleton with little code. Its labels mostly test that nothing is claimed.",
             "- **Relationships between a function and itself** (recursion) are left out of recall, and counted for flask under \"recursive calls shown\".",
             "- **Questions** avoid the exact names where possible. \"Hit rate at 5\" uses the meaning search. \"Names in answers that are real\" checks every name in code style against the repository's text.",

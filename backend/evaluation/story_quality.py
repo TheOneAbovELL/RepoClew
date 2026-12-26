@@ -52,7 +52,7 @@ def sentence_lengths(o: dict) -> list[int]:
 
 def unexplained(o: dict) -> tuple[int, int]:
     """(words of the trade that are used and not explained, all words)."""
-    from codescope.intel import glossary
+    from repoclew.intel import glossary
 
     known = {glossary.base(t["term"]) or t["term"].lower() for t in o["terms"]}
     text = re.sub(r"`[^`]*`", " ", told(o))
@@ -62,9 +62,9 @@ def unexplained(o: dict) -> tuple[int, int]:
 def subjects(g) -> list[tuple[str, dict]]:  # noqa: ANN001
     from sqlalchemy import func, select
 
-    from codescope.intel.model import FUNCTION_KINDS, TYPE_KINDS
-    from codescope.models import File, Relationship, Symbol
-    from codescope.services import flows
+    from repoclew.intel.model import FUNCTION_KINDS, TYPE_KINDS
+    from repoclew.models import File, Relationship, Symbol
+    from repoclew.services import flows
 
     folders = sorted((m for m in g.v.overview["modules"] if m["path"] and m["layer"] not in ("Tests", "Infrastructure")), key=lambda m: -m["lines"])
     out: list[tuple[str, dict]] = [("the repository", {}), *((m["path"], {"path": m["path"]}) for m in folders[:1])]
@@ -87,7 +87,7 @@ class Checker:
     def __init__(self, g):  # noqa: ANN001
         from sqlalchemy import select
 
-        from codescope.models import Endpoint, File, Symbol
+        from repoclew.models import Endpoint, File, Symbol
 
         self.lines = dict(g.db.execute(select(File.path, File.lines).where(File.version_id == g.v.id)).all())
         self.names = set(g.db.scalars(select(Symbol.name).where(Symbol.version_id == g.v.id))) | {"(top level)"}
@@ -125,11 +125,11 @@ class Checker:
 def measure(verbose: bool = False) -> dict:
     from sqlalchemy import select
 
-    from codescope.db import session_scope
-    from codescope.models import Repository
-    from codescope.services import story
-    from codescope.services.graph import RepoGraph
-    from codescope.services.story_text import same
+    from repoclew.db import session_scope
+    from repoclew.models import Repository
+    from repoclew.services import story
+    from repoclew.services.graph import RepoGraph
+    from repoclew.services.story_text import same
 
     begun = time.perf_counter()
     wrong: list[str] = []
@@ -183,7 +183,7 @@ def main() -> None:
     folder = Path(sys.argv[1] if len(sys.argv) > 1 else "").resolve()
     if not list(folder.glob("*.db")):
         sys.exit("There is no database in that folder. Import repositories into it first, for example with KEEP and scripts/benchmark.py.")
-    os.environ.update({"CODESCOPE_ENV": "test", "CODESCOPE_DATA_DIR": str(folder), "CODESCOPE_SECRET_KEY": "benchmark-key-benchmark-key-benchmark"})
+    os.environ.update({"REPOCLEW_ENV": "test", "REPOCLEW_DATA_DIR": str(folder), "REPOCLEW_SECRET_KEY": "benchmark-key-benchmark-key-benchmark"})
     result = measure("--verbose" in sys.argv)
     for k, v in result.items():
         print(f"{k:<62} {v}")

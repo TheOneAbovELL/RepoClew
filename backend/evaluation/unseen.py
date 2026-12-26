@@ -39,8 +39,8 @@ def read(snap: Snapshot) -> dict:
     """The stored rows with labels, for either engine."""
     from sqlalchemy import select
 
-    from codescope.db import session_scope
-    from codescope.models import Endpoint, File, Relationship, Repository, Symbol
+    from repoclew.db import session_scope
+    from repoclew.models import Endpoint, File, Relationship, Repository, Symbol
 
     rows = dict(snap.rows)
     with session_scope() as db:
@@ -396,7 +396,7 @@ def questions(j: Judge, snap: Snapshot, text: str, sources: dict[str, bytes]) ->
 
 
 def explanations(j: Judge, snap: Snapshot, text: str, sources: dict[str, bytes]) -> None:
-    from codescope.intel.explain import explain_selection
+    from repoclew.intel.explain import explain_selection
 
     language = {f.path: f.language for f in snap.rows["files"]}
 
@@ -589,7 +589,7 @@ def main(folder: str, tag: str, only: list[str]) -> None:
     ask = "--no-questions" not in only
     only = [x for x in only if not x.startswith("--")]
     with Product() as p:
-        from codescope.intel import ENGINE_VERSION
+        from repoclew.intel import ENGINE_VERSION
 
         out["engine"] = ENGINE_VERSION
         for name in only or LANG:

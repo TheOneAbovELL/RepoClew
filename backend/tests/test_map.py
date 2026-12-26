@@ -5,8 +5,8 @@ from __future__ import annotations
 import pytest
 from conftest import import_zip
 
-from codescope.intel import hierarchy
-from codescope.services import map as maps
+from repoclew.intel import hierarchy
+from repoclew.services import map as maps
 
 FILES = {
     "app/main.py": "from app.orders import place\nfrom app.store import save\n\n\ndef run():\n    place()\n    save()\n",

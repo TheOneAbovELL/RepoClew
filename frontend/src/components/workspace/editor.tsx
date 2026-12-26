@@ -14,7 +14,7 @@ import { followValue, lookUp, openCode, select, showLinks, showRight, useWork } 
 import { IS_FUNCTION, IS_TYPE } from "./scope";
 
 /** Where names cannot be resolved, the editor must not offer to go to a definition. Such files get a scheme without those commands. */
-const LINKED = "codescope", PLAIN = "codescope-text";
+const LINKED = "repoclew", PLAIN = "repoclew-text";
 function modelOf(m: M, repo: string, f: FileData) {
   const linked = f.complete !== false && !notAnalysed(f.note) && has(f.capabilities.definitions);
   const uri = m.Uri.from({ scheme: linked ? LINKED : PLAIN, authority: repo, path: `/${f.path}` }), had = m.editor.getModel(uri);
@@ -119,7 +119,7 @@ export function Editor({ repo, file, explained }: { repo: string; file: FileData
       const e = m.editor.create(host.current, {
         readOnly: true, domReadOnly: true, automaticLayout: true, model: null, fontFamily: '"JetBrains Mono Variable", Consolas, monospace', fontSize: 13, lineHeight: 21, fontLigatures: false, minimap: { enabled: false }, scrollBeyondLastLine: false, padding: { top: 10, bottom: 60 },
         lineNumbersMinChars: 4, lineDecorationsWidth: 22, folding: true, showFoldingControls: "mouseover", renderLineHighlight: "none", occurrencesHighlight: "singleFile", selectionHighlight: true, stickyScroll: { enabled: true, maxLineCount: 3 }, overviewRulerLanes: 0, overviewRulerBorder: false, hideCursorInOverviewRuler: true, guides: { indentation: true },
-        smoothScrolling: !matchMedia("(prefers-reduced-motion: reduce)").matches, contextmenu: true, links: false, quickSuggestions: false, scrollbar: { verticalScrollbarSize: 10, horizontalScrollbarSize: 10, alwaysConsumeMouseWheel: false }, fixedOverflowWidgets: true, bracketPairColorization: { enabled: false }, accessibilitySupport: "auto", ariaLabel: "Source code, read only", unicodeHighlight: { ambiguousCharacters: false }, readOnlyMessage: { value: "RepoWeave shows a copy. Your files are never changed." },
+        smoothScrolling: !matchMedia("(prefers-reduced-motion: reduce)").matches, contextmenu: true, links: false, quickSuggestions: false, scrollbar: { verticalScrollbarSize: 10, horizontalScrollbarSize: 10, alwaysConsumeMouseWheel: false }, fixedOverflowWidgets: true, bracketPairColorization: { enabled: false }, accessibilitySupport: "auto", ariaLabel: "Source code, read only", unicodeHighlight: { ambiguousCharacters: false }, readOnlyMessage: { value: "RepoClew shows a copy. Your files are never changed." },
       });
       trash.push(e, ...provide(m, client));
       trash.push(e.onDidChangeCursorSelection((ev) => {
@@ -150,7 +150,7 @@ export function Editor({ repo, file, explained }: { repo: string; file: FileData
       };
       trash.push({ dispose: useWork.subscribe(adapt) });
       adapt();
-      const act = (id: string, label: string, order: number, run: () => void, keys?: number[], when = "csAnalysed") => trash.push(e.addAction({ id: `cs.${id}`, label, contextMenuGroupId: "0_codescope", contextMenuOrder: order, keybindings: keys, precondition: when, run }));
+      const act = (id: string, label: string, order: number, run: () => void, keys?: number[], when = "csAnalysed") => trash.push(e.addAction({ id: `cs.${id}`, label, contextMenuGroupId: "0_repoclew", contextMenuOrder: order, keybindings: keys, precondition: when, run }));
       act("explain", "Explain this", 1, () => { const r = range(); select(r.start, r.end); useWork.setState({ explainView: "words" }); showRight("explain"); }, [Mod.CtrlCmd | K.Enter]);
       act("widen", "Explain the function around it", 2, wider, [Mod.CtrlCmd | Mod.Shift | K.Enter], "csInside");
       act("behaviour", "Show what it does and needs", 3, () => { const r = range(); select(r.start, r.end); useWork.setState({ explainView: "behaviour" }); showRight("explain"); }, undefined, "csInside");
@@ -196,11 +196,11 @@ export function Editor({ repo, file, explained }: { repo: string; file: FileData
     if (!ready) return;
     const { m, e, marks } = ready, all: E.IModelDeltaDecoration[] = [];
     if (explained) {
-      all.push({ range: new m.Range(explained.start, 1, explained.end, 1), options: { isWholeLine: true, className: "cs-explained", linesDecorationsClassName: "cs-margin" } });
-      all.push({ range: new m.Range(explained.start, 1, explained.start, 1), options: { linesDecorationsClassName: "cs-margin-top" } }, { range: new m.Range(explained.end, 1, explained.end, 1), options: { linesDecorationsClassName: "cs-margin-bottom" } });
+      all.push({ range: new m.Range(explained.start, 1, explained.end, 1), options: { isWholeLine: true, className: "rc-explained", linesDecorationsClassName: "rc-margin" } });
+      all.push({ range: new m.Range(explained.start, 1, explained.start, 1), options: { linesDecorationsClassName: "rc-margin-top" } }, { range: new m.Range(explained.end, 1, explained.end, 1), options: { linesDecorationsClassName: "rc-margin-bottom" } });
     }
-    if (pointed) all.push({ range: new m.Range(pointed.start, 1, pointed.end, 1), options: { isWholeLine: true, className: "cs-pointed" } });
-    for (const n of notes.data ?? []) if (n.path === file.path) all.push({ range: new m.Range(n.start, 1, n.start, 1), options: { linesDecorationsClassName: "cs-note", hoverMessage: { value: "You wrote a note here." } } });
+    if (pointed) all.push({ range: new m.Range(pointed.start, 1, pointed.end, 1), options: { isWholeLine: true, className: "rc-pointed" } });
+    for (const n of notes.data ?? []) if (n.path === file.path) all.push({ range: new m.Range(n.start, 1, n.start, 1), options: { linesDecorationsClassName: "rc-note", hoverMessage: { value: "You wrote a note here." } } });
     marks.set(all);
     if (pointed) e.revealLinesInCenterIfOutsideViewport(pointed.start, pointed.start);
   }, [ready, explained, pointed, notes.data, file.path]);

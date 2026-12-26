@@ -68,7 +68,7 @@ function StoryBeside({ repo, file, selection }: { repo: string; file: FileData |
   return <Story key={`${file.path}:${around?.id ?? ""}`} dense repo={repo} of={around ? { symbol: around.id } : { path: file.path }} ask={(q) => { showRight("ask"); void ask(q, selection); }} />;
 }
 
-const STEPS = "cs-first-steps";
+const STEPS = "rc-first-steps";
 /** For someone who opened a file and does not know what to do next. Gone for good once it was used or closed. */
 function FirstSteps({ file }: { file: FileData }) {
   const [on, setOn] = useState(() => !local.get(STEPS)), fn = firstFunction(file.symbols, file.endpoints);

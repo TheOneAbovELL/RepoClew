@@ -118,7 +118,7 @@ def test_the_table_for_places_can_be_added_and_removed(env, tmp_path):
     from alembic.operations import Operations
     from alembic.script import ScriptDirectory
 
-    from codescope import __main__ as cli
+    from repoclew import __main__ as cli
 
     scripts = ScriptDirectory(str(next(p for p in __import__("pathlib").Path(cli.__file__).parent.glob("migrations"))))
     assert len(scripts.get_heads()) == 1

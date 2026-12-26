@@ -77,7 +77,7 @@ def test_a_symbol_knows_its_flows_and_its_step_there(client, shop):
 
 
 def test_the_order_is_stable_and_pages_fit_together(client, shop):
-    from codescope.services import flows as module
+    from repoclew.services import flows as module
 
     whole = client.get(f"{shop}/catalogue").json()
     module._ready.clear()

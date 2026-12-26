@@ -30,19 +30,19 @@ export default defineConfig({
   webServer: [
     { command: `node support/github-stub.mjs ${stub}`, url: `http://127.0.0.1:${stub}/ready`, reuseExistingServer: false },
     {
-      command: `uv run python -m repoweave serve --port ${port}`,
+      command: `uv run python -m repoclew serve --port ${port}`,
       cwd: path.join(root, "backend"),
       url: `${base}/readyz`,
       timeout: 120_000,
       reuseExistingServer: false,
       env: {
-        ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CODESCOPE|REPOWEAVE)_/.test(k) && !/API_KEY|TOKEN|SECRET/.test(k)) as [string, string][]),
-        CODESCOPE_DATA_DIR: data,
-        CODESCOPE_SECRET_KEY: randomBytes(32).toString("hex"),
-        CODESCOPE_GITHUB_API: `http://127.0.0.1:${stub}`,
-        CODESCOPE_PUBLIC_URL: base,
-        CODESCOPE_AI_PROVIDER: "none",
-        CODESCOPE_PARSE_SECONDS: "2", // so that one file can be made too slow to analyse
+        ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CODESCOPE|REPOWEAVE|REPOCLEW)_/.test(k) && !/API_KEY|TOKEN|SECRET/.test(k)) as [string, string][]),
+        REPOCLEW_DATA_DIR: data,
+        REPOCLEW_SECRET_KEY: randomBytes(32).toString("hex"),
+        REPOCLEW_GITHUB_API: `http://127.0.0.1:${stub}`,
+        REPOCLEW_PUBLIC_URL: base,
+        REPOCLEW_AI_PROVIDER: "none",
+        REPOCLEW_PARSE_SECONDS: "2", // so that one file can be made too slow to analyse
       },
     },
   ],

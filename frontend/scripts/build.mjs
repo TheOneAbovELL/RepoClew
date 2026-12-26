@@ -24,7 +24,7 @@ await remove(old);
 await remove(fresh);
 
 const next = createRequire(import.meta.url).resolve("next/dist/bin/next");
-const built = spawnSync(process.execPath, [next, "build"], { cwd: root, stdio: "inherit", env: { ...process.env, REPOWEAVE_OUT: "out.new" } });
+const built = spawnSync(process.execPath, [next, "build"], { cwd: root, stdio: "inherit", env: { ...process.env, REPOCLEW_OUT: "out.new" } });
 if (built.status !== 0) { await remove(fresh); process.exit(built.status ?? 1); }
 if (!existsSync(join(fresh, "index.html"))) throw new Error("The build finished without an export.");
 

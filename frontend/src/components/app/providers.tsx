@@ -16,7 +16,7 @@ function makeClient(): QueryClient {
         else if (next === "forget the repository") void client.resetQueries(info);
       },
     }),
-    // RepoWeave often runs on this computer or in the local network, so being offline says nothing about reaching it.
+    // RepoClew often runs on this computer or in the local network, so being offline says nothing about reaching it.
     defaultOptions: {
       queries: { networkMode: "always", refetchOnReconnect: true, refetchOnWindowFocus: false, retry: (n, e) => n < 2 && !(e instanceof ApiError && e.status >= 400 && e.status < 500) },
       mutations: { networkMode: "always" },

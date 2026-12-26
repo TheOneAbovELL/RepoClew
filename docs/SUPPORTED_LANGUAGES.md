@@ -1,6 +1,6 @@
 # Language support
 
-Support differs by language, and the product says so in its interface. The table is generated from the registry in `backend/codescope/intel/languages.py`, which the application itself uses.
+Support differs by language, and the product says so in its interface. The table is generated from the registry in `backend/repoclew/intel/languages.py`, which the application itself uses.
 
 - **Full** means that the feature works on ordinary code in that language and is covered by a test.
 - **Partial** means that it works for common forms and misses others.

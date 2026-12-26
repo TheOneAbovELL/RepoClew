@@ -2,7 +2,7 @@
 
 ## What is protected
 
-Private source code, GitHub tokens, accounts, and the machine that runs RepoWeave.
+Private source code, GitHub tokens, accounts, and the machine that runs RepoClew.
 
 ## Who might attack
 
@@ -17,12 +17,12 @@ An uploader with a hostile archive; an account holder looking for other people's
 | Secrets in an import | `.env`, private keys and similar files are left out, and the owner sees that they were. This works by file name: a secret written inside an ordinary source file is stored like the rest of that file. |
 | Reading another account's code | Every route resolves the repository or project through one ownership check. Others receive 404. A test walks every route in the API description and repeats it as a stranger and signed out. |
 | Forged requests from other sites | `SameSite=Lax` cookie, required custom header, origin check. |
-| Scripts in names, source or documents | The interface renders text, not HTML. The content security policy allows only RepoWeave's own scripts. |
+| Scripts in names, source or documents | The interface renders text, not HTML. The content security policy allows only RepoClew's own scripts. |
 | Password guessing | Argon2; limits per address and per account, kept in the database so that all processes share them. |
 | Stolen session | Only a hash is stored. Changing the password ends other sessions. Sessions are listed and expire. |
-| Stolen database | GitHub tokens and keys of model providers are encrypted; the key is in the environment, not in the database. Source code is in storage and is not encrypted by RepoWeave: use an encrypted disk or bucket. |
+| Stolen database | GitHub tokens and keys of model providers are encrypted; the key is in the environment, not in the database. Source code is in storage and is not encrypted by RepoClew: use an encrypted disk or bucket. |
 | Requests to internal addresses | GitHub import accepts `owner/name` only and contacts fixed hosts. Redirects elsewhere are refused, and the token is not passed on. |
-| An address for a model provider that points into the operator's network | In production people can only choose known companies, whose addresses are fixed. Other addresses need `REPOWEAVE_AI_USER_PROVIDERS=any`. Redirects are not followed, and plain HTTP is allowed only inside the own network |
+| An address for a model provider that points into the operator's network | In production people can only choose known companies, whose addresses are fixed. Other addresses need `REPOCLEW_AI_USER_PROVIDERS=any`. Redirects are not followed, and plain HTTP is allowed only inside the own network |
 | A stored key that leaks | It is never returned, shown or logged. The page shows the last four characters |
 | Instructions hidden in a repository | See `AI_ARCHITECTURE.md`. The model has no tools and sees one repository. |
 | Code sent out unnoticed | Two switches, both off by default. |
@@ -32,7 +32,7 @@ Sign-ins, password changes, imports, deletions, GitHub connections, added, chang
 
 ## Left to the operator
 
-TLS and a reverse proxy (set `REPOWEAVE_TRUST_PROXY=true` only behind one), disk or bucket encryption, backups, a strong `REPOWEAVE_SECRET_KEY` (production refuses to start without it), and network limits for the worker.
+TLS and a reverse proxy (set `REPOCLEW_TRUST_PROXY=true` only behind one), disk or bucket encryption, backups, a strong `REPOCLEW_SECRET_KEY` (production refuses to start without it), and network limits for the worker.
 
 ## Not covered
 

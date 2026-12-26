@@ -5,8 +5,8 @@ from __future__ import annotations
 import pytest
 from conftest import import_zip
 
-from codescope.intel.flow_effects import cleaned_by, effect_of, source_of
-from codescope.intel.flow_facts import function_facts
+from repoclew.intel.flow_effects import cleaned_by, effect_of, source_of
+from repoclew.intel.flow_facts import function_facts
 
 SOURCE = '''\
 import subprocess

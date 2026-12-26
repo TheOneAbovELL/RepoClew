@@ -6,8 +6,8 @@ import httpx
 import pytest
 from conftest import SAMPLE, drain, folder, zip_bytes
 
-from codescope.services import github
-from codescope.storage import LocalStorage, PackWriter, S3Storage, read_chunk
+from repoclew.services import github
+from repoclew.storage import LocalStorage, PackWriter, S3Storage, read_chunk
 
 SHA = "a" * 40
 
@@ -54,8 +54,8 @@ def test_private_github_import(client, hub, env):
     client.post(f"/api/repositories/{repo['id']}/sync")
     drain()
     assert client.get(f"/api/repositories/{repo['id']}").json()["version"]["stats"]["reused"] == len(folder(SAMPLE))
-    from codescope.db import session_scope
-    from codescope.models import GithubCredential
+    from repoclew.db import session_scope
+    from repoclew.models import GithubCredential
 
     with session_scope() as db:
         cred = db.query(GithubCredential).one()

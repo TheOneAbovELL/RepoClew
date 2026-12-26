@@ -8,7 +8,7 @@ import time
 import pytest
 from conftest import drain, zip_bytes
 
-from codescope.services import connections, offers_text, workspace
+from repoclew.services import connections, offers_text, workspace
 
 WEB = {
     "package.json": json.dumps({"name": "@acme/web", "private": True, "dependencies": {"@acme/shared": "^1.2.0", "react": "^18.0.0"}}, indent=1),
@@ -330,8 +330,8 @@ def test_new_versions_waiting_and_deleted_repositories(client):
 
 
 def test_versions_without_a_summary_get_one(client, shop, monkeypatch):
-    from codescope.services import offers
-    from codescope.storage import get_storage
+    from repoclew.services import offers
+    from repoclew.storage import get_storage
 
     pid, ids = make(client, {"web": WEB, "orders": ORDERS}, "older")
     for rid in ids.values():

@@ -1,5 +1,5 @@
 {
- "about": "Each case is a selection with facts that must appear in the explanation and statements that would be false. Patterns are regular expressions, matched without regard to case against all text of the explanation. Written from the code alone, before any RepoWeave output was seen.",
+ "about": "Each case is a selection with facts that must appear in the explanation and statements that would be false. Patterns are regular expressions, matched without regard to case against all text of the explanation. Written from the code alone, before any RepoClew output was seen.",
  "cases": [
   {
    "language": "python",

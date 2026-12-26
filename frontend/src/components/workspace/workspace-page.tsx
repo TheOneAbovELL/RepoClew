@@ -143,7 +143,7 @@ function Loaded({ repo, early }: { repo: RepoFull; early: Job | null }) {
   return (
     <div data-testid="workspace" data-path={path} className="flex min-h-0 flex-1 px-2 pb-2">
       <h1 className="sr-only">{repo.name} workspace</h1>
-      <PanelGroup direction="horizontal" autoSaveId={wide ? "cs-panels-wide" : "cs-panels-narrow"}>
+      <PanelGroup direction="horizontal" autoSaveId={wide ? "rc-panels-wide" : "rc-panels-narrow"}>
         {leftOpen && <><Panel id="left" order={1} className={ISLAND} defaultSize={wide ? 18 : 28} minSize={12} maxSize={40}>{left}</Panel>{handle}</>}
         <Panel id="center" order={2} className={cx(ISLAND, "bg-bg")} defaultSize={wide ? 48 : 40} minSize={25}>{center}</Panel>
         {handle}

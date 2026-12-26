@@ -19,10 +19,10 @@ import slow_import
 from conftest import SAMPLE, clear_caches, drain, folder, import_zip, zip_bytes
 from sqlalchemy import func, select, text, update
 
-from codescope import housekeeping, logs, worker
-from codescope.config import get_settings
-from codescope.db import get_engine, session_scope
-from codescope.models import (
+from repoclew import housekeeping, logs, worker
+from repoclew.config import get_settings
+from repoclew.db import get_engine, session_scope
+from repoclew.models import (
     NOT_ANALYSED,
     AuditLog,
     AuthSession,
@@ -36,11 +36,11 @@ from codescope.models import (
     new_id,
     now,
 )
-from codescope.services import indexer, isolated, semantic
-from codescope.services.isolated import Busy, Died, Failed, Pool, Task, TooSlow
-from codescope.storage import FULL, LocalStorage, Missing, S3Storage, StorageError, StorageFull, get_storage
+from repoclew.services import indexer, isolated, semantic
+from repoclew.services.isolated import Busy, Died, Failed, Pool, Task, TooSlow
+from repoclew.storage import FULL, LocalStorage, Missing, S3Storage, StorageError, StorageFull, get_storage
 
-on_sqlite = pytest.mark.skipif(bool(os.environ.get("REPOWEAVE_TEST_DATABASE_URL") or os.environ.get("CODESCOPE_TEST_DATABASE_URL")), reason="about SQLite's single writer")
+on_sqlite = pytest.mark.skipif(bool(os.environ.get("REPOCLEW_TEST_DATABASE_URL")), reason="about SQLite's single writer")
 
 
 @pytest.fixture
@@ -192,13 +192,13 @@ def test_the_api_warms_one_process(app, settings, monkeypatch, mode, works):
         assert c.get("/healthz").status_code == 200 and time.perf_counter() - t < 0.45, "ready before the process is"
         for thread in [x for x in threading.enumerate() if x.name == "warm-isolated"]:
             thread.join(60)
-        assert started == ([] if mode == "test" else ["codescope.services.analysis_jobs"])
+        assert started == ([] if mode == "test" else ["repoclew.services.analysis_jobs"])
 
 
 def test_one_person_cannot_hold_all_requests():
     from fastapi import HTTPException
 
-    from codescope.security import slot
+    from repoclew.security import slot
 
     def stream():
         with slot(None, "u1", "explain", 2):
@@ -227,7 +227,7 @@ def test_health_answers_while_every_thread_is_busy(env):
     import anyio
     import httpx
 
-    from codescope.main import create_app
+    from repoclew.main import create_app
 
     app, release = create_app(), threading.Event()
 
@@ -256,7 +256,7 @@ def test_health_answers_while_every_thread_is_busy(env):
 
 @pytest.mark.parametrize("error,status", [(TooSlow(), 503), (Died(), 503), (Busy(), 429)])
 def test_unhandled_limits_have_plain_answers(client, monkeypatch, error, status):
-    monkeypatch.setattr("codescope.api.repositories.owned_project", lambda *_: (_ for _ in ()).throw(error))
+    monkeypatch.setattr("repoclew.api.repositories.owned_project", lambda *_: (_ for _ in ()).throw(error))
     r = client.get("/api/projects/x")
     assert r.status_code == status and r.json()["detail"].endswith(".")
 
@@ -293,12 +293,12 @@ def test_many_slow_files_get_less_time_each(client, monkeypatch, settings):
 
 
 def test_parsing_processes_load_little():
-    code = "import sys, codescope.services.isolated, codescope.services.parse_job; print([m for m in ('sqlalchemy', 'fastapi', 'pydantic', 'numpy', 'httpx', 'cryptography') if m in sys.modules])"
+    code = "import sys, repoclew.services.isolated, repoclew.services.parse_job; print([m for m in ('sqlalchemy', 'fastapi', 'pydantic', 'numpy', 'httpx', 'cryptography') if m in sys.modules])"
     assert subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout.strip() == "[]"
 
 
 def test_optional_libraries_are_loaded_on_first_use():
-    code = "import sys, codescope.api.repositories, codescope.services.semantic, codescope.services.github, codescope.worker; print([m for m in ('numpy', 'httpx', 'anthropic', 'boto3', 'model2vec', 'fastapi.testclient') if m in sys.modules])"
+    code = "import sys, repoclew.api.repositories, repoclew.services.semantic, repoclew.services.github, repoclew.worker; print([m for m in ('numpy', 'httpx', 'anthropic', 'boto3', 'model2vec', 'fastapi.testclient') if m in sys.modules])"
     assert subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout.strip() == "[]"
 
 
@@ -532,7 +532,7 @@ def test_full_disk_during_an_upload(client, monkeypatch):
     def replace(*_):
         raise OSError(errno.ENOSPC, "No space left on device")
 
-    monkeypatch.setattr("codescope.storage.os.replace", replace)
+    monkeypatch.setattr("repoclew.storage.os.replace", replace)
     r = client.post(f"/api/projects/{pid}/repositories/upload", files={"file": ("x.zip", zip_bytes({"a.py": "x"}))})
     assert r.status_code == 507 and "storage space" in r.json()["detail"]
     assert client.get(f"/api/projects/{pid}").json()["repositories"] == []
@@ -586,7 +586,7 @@ def test_too_many_entries_are_refused_before_they_are_loaded(monkeypatch, lie):
     import io
     import zipfile
 
-    from codescope.services import archive
+    from repoclew.services import archive
 
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:
@@ -606,7 +606,7 @@ def test_damaged_compressed_data_is_called_damaged():
     import io
     import zipfile
 
-    from codescope.services.archive import ArchiveError, Skipped, read_archive
+    from repoclew.services.archive import ArchiveError, Skipped, read_archive
 
     for method in (zipfile.ZIP_DEFLATED, zipfile.ZIP_LZMA, zipfile.ZIP_BZIP2):
         buf = io.BytesIO()
@@ -623,7 +623,7 @@ def test_names_cannot_change_the_address_at_github(client, monkeypatch):
 
     import httpx
 
-    from codescope.services import github
+    from repoclew.services import github
 
     seen = []
 
@@ -689,17 +689,17 @@ def test_housekeeping_removes_only_what_is_unused(client, new_client):
 # ---- accounts ----------------------------------------------------------------------------
 def test_signing_in_replaces_the_session(new_client):
     c = new_client("fixation@example.com")
-    before = c.cookies["codescope_session"]
+    before = c.cookies["repoclew_session"]
     c.post("/api/auth/login", json={"email": "fixation@example.com", "password": "correct horse battery"})
-    assert c.cookies["codescope_session"] != before
-    assert new_client().get("/api/me", headers={"Cookie": f"codescope_session={before}"}).status_code == 401
+    assert c.cookies["repoclew_session"] != before
+    assert new_client().get("/api/me", headers={"Cookie": f"repoclew_session={before}"}).status_code == 401
     assert c.get("/api/me").status_code == 200
 
 
 def test_forwarded_addresses(settings):
     from starlette.requests import Request
 
-    from codescope.security import client_ip
+    from repoclew.security import client_ip
 
     def ip(*values: str) -> str:
         return client_ip(Request({"type": "http", "client": ("10.0.0.1", 1), "headers": [(b"x-forwarded-for", v.encode()) for v in values]}))
@@ -713,18 +713,18 @@ def test_forwarded_addresses(settings):
 def test_the_server_is_told_whether_to_believe_a_proxy(settings, monkeypatch, trusted):
     import uvicorn
 
-    from codescope import __main__ as cli
+    from repoclew import __main__ as cli
 
     settings(trust_proxy=trusted)
     seen = {}
     monkeypatch.setattr(uvicorn, "run", lambda *_, **kw: seen.update(kw))
-    monkeypatch.setattr(sys, "argv", ["codescope", "api"])
+    monkeypatch.setattr(sys, "argv", ["repoclew", "api"])
     cli.main()
     assert seen["proxy_headers"] is trusted
 
 
 def test_reset_password(new_client, monkeypatch):
-    from codescope import __main__ as cli
+    from repoclew import __main__ as cli
 
     c = new_client("forgot@example.com")
 
@@ -743,7 +743,7 @@ def test_reset_password(new_client, monkeypatch):
 
 
 def test_the_worker_is_started_again(tmp_path):
-    from codescope.__main__ import _keep_worker
+    from repoclew.__main__ import _keep_worker
 
     stop, log = threading.Event(), tmp_path / "starts"
     t = threading.Thread(target=_keep_worker, args=(stop, ("-c", f"open({str(log)!r}, 'a').write('x')"), 0.1))
@@ -757,7 +757,7 @@ def test_the_worker_is_started_again(tmp_path):
 
 
 def test_the_worker_stops_with_the_server(env):
-    p = subprocess.Popen([sys.executable, "-m", "codescope", "worker", "--follow"], stdin=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    p = subprocess.Popen([sys.executable, "-m", "repoclew", "worker", "--follow"], stdin=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     try:
         assert any("ready" in line for line in p.stderr)
         p.stdin.close()  # what the system does when the server is killed
@@ -784,13 +784,13 @@ def test_the_real_server_imports_and_leaves_nothing_behind(tmp_path, how):
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("CODESCOPE_", "REPOWEAVE_"))} | {"CODESCOPE_DATA_DIR": str(tmp_path / "data"), "CODESCOPE_SECRET_KEY": "k" * 40}
+    env = {k: v for k, v in os.environ.items() if not k.startswith("REPOCLEW_")} | {"REPOCLEW_DATA_DIR": str(tmp_path / "data"), "REPOCLEW_SECRET_KEY": "k" * 40}
     log = (tmp_path / "log").open("w+")
     new_group = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if sys.platform == "win32" else {}
-    p = subprocess.Popen([sys.executable, "-m", "codescope", "serve", "--port", str(port)], env=env, stdout=log, stderr=log, **new_group)
+    p = subprocess.Popen([sys.executable, "-m", "repoclew", "serve", "--port", str(port)], env=env, stdout=log, stderr=log, **new_group)
     family = []
     try:
-        with httpx.Client(base_url=f"http://127.0.0.1:{port}", headers={"X-RepoWeave": "1"}, timeout=20) as c:
+        with httpx.Client(base_url=f"http://127.0.0.1:{port}", headers={"X-RepoClew": "1"}, timeout=20) as c:
             until, status = time.monotonic() + 120, ""
             while time.monotonic() < until:
                 try:
@@ -825,7 +825,7 @@ def test_the_real_server_imports_and_leaves_nothing_behind(tmp_path, how):
 # ---- logs ------------------------------------------------------------------------------------
 def test_errors_are_recorded_with_the_request(client, env, monkeypatch):
     logs.setup("api")  # a worker ran in this process earlier and took the logs over
-    monkeypatch.setattr("codescope.api.repositories.owned_project", lambda *_: 1 / 0)
+    monkeypatch.setattr("repoclew.api.repositories.owned_project", lambda *_: 1 / 0)
     r = client.get("/api/projects/x")
     assert r.status_code == 500 and "ZeroDivision" not in r.text
     last = json.loads((env / "errors-api.jsonl").read_text("utf-8").splitlines()[-1])
@@ -841,7 +841,7 @@ def test_request_ids_from_a_proxy(client, settings):
 
 
 def test_json_logs(env):
-    from codescope.logs import JsonFormatter
+    from repoclew.logs import JsonFormatter
 
     rec = logging.LogRecord("x", logging.INFO, "", 1, "connect to %s", ("postgresql://me:hunter2@db/x",), None)
     rec.status = 200
@@ -877,7 +877,7 @@ def test_errors_reach_a_reporting_server_without_source_code(settings):
         try:
             raise ValueError(f"rejected\nDETAIL:  Failing row contains ({hidden})")
         except ValueError:
-            logging.getLogger("codescope.test").exception("It broke")
+            logging.getLogger("repoclew.test").exception("It broke")
         sentry_sdk.flush(10)
         sent = b"".join(got)
         assert b"ValueError" in sent and b"It broke" in sent
@@ -945,15 +945,15 @@ def test_a_missing_model_degrades_cleanly(client, settings, monkeypatch):
 
 # ---- settings, backup and restore ---------------------------------------------------------------
 def test_every_setting_is_in_the_example_file():
-    from codescope.config import ROOT, Settings
+    from repoclew.config import ROOT, Settings
 
-    listed = set(re.findall(r"^#?\s?REPOWEAVE_([A-Z0-9_]+)=", (ROOT / ".env.example").read_text("utf-8"), re.M))
+    listed = set(re.findall(r"^#?\s?REPOCLEW_([A-Z0-9_]+)=", (ROOT / ".env.example").read_text("utf-8"), re.M))
     assert {n.upper() for n in Settings.model_fields} == listed
 
 
 def test_backup_and_restore(client, tmp_path, monkeypatch):
     """Runs last: it moves the application to a new, empty installation."""
-    from codescope import backup
+    from repoclew import backup
 
     drain()
     repo = import_zip(client, folder(SAMPLE), "saved")["id"]
@@ -967,8 +967,8 @@ def test_backup_and_restore(client, tmp_path, monkeypatch):
     with pytest.raises(backup.BackupError, match="not empty"):
         backup.restore(file)
 
-    monkeypatch.setenv("CODESCOPE_DATA_DIR", str(tmp_path / "new"))
-    monkeypatch.setenv("CODESCOPE_DATABASE_URL", f"sqlite:///{(tmp_path / 'new' / 'restored.db').as_posix()}")
+    monkeypatch.setenv("REPOCLEW_DATA_DIR", str(tmp_path / "new"))
+    monkeypatch.setenv("REPOCLEW_DATABASE_URL", f"sqlite:///{(tmp_path / 'new' / 'restored.db').as_posix()}")
     clear_caches()
     damaged = tmp_path / "damaged.tar"
     damaged.write_bytes(file.read_bytes()[: file.stat().st_size // 2])
@@ -988,18 +988,18 @@ def test_a_stranger_cannot_lock_the_owner_out(app, new_client):
     from fastapi.testclient import TestClient
 
     new_client("owner-locked@example.com")
-    stranger = TestClient(app, headers={"X-RepoWeave": "1"}, client=("203.0.113.9", 5000))
+    stranger = TestClient(app, headers={"X-RepoClew": "1"}, client=("203.0.113.9", 5000))
     guesses = [stranger.post("/api/auth/login", json={"email": "owner-locked@example.com", "password": f"wrong password {i}"}).status_code for i in range(12)]
     assert guesses[-1] == 429
-    owner = TestClient(app, headers={"X-RepoWeave": "1"}, client=("198.51.100.7", 5000))
+    owner = TestClient(app, headers={"X-RepoClew": "1"}, client=("198.51.100.7", 5000))
     assert owner.post("/api/auth/login", json={"email": "owner-locked@example.com", "password": "correct horse battery"}).status_code == 200
 
 
 def test_each_page_allows_only_its_own_scripts(env, tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
 
-    from codescope.config import get_settings
-    from codescope.main import create_app
+    from repoclew.config import get_settings
+    from repoclew.main import create_app
 
     (tmp_path / "app").mkdir()
     (tmp_path / "index.html").write_text("<script>one()</script>")
@@ -1018,9 +1018,9 @@ def test_each_page_allows_only_its_own_scripts(env, tmp_path, monkeypatch):
 
 
 def test_a_synchronised_data_folder_is_pointed_out(tmp_path):
-    from codescope.__main__ import synchronised_folder
-    from codescope.config import Settings
+    from repoclew.__main__ import synchronised_folder
+    from repoclew.config import Settings
 
     make = lambda folder, url="": Settings(env="test", secret_key="x" * 40, data_dir=tmp_path / folder, database_url=url)  # noqa: E731
-    assert "REPOWEAVE_DATA_DIR" in synchronised_folder(make("OneDrive - Work/app"))
+    assert "REPOCLEW_DATA_DIR" in synchronised_folder(make("OneDrive - Work/app"))
     assert synchronised_folder(make("plain")) == "" and synchronised_folder(make("OneDrive/app", "postgresql://x/y")) == ""

@@ -8,8 +8,8 @@ import pytest
 from conftest import import_zip
 from test_api import ask
 
-from codescope.ai.retrieval import stem
-from codescope.intel.overview import declared, readme_lead
+from repoclew.ai.retrieval import stem
+from repoclew.intel.overview import declared, readme_lead
 
 PLAIN = {
     "README.md": "# Relay\n\n[![CI](https://x/y.svg)](https://x)\n\n**Relay is a small server that passes messages on.**\n\n## Installation\n\n```\npip install relay\n```\n",
@@ -105,7 +105,7 @@ def test_layers_cycles_and_violations_are_observed_with_evidence(client):
 
 
 def test_many_test_folders_do_not_hide_the_program():
-    from codescope.intel.overview import group_modules
+    from repoclew.intel.overview import group_modules
 
     paths = [f"tests/t{i}/test_a.py" for i in range(200)] + [f"shop/part{i}/sub/a.py" for i in range(12)] + ["shop/part0/sub/b.py", "docs/a/x.py", "docs/b/y.py"]
     mods = set(group_modules(paths).values())
@@ -118,7 +118,7 @@ def test_many_test_folders_do_not_hide_the_program():
 def test_views_do_not_ask_the_database_once_per_row(client):
     from sqlalchemy import event
 
-    from codescope.db import get_engine
+    from repoclew.db import get_engine
 
     body = "".join(f"@app.get('/r{i}')\ndef r{i}():\n    return helper{i}()\n\n\ndef helper{i}():\n    return shared()\n\n\n" for i in range(60))
     repo = import_zip(client, {"web.py": f"from flask import Flask\n\napp = Flask(__name__)\n\n\ndef shared():\n    return 1\n\n\n{body}"}, "wide")
@@ -144,10 +144,10 @@ def test_views_do_not_ask_the_database_once_per_row(client):
     ("How does error handling work?", []), ("How does it scale to many users?", []), ("What does scale do?", ["scale"]), ("Where is scale called?", ["scale"]),
     ("What does the function error_page do?", ["error_page"]), ("Explain `scale`", ["scale"]), ("Explain scale()", ["scale"]), ("Tell me about the scale function", ["scale"]), ("What breaks if I change scale?", ["scale"])])
 def test_an_ordinary_word_is_a_name_only_when_the_question_says_so(client, relay, question, names):
-    from codescope.ai.retrieval import Retriever
-    from codescope.db import session_scope
-    from codescope.models import Repository
-    from codescope.services.graph import RepoGraph
+    from repoclew.ai.retrieval import Retriever
+    from repoclew.db import session_scope
+    from repoclew.models import Repository
+    from repoclew.services.graph import RepoGraph
 
     with session_scope() as db:
         assert [s.name for s in Retriever(RepoGraph.current(db, db.get(Repository, relay["id"]))).named_symbols(question)] == names
@@ -168,7 +168,7 @@ def test_the_word_index_is_built_once_per_version(client, relay, monkeypatch):
     import threading
     import time
 
-    from codescope.ai import retrieval
+    from repoclew.ai import retrieval
 
     built, real = [], retrieval._build_index
 
@@ -193,7 +193,7 @@ def test_the_word_index_is_built_once_per_version(client, relay, monkeypatch):
 
 
 def test_word_indexes_are_bounded_by_memory(monkeypatch):
-    from codescope.ai import retrieval
+    from repoclew.ai import retrieval
 
     monkeypatch.setattr(retrieval, "_build_index", lambda v: retrieval.Index({}, {}, {}, 60))
     monkeypatch.setattr(retrieval, "MAX_INDEX_BYTES", 130)
@@ -207,7 +207,7 @@ def test_starting_does_not_load_the_http_client():
     import subprocess
     import sys
 
-    out = subprocess.run([sys.executable, "-c", "import sys, codescope.ai.providers; print('httpx' in sys.modules, 'anthropic' in sys.modules)"], capture_output=True, text=True, timeout=60)
+    out = subprocess.run([sys.executable, "-c", "import sys, repoclew.ai.providers; print('httpx' in sys.modules, 'anthropic' in sys.modules)"], capture_output=True, text=True, timeout=60)
     assert out.stdout.split() == ["False", "False"], out.stderr
 
 
@@ -316,7 +316,7 @@ def test_answers_escape_what_comes_from_the_repository(client, evil, question):
 
 
 def test_markdown_helpers():
-    from codescope.ai import markdown as md
+    from repoclew.ai import markdown as md
 
     assert md.prose("a <b> & `x < y` [t](u) my_name _x_") == "a &lt;b&gt; &amp; `x < y` \\[t\\](u) my_name \\_x\\_"
     assert md.prose("1. x") == "1\\. x" and md.prose("# x") == "\\# x" and md.prose("- x") == "\\- x" and md.prose("--flag") == "--flag" and md.prose("---") == "\\---"

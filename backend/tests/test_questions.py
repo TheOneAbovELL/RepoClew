@@ -16,24 +16,24 @@ import pytest
 from conftest import SAMPLE, import_zip
 from test_api import ask
 
-from codescope.ai import question as Q
-from codescope.ai.vocabulary import forms, root, spoken, stem
+from repoclew.ai import question as Q
+from repoclew.ai.vocabulary import forms, root, spoken, stem
 
 QUESTIONS = [json.loads(x) for x in (Path(__file__).parent / "questions.jsonl").read_text("utf-8").splitlines() if x.strip()]
 
 
 @contextmanager
 def graph_of(repo: dict) -> Iterator:
-    from codescope.db import session_scope
-    from codescope.models import Repository
-    from codescope.services.graph import RepoGraph
+    from repoclew.db import session_scope
+    from repoclew.models import Repository
+    from repoclew.services.graph import RepoGraph
 
     with session_scope() as db:
         yield RepoGraph.current(db, db.get(Repository, repo["id"]))
 
 
 def reply(repo: dict, question: str, previous=None, asked=None):
-    from codescope.ai.pipeline import respond
+    from repoclew.ai.pipeline import respond
 
     with graph_of(repo) as g:
         return respond(g, question, None, previous, asked)
@@ -93,7 +93,7 @@ def words(client):
 
 @pytest.mark.parametrize(("question", "name"), [("How does it load configuration from a Python file?", "from_pyfile"), ("How does JSON with a callback get produced?", "jsonp"), ("How are static files collected?", "run_it"), ("Where are environment variables read?", "from_envvar")])
 def test_the_best_match_covers_the_question(client, words, question, name):
-    from codescope.ai.retrieval import Retriever
+    from repoclew.ai.retrieval import Retriever
 
     with graph_of(words) as g:
         hits = Retriever(g).search(question)
@@ -113,8 +113,8 @@ def test_filters_narrow_the_search(client, bookshop):
 
 # ---- the word index -------------------------------------------------------------------------------------
 def test_the_word_index_is_made_by_the_import(client, monkeypatch):
-    from codescope.ai import retrieval, wordindex
-    from codescope.storage import get_storage
+    from repoclew.ai import retrieval, wordindex
+    from repoclew.storage import get_storage
 
     repo = import_zip(client, {"a.py": 'def send_parcel():\n    """Send a parcel to its buyer."""\n    return 1\n'}, "indexed")
     key = f"{repo['id']}/{repo['version']['id']}/words.npz"
@@ -138,7 +138,7 @@ def test_an_empty_repository_has_an_index(client):
 
 # ---- walking the graph -------------------------------------------------------------------------------
 def test_a_path_is_found_and_its_guesses_are_marked(client, bookshop):
-    from codescope.ai import traverse
+    from repoclew.ai import traverse
 
     with graph_of(bookshop) as g:
         way = traverse.path_between(g, traverse.inside(g, g.find("Cart")[0]), [g.find("charge_card")[0].id])
@@ -149,7 +149,7 @@ def test_a_path_is_found_and_its_guesses_are_marked(client, bookshop):
 
 
 def test_a_search_that_stops_at_its_limit_says_so(client, monkeypatch):
-    from codescope.ai import traverse
+    from repoclew.ai import traverse
 
     body = "".join(f"def f{i}():\n    return f{i + 1}()\n\n\n" for i in range(30)) + "def f30():\n    return 1\n"
     repo = import_zip(client, {"chain.py": body}, "chain")
@@ -225,7 +225,7 @@ def test_a_word_from_the_documentation_alone_is_no_feature(client):
 
 # ---- checking ---------------------------------------------------------------------------------------------
 def test_a_citation_has_to_hold_what_it_is_cited_for(bookshop):
-    from codescope.ai.compose import Answer, finish
+    from repoclew.ai.compose import Answer, finish
 
     with graph_of(bookshop) as g:
         a = Answer(g)
@@ -238,7 +238,7 @@ def test_a_citation_has_to_hold_what_it_is_cited_for(bookshop):
 
 
 def test_every_answer_cites_only_what_exists(bookshop):
-    from codescope.ai.pipeline import respond
+    from repoclew.ai.pipeline import respond
 
     with graph_of(bookshop) as g:
         for r in QUESTIONS:
@@ -284,8 +284,8 @@ def test_a_reason_is_quoted_or_said_to_be_missing(client):
 
 
 def test_kinds_have_words_in_both_directions():
-    from codescope.ai.kinds import KINDS, wording
-    from codescope.services.graph import STEPS
+    from repoclew.ai.kinds import KINDS, wording
+    from repoclew.services.graph import STEPS
 
     assert set(STEPS) <= set(KINDS) and all(w.out and w.back and w.fact and w.fact_back for w in KINDS.values())
     assert wording("queries", "writes").back == "writes it" and wording("queries", "").back == "reads or writes it" and wording("unknown").out

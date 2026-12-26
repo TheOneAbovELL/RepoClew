@@ -52,5 +52,5 @@ test("a provider of one's own: added, chosen, allowed, refused and removed", asy
   await page.getByTestId("ai-remove").click();
   await page.getByTestId("confirm-ok").click();
   await expect(receivers).toContainText("No code leaves this server");
-  await page.request.patch(`/api/repositories/${repo}`, { data: { ai_enabled: false }, headers: { "X-RepoWeave": "1" } });
+  await page.request.patch(`/api/repositories/${repo}`, { data: { ai_enabled: false }, headers: { "X-RepoClew": "1" } });
 });

@@ -1,6 +1,6 @@
 # Language analysers
 
-How to improve or add a language without changing the rest. All of this lives in `backend/codescope/intel`, which only knows bytes: no database, no web, no AI.
+How to improve or add a language without changing the rest. All of this lives in `backend/repoclew/intel`, which only knows bytes: no database, no web, no AI.
 
 ## Levels
 
@@ -56,4 +56,4 @@ Try the change on a real project of the language and read twenty of the new link
 
 ## Better links from a compiler
 
-Where a project already makes a [SCIP](https://github.com/sourcegraph/scip) index, RepoWeave reads it and lets it settle links (`scip.py`, `scip_merge.py`). It was tried with indexes for TypeScript and Python. Trying another indexer and reporting what happens is a good first contribution.
+Where a project already makes a [SCIP](https://github.com/sourcegraph/scip) index, RepoClew reads it and lets it settle links (`scip.py`, `scip_merge.py`). It was tried with indexes for TypeScript and Python. Trying another indexer and reporting what happens is a good first contribution.

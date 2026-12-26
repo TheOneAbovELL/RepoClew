@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from test_linking import Graph
 
-from codescope.intel.overview import build_overview
+from repoclew.intel.overview import build_overview
 
 
 def starts(files: dict[str, str]) -> list[dict]:

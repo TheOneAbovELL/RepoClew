@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from test_linking import Graph
 
-from codescope.intel.configuring import yaml_items
+from repoclew.intel.configuring import yaml_items
 
 
 def configures(files: dict[str, str]) -> set[tuple[str, str, str]]:

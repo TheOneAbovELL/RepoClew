@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from test_linking import Graph
 
-from codescope.intel.linking import link
-from codescope.intel.overview import build_overview
+from repoclew.intel.linking import link
+from repoclew.intel.overview import build_overview
 
 SHOP = {
     "compose.yaml": "services:\n  web:\n    build: ./web\n    ports: ['80:80']\n    depends_on: [orders]\n  orders:\n    build: ./orders\n    depends_on: [queue]\n  queue:\n    image: rabbitmq:3\n",

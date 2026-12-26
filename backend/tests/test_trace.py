@@ -7,8 +7,8 @@ import time
 import pytest
 from conftest import import_zip
 
-from codescope.intel.flow_facts import function_facts, negate
-from codescope.services import trace as tracing
+from repoclew.intel.flow_facts import function_facts, negate
+from repoclew.services import trace as tracing
 
 SHOP = '''\
 import os

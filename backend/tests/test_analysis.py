@@ -11,9 +11,9 @@ import pytest
 from conftest import import_zip
 from sqlalchemy import update
 
-from codescope.intel import flow
-from codescope.intel.flow import control_flow, data_flow
-from codescope.intel.flow_facts import function_facts
+from repoclew.intel import flow
+from repoclew.intel.flow import control_flow, data_flow
+from repoclew.intel.flow_facts import function_facts
 
 
 def paths(language: str, source: str, line: int = 1) -> tuple[set[str], dict]:
@@ -687,7 +687,7 @@ def slow(client, monkeypatch):
     """A repository with files that hang, crash or fail in analysis, and short deadlines."""
     import slow_analysis
 
-    from codescope.services import analysis_jobs, isolated
+    from repoclew.services import analysis_jobs, isolated
 
     repo = import_zip(client, {
         "hang.py": 'def helper(a):\n    """Doubles a number."""\n    return a * 2\n\n\ndef target(b):\n    """Uses the helper."""\n    c = helper(b)\n    return c  # HANG\n',
@@ -753,7 +753,7 @@ def test_lessons_summaries_and_answers_survive_a_file_that_hangs(client, slow):
 
 
 def test_a_busy_server_answers_429(client, slow, monkeypatch):
-    from codescope.services import isolated
+    from repoclew.services import isolated
 
     def busy(*_, **__):
         raise isolated.Busy("busy")
@@ -767,9 +767,9 @@ def test_a_busy_server_answers_429(client, slow, monkeypatch):
 
 
 def test_a_file_not_analysed_at_import_is_not_analysed_on_request(client, slow, monkeypatch):
-    from codescope.db import session_scope
-    from codescope.models import NOT_ANALYSED, File
-    from codescope.services import isolated
+    from repoclew.db import session_scope
+    from repoclew.models import NOT_ANALYSED, File
+    from repoclew.services import isolated
 
     with session_scope() as db:
         db.execute(update(File).where(File.path == "good.py", File.version_id == slow["version"]["id"]).values(note=f"{NOT_ANALYSED}: took too long"))
@@ -783,7 +783,7 @@ def test_a_file_not_analysed_at_import_is_not_analysed_on_request(client, slow, 
 
 
 def test_one_person_cannot_start_unlimited_heavy_requests(client, slow, monkeypatch):
-    from codescope import security
+    from repoclew import security
 
     uid = client.get("/api/me").json()["id"]
     base = f"/api/repositories/{slow['id']}"
@@ -801,7 +801,7 @@ def test_one_person_cannot_start_unlimited_heavy_requests(client, slow, monkeypa
 
 
 def test_lessons_are_explained_in_one_batch(client, shop, monkeypatch):
-    from codescope.services import analysis_jobs, isolated
+    from repoclew.services import analysis_jobs, isolated
 
     analysis_jobs.forget()
     calls = []
@@ -819,7 +819,7 @@ def test_lessons_are_explained_in_one_batch(client, shop, monkeypatch):
 
 
 def test_remembered_results_are_bounded_and_not_shared():
-    from codescope.services.analysis_jobs import Bounded
+    from repoclew.services.analysis_jobs import Bounded
 
     b = Bounded(2)
     for i in range(3):
@@ -832,7 +832,7 @@ def test_remembered_results_are_bounded_and_not_shared():
 
 
 def test_reading_a_whole_repository_stops_at_the_time_limit(client, shop, monkeypatch):
-    from codescope.services import graph
+    from repoclew.services import graph
 
     base = f"/api/repositories/{shop['id']}/search"
     assert client.get(base, params={"q": "zzz_absent", "mode": "text"}).json()["text"]["truncated"] is False
@@ -843,7 +843,7 @@ def test_reading_a_whole_repository_stops_at_the_time_limit(client, shop, monkey
 def test_a_file_with_very_many_functions_does_not_load_them_all(client):
     from sqlalchemy import event
 
-    from codescope.models import Symbol
+    from repoclew.models import Symbol
 
     repo = import_zip(client, {"many.js": "function f(){}\n" * 5500 + "class Big {\n  a() {}\n  b() {}\n}\n", "small.js": "function g(){}\n"}, "many")
     base, loaded = f"/api/repositories/{repo['id']}", [0]
@@ -866,7 +866,7 @@ def test_a_file_with_very_many_functions_does_not_load_them_all(client):
 
 def analysed(monkeypatch):
     """Record what is really sent to an analysis process."""
-    from codescope.services import isolated
+    from repoclew.services import isolated
 
     calls, real = [], isolated.interactive
     monkeypatch.setattr(isolated, "interactive", lambda fn, *a, **k: calls.append(fn.__name__) or real(fn, *a, **k))
@@ -874,7 +874,7 @@ def analysed(monkeypatch):
 
 
 def test_a_file_is_left_alone_only_after_several_parts_failed(client, slow, monkeypatch):
-    from codescope.services import analysis_jobs
+    from repoclew.services import analysis_jobs
 
     calls, url = analysed(monkeypatch), f"/api/repositories/{slow['id']}/explain"
     for n, (a, b) in enumerate(((1, 3), (6, 9), (1, 9)), 1):
@@ -900,10 +900,10 @@ def test_a_failure_is_never_shared_with_another_account(slow, new_client, monkey
 
 
 def test_a_failed_batch_does_not_block_its_parts(client, slow, monkeypatch):
-    from codescope.db import session_scope
-    from codescope.models import Repository
-    from codescope.services import analysis_jobs
-    from codescope.services.graph import RepoGraph
+    from repoclew.db import session_scope
+    from repoclew.models import Repository
+    from repoclew.services import analysis_jobs
+    from repoclew.services.graph import RepoGraph
 
     with session_scope() as db:
         g = RepoGraph.current(db, db.get(Repository, slow["id"]))
@@ -918,7 +918,7 @@ def test_a_failed_batch_does_not_block_its_parts(client, slow, monkeypatch):
 
 
 def test_every_repository_route_shares_a_limit_per_person(client, shop, new_client):
-    from codescope import security
+    from repoclew import security
 
     base, uid = f"/api/repositories/{shop['id']}", client.get("/api/me").json()["id"]
     held = [security.slot(None, uid, "repository", 8) for _ in range(8)]
@@ -937,7 +937,7 @@ def test_every_repository_route_shares_a_limit_per_person(client, shop, new_clie
 
 
 def test_the_newest_explanation_waits_a_moment_for_a_place(client, shop):
-    from codescope import security
+    from repoclew import security
 
     uid, url = client.get("/api/me").json()["id"], f"/api/repositories/{shop['id']}/explain"
     body = {"path": "app/tax.py", "start": 1, "end": 2}
@@ -960,8 +960,8 @@ def test_the_newest_explanation_waits_a_moment_for_a_place(client, shop):
 def test_a_client_that_leaves_gives_its_place_back(app, client, shop, monkeypatch, version, path):
     import asyncio
 
-    from codescope import security
-    from codescope.ai import assistant
+    from repoclew import security
+    from repoclew.ai import assistant
 
     ended = []
 
@@ -975,7 +975,7 @@ def test_a_client_that_leaves_gives_its_place_back(app, client, shop, monkeypatc
 
     monkeypatch.setattr(assistant, "answer", endless)
     uid, body = client.get("/api/me").json()["id"], json.dumps({"question": "What is this?"}).encode() if path == "ask" else b""
-    headers = [(b"host", b"testserver"), (b"x-codescope", b"1"), (b"content-type", b"application/json"), (b"content-length", str(len(body)).encode()), (b"cookie", "; ".join(f"{k}={v}" for k, v in client.cookies.items()).encode())]
+    headers = [(b"host", b"testserver"), (b"x-repoclew", b"1"), (b"content-type", b"application/json"), (b"content-length", str(len(body)).encode()), (b"cookie", "; ".join(f"{k}={v}" for k, v in client.cookies.items()).encode())]
     scope = {"type": "http", "asgi": {"version": "3.0", "spec_version": version}, "http_version": "1.1", "method": "POST" if path == "ask" else "GET", "scheme": "http", "path": f"/api/repositories/{shop['id']}/{path}",
              "raw_path": b"", "root_path": "", "query_string": b"" if path == "ask" else b"path=server.go", "headers": headers, "client": ("127.0.0.1", 1), "server": ("testserver", 80), "state": {}}
     status = []

@@ -6,12 +6,12 @@ import time
 
 import pytest
 
-from codescope.intel import components, styles
-from codescope.intel.explain import explain_selection
-from codescope.intel.flow import control_flow
-from codescope.intel.linking import link
-from codescope.intel.model import ParsedFile
-from codescope.intel.parsing import parse_source
+from repoclew.intel import components, styles
+from repoclew.intel.explain import explain_selection
+from repoclew.intel.flow import control_flow
+from repoclew.intel.linking import link
+from repoclew.intel.model import ParsedFile
+from repoclew.intel.parsing import parse_source
 
 API = "export function store(n: number) { return n }\nexport function stop() {}\n"
 PAGE = """<!-- <script> not this one </script> -->
