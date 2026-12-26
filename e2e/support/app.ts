@@ -21,6 +21,13 @@ export const test = base.extend<{ problems: string[]; allowProblems: RegExp[] }>
     page.on("console", (m) => { if (m.type() === "error") problems.push(`${m.text()} (${m.location().url})`); });
     page.on("pageerror", (e) => problems.push(String(e)));
     await use(problems);
+    // Firefox reports the editor's worker twice when the next page is opened while it loads: the cancelled load, and an event without a text.
+    const cancelled = /NS_BINDING_ABORTED.*blob:http:\/\/127\.0\.0\.1:\d+\//s;
+    while (problems.some((p) => cancelled.test(p))) {
+      problems.splice(problems.findIndex((p) => cancelled.test(p)), 1);
+      const event = problems.findIndex((p) => /^(Error: )?uncaught exception: \[object ErrorEvent\]/.test(p));
+      if (event >= 0) problems.splice(event, 1);
+    }
     // Firefox reports a font whose download ends because the next page is opened (NS_BINDING_ABORTED).
     // WebKit reports requests of our own page in the same way when the next page is opened before their answer.
     expect(problems.filter((p) => !/downloadable font: download failed.*status=2152398850|Fetch API cannot load http: ?\/+127\.0\.0\.1:\d+\/(?:(?:api|app)\/\S*|\S*[?&]_rsc=\S*) due to access control checks/.test(p) && !allowProblems.some((a) => a.test(p))), "errors in the browser console").toEqual([]);

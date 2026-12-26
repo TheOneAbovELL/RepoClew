@@ -90,8 +90,11 @@ test.describe("when explaining fails", () => {
     await expect(failed).toBeVisible();
     await page.getByTestId("side-files").click();
     await page.getByTestId("tree-filter").fill("README");
+    // The error of the first file stays on screen until then, so seeing it does not show that the second request was made.
+    const second = page.waitForResponse((r) => r.url().endsWith("/explain") && !!r.request().postData()?.includes("README.md"));
     await page.getByTestId("tree-item").filter({ hasText: "README.md" }).first().click();
     await expect(page.getByTestId("editor").locator(".view-line").first()).toBeVisible();
+    expect((await second).status()).toBe(500);
     await expect(failed).toBeVisible();
     await page.unroute("**/explain");
     await failed.getByTestId("error-retry").click();
