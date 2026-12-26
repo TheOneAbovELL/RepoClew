@@ -134,7 +134,7 @@ function Lines({ d, cite }: { d: Explanation; cite: (id: string) => ReactNode })
             <li key={i}>
               <button type="button" data-testid="explain-line" data-start={l.start} data-end={l.end} onMouseEnter={() => point(range)} onMouseLeave={() => point(null)} onFocus={() => point(range)} onBlur={() => point(null)}
                 onClick={() => useWork.setState((s) => ({ pane: "code", cursor: l.start, reveal: { path: d.path, ...range, nonce: (s.reveal?.nonce ?? 0) + 1000 } }))}
-                className={cx("grid w-full grid-cols-[2.75rem_1fr] gap-2.5 py-1.25 pr-5 text-left text-[0.8125rem] leading-normal outline-offset-[-2px]", i === active ? "bg-marker-wash shadow-[inset_2px_0_0_var(--marker-text)]" : "hover:bg-hover")}>
+                className={cx("grid w-full grid-cols-[2.75rem_1fr] gap-2.5 py-1.5 pr-5 text-left text-[0.875rem] leading-[1.55] outline-offset-[-2px]", i === active ? "bg-marker-wash shadow-[inset_2px_0_0_var(--marker-text)]" : "hover:bg-hover")}>
                 <span className="pt-px text-right font-mono text-2xs text-faint">{l.end > l.start ? `${l.start}–${l.end}` : l.start}</span>
                 <span style={{ paddingLeft: Math.min(l.depth, 5) * 10 }}><Inline text={l.text} cite={() => null} /></span>
               </button>

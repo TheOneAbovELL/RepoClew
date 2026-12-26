@@ -176,7 +176,7 @@ export function ImportPage() {
         {step ? (
           <div role="status">
             <div className="flex items-center justify-between text-[0.8125rem]"><span>{step.text}</span>{(source === "zip" || source === "folder") && <Button size="sm" variant="ghost" onClick={() => stop.current?.abort()}>Stop</Button>}</div>
-            <div className="mt-1 h-1 overflow-hidden rounded-full bg-hover"><div className={cx("h-full rounded-full bg-text transition-[width]", step.share === undefined && "w-1/4 animate-pulse-soft")} style={step.share === undefined ? undefined : { width: `${step.share * 100}%` }} /></div>
+            <div className="mt-1 h-1 overflow-hidden rounded-full bg-hover"><div className={cx("h-full rounded-full bg-thread transition-[width]", step.share === undefined && "w-1/4 animate-pulse-soft")} style={step.share === undefined ? undefined : { width: `${step.share * 100}%` }} /></div>
           </div>
         ) : <div><Button variant="primary" size="lg" disabled={!ready} onClick={() => void submit()} data-testid="import-submit">{source === "sample" ? "Import the sample" : "Import and index"}</Button></div>}
       </div>

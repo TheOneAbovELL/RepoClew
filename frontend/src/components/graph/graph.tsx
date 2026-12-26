@@ -1,6 +1,6 @@
 "use client";
 import dagre from "@dagrejs/dagre";
-import { Background, BackgroundVariant, Controls, Handle, Position, ReactFlow, useReactFlow, type Edge, type Node, type NodeProps } from "@xyflow/react";
+import { Background, BackgroundVariant, Controls, Handle, Position, ReactFlow, useReactFlow, useViewportStore, type Edge, type Node, type NodeProps } from "@xyflow/react";
 import { memo, useEffect, useMemo, useState, type ReactNode } from "react";
 import { layerCard } from "@/components/ui/glyph";
 import { cableOf, labelAt, lanesOf, placeLabels, portsOf, type Point, type Stop } from "@/lib/cables";
@@ -56,8 +56,9 @@ export function arrangeGraph(nodes: Pick<GNode, "id" | "width" | "height">[], ed
 const WORDS = 9;
 
 /** Boxes and cables, laid out automatically. `still` is a picture inside a page: it does not move, and scrolling goes on over it. */
-export function Graph({ nodes, edges, down = false, selected, onSelect, label, nodeTestid = "arch-node", minZoom = 0.25, still }: {
+export function Graph({ nodes, edges, down = false, selected, onSelect, label, nodeTestid = "arch-node", minZoom = 0.25, still, readable }: {
   nodes: GNode[]; edges: GEdge[]; down?: boolean; selected?: string | null; onSelect: (id: string | null) => void; label: string; nodeTestid?: string; minZoom?: number; still?: boolean;
+  /** On a small screen: never drawn smaller than this. The drawing starts at its top and the rest is a drag away. */ readable?: number;
 }) {
   const [only, setOnly] = useState<Family | null>(null), [over, setOver] = useState<Family | null>(null), [line, setLine] = useState<string | null>(null);
   const families = useMemo(() => countFamilies(edges.map((e) => ({ [e.kind]: e.count ?? 1 }))), [edges]), family = over ?? (families.some((f) => f.family === only) ? only : null);
@@ -76,15 +77,30 @@ export function Graph({ nodes, edges, down = false, selected, onSelect, label, n
   }), [edges, selected, down, family, line, ports, ways]);
   return (
     <>
-    <ReactFlow aria-label={label} nodes={flowNodes} edges={flowEdges} nodeTypes={TYPES} edgeTypes={CABLES} fitView fitViewOptions={still ? STILL : FIT} {...(still ? { panOnDrag: false, zoomOnScroll: false, zoomOnPinch: false, zoomOnDoubleClick: false, preventScrolling: false } : {})} onlyRenderVisibleElements={nodes.length > 100} minZoom={minZoom} maxZoom={2} nodesDraggable={false} nodesConnectable={false} edgesFocusable={false} deleteKeyCode={null} selectionKeyCode={null} multiSelectionKeyCode={null}
+    <ReactFlow aria-label={label} nodes={flowNodes} edges={flowEdges} nodeTypes={TYPES} edgeTypes={CABLES} fitView={!readable} fitViewOptions={still ? STILL : FIT} {...(still ? { panOnDrag: false, zoomOnScroll: false, zoomOnPinch: false, zoomOnDoubleClick: false, preventScrolling: false } : {})} onlyRenderVisibleElements={nodes.length > 100} minZoom={minZoom} maxZoom={2} nodesDraggable={false} nodesConnectable={false} edgesFocusable={false} deleteKeyCode={null} selectionKeyCode={null} multiSelectionKeyCode={null}
       onNodeClick={(_, n) => onSelect(n.id)} onPaneClick={() => onSelect(null)} onEdgeMouseEnter={(_, e) => setLine(e.id)} onEdgeMouseLeave={() => setLine(null)}
       onNodesChange={(changes) => { for (const c of changes) if (c.type === "select" && c.selected) onSelect(c.id); }}>
-      <Fit on={nodes} still={still} />
+      {readable ? <FromTop on={nodes} places={places} least={readable} /> : <Fit on={nodes} still={still} />}
       {!still && <><Background variant={BackgroundVariant.Dots} gap={24} size={1.25} color="var(--border)" /><Controls showInteractive={false} position="bottom-left" /></>}
     </ReactFlow>
     {!still && <RelationKey list={families} only={only} onOnly={setOnly} onOver={setOver} inferred={edges.some((e) => e.certainty === "inferred")} />}
     </>
   );
+}
+
+/** Shows the top of the drawing, in the middle, as large as fits the width but never smaller than `least`. */
+function FromTop({ on, places, least }: { on: GNode[]; places: Map<string, Point>; least: number }) {
+  const { setViewport } = useReactFlow(), width = useViewportStore((s) => s.width);
+  useEffect(() => {
+    if (!width || !on.length) return;
+    const t = requestAnimationFrame(() => {
+      const left = Math.min(...on.map((n) => places.get(n.id)!.x)), right = Math.max(...on.map((n) => places.get(n.id)!.x + n.width)), top = Math.min(...on.map((n) => places.get(n.id)!.y));
+      const zoom = Math.max(least, Math.min(1, (width - 32) / (right - left)));
+      void setViewport({ zoom, x: width / 2 - ((left + right) / 2) * zoom, y: 56 - top * zoom });
+    });
+    return () => cancelAnimationFrame(t);
+  }, [on, places, least, width, setViewport]);
+  return null;
 }
 
 /** Fits the view again when another set of boxes is shown. */

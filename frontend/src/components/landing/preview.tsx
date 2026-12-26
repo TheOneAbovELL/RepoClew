@@ -1,28 +1,30 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { LevelPicker } from "@/components/ui/basic";
 import { CodeBlock, Inline } from "@/components/ui/code";
 import { FileGlyph } from "@/components/ui/glyph";
 import { cx } from "@/lib/cx";
+import { Tether } from "./tether";
 import { preview } from "@/lib/preview";
 import { rowForLine } from "@/lib/selection";
 import type { Level } from "@/lib/types";
 
 /** The product in small: real source, real explanations, the same link between lines and rows. */
 export function LandingPreview() {
-  const [at, setAt] = useState(0), [line, setLine] = useState(15), [level, setLevel] = useState<Level>("beginner");
+  const [at, setAt] = useState(0), [line, setLine] = useState(15), [level, setLevel] = useState<Level>("beginner"), pair = useRef<HTMLDivElement>(null);
   const file = preview.files[at]!;
   const passage = file.passages.find((p) => line >= p.start && line <= p.end) ?? file.passages[0]!;
   const x = passage.levels[level], row = rowForLine(x.lines, line), marked = x.lines[row];
   const choose = (i: number) => { setAt(i); setLine(preview.files[i]!.passages[0]!.start + 1); };
   return (
-    <figure data-testid="landing-preview" className="overflow-hidden rounded-xl border border-line-strong/40 bg-panel shadow-pop">
+    <figure data-testid="landing-preview" className="overflow-hidden rounded-2xl border border-line-strong/40 bg-panel shadow-pop">
       <div className="flex items-stretch overflow-x-auto border-b border-line [scrollbar-width:none]" role="group" aria-label="Sample files">
         {preview.files.map((f, i) => <button key={f.path} type="button" aria-pressed={i === at} onClick={() => choose(i)} className={cx("flex shrink-0 items-center gap-2 border-r border-line px-4 py-3 font-mono text-xs outline-offset-[-3px] transition-colors", i === at ? "bg-bg shadow-[inset_0_2px_0_var(--marker)]" : "text-muted hover:text-text")}><FileGlyph path={f.path} />{f.path.split("/").at(-1)}</button>)}
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        <div className="h-[22rem] min-w-0 overflow-y-auto border-line bg-bg max-lg:border-b lg:h-[33rem] lg:border-r"><CodeBlock key={file.path} code={file.content} language={file.language} marked={marked ?? { start: line, end: line }} onLine={setLine} /></div>
-        <div className="flex h-[26rem] min-w-0 flex-col lg:h-[33rem]">
+      <div ref={pair} className="relative grid grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_2.75rem_minmax(0,1fr)]">
+        <div data-port className="h-[22rem] min-w-0 overflow-y-auto border-line bg-bg max-lg:border-b lg:h-[33rem] lg:border-r"><CodeBlock key={file.path} code={file.content} language={file.language} marked={marked ?? { start: line, end: line }} onLine={setLine} /></div>
+        <div aria-hidden className="max-lg:hidden" />
+        <div data-port className="flex h-[26rem] min-w-0 flex-col border-line bg-panel lg:h-[33rem] lg:border-l">
           <div className="border-b border-line p-3"><LevelPicker value={level} onChange={setLevel} testid="landing-preview-level" /></div>
           <div className="min-h-0 flex-1 overflow-y-auto pb-4" tabIndex={0} role="group" aria-label="Explanation">
             <div className="px-4 py-4"><p className="mb-1.5 font-mono text-sm font-semibold">{passage.name}</p><p className="text-[0.9375rem] leading-relaxed"><Inline text={x.simple} /></p></div>
@@ -30,6 +32,7 @@ export function LandingPreview() {
             <div className="mt-3 border-t border-line px-4 pt-3"><p className="mb-1 text-xs text-muted">Its place in the repository</p><p className="text-[0.8125rem]"><Inline text={x.role} /></p></div>
           </div>
         </div>
+        <Tether box={pair} from={`[data-line="${(marked ?? { start: line }).start}"]`} to={'ol button[aria-pressed="true"]'} shape="across" redraw={`${file.path} ${line} ${level}`} />
       </div>
       <figcaption className="border-t border-line px-4 py-2.5 text-xs text-muted">Sample project: {preview.sample.name}, {preview.sample.files} files. This text was written by RepoClew static analysis, without an AI model. Choose any line.</figcaption>
     </figure>

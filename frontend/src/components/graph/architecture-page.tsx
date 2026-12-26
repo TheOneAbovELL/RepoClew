@@ -49,8 +49,8 @@ export function ArchitecturePage() {
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 items-center gap-4 border-b border-line px-3 md:mx-2 md:border-0">
         <h1 className="sr-only">Architecture</h1>
-        <div role="tablist" aria-label="View" onKeyDown={arrows()} className="flex min-w-0 overflow-x-auto [scrollbar-width:none]">
-          {VIEWS.map((v) => <button key={v.id} type="button" role="tab" aria-selected={v.id === view.id} tabIndex={v.id === view.id ? 0 : -1} data-testid={`arch-view-${v.id}`} onClick={() => go(v.id, v.id === "flow" || v.id === "impact" ? symbol : undefined)} className={cx("relative h-10 shrink-0 px-2.5 text-[0.8125rem] outline-offset-[-3px] transition-colors", v.id === view.id ? "font-medium after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:rounded-full after:bg-accent" : "text-muted hover:text-text")}>{v.label}</button>)}
+        <div role="tablist" aria-label="View" onKeyDown={arrows()} className="flex min-w-0 overflow-x-auto [scrollbar-width:none] max-sm:flex-wrap">
+          {VIEWS.map((v) => <button key={v.id} type="button" role="tab" aria-selected={v.id === view.id} tabIndex={v.id === view.id ? 0 : -1} data-testid={`arch-view-${v.id}`} onClick={() => go(v.id, v.id === "flow" || v.id === "impact" ? symbol : undefined)} className={cx("relative h-10 shrink-0 px-2.5 text-[0.8125rem] outline-offset-[-3px] transition-colors max-sm:h-8.5", v.id === view.id ? "font-medium after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:rounded-full after:bg-accent" : "text-muted hover:text-text")}>{v.label}</button>)}
         </div>
         <p className="ml-auto hidden truncate text-xs text-muted xl:block">{view.about}</p>
       </div>

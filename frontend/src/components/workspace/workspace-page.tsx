@@ -1,7 +1,7 @@
 "use client";
 import { ChevronRight, Code2, FolderTree, PanelLeft, ScanText, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { Fragment, useEffect, useMemo, useRef } from "react";
+import { Fragment, useEffect, useMemo } from "react";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import { notAnalysed } from "@/lib/format";
 import { IndexProgress } from "@/components/app/index-progress";
@@ -207,16 +207,12 @@ function CursorBar({ file, phone }: { file: FileData; phone: boolean }) {
 }
 
 function RightPanel({ repo, file, x, visible, phone, early }: { visible: boolean; phone: boolean; early: boolean; repo: RepoFull; file: FileData | undefined; x: ReturnType<typeof useExplanation> }) {
-  const right = useWork((s) => s.right), selection = useWork((s) => s.selection), place = useWork((s) => s.place), strip = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = strip.current, tab = el?.querySelector<HTMLElement>('[aria-selected="true"]');
-    if (el && tab) el.scrollLeft = tab.offsetLeft - (el.clientWidth - tab.offsetWidth) / 2;
-  }, [right]);
+  const right = useWork((s) => s.right), selection = useWork((s) => s.selection), place = useWork((s) => s.place);
   return (
     <div className="flex h-full min-h-0 flex-col bg-panel">
-      <div ref={strip} role="tablist" aria-label="About the selection" className="relative flex h-11 shrink-0 overflow-x-auto border-b border-line px-2 [scrollbar-width:none]"
+      <div role="tablist" aria-label="About the selection" className="flex shrink-0 flex-wrap border-b border-line px-2"
         onKeyDown={(e) => { const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!step) return; const i = (RIGHT.findIndex((t) => t.id === right) + step + RIGHT.length) % RIGHT.length; showRight(RIGHT[i]!.id); (e.currentTarget.children[i] as HTMLElement).focus(); }}>
-        {RIGHT.map((t) => <button key={t.id} type="button" role="tab" id={`right-${t.id}`} aria-selected={right === t.id} aria-controls="right-body" tabIndex={right === t.id ? 0 : -1} title={t.title} data-testid={`tab-${t.id}`} onClick={() => showRight(t.id)} className={cx("relative shrink-0 px-2 text-xs outline-offset-[-3px] transition-colors", right === t.id ? "font-medium text-text after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-accent" : "text-muted hover:text-text")}>{t.label}</button>)}
+        {RIGHT.map((t) => <button key={t.id} type="button" role="tab" id={`right-${t.id}`} aria-selected={right === t.id} aria-controls="right-body" tabIndex={right === t.id ? 0 : -1} title={t.title} data-testid={`tab-${t.id}`} onClick={() => showRight(t.id)} className={cx("relative h-10 shrink-0 px-2 text-xs outline-offset-[-3px] transition-colors", right === t.id ? "font-medium text-text after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-accent" : "text-muted hover:text-text")}>{t.label}</button>)}
       </div>
       {!early && visible && <ScopeBar file={file} selection={selection} phone={phone} />}
       <div id="right-body" role="tabpanel" aria-labelledby={`right-${right}`} data-scroll className={cx("min-h-0 flex-1", right === "ask" ? "" : "overflow-y-auto")}>

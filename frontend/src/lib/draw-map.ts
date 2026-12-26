@@ -33,7 +33,7 @@ export function drawMap(d: MapData, title: string, note: string, ink: Ink, lines
     const main = strongestOf(strandsOf(e.kinds)), colour = ink(`--hue-${RELATIONS[main.family].hue}`), c = cableOf(links[i]!, ports[i]!, rects, false), tip = c.at(1);
     return `<path d="${c.path}" fill="none" stroke="${colour}" stroke-opacity="0.75" stroke-width="${strandWidth(main.count).toFixed(1)}"${e.certainty === "inferred" ? ' stroke-dasharray="6 4"' : ""}/><path d="M${tip.x - 8},${tip.y - 4.5} L${tip.x},${tip.y} L${tip.x - 8},${tip.y + 4.5} Z" fill="${colour}"/>`;
   }).join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${left} ${top} ${width} ${height}" width="${Math.round(width)}" height="${Math.round(height)}" font-family="Hanken Grotesk Variable, Hanken Grotesk, Segoe UI, system-ui, sans-serif">`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${left} ${top} ${width} ${height}" width="${Math.round(width)}" height="${Math.round(height)}" font-family="Atkinson Hyperlegible Next Variable, Atkinson Hyperlegible Next, Segoe UI, system-ui, sans-serif">`
     + `<title>${safe(title)}</title><rect x="${left}" y="${top}" width="${width}" height="${height}" fill="${ink("--bg")}"/><text x="${left + 32}" y="${top + 34}" font-size="18" font-weight="600" fill="${ink("--text")}">${safe(title)}</text><text x="${left + 32}" y="${top + 54}" font-size="12" fill="${ink("--muted")}">${safe(note)}</text>${box(true)}${cables}${box(false)}</svg>`;
 }
 

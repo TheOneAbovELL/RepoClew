@@ -1,4 +1,6 @@
-import "@fontsource-variable/hanken-grotesk";
+import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+import "@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css";
+import "@fontsource-variable/bricolage-grotesque/wght.css";
 import "@fontsource-variable/jetbrains-mono";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
@@ -10,7 +12,7 @@ export const metadata: Metadata = {
   title: { default: "RepoClew: understand the system, not just the code", template: "%s · RepoClew" },
   description: "RepoClew is open-source software for understanding unfamiliar codebases: architecture, execution and data flow, dependencies, change impact, and lessons made from the code itself.",
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: [{ media: "(prefers-color-scheme: light)", color: "#e8ebea" }, { media: "(prefers-color-scheme: dark)", color: "#14181a" }] };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: [{ media: "(prefers-color-scheme: light)", color: "#e9eaf1" }, { media: "(prefers-color-scheme: dark)", color: "#11131c" }] };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

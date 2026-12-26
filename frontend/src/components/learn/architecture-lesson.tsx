@@ -24,7 +24,7 @@ export function LessonPanel({ after, lesson, error, retry, at, go, close, chosen
         <div className="flex items-start gap-3"><div className="min-w-0 flex-1"><p className="truncate text-[0.8125rem] font-medium">{lesson?.title ?? "How this system is built"}</p>
           {lesson && <ol aria-label="Chapters" className="mt-1.5 flex gap-1">{lesson.chapters.map((x, i) => <li key={x.key} className="min-w-0 flex-1"><button type="button" aria-label={`Chapter ${i + 1}: ${x.title}`} aria-current={i === at ? "step" : undefined} title={x.title} onClick={() => go(i)} className="group block w-full py-1.5"><span className={cx("block h-1 rounded-full transition-colors", i === at ? "bg-marker" : i < at ? "bg-accent" : "bg-line-strong/45 group-hover:bg-line-strong")} /></button></li>)}</ol>}</div>
           <IconButton label="End the lesson" className="-mr-1.5" onClick={close}><X className="size-4" /></IconButton></div>
-        <Reader className="mt-2" />
+        <Reader className="mt-2 max-sm:[&>p]:hidden" />
       </div>
       <div ref={box} className="min-h-0 flex-1 overflow-y-auto px-5 py-5 text-[0.875rem]">
         {error ? <ErrorState title="This lesson is not available" error={error} onRetry={retry} /> : !c ? <SkeletonText lines={9} /> : <Body key={c.key} c={c} head={head} n={at + 1} of={lesson!.chapters.length} chosen={chosen} look={look} />}
@@ -43,7 +43,7 @@ function Body({ c, head, n, of, chosen, look }: { c: Chapter; head: React.RefObj
   return (
     <>
       <p className="text-xs text-faint tabular-nums">Chapter {n} of {of}, about {c.minutes} min</p>
-      <h2 ref={head} tabIndex={-1} data-testid="chapter-title" className="mt-0.5 text-xl leading-snug font-semibold tracking-[-0.018em] outline-none">{c.title}</h2>
+      <h2 ref={head} tabIndex={-1} data-testid="chapter-title" className="mt-0.5 font-display text-[1.375rem] leading-snug font-bold tracking-[-0.01em] outline-none">{c.title}</h2>
       {c.question && <p className="mt-1 text-muted">{c.question}</p>}
       <Points items={c.points} className="mt-5" />
       {c.components.length > 0 && <section className="mt-6 border-t border-line pt-4"><h3 className="mb-1.5 font-semibold">The parts</h3>

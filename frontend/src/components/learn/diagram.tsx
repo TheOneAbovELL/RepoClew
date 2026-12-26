@@ -2,6 +2,7 @@
 import { useMemo } from "react";
 import { Graph, type GEdge, type GNode } from "@/components/graph/graph";
 import { LayerTile } from "@/components/ui/glyph";
+import { useMedia } from "@/lib/hooks";
 import type { Chapter, MapData } from "@/lib/types";
 
 const PARTS = 9;
@@ -25,13 +26,15 @@ export function LessonDiagram({ c, map, chosen, pair, choose, small }: { c: Chap
     const known = new Map(map.nodes.map((n) => [n.key, n])), about = new Map(c.components.map((x) => [x.key, x])), keys = [...new Set(c.journey.flatMap((j) => [j.from, j.to]))].slice(0, PARTS);
     const nodes: GNode[] = keys.map((key) => {
       const n = known.get(key), part = about.get(key), plain = key.replace(/^\w+:/, ""), name = part?.name ?? n?.label ?? plain.split(/[/#]/).filter(Boolean).at(-1) ?? key, layer = key.startsWith("outside:") ? "External" : n?.layer ?? "", folder = plain.includes("/") ? plain.slice(0, plain.lastIndexOf("/")) : "";
-      return { id: key, width: 236, height: part?.job ? 96 : 62, label: `${name}${part?.job ? `: ${part.job}` : ""}`, layer, quiet: layer === "External",
+      return { id: key, width: small ? 196 : 236, height: part?.job ? 96 : 62, label: `${name}${part?.job ? `: ${part.job}` : ""}`, layer, quiet: layer === "External",
         body: <div className="flex h-full items-center gap-3 px-3"><LayerTile layer={layer} path={n?.kind === "file" || /\.\w+$/.test(plain) ? plain : undefined} kind={n?.kind} className="size-8 shrink-0" /><span className="min-w-0"><span className="block truncate text-[0.8125rem] font-semibold">{name}</span>{part?.job ? <span className="line-clamp-3 text-2xs text-muted">{part.job}</span> : <span className="block truncate text-2xs text-muted">{folder || (key.startsWith("outside:") ? "Outside service" : "Top folder")}</span>}</span></div> };
     });
     const there = new Set(keys), seen = new Map<string, GEdge>();
     for (const j of c.journey) if (there.has(j.from) && there.has(j.to) && j.from !== j.to && !seen.has(`${j.from}\n${j.to}`)) seen.set(`${j.from}\n${j.to}`, { source: j.from, target: j.to, kind: kindOf(j.carries), label: pair ? (pair[0] === j.from && pair[1] === j.to ? brief(j.carries) : "") : brief(j.carries), certainty: j.certainty === "inferred" ? "inferred" : "verified" });
     return { nodes, edges: [...seen.values()] };
-  }, [c, map, pair]);
+  }, [c, map, pair, small]);
   const down = useMemo(() => small || longest(edges) > 2, [edges, small]);
-  return <div data-testid="lesson-diagram" className="absolute inset-0"><Graph nodes={nodes} edges={edges} selected={chosen} onSelect={choose} down={down} label={`${c.title}: ${nodes.length} parts`} nodeTestid="lesson-node" minZoom={0.3} /></div>;
+  // Below this width the chapter lies under the diagram, which then has too little room to show everything at once.
+  const stacked = useMedia("(max-width: 1023px)");
+  return <div data-testid="lesson-diagram" className="absolute inset-0"><Graph nodes={nodes} edges={edges} selected={chosen} onSelect={choose} down={down} label={`${c.title}: ${nodes.length} parts`} nodeTestid="lesson-node" minZoom={0.3} readable={stacked ? 0.72 : undefined} /></div>;
 }

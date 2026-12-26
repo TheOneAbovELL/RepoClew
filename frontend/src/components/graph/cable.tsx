@@ -90,7 +90,7 @@ export function RelationKey({ list, only, onOnly, onOver, inferred, className }:
         {list.map(({ family: f, count }) => (
           <Tip key={f} side="top" label={RELATIONS[f].about}>
             <button type="button" data-testid="relation-kind" data-kind={f} aria-pressed={only === f} onMouseEnter={() => onOver(f)} onFocus={() => onOver(f)} onBlur={() => onOver(null)} onClick={() => onOnly(only === f ? null : f)}
-              className={cx("flex shrink-0 items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs transition-colors duration-150", only === f ? "bg-hover font-medium shadow-[inset_0_0_0_1px_var(--border-strong)]" : "text-muted hover:bg-hover hover:text-text", only && only !== f && "opacity-55")}>
+              className={cx("flex shrink-0 items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs transition-colors duration-150 max-sm:gap-1.5 max-sm:px-1.5", only === f ? "bg-hover font-medium shadow-[inset_0_0_0_1px_var(--border-strong)]" : "text-muted hover:bg-hover hover:text-text", only && only !== f && "opacity-55")}>
               <RelationMark family={f} />{RELATIONS[f].label}{" "}<span className="text-faint tabular-nums">{count}</span><span className="sr-only"> {count === 1 ? "link" : "links"}</span>
             </button>
           </Tip>

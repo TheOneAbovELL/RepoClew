@@ -24,7 +24,7 @@ export function DocsPage() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 gap-10 px-4 pt-10 pb-24 sm:px-6">
       <nav aria-label="Documents" className={cx("w-full shrink-0 md:block md:w-64", chosen && "hidden")}>
-        <h1 className="text-xl font-semibold tracking-[-0.018em]">Documents</h1>
+        <h1 className="text-[1.375rem] font-bold tracking-[-0.015em]">Documents</h1>
         <p className="mt-1 text-[0.8125rem] text-muted">Written from the index of {repo.data?.version ? versionName(repo.data.version).toLowerCase() : "this repository"}.</p>
         {list.isError ? <ErrorState className="mt-4" error={list.error} onRetry={() => void list.refetch()} /> : !list.data ? <div className="mt-5"><SkeletonText lines={8} /></div> : (
           <ul className="mt-5 grid gap-0.5">{list.data.map((d) => <li key={d.kind}><Link data-testid="doc-link" data-kind={d.kind} aria-current={d.kind === kind ? "page" : undefined} href={repoHref("docs", id, { doc: d.kind })} className={cx("block rounded-md px-2.5 py-2 transition-colors", d.kind === kind ? "md:bracketed" : "hover:bg-hover")}><span className="flex items-baseline justify-between gap-2"><span className="text-[0.8125rem] font-medium">{d.title}</span>{d.created_at && <span className="text-2xs text-faint">written</span>}</span><span className="block text-xs text-muted">{d.about}</span></Link></li>)}</ul>
@@ -53,7 +53,7 @@ function DocView({ repo, head }: { repo: string; head: DocHead }) {
   const back = <Link href={repoHref("docs", repo)} className="mb-4 inline-block rounded-sm text-[0.8125rem] text-muted hover:text-text md:hidden">All documents</Link>;
   if (q.isError && !isMissing(q.error)) return <>{back}<ErrorState error={q.error} onRetry={() => void q.refetch()} /></>;
   if (!head.created_at || q.isError) return (
-    <>{back}<h2 className="text-2xl font-semibold tracking-[-0.02em]">{head.title}</h2><p className="mt-1 max-w-prose text-muted">{head.about}. It has not been written for the current version yet.</p>
+    <>{back}<h2 className="font-display text-[1.75rem] leading-tight font-bold tracking-[-0.02em]">{head.title}</h2><p className="mt-1 max-w-prose text-muted">{head.about}. It has not been written for the current version yet.</p>
       <Button variant="primary" className="mt-5" busy={busy} onClick={() => void write()} data-testid="doc-generate">Write this document</Button>
       <p className="mt-3 max-w-prose text-xs text-muted">{usesAi ? `${ai.label} writes the introduction from selected passages. The rest comes from the index.` : "It is put together from the index. No code leaves this server."}</p></>
   );

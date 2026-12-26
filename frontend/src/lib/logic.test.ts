@@ -445,7 +445,7 @@ describe("colours", () => {
     const hues = ["rose", "violet", "blue", "teal", "orange", "green"];
     for (const [kind, least] of [["full", 15], ["deutan", 8], ["protan", 8]] as const) hues.forEach((a, i) => hues.slice(i + 1).forEach((b) => { const [p, q] = [lab(linear(a), kind), lab(linear(b), kind)]; expect(100 * Math.hypot(...p.map((x, k) => x - q[k]!)), `${a} and ${b}, ${kind}`).toBeGreaterThanOrEqual(least); }));
   });
-  it("keeps text readable on the deep petrol stage", () => {
+  it("keeps text readable on the stage, which is dark in both themes", () => {
     const stage = rgba(css.match(/@utility stage \{[^}]*, (#[\da-f]{6});/)![1]!), dark = css.match(/\[data-theme="dark"\] \{([^}]*)\}/)![1]!;
     for (const text of ["text", "muted", "faint"]) expect(contrast(rgba(dark.match(new RegExp(`--${text}: (#\\w+);`))![1]!), stage), text).toBeGreaterThanOrEqual(4.5);
   });

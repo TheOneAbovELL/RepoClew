@@ -79,6 +79,18 @@ RepoClew is under the Apache License 2.0. The libraries it uses keep their own l
 
 A container image contains these libraries, so their licence files must stay in it.
 
+### Fonts
+
+Bundled from the `@fontsource-variable` packages and served by RepoClew itself, each under the SIL Open Font License 1.1:
+
+| Font | Used for | Copyright |
+| --- | --- | --- |
+| Atkinson Hyperlegible Next | Interface text | The Atkinson Hyperlegible Next Project Authors (Braille Institute) |
+| Bricolage Grotesque | Headings and the wordmark | The Bricolage Grotesque Project Authors |
+| JetBrains Mono | Code | The JetBrains Mono Project Authors |
+
+The wordmark in `frontend/src/components/ui/logo.tsx` is the outline of the name set in Bricolage Grotesque. The logo, the app icons and the icons for places were drawn for RepoClew.
+
 ## Studied, but not used
 
 GitNexus (PolyForm Noncommercial) and the enterprise parts of Sourcegraph may not be used in a product like this. Their ideas were described in general terms; nothing was copied or adapted from their code, and those who wrote RepoClew's counterparts had no access to it.

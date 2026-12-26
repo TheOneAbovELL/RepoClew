@@ -35,7 +35,7 @@ export function LearnPage() {
         {lessons.isError ? <ErrorState className="mt-4" error={lessons.error} onRetry={() => void lessons.refetch()} /> : !lessons.data ? <div className="mt-4"><SkeletonText lines={8} /></div> : (
           <>
             <p className="mt-0.5 px-2.5 text-xs text-muted">{done} of {list.length} lessons done</p>
-            <div className="mx-2.5 mt-2 h-1 overflow-hidden rounded-full bg-hover" role="progressbar" aria-label="Lessons done" aria-valuemin={0} aria-valuemax={list.length} aria-valuenow={done}><div className="h-full rounded-full bg-ok transition-[width] duration-500" style={{ width: `${(done / Math.max(1, list.length)) * 100}%` }} /></div>
+            <div className="mx-2.5 mt-2 h-1 overflow-hidden rounded-full bg-hover" role="progressbar" aria-label="Lessons done" aria-valuemin={0} aria-valuemax={list.length} aria-valuenow={done}><div className="h-full rounded-full bg-thread transition-[width] duration-500" style={{ width: `${(done / Math.max(1, list.length)) * 100}%` }} /></div>
             {groups.map((g) => (
               <section key={g} className="mt-6"><h2 className="mb-1.5 px-2 text-xs font-medium text-faint">{g === "Module" ? "Folder by folder" : g}</h2>
                 <ol>{list.filter((l) => l.kind === g).map((l) => <li key={l.key}><Link data-testid="lesson-link" data-key={l.key} aria-current={l.key === key ? "page" : undefined} href={repoHref("learn", id, { lesson: l.key })} className={cx("flex items-center gap-2.5 rounded-md px-2.5 py-1.75 text-[0.8125rem] transition-colors", l.key === key ? "bracketed font-medium" : "hover:bg-hover")}><span className={cx("flex size-4 shrink-0 items-center justify-center rounded-full border", l.done ? "border-ok bg-ok text-bg" : "border-line-strong")}>{l.done && <Check className="size-2.5" strokeWidth={3} aria-label="Done" />}</span><span className="min-w-0 truncate">{l.title}</span><span className="ml-auto shrink-0 text-2xs text-faint">{l.minutes} min</span></Link></li>)}</ol>
@@ -49,8 +49,8 @@ export function LearnPage() {
         {key ? <div className="max-w-2xl"><LessonView key={key} repo={id} lesson={key} list={list} /></div> : view === "technologies" ? <Technologies repo={id} /> : view === "story" ? <div className="max-w-3xl"><Reader className="mb-7 max-w-96" /><Story key={`${symbol}${path}`} repo={id} of={{ symbol: symbol || undefined, path: symbol ? undefined : path || undefined }} /></div> : (
           <>
             <LearnHome repo={id} name={repo.data?.name ?? ""} />
-            <h2 className="mt-12 border-t border-line pt-7 font-semibold">Guided tours</h2><p className="mt-1 mb-3 max-w-prose text-[0.8125rem] text-muted">A walk over the map, one place at a time, with the code beside it.</p><Tours repo={id} />
-            <h2 className="mt-12 mb-3 border-t border-line pt-7 font-semibold">Your notes</h2><Notes repo={id} />
+            <h2 className="mt-12 border-t border-line pt-7 font-display text-[1.25rem] font-semibold">Guided tours</h2><p className="mt-1 mb-3 max-w-prose text-[0.8125rem] text-muted">A walk over the map, one place at a time, with the code beside it.</p><Tours repo={id} />
+            <h2 className="mt-12 mb-3 border-t border-line pt-7 font-display text-[1.25rem] font-semibold">Your notes</h2><Notes repo={id} />
           </>
         )}
       </div>
@@ -75,7 +75,7 @@ function LessonView({ repo, lesson: key, list }: { repo: string; lesson: string;
   return (
     <article data-testid="lesson" data-key={key}>
       <Link href={repoHref("learn", repo)} className="mb-4 inline-block rounded-sm text-[0.8125rem] text-muted hover:text-text md:hidden">All lessons</Link>
-      <h2 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.022em] break-words">{d.title}</h2>
+      <h2 className="font-display text-[2rem] leading-[1.15] font-bold tracking-[-0.02em] break-words">{d.title}</h2>
       <p className="mt-1.5 text-[0.9375rem] text-muted">{d.about}</p>
       <div className="mt-7 grid gap-4">{d.blocks.map((b, i) => <LessonBlock key={i} b={b} repo={repo} />)}</div>
       {d.questions.length > 0 && <section className="mt-10 border-t border-line pt-7"><h3 className="text-base font-semibold">Check what you know</h3><ol className="mt-4 grid gap-8">{d.questions.map((x, i) => <Quiz key={x.id} n={i + 1} q={x} repo={repo} lesson={key} />)}</ol></section>}
@@ -95,7 +95,7 @@ function LessonBlock({ b, repo }: { b: Block; repo: string }) {
     <figure className="min-w-0 overflow-hidden rounded-lg border border-line bg-panel"><figcaption className="flex items-center justify-between gap-2 border-b border-line px-3.5 py-2 text-xs text-muted"><span className="truncate font-mono">{b.path}</span><Link className="flex shrink-0 items-center rounded-sm hover:text-text" href={codeHref(repo, b.path, b.start, b.end)}>Open<ArrowUpRight className="size-3" /></Link></figcaption><CodeBlock code={b.code} language={b.language} start={b.start} /></figure>
   );
   if (b.type === "links") return <ul className="sheet divide-y divide-line">{b.items.map((x, i) => <li key={i}><Link href={codeHref(repo, x.path, x.start > 1 ? x.start : undefined, x.end)} className="block px-4 py-2.5 -outline-offset-2 transition-colors hover:bg-hover/70"><span className="font-mono text-[0.8125rem] break-all">{x.title}</span>{x.text && <span className="block text-[0.8125rem] text-muted"><Inline text={x.text} /></span>}</Link></li>)}</ul>;
-  return <ol>{b.items.map((x, i) => <li key={i} className="grid grid-cols-[1.5rem_1fr] gap-2"><span className="flex flex-col items-center"><span className="mt-2.5 size-2 rounded-full border-[1.5px] border-text" />{i < b.items.length - 1 && <span className="w-px flex-1 bg-line-strong" />}</span><Link href={codeHref(repo, x.path, x.start, x.end)} className="mb-1 rounded-md px-2 py-1.5 transition-colors hover:bg-hover"><span className="font-medium">{x.title}</span> <span className="text-xs text-faint">{x.stage}</span><span className="block text-[0.8125rem] text-muted"><Inline text={x.text} /></span></Link></li>)}</ol>;
+  return <ol>{b.items.map((x, i) => <li key={i} className="grid grid-cols-[1.5rem_1fr] gap-2"><span className="flex flex-col items-center"><span className="mt-2 size-2.5 rounded-full border-2 border-thread" />{i < b.items.length - 1 && <span className="w-0.5 flex-1 rounded-full bg-thread/55" />}</span><Link href={codeHref(repo, x.path, x.start, x.end)} className="mb-1 rounded-md px-2 py-1.5 transition-colors hover:bg-hover"><span className="font-medium">{x.title}</span> <span className="text-xs text-faint">{x.stage}</span><span className="block text-[0.8125rem] text-muted"><Inline text={x.text} /></span></Link></li>)}</ol>;
 }
 
 function Quiz({ q, n, repo, lesson }: { q: Question; n: number; repo: string; lesson: string }) {

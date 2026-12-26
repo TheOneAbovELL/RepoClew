@@ -36,7 +36,7 @@ export function Story({ repo, of, ask, dense }: { repo: string; of: Subject; /**
   return (
     <div data-testid="story" data-level={d.level} aria-busy={q.isPlaceholderData} className={cx("text-[0.875rem] transition-opacity", q.isPlaceholderData && "opacity-60")}>
       <header className={cx(pad, dense ? "pt-5 pb-5" : "pb-7")}>
-        <div className="flex items-start justify-between gap-4"><h2 className={cx("font-semibold tracking-[-0.018em] break-words", dense ? "text-lg" : "text-[1.625rem] leading-tight")}>{s.title}</h2>{s.path && <Button size="sm" variant="ghost" className="shrink-0" onClick={() => void keep()} data-testid="story-bookmark"><Bookmark className="size-3.5" />Keep</Button>}</div>
+        <div className="flex items-start justify-between gap-4"><h2 className={cx("break-words", dense ? "text-lg font-semibold tracking-[-0.012em]" : "font-display text-[2rem] leading-[1.15] font-bold tracking-[-0.02em]")}>{s.title}</h2>{s.path && <Button size="sm" variant="ghost" className="shrink-0" onClick={() => void keep()} data-testid="story-bookmark"><Bookmark className="size-3.5" />Keep</Button>}</div>
         <p data-testid="story-short" className={cx("mt-2 leading-[1.65]", dense ? "text-[0.9375rem]" : "max-w-prose text-[1.0625rem]")}><Inline text={d.short} /></p>
         {!dense && s.path && <Source path={s.path} line={s.start} className="mt-2" />}
       </header>

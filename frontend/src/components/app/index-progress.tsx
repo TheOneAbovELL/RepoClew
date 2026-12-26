@@ -42,14 +42,15 @@ export function IndexProgress({ job, repo, usable }: { usable?: boolean; job: Jo
   const at = Math.max(0, stages.findIndex(([id]) => id === job.stage)), failed = job.status === "failed";
   return (
     <div data-testid="index-progress" data-status={job.status} data-stage={job.stage} className="max-w-xl">
-      {!failed && <div className="h-1.5 overflow-hidden rounded-full bg-hover" role="progressbar" aria-label="Indexing" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(job.progress * 100)}><div className="h-full rounded-full bg-text transition-[width] duration-500" style={{ width: `${Math.max(2, job.progress * 100)}%` }} /></div>}
-      <ol className="mt-5 grid gap-2.5" aria-live="polite">
+      {!failed && <div className="h-1.5 overflow-hidden rounded-full bg-hover" role="progressbar" aria-label="Indexing" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(job.progress * 100)}><div className="h-full rounded-full bg-thread transition-[width] duration-500" style={{ width: `${Math.max(2, job.progress * 100)}%` }} /></div>}
+      <ol className="mt-5 grid" aria-live="polite">
         {stages.map(([id, label], i) => {
           const done = i < at, now = i === at;
           return (
-            <li key={id} aria-current={now ? "step" : undefined} className={cx("flex flex-wrap items-center gap-x-3 gap-y-0.5", !done && !now && "text-faint", done && "text-muted")}>
-              <span className="flex size-4 items-center justify-center">{done ? <Check className="size-3.5 text-ok" strokeWidth={3} /> : now && cancelled ? <Minus className="size-3.5 text-muted" /> : now && failed ? <X className="size-3.5 text-danger" /> : now ? <span className="size-2 animate-pulse-soft rounded-full bg-marker" /> : <span className="size-1.5 rounded-full bg-line-strong/60" />}</span>
-              <span className={cx(now && "font-medium")}>{label}</span>
+            // The stages hang on one thread: a knot for each, and the thread is gold as far as the work has come.
+            <li key={id} aria-current={now ? "step" : undefined} className={cx("relative flex flex-wrap items-center gap-x-3 gap-y-0.5 pb-3 last:pb-0", !done && !now && "text-faint", done && "text-muted", i < stages.length - 1 && "before:absolute before:top-4.5 before:-bottom-0.5 before:left-[0.4375rem] before:w-0.5 before:rounded-full", i < stages.length - 1 && (done ? "before:bg-thread" : "before:bg-line"))}>
+              <span className="flex size-4 items-center justify-center">{done ? <span className="flex size-4 items-center justify-center rounded-full bg-thread text-bg"><Check className="size-2.5" strokeWidth={3} /></span> : now && cancelled ? <Minus className="size-3.5 text-muted" /> : now && failed ? <X className="size-3.5 text-danger" /> : now ? <span className="size-3.5 animate-pulse-soft rounded-full border-[3px] border-thread" /> : <span className="size-2.5 rounded-full border-2 border-line-strong/60" />}</span>
+              <span className={cx(now && "font-semibold")}>{label}</span>
               {now && !failed && job.message && job.message !== label && <span data-testid="index-message" className="text-xs text-muted tabular-nums max-sm:w-full max-sm:pl-7">{job.message}</span>}
             </li>
           );

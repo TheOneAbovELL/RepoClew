@@ -38,8 +38,8 @@ export function AuthForm({ mode, side }: { mode: "login" | "register"; side?: Re
   return (
     <div className="grid grid-cols-1 min-h-dvh bg-bg lg:grid-cols-[minmax(26rem,1fr)_minmax(0,1.25fr)]">
     <main className="mx-auto flex w-full max-w-sm flex-col justify-center px-4 py-12">
-      <Link href="/" className="mb-10 w-fit rounded-sm"><Logo className="h-6.5" /></Link>
-      <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.022em]">{creating ? "Create an account" : "Sign in"}</h1>
+      <Link href="/" className="mb-10 w-fit rounded-sm"><Logo className="h-7" /></Link>
+      <h1 className="text-[2rem] leading-[1.15] font-bold tracking-[-0.02em]">{creating ? "Create an account" : "Sign in"}</h1>
       <p className="mt-1.5 text-[0.9375rem] text-muted">{creating ? "Accounts live on this server only. No email is sent." : "Continue reading where you left off."}</p>
       {closed ? (
         <p className="mt-6 rounded-md border border-line bg-panel p-4">New accounts are not being accepted on this server. Ask the person who runs it{config.data?.support_email ? ` (${config.data.support_email})` : ""}.</p>
