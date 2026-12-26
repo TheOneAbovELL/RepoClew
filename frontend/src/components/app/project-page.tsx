@@ -37,7 +37,7 @@ export function ProjectPage() {
   const several = (links.data?.repositories.filter((r) => r.ready).length ?? 0) > 1;
   const find = (v: string) => { setTyped(v); window.history.replaceState(null, "", `/app/project/?project=${id}${v.trim() ? `&q=${encodeURIComponent(v.trim())}` : ""}`); };
   return (
-    <Page title={project.name} about={project.description || say("project-page.read-as-one-system", plural(project.repositories.length, "repository", "repositories"))} actions={<><Button data-testid="project-people" onClick={() => setPeople(true)}><Users className="size-4" />{say("project-page.people")}</Button>{several && <Button variant="primary" data-testid="project-learn" onClick={() => learn(1)}><GraduationCap className="size-4" />{say("project-page.learn-how-it-works-together")}</Button>}{project.role !== "reader" && <ButtonLink href={`/app/import/?project=${id}`}><Plus className="size-4" />{say("project-page.add-a-repository")}</ButtonLink>}</>}>
+    <Page wide title={project.name} about={project.description || say("project-page.read-as-one-system", plural(project.repositories.length, "repository", "repositories"))} actions={<><Button data-testid="project-people" onClick={() => setPeople(true)}><Users className="size-4" />{say("project-page.people")}</Button>{several && <Button variant="primary" data-testid="project-learn" onClick={() => learn(1)}><GraduationCap className="size-4" />{say("project-page.learn-how-it-works-together")}</Button>}{project.role !== "reader" && <ButtonLink href={`/app/import/?project=${id}`}><Plus className="size-4" />{say("project-page.add-a-repository")}</ButtonLink>}</>}>
       <People project={project} open={people} onClose={() => setPeople(false)} />
       {project.role !== "owner" && <p className="-mt-3 mb-5 text-[0.8125rem] text-muted">{rich("project-page.shares-this-project-with-you-you", project.owner, project.role === "editor" ? say("project-page.an-editor") : say("project-page.a-reader"))}</p>}
       <SearchInput value={typed} onChange={(e) => find(e.target.value)} data-testid="project-search" aria-label={say("project-page.search-all-repositories-of-this-project")} placeholder={say("project-page.search-functions-addresses-stored-data-events")} />
@@ -77,7 +77,7 @@ function Lesson({ project, name, d, turn, go }: { project: string; name: string;
   return (
     <div className="flex h-[calc(100dvh-3rem)] flex-col gap-2 p-2 max-md:h-auto max-md:p-0 lg:flex-row" data-testid="project-lesson">
       <div className="relative min-h-0 min-w-0 flex-1 overflow-hidden border border-line bg-bg max-lg:min-h-72 md:rounded-xl"><Graph key={`${at}-${looked?.join() ?? ""}`} nodes={nodes} edges={edges} selected={looked?.length === 1 ? looked[0]! : null} onSelect={(id) => setLooked(id ? [id] : null)} label={say("project-page.repositories-of-in-this-chapter", name)} nodeTestid="project-node" down={phone} tight={phone} readable={phone ? 0.72 : undefined} /></div>
-      {q.data && !chapters.length ? <Empty title={say("project-page.nothing-to-teach-yet")}>{say("project-page.a-lesson-needs-at-least-two")}</Empty> : <LessonPanel after={`/app/project/?project=${project}`} lesson={q.data} error={q.error} retry={() => void q.refetch()} at={at} chosen={looked?.length === 1 ? looked[0]! : null} look={setLooked} go={(i) => turnTo(i + 1)} close={() => turnTo(0)} />}
+      {q.data && !chapters.length ? <Empty title={say("project-page.nothing-to-teach-yet")}>{say("project-page.a-lesson-needs-at-least-two")}</Empty> : <LessonPanel after={`/app/project/?project=${project}`} lesson={q.data} error={q.error} retry={() => void q.refetch()} at={at} chosen={looked?.length === 1 ? looked[0]! : null} look={setLooked} named={(k) => d.repositories.find((r) => r.id === k)?.name} go={(i) => turnTo(i + 1)} close={() => turnTo(0)} />}
     </div>
   );
 }
@@ -89,11 +89,13 @@ function System({ d, project }: { d: Connections; project: string }) {
   if (!d.repositories.length) return <Empty title={say("project-page.no-repositories-yet")} action={<ButtonLink variant="primary" href={`/app/import/?project=${project}`}>{say("project-page.add-a-repository")}</ButtonLink>}>{say("project-page.put-the-repositories-of-one-system")}</Empty>;
   const pairs = new Map<string, CrossLink[]>(); for (const l of links) pairs.set(`${l.from}\n${l.to}`, [...(pairs.get(`${l.from}\n${l.to}`) ?? []), l]);
   return (
-    <>
-      <div className="relative h-[26rem] overflow-hidden rounded-xl border border-line bg-bg" data-testid="project-map"><Graph nodes={nodes} edges={edges} selected={chosen} onSelect={setChosen} label={say("project-page.repositories-of-this-project-and-what")} nodeTestid="project-node" down={phone} tight={phone} readable={phone ? 0.72 : undefined} /></div>
-      <div className="mt-8 grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_17rem]">
+    // On a large screen the drawing stays in sight while the list beside it is read.
+    <div className="xl:grid xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:items-start xl:gap-9 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="relative h-[26rem] overflow-hidden rounded-xl border border-line bg-bg xl:sticky xl:top-16 xl:h-[min(34rem,calc(100dvh-9rem))]" data-testid="project-map"><Graph nodes={nodes} edges={edges} selected={chosen} onSelect={setChosen} label={say("project-page.repositories-of-this-project-and-what")} nodeTestid="project-node" down={phone} tight={phone} readable={phone ? 0.72 : undefined} /></div>
+      <div className="mt-8 grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_17rem] xl:mt-0 xl:grid-cols-1 min-[1800px]:grid-cols-[minmax(0,1fr)_17rem]">
         <section data-testid="project-links">
           <div className="mb-3 flex flex-wrap items-center gap-2"><h2 className="mr-2 text-[1.0625rem] font-semibold tracking-[-0.01em]">{chosen ? say("project-page.connections-of", by.get(chosen)?.name) : say("project-page.what-connects-them")}</h2>{chosen && <IconButton label={say("project-page.show-all-connections")} className="size-6" onClick={() => setChosen(null)}><X className="size-3.5" /></IconButton>}{kinds.length > 1 && kinds.map(([k, n]) => <button key={k} type="button" aria-pressed={kind === k} className={pill(kind === k)} onClick={() => setKind(kind === k ? "" : k)}>{LINK_WORD[k] ?? k} {num(n)}</button>)}</div>
+          {links.length > 0 && <p className="-mt-1 mb-4 text-[0.8125rem] text-muted">{say("project-page.choose-a-box-to-see-only")}</p>}
           {!links.length && <Empty className="sheet px-5" title={d.repositories.length < 2 ? say("project-page.one-repository-so-far") : say("project-page.no-connection-was-found")}>{d.repositories.length < 2 ? say("project-page.add-the-other-parts-of-the") : say("project-page.nothing-in-the-code-proves-that")}</Empty>}
           {[...pairs].map(([key, list]) => { const [from, to] = key.split("\n") as [string, string]; return (
             <section key={key} className="mb-7"><h3 className="flex items-center gap-2 border-b border-line pb-2 font-medium"><Link className="hover:underline" href={repoHref("repo", from)}>{by.get(from)?.name}</Link><span className="text-xs font-normal text-muted">{say("project-page.relies-on")}</span><Link className="hover:underline" href={repoHref("repo", to)}>{by.get(to)?.name}</Link></h3>
@@ -108,7 +110,7 @@ function System({ d, project }: { d: Connections; project: string }) {
           {d.limits.map((x) => <p key={x} className="text-xs text-faint">{x}</p>)}
         </aside>
       </div>
-    </>
+    </div>
   );
 }
 

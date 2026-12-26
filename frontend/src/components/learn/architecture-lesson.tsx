@@ -14,8 +14,8 @@ import { Points, Reader, Source } from "./parts";
 const shortName = (s: string) => (/^[\w.@-]+(\/[\w.@-]+){3,}$/.test(s) ? s.split("/").slice(-2).join("/") : s);
 
 /** A lesson beside the map. The map shows what the chapter speaks about, and choosing a part there finds it here. */
-export function LessonPanel({ after, lesson, error, retry, at, go, close, chosen, look }: {
-  /** Where "Finish" leads. */ after: string; lesson?: ArchitectureLesson; error: unknown; retry: () => void; at: number; go: (chapter: number) => void; close: () => void; /** The box chosen on the map. */ chosen: string | null; /** Shows some boxes on the map, and the way between them. */ look: (keys: string[] | null) => void;
+export function LessonPanel({ after, lesson, error, retry, at, go, close, chosen, look, named }: {
+  /** Where "Finish" leads. */ after: string; lesson?: ArchitectureLesson; error: unknown; retry: () => void; at: number; go: (chapter: number) => void; close: () => void; /** The box chosen on the map. */ chosen: string | null; /** Shows some boxes on the map, and the way between them. */ look: (keys: string[] | null) => void; /** The name of a box, where its key is not one to read. */ named?: (key: string) => string | undefined;
 }) {
   const c = lesson?.chapters[at], head = useRef<HTMLHeadingElement>(null), moved = useRef(false), last = !!lesson && at >= lesson.chapters.length - 1, box = useRef<HTMLDivElement>(null);
   useEffect(() => { if (moved.current) head.current?.focus({ preventScroll: true }); moved.current = true; box.current?.scrollTo(0, 0); }, [at]);
@@ -28,7 +28,7 @@ export function LessonPanel({ after, lesson, error, retry, at, go, close, chosen
         <Reader className="mt-2 max-sm:[&>p]:hidden" />
       </div>
       <div ref={box} className="min-h-0 flex-1 overflow-y-auto px-5 py-5 text-[0.875rem]">
-        {error ? <ErrorState title={say("architecture-lesson.this-lesson-is-not-available")} error={error} onRetry={retry} /> : !c ? <SkeletonText lines={9} /> : <Body key={c.key} c={c} head={head} n={at + 1} of={lesson!.chapters.length} chosen={chosen} look={look} />}
+        {error ? <ErrorState title={say("architecture-lesson.this-lesson-is-not-available")} error={error} onRetry={retry} /> : !c ? <SkeletonText lines={9} /> : <Body key={c.key} c={c} head={head} n={at + 1} of={lesson!.chapters.length} chosen={chosen} look={look} named={named} />}
       </div>
       {lesson && <div className="flex shrink-0 items-center justify-between gap-2 border-t border-line px-5 py-3">
         <Button size="sm" variant="ghost" disabled={at === 0} onClick={() => go(at - 1)}><ArrowLeft className="size-3.5" />{say("architecture-lesson.back")}</Button>
@@ -38,8 +38,8 @@ export function LessonPanel({ after, lesson, error, retry, at, go, close, chosen
   );
 }
 
-function Body({ c, head, n, of, chosen, look }: { c: Chapter; head: React.RefObject<HTMLHeadingElement | null>; n: number; of: number; chosen: string | null; look: (keys: string[] | null) => void }) {
-  const [on, setOn] = useState<number | null>(null), name = (k: string) => c.components.find((x) => x.key === k)?.name ?? (k.split("/").at(-1) || k).replace(/^\w+:/, ""), row = useRef<HTMLLIElement>(null);
+function Body({ c, head, n, of, chosen, look, named }: { c: Chapter; head: React.RefObject<HTMLHeadingElement | null>; n: number; of: number; chosen: string | null; look: (keys: string[] | null) => void; named?: (key: string) => string | undefined }) {
+  const [on, setOn] = useState<number | null>(null), name = (k: string) => c.components.find((x) => x.key === k)?.name ?? named?.(k) ?? (k.split("/").at(-1) || k).replace(/^\w+:/, ""), row = useRef<HTMLLIElement>(null);
   useEffect(() => { if (chosen) row.current?.scrollIntoView({ block: "nearest" }); }, [chosen]);
   return (
     <>

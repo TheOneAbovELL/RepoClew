@@ -100,7 +100,8 @@ export function viewOf(places: ReadonlyMap<string, Box>, parents: ReadonlyMap<st
   }
   if (left > right) return { x: side, y: top, zoom: 1 };
   const [w, h] = [Math.max(1, width - side * 2), Math.max(1, height - top - below)];
-  const zoom = Math.min(focus ? 1 : 1.1, Math.max(least, Math.min(w / (right - left), h / (low - up))));
+  // A large screen has room to draw a small repository larger than life, which is easier to read from where one sits.
+  const zoom = Math.min(focus ? 1 : width >= 1600 && height >= 900 ? 1.35 : 1.1, Math.max(least, Math.min(w / (right - left), h / (low - up))));
   const place = (from: number, to: number, room: number, before: number) => before + Math.max(0, (room - (to - from) * zoom) / 2) - from * zoom;
   return { x: place(left, right, w, side), y: place(up, low, h, top), zoom };
 }

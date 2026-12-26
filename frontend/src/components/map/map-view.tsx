@@ -10,7 +10,7 @@ import { arrows } from "@/lib/arrows";
 import { cx } from "@/lib/cx";
 import { num, plural } from "@/lib/format";
 import { message } from "@/lib/api";
-import { useMedia, usePrefs, useRepo, useRepoData } from "@/lib/hooks";
+import { local, useMedia, usePrefs, useRepo, useRepoData } from "@/lib/hooks";
 import { repoHref } from "@/lib/links";
 import { RelationKey } from "@/components/graph/cable";
 import { pastedPaths, usePasted } from "@/components/graph/pasted";
@@ -39,6 +39,7 @@ export function MapView({ repo, goTo }: { repo: string; goTo: (view: "impact" | 
   const asked = params.get("open"), open = useMemo(() => (asked ?? (show ? keysTo(show).join(",") : "")).split(",").filter(Boolean), [asked, show]);
   const q = useRepoData<MapData>(repo, "map", { open: open.join(","), root, ...(every ? { edges: "all" } : {}) }, { keep: true }), d = q.data;
   const phone = useMedia("(max-width: 767px)"), narrow = useMedia("(max-width: 1023px)"), [picked, setForm] = useState<Form | null>(null), form = picked ?? (phone ? "list" : "map");
+  const [read, setRead] = useState(() => local.get("rc-map-read") === "1");
   const [chosenKey, setChosen] = useState<string | null>(null), [line, setLine] = useState<string | null>(null), [from, setFrom] = useState<string | null>(null), [way, setWay] = useState<{ from: string; to: string } | null>(null), [aim, setAim] = useState<"way" | "beside">("way"), [pair, setPair] = useState<{ a: string; b: string } | null>(null), [full, setFull] = useState(false), [only, setOnly] = useState<Family | null>(null), [pointed, setPointed] = useState<Family | null>(null), [focus, setFocus] = useState<string | null>(null);
   const overlay = useMarks(repo, mark), marks = useMemo(() => (d && overlay.paths ? marksOf(d.nodes, overlay.paths) : null), [d, overlay.paths]), info = useRepo(repo), notes = info.data?.overview.observations ?? [];
   const techs = useRepoData<TechnologyPlaces[]>(repo, "technologies/places", undefined, { keep: true });
@@ -145,7 +146,9 @@ export function MapView({ repo, goTo }: { repo: string; goTo: (view: "impact" | 
         : edge ? <EdgePanel d={d} e={edge} close={() => setLine(null)} choose={choose} />
           : node ? <NodePanel key={node.key} d={d} n={node} close={() => choose(null)} choose={choose} toggle={() => toggle(node)} into={() => into(node.key)} connect={() => { setAim("way"); setFrom(node.key); setFocus(null); }} compare={() => { setAim("beside"); setFrom(node.key); setFocus(null); }} mark={marks?.has(node.key) && overlay.word ? say("map-view.here", marks.get(node.key)!.upTo ? say("map-view.up-to") : "", num(marks.get(node.key)!.count), overlay.word) : undefined}
             impact={() => goTo("impact", node.kind === "symbol" ? node.symbol_id! : 0, node.kind === "symbol" ? undefined : node.path)} calls={() => goTo("calls", node.symbol_id!)} />
-            : notes.length > 0 && !phone && !root && <aside data-testid="arch-observations" aria-label={say("map-view.what-the-structure-shows")} className="shrink-0 overflow-y-auto border border-line bg-panel shadow-sheet p-5 max-lg:h-[30%] md:rounded-xl lg:w-64 min-[1440px]:w-80"><h2 className="mb-4 text-base font-semibold tracking-[-0.01em]">{say("map-view.what-the-structure-shows")}</h2><Observations repo={repo} list={notes} /></aside>}
+            : (notes.length > 0 || !read) && !phone && !root && <aside data-testid={notes.length ? "arch-observations" : "map-help"} aria-label={notes.length ? say("map-view.what-the-structure-shows") : say("map-view.how-to-read-this-map")} className="shrink-0 overflow-y-auto border border-line bg-panel shadow-sheet p-5 max-lg:h-[30%] md:rounded-xl lg:w-64 min-[1440px]:w-80">
+              {!read && <MapHelp onRead={() => { local.set("rc-map-read", "1"); setRead(true); }} />}
+              {notes.length > 0 && <><h2 className="mb-4 text-base font-semibold tracking-[-0.01em]">{say("map-view.what-the-structure-shows")}</h2><Observations repo={repo} list={notes} /></>}</aside>}
     </div>
   );
 }
@@ -171,4 +174,20 @@ function useMarks(repo: string, mark: string): { paths: string[] | null; word: s
   if (kind === "tech") return { paths: lists.near, word: "with it", bar: <span>{lists.near.length ? <>{rich("map-view.is-in", <span className="font-medium">{tech.data?.find((t) => t.id === rest)?.name}</span>, plural(lists.near.length, "file"))}</> : say("map-view.this-technology-is-not-in-this")}</span> };
   const choice = (on: boolean, text: string, n: number, set: boolean) => <button type="button" role="radio" aria-checked={on} onClick={() => setWideFor(set ? mark : "")} className={cx("rounded-sm px-1.5 py-0.5 text-xs", on ? "bg-marker-wash font-medium" : "text-muted hover:text-text")}>{text} {num(n)}</button>;
   return { paths: wide ? lists.far : lists.near, word: changes ? (wide ? "affected" : "changed") : "affected", bar: <><span>{rich("map-view.files", kind === "pasted" ? say("map-view.the-pasted-change") : changes ? say("map-view.version-to", first, second) : <>{rich("map-view.if-changes", <span className="font-medium">{subject}</span>)}</>)}</span><span role="radiogroup" aria-label={say("map-view.which-files")} className="flex gap-0.5">{choice(!wide, changes ? "changed" : "directly", lists.near.length, false)}{choice(wide, changes ? say("map-view.that-use-them") : "in all", lists.far.length, true)}</span></> };
+}
+
+/** How to read the drawing, for somebody who sees one for the first time. It goes away for good once it has been read. */
+function MapHelp({ onRead }: { onRead: () => void }) {
+  return (
+    <section data-testid="map-how" className="mb-5 rounded-lg border border-line bg-bg p-3.5 text-[0.8125rem]">
+      <h2 className="mb-2 font-semibold">{say("map-view.how-to-read-this-map")}</h2>
+      <ul className="grid gap-1.5 text-muted">
+        <li>{say("map-view.each-box-is-a-folder-or")}</li>
+        <li>{say("map-view.an-arrow-points-from-the-part")}</li>
+        <li>{say("map-view.a-solid-line-is-proven-by")}</li>
+        <li>{say("map-view.choose-a-box-or-a-line")}</li>
+      </ul>
+      <Button size="sm" className="mt-3" onClick={onRead} data-testid="map-how-done">{say("map-view.got-it")}</Button>
+    </section>
+  );
 }

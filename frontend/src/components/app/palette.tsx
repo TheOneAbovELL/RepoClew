@@ -110,6 +110,7 @@ function Body({ query, setQuery, repo, actions, close }: { query: string; setQue
         {pages.some((p) => match(p[0])) && <Command.Group heading={say("palette.pages")}>{pages.filter((p) => match(p[0])).map(([t, href, icon]) => <Row key={href} value={say("palette.page", t)} icon={icon} onSelect={go(href)} title={t} />)}</Command.Group>}
         {all.length > 0 && <Command.Group heading={say("palette.actions")}>{all.map((a) => <Row key={a.id} value={say("palette.action", a.id)} icon={<Zap />} onSelect={run(a.run)} title={a.label} keys={a.keys} />)}</Command.Group>}
       </Command.List>
+      <p aria-hidden className="border-t border-line px-4 py-2 text-xs text-muted max-sm:hidden">{say("palette.arrows-to-move-enter-to")}</p>
     </Command>
   );
 }

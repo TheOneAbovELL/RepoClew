@@ -20,17 +20,34 @@ const PARTS = [["profile", "Profile"], ["appearance", "Appearance"], ["security"
 
 const ICON: Record<(typeof PARTS)[number][0], LucideIcon> = { profile: UserRound, appearance: Palette, security: Shield, github: GitBranch, ai: Sparkles, assistants: Blocks, usage: ChartColumn, account: Trash2 };
 
+const IDS = PARTS.map(([id]) => id);
+
+/** The part that is being read: the last one whose start is above the upper third, or the last of all at the end. */
+function useCurrent(): string {
+  const [on, setOn] = useState<string>(IDS[0]!);
+  useEffect(() => {
+    const look = () => {
+      const passed = IDS.filter((id) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) < innerHeight / 3);
+      setOn(scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 4 ? IDS.at(-1)! : passed.at(-1) ?? IDS[0]!);
+    };
+    addEventListener("scroll", look, { passive: true });
+    return () => removeEventListener("scroll", look);
+  }, []);
+  return on;
+}
+
 export function SettingsPage() {
+  const current = useCurrent();
   return (
     <Page title={say("settings-page.settings")}>
       <div className="flex gap-10">
-        <nav aria-label={say("settings-page.settings")} className="sticky top-20 hidden h-fit w-52 shrink-0 md:block"><ul className="grid gap-0.5">{PARTS.map(([id, label]) => { const Icon = ICON[id]; return <li key={id}><a href={`#${id}`} className="flex items-center gap-2.5 rounded-md px-2.5 py-1.75 text-[0.8125rem] text-muted transition-colors hover:bg-hover hover:text-text"><Icon aria-hidden className="size-4 text-faint" />{label}</a></li>; })}</ul></nav>
+        <nav aria-label={say("settings-page.settings")} className="sticky top-20 hidden h-fit w-52 shrink-0 md:block"><ul className="grid gap-0.5">{PARTS.map(([id, label]) => { const Icon = ICON[id]; const here = id === current; return <li key={id}><a href={`#${id}`} aria-current={here ? "location" : undefined} className={cx("flex items-center gap-2.5 rounded-md px-2.5 py-1.75 text-[0.8125rem] transition-colors", here ? "bg-hover font-medium text-text" : "text-muted hover:bg-hover hover:text-text")}><Icon aria-hidden className={cx("size-4", here ? "text-accent" : "text-faint")} />{label}</a></li>; })}</ul></nav>
         <div className="grid min-w-0 max-w-2xl flex-1 gap-4"><Profile /><Appearance /><Security /><Github /><Ai /><Assistants /><UsagePart /><Account /></div>
       </div>
     </Page>
   );
 }
-const Part = ({ id, about, children }: { id: (typeof PARTS)[number][0]; about?: ReactNode; children: ReactNode }) => <section id={id} aria-labelledby={`${id}-title`} className="sheet p-6 sm:p-7"><h2 id={`${id}-title`} className="text-[1.0625rem] font-semibold tracking-[-0.01em]">{PARTS.find((p) => p[0] === id)![1]}</h2>{about && <p className="mt-1 text-[0.8125rem] text-muted">{about}</p>}<div className="mt-5">{children}</div></section>;
+const Part = ({ id, about, children }: { id: (typeof PARTS)[number][0]; about?: ReactNode; children: ReactNode }) => <section id={id} aria-labelledby={`${id}-title`} className="sheet scroll-mt-20 p-6 sm:p-7"><h2 id={`${id}-title`} className="text-[1.0625rem] font-semibold tracking-[-0.01em]">{PARTS.find((p) => p[0] === id)![1]}</h2>{about && <p className="mt-1 text-[0.8125rem] text-muted">{about}</p>}<div className="mt-5">{children}</div></section>;
 
 function Profile() {
   const me = useMe(), client = useQueryClient(), [busy, setBusy] = useState(false);
