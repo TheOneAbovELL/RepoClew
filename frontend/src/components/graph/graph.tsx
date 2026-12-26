@@ -58,7 +58,7 @@ const WORDS = 9;
 /** Boxes and cables, laid out automatically. `still` is a picture inside a page: it does not move, and scrolling goes on over it. */
 export function Graph({ nodes, edges, down = false, selected, onSelect, label, nodeTestid = "arch-node", minZoom = 0.25, still, readable, tight }: {
   nodes: GNode[]; edges: GEdge[]; down?: boolean; selected?: string | null; onSelect: (id: string | null) => void; label: string; nodeTestid?: string; minZoom?: number; still?: boolean;
-  /** On a small screen: never drawn smaller than this. The drawing starts at its top and the rest is a drag away. */ readable?: number;
+  /** Never drawn smaller than this, so that the names can be read. The drawing starts at its top left and the rest is a drag away. */ readable?: number;
   /** Keeps no room for the words on the lines, so that the boxes stand closer. */ tight?: boolean;
 }) {
   const [only, setOnly] = useState<Family | null>(null), [over, setOver] = useState<Family | null>(null), [line, setLine] = useState<string | null>(null);
@@ -89,18 +89,20 @@ export function Graph({ nodes, edges, down = false, selected, onSelect, label, n
   );
 }
 
-/** Shows the top of the drawing, in the middle, as large as fits the width but never smaller than `least`. */
+/** Shows the drawing as large as fits the width but never smaller than `least`. What does not fit starts at its left and top. */
 function FromTop({ on, places, least }: { on: GNode[]; places: Map<string, Point>; least: number }) {
-  const { setViewport } = useReactFlow(), width = useViewportStore((s) => s.width);
+  const { setViewport } = useReactFlow(), width = useViewportStore((s) => s.width), height = useViewportStore((s) => s.height);
   useEffect(() => {
     if (!width || !on.length) return;
     const t = requestAnimationFrame(() => {
       const left = Math.min(...on.map((n) => places.get(n.id)!.x)), right = Math.max(...on.map((n) => places.get(n.id)!.x + n.width)), top = Math.min(...on.map((n) => places.get(n.id)!.y));
-      const zoom = Math.max(least, Math.min(1, (width - 32) / (right - left)));
-      void setViewport({ zoom, x: width / 2 - ((left + right) / 2) * zoom, y: 56 - top * zoom });
+      const zoom = Math.max(least, Math.min(1, (width - 32) / (right - left))), bottom = Math.max(...on.map((n) => places.get(n.id)!.y + n.height));
+      // A small drawing on a wide screen stands in the middle of it, not against its upper edge.
+      const spare = width >= 700 && (bottom - top) * zoom < height - 112;
+      void setViewport({ zoom, x: (right - left) * zoom > width - 32 ? 24 - left * zoom : width / 2 - ((left + right) / 2) * zoom, y: spare ? height / 2 - ((top + bottom) / 2) * zoom : 56 - top * zoom });
     });
     return () => cancelAnimationFrame(t);
-  }, [on, places, least, width, setViewport]);
+  }, [on, places, least, width, height, setViewport]);
   return null;
 }
 

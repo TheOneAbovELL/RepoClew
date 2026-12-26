@@ -48,8 +48,8 @@ function firstToRead(files: readonly TreeFile[] | undefined): string | undefined
   return (list.find((f) => /^readme\b/i.test(baseName(f.path))) ?? list.find((f) => f.language && f.stored))?.path;
 }
 
-const RIGHT: { id: RightTab; label: string; title: string }[] = [
-  { id: "explain", label: say("workspace-page.explain"), title: say("workspace-page.what-the-selection-does") }, { id: "context", label: say("workspace-page.repository-context"), title: say("workspace-page.where-it-sits-in-the-repository") }, { id: "flow", label: say("workspace-page.execution-flow"), title: say("workspace-page.what-happens-when-it-runs") },
+const RIGHT: { id: RightTab; label: string; short?: string; title: string }[] = [
+  { id: "explain", label: say("workspace-page.explain"), title: say("workspace-page.what-the-selection-does") }, { id: "context", label: say("workspace-page.repository-context"), short: say("workspace-page.context"), title: say("workspace-page.where-it-sits-in-the-repository") }, { id: "flow", label: say("workspace-page.execution-flow"), short: say("workspace-page.flow"), title: say("workspace-page.what-happens-when-it-runs") },
   { id: "dependencies", label: say("workspace-page.dependencies"), title: say("workspace-page.what-it-uses-and-what-a") }, { id: "learn", label: say("workspace-page.learn"), title: say("workspace-page.ideas-lessons-and-notes") }, { id: "ask", label: say("workspace-page.ask"), title: say("workspace-page.ask-a-question-about-the-code") },
 ];
 const PANES: { id: Pane; label: string; icon: typeof Code2 }[] = [{ id: "files", label: say("workspace-page.files"), icon: FolderTree }, { id: "code", label: say("workspace-page.code"), icon: Code2 }, { id: "explain", label: say("workspace-page.explain"), icon: ScanText }];
@@ -202,7 +202,7 @@ function CursorBar({ file, phone }: { file: FileData; phone: boolean }) {
     <div className={cx("flex shrink-0 items-center gap-1 border-t border-line bg-panel text-xs text-muted", phone ? "h-12 px-2" : "h-9 px-3.5")}>
       <span className="mr-auto min-w-0 truncate max-sm:hidden">{rich("workspace-page.lines", file.language_name, file.lines)}{file.summary && <span className="text-faint">. {file.summary}</span>}</span>
       {!off && <Button size="sm" variant={phone ? "secondary" : "ghost"} className={phone ? "flex-1" : "px-2"} data-testid="explain-cursor-line" onClick={() => explain(cursor, cursor)}>{rich("workspace-page.explain-line", cursor)}</Button>}
-      {fn && <Button size="sm" variant={phone ? "secondary" : "ghost"} className={cx("min-w-0", phone ? "flex-1 shrink" : "px-2")} data-testid="explain-cursor-symbol" onClick={() => explain(fn.start, fn.end)}><span className="truncate">{rich("workspace-page.explain-2", fn.name)}</span></Button>}
+      {fn && <Button size="sm" variant="secondary" className={cx("min-w-0", phone ? "flex-1 shrink" : "h-6.5 px-2.5")} data-testid="explain-cursor-symbol" onClick={() => explain(fn.start, fn.end)}><span className="truncate">{rich("workspace-page.explain-2", fn.name)}</span></Button>}
     </div>
   );
 }
@@ -210,10 +210,10 @@ function CursorBar({ file, phone }: { file: FileData; phone: boolean }) {
 function RightPanel({ repo, file, x, visible, phone, early }: { visible: boolean; phone: boolean; early: boolean; repo: RepoFull; file: FileData | undefined; x: ReturnType<typeof useExplanation> }) {
   const right = useWork((s) => s.right), selection = useWork((s) => s.selection), place = useWork((s) => s.place);
   return (
-    <div className="flex h-full min-h-0 flex-col bg-panel">
+    <div className="@container flex h-full min-h-0 flex-col bg-panel">
       <div role="tablist" aria-label={say("workspace-page.about-the-selection")} className="flex shrink-0 flex-wrap border-b border-line px-2"
         onKeyDown={(e) => { const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!step) return; const i = (RIGHT.findIndex((t) => t.id === right) + step + RIGHT.length) % RIGHT.length; showRight(RIGHT[i]!.id); (e.currentTarget.children[i] as HTMLElement).focus(); }}>
-        {RIGHT.map((t) => <button key={t.id} type="button" role="tab" id={`right-${t.id}`} aria-selected={right === t.id} aria-controls="right-body" tabIndex={right === t.id ? 0 : -1} title={t.title} data-testid={`tab-${t.id}`} onClick={() => showRight(t.id)} className={cx("relative h-10 shrink-0 px-2 text-xs outline-offset-[-3px] transition-colors", right === t.id ? "font-medium text-text after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-accent" : "text-muted hover:text-text")}>{t.label}</button>)}
+        {RIGHT.map((t) => <button key={t.id} type="button" role="tab" id={`right-${t.id}`} aria-selected={right === t.id} aria-controls="right-body" tabIndex={right === t.id ? 0 : -1} title={t.title} aria-label={t.label} data-testid={`tab-${t.id}`} onClick={() => showRight(t.id)} className={cx("relative h-10 shrink-0 px-2 text-xs outline-offset-[-3px] transition-colors", right === t.id ? "font-medium text-text after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-accent" : "text-muted hover:text-text")}>{t.short ? <><span className="@min-[34rem]:hidden">{t.short}</span><span className="hidden @min-[34rem]:inline">{t.label}</span></> : t.label}</button>)}
       </div>
       {!early && visible && <ScopeBar file={file} selection={selection} phone={phone} />}
       <div id="right-body" role="tabpanel" aria-labelledby={`right-${right}`} data-scroll className={cx("min-h-0 flex-1", right === "ask" ? "" : "overflow-y-auto")}>

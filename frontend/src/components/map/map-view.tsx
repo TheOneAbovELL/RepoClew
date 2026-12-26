@@ -145,7 +145,7 @@ export function MapView({ repo, goTo }: { repo: string; goTo: (view: "impact" | 
         : edge ? <EdgePanel d={d} e={edge} close={() => setLine(null)} choose={choose} />
           : node ? <NodePanel key={node.key} d={d} n={node} close={() => choose(null)} choose={choose} toggle={() => toggle(node)} into={() => into(node.key)} connect={() => { setAim("way"); setFrom(node.key); setFocus(null); }} compare={() => { setAim("beside"); setFrom(node.key); setFocus(null); }} mark={marks?.has(node.key) && overlay.word ? say("map-view.here", marks.get(node.key)!.upTo ? say("map-view.up-to") : "", num(marks.get(node.key)!.count), overlay.word) : undefined}
             impact={() => goTo("impact", node.kind === "symbol" ? node.symbol_id! : 0, node.kind === "symbol" ? undefined : node.path)} calls={() => goTo("calls", node.symbol_id!)} />
-            : notes.length > 0 && !phone && !root && <aside data-testid="arch-observations" aria-label={say("map-view.what-the-structure-shows")} className="shrink-0 overflow-y-auto border border-line bg-panel shadow-sheet p-5 max-lg:h-[30%] md:rounded-xl lg:w-80"><h2 className="mb-4 text-base font-semibold tracking-[-0.01em]">{say("map-view.what-the-structure-shows")}</h2><Observations repo={repo} list={notes} /></aside>}
+            : notes.length > 0 && !phone && !root && <aside data-testid="arch-observations" aria-label={say("map-view.what-the-structure-shows")} className="shrink-0 overflow-y-auto border border-line bg-panel shadow-sheet p-5 max-lg:h-[30%] md:rounded-xl lg:w-64 min-[1440px]:w-80"><h2 className="mb-4 text-base font-semibold tracking-[-0.01em]">{say("map-view.what-the-structure-shows")}</h2><Observations repo={repo} list={notes} /></aside>}
     </div>
   );
 }
