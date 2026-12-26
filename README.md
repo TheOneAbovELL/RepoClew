@@ -10,17 +10,25 @@ Files, functions, calls, web requests, events and stored data are first connecte
 
 ## Start
 
-**On your computer**, with [uv](https://docs.astral.sh/uv/):
+**Get the code:**
 
 ```
-uvx repoclew
+git clone https://github.com/TheOneAbovELL/RepoClew.git
+cd RepoClew
 ```
 
-The browser opens. Create an account (it stays on your computer), then choose **Open the sample** or add your own ZIP, folder or GitHub repository. Your data is kept in your own user folder. Node.js is not needed.
+**On your computer**, with [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org) 22 and Python: build it once, then start it.
 
-> The package is not published yet. Until then, build it once with `python scripts/build_package.py` (this step needs Node.js 22), and run `uvx --from backend/dist/repoclew-0.1.0-py3-none-any.whl repoclew`.
+```
+python scripts/build_package.py
+uvx --from backend/dist/repoclew-0.1.0-py3-none-any.whl repoclew
+```
 
-**With Docker**, from this folder:
+The browser opens. Create an account (it stays on your computer), then choose **Open the sample** or add your own ZIP, folder or GitHub repository. Your data is kept in your own user folder. Node.js is needed only for the build.
+
+> RepoClew is not on PyPI yet, so `uvx repoclew` does not work.
+
+**With Docker**, from the same folder:
 
 ```
 docker compose up --detach --build
