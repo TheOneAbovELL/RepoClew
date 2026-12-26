@@ -8,7 +8,7 @@ import threading
 from tree_sitter import Node, Parser, Tree
 from tree_sitter_language_pack import get_parser
 
-from . import classes, components, configuring, frameworks, styles
+from . import classes, components, configuring, elixir, frameworks, pages, solidity, styles
 from .imports import IMPORTERS
 from .languages import BY_ID, Language
 from .model import FUNCTION_KINDS, GIVEN, PARENT, CallRef, ImportRef, ParsedFile, Symbol
@@ -69,6 +69,7 @@ _LOOPS = {"for_statement", "for_in_statement", "foreach_statement", "enhanced_fo
 _EACH_METHODS = {"forEach", "each", "find_each", "map", "ForEach", "for_each"}
 _STATIC = {"java", "go", "typescript", "tsx", "csharp", "kotlin", "rust", "swift", "scala", "dart", "c", "cpp", "php"}
 _OVERLOADS = {"java", "csharp", "cpp", "typescript", "tsx", "kotlin", "swift", "scala"}
+_MADE_GO = re.compile(r"^[&*]?(?:\w+\.)*([A-Z]\w*[a-z]\w*)\s*\{")  # in Go, Name(...) is a call and not a new object
 _MADE = re.compile(r"^(?:await\s+)?[&*]?(?:new\s+)?(?:\w+\.)*([A-Z]\w*[a-z]\w*)\s*(?:<[^>()]*>)?(?:\.new\b|::new\b|::default\b|[({])")
 _MANY = r"\b(?:list|List|Sequence|Iterable|Iterator|set|Set|tuple|Collection|IEnumerable|IList|MutableList|Array|Vec|Seq)"
 # How a declaration says "many of these"; the flag marks spellings where the type comes before the name.
@@ -1275,7 +1276,7 @@ class Extractor:
             s.meta["calls_params"] = calls
         if each := {k: local.get(v) or v for k, v in self.each.get(i, {}).items() if v and k in self.touched.get(i, ())}:
             s.meta["each"] = dict(list(each.items())[:20])
-        if alias := {k: v for k, v in local.items() if v and k in used and k not in params and ("⟂" in v or not _MADE.match(v))}:
+        if alias := {k: v for k, v in local.items() if v and (k in used or self.lang.id == "go" and k in self.mentioned.get(i, ())) and k not in params and ("⟂" in v or not (_MADE_GO if self.lang.id == "go" else _MADE).match(v))}:
             s.meta["alias"] = dict(list(alias.items())[:20])
 
     def _types(self, i: int, s: Symbol, lines: list[str]) -> None:
@@ -1295,7 +1296,7 @@ class Extractor:
                     types.setdefault(name, m[1])
                     sure.add(name)
                     continue
-                if rhs and "⟂" not in rhs and (m := _MADE.match(rhs)):  # a leading dot marks a field, which is not the local variable of that name
+                if rhs and "⟂" not in rhs and (m := (_MADE_GO if lid == "go" else _MADE).match(rhs)):  # a leading dot marks a field, which is not the local variable of that name
                     types.setdefault(name, m[1])
                     if name not in declared:
                         sure.add(name)
@@ -1312,7 +1313,7 @@ class Extractor:
                     types.setdefault(item, many[coll])
                     if static:
                         sure.add(item)
-        for m in re.finditer(r"(?<![.\w>])(\w+)\s*(?::=|=)\s*(?:await\s+)?&?(?:new\s+)?(?:\w+\.)?([A-Z]\w+)\s*(?:\.new\b|[({])", body):
+        for m in re.finditer(r"(?<![.\w>])(\w+)\s*(?::=|=)\s*(?:await\s+)?&?(?:new\s+)?(?:\w+\.)?([A-Z]\w+)\s*(?:\.new\b|[({])", body) if lid != "go" else re.finditer(r"(?<![.\w])(\w+)\s*:?=\s*&?(?:\w+\.)?([A-Z]\w+)\s*\{", body):
             types.setdefault(m[1], m[2])
         found: list[tuple[str, str]] = []
         if rx := _LOCAL_TYPES.get(lid):
@@ -1448,6 +1449,46 @@ def symbols_between(language: str, source: bytes, tree: Tree, start: int, end: i
         return []
 
 
+_TYPED = re.compile(rb"@flow|\bimport type\b|\btype \w+ =|^\s+(?:props|state): |\w\??: (?:\?|string|number|boolean|any|Object|Array<)", re.M)
+
+
+def _faults(tree: Tree) -> int:
+    count, stack, left = 0, [tree.root_node], 20_000
+    while stack and left:
+        n, left = stack.pop(), left - 1
+        count += n.type == "ERROR" or n.is_missing
+        stack.extend(c for c in n.children if c.has_error)
+    return count
+
+
+def _with_scripts(out: ParsedFile, source: bytes) -> None:
+    """Add what the scripts inside a page define, call and request. Their lines are those of the page."""
+    scripts = [b for b in components.blocks(source) if b.kind == "script" and b.end - b.start > 20 and "src=" not in b.attributes and not re.search(r"type\s*=\s*[\"'](?!module|text/javascript|text/babel)", b.attributes)]
+    if not scripts:
+        return
+    js = parse_source("javascript", components._only(source, scripts))
+    shift = len(out.symbols)
+    if any(s.meta.get("jinja") for s in out.symbols) or shift > 20_000:
+        return
+    for s in js.symbols:
+        s.parent = s.parent + shift if s.parent is not None else None
+    for box, keys in ((js.calls, ("caller",)), (js.http_calls, ("caller",)), (js.endpoints, ("symbol",))):
+        for x in box:
+            for key in keys:
+                if getattr(x, key) is not None:
+                    setattr(x, key, getattr(x, key) + shift)
+    for box in (js.wires, js.channels):
+        for x in box:
+            for key in ("symbol", "caller"):
+                if isinstance(x.get(key), int):
+                    x[key] += shift
+    out.symbols += js.symbols
+    out.calls += js.calls
+    out.http_calls += js.http_calls
+    out.wires += [w for w in js.wires if w["kind"] in ("passes", "asks", "client", "document")]
+    out.channels += js.channels
+
+
 def parse_source(language: str | None, source: bytes) -> ParsedFile:
     """Parse one file. Never raises for bad input: failures are recorded on the result."""
     lang = BY_ID.get(language or "")
@@ -1476,11 +1517,25 @@ def parse_source(language: str | None, source: bytes) -> ParsedFile:
     try:
         clean = neutralise(lang.id, source)
         tree = parse_bytes(lang.grammar, clean)
-        ex = Extractor(lang, source)
+        if own := {"elixir": elixir.read, "solidity": solidity.read}.get(lang.id):
+            out = own(source, tree.root_node)
+            frameworks.finish(out, source, tree.root_node)
+            return out
+        used = lang
+        if lang.id in ("javascript", "jsx") and tree.root_node.has_error and clean is source and len(source) < 400_000 and _TYPED.search(source):
+            typed = parse_bytes("tsx", source)  # Flow writes types into .js files
+            if not typed.root_node.has_error or _faults(typed) < _faults(tree):
+                tree, used = typed, BY_ID["tsx"]
+        ex = Extractor(used, source)
         ex.templated = clean is not source
         out = ex.run(tree)
+        out.language = lang.id
+        if lang.id == "html" and b"<script" in source:
+            _with_scripts(out, source)
         if lang.id == "scss":
             styles.finish(source, out)
+        elif lang.id == "html" and (shown := pages.tags(source.decode("utf-8", "replace"))):
+            out.wires.append({"kind": "tags", "line": 1, "tags": shown})
         if source[:2] == b"#!" and out.calls:
             out.flags.append("runs_itself")
         return out

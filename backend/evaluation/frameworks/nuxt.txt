@@ -1,0 +1,15 @@
+project: nuxt/movies@e4653339df48f19f0b7fe349a2d6ffd8578ec228
+licence: MIT
+covers: Nuxt
+route GET /
+route GET /search
+route GET /person/{id}
+route GET /{type}/{id}
+route GET /genre/{no}/movie
+route GET /{type}/category/{query}
+renders app.vue -> NavBar.vue
+renders media/Card.vue -> StarsRate.vue
+renders media/Overview.vue -> person/Card.vue
+renders carousel/Items.vue -> carousel/Base.vue
+renders person/Credits.vue -> person/CreditsList.vue
+calls listMedia -> fetchTMDB

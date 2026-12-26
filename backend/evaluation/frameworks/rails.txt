@@ -1,0 +1,21 @@
+project: gothinkster/rails-realworld-example-app@a2ae4fff78b3337683cea988c023281dcb5551b9
+licence: None
+covers: Ruby on Rails, Active Record
+route GET /api/user -> show  in routes.rb
+route GET /api/profiles/{username} -> ProfilesController.show
+route POST /api/profiles/{profile_username}/follow -> FollowsController.create
+route GET /api/articles -> ArticlesController.index
+route GET /api/articles/feed -> ArticlesController.feed
+route DELETE /api/articles/{slug} -> ArticlesController.destroy
+route DELETE /api/articles/{article_slug}/favorite -> FavoritesController.destroy
+route POST /api/articles/{article_slug}/comments -> CommentsController.create
+route DELETE /api/articles/{article_slug}/comments/{id} -> CommentsController.destroy
+route GET /api/tags -> TagsController.index
+not route GET /api/articles/new
+not route GET /api/articles/{slug}/edit
+model Article
+model Comment
+relates Article Comment
+relates Comment User
+relates Favorite Article
+guard POST /api/articles <- authenticate_user!

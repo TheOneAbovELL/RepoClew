@@ -11,7 +11,7 @@ from collections.abc import Callable
 
 from tree_sitter import Node
 
-from . import components, markup, naming
+from . import components, explain_more, markup, naming
 from .concepts import CONCEPTS
 from .languages import BY_ID
 from .model import FUNCTION_KINDS, Symbol
@@ -1677,6 +1677,8 @@ def explain_selection(language: str | None, source: bytes, start: int, end: int,
     """Explain a line range. Always returns the full section set; sections may be empty."""
     if language in components.LANGUAGES:
         return _component(language, source, start, end, level, purpose_of)
+    if language in explain_more.LANGUAGES:
+        return explain_more.explain(language, source, start, end, level)
     ex = Explainer(language or "text", source, level, purpose_of)
     total = max(1, len(ex.lines))
     start, end = sorted((max(1, min(start, total)), max(1, min(end, total))))

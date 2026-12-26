@@ -1,0 +1,12 @@
+project: brianegan/flutter_architecture_samples@d898d1329e04e5b5fbdef1285b39ef975a6b8efa
+licence: BSD-3-Clause
+covers: Flutter
+folder: vanilla/
+renders VanillaAppState -> HomeScreen
+renders VanillaAppState -> AddEditScreen
+renders HomeScreenState -> TodoList
+renders TodoList -> TodoItem
+renders TodoList -> DetailScreen
+renders DetailScreen -> AddEditScreen
+renders HomeScreenState -> FilterButton
+entry lib/main.dart

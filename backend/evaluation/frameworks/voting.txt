@@ -1,0 +1,13 @@
+project: dockersamples/example-voting-app@63e9150ca17af4ed05880d4245e486481f73fcb4
+licence: Apache-2.0
+covers: Docker Compose, Kubernetes, Flask, Socket.IO
+route GET / -> hello  in vote/app.py
+route GET /  in result/server.js
+refers docker-compose.yml -> vote/Dockerfile
+refers docker-compose.yml -> worker/Dockerfile
+symbol key vote  in docker-compose.yml
+symbol key redis  in docker-compose.yml
+handles scores -> updateScores
+sends getVotes -> scores
+entry vote/app.py
+entry worker/Program.cs

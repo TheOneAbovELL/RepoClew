@@ -109,6 +109,8 @@ def clause(doc: str) -> str:
         return "".join([*parts[:at], w, *parts[at + 1:]])
     if not _is_verb(w) or not re.fullmatch(r"[a-z]+", w):
         return ""
+    if at + 2 < len(parts) and parts[at + 2].lower() == "of" and w not in ("dispose", "think", "consist", "speak", "approve"):
+        return ""  # "Estimate of the size" names a thing
     parts[at] = _IRREGULAR.get(w) or third_person(w)
     for i in range(at + 2, len(parts) - 2, 2):  # "…, or stop if", "and take payment"
         link, nxt = parts[i].lower(), parts[i + 2]

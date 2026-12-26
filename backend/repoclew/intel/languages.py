@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from . import notebooks
 from .templates import HOSTS, SUFFIXES
 
 CAPABILITIES = ("identification", "syntax", "ast", "symbols", "definitions", "references",
@@ -76,6 +77,9 @@ LANGUAGES: list[Language] = [
              notes="Express, NestJS and Next.js routes, TypeORM entities. Declared types guide calls, but no type checker is run."),
     Language("tsx", "TSX", "Web", (".tsx",), grammar="tsx", monaco="typescript", capabilities=caps(frameworks=PARTIAL),
              functions=_TS_FUNCS, types=_TS_TYPES, calls=_JS_CALLS, notes="React component rendering is tracked."),
+    Language("astro", "Astro", "Web", (".astro",), grammar="astro", monaco="html",
+             capabilities=caps(frameworks=PARTIAL, explanations=PARTIAL),
+             notes="The script at the top and the template, with the components it shows. Pages and endpoints have addresses."),
     Language("vue", "Vue", "Web", (".vue",), grammar="vue", monaco="html",
              capabilities=caps(frameworks=PARTIAL, explanations=PARTIAL),
              notes="Script and template, with the components it shows. Nuxt pages have addresses."),
@@ -110,6 +114,12 @@ LANGUAGES: list[Language] = [
              types={"class_declaration": "class", "interface_declaration": "interface", "struct_declaration": "struct",
                     "record_declaration": "record", "enum_declaration": "enum"},
              calls=("invocation_expression", "object_creation_expression"), notes="ASP.NET attribute and minimal API routes, registered services, Entity Framework sets."),
+    Language("elixir", "Elixir", "Backend", (".ex", ".exs"), ("mix.lock",), grammar="elixir", monaco="elixir",
+             capabilities=caps(frameworks=PARTIAL, explanations=PARTIAL),
+             notes="Phoenix routes with scopes, resources and pipelines, Ecto schemas and queries, plugs. Macros are not expanded."),
+    Language("solidity", "Solidity", "Backend", (".sol",), grammar="solidity", monaco="sol",
+             capabilities=caps(frameworks=NA, explanations=PARTIAL),
+             notes="Contracts, interfaces, libraries, modifiers and events, with inheritance. Assembly blocks are not read."),
     # Systems
     Language("c", "C", "Systems", (".c", ".h"), grammar="c", monaco="c", capabilities=caps(symbols=PARTIAL),
              functions={"function_definition": "function"},
@@ -211,6 +221,8 @@ def detect(path: str, head: bytes = b"") -> Language | None:
         lang = BY_ID["dockerfile"]
     if not lang and low.startswith(".env"):
         lang = BY_ID["env"]
+    if low.endswith(".ipynb"):  # turned into a script when it was taken in; as JSON it is only data
+        return None if head.lstrip()[:1] == b"{" else BY_ID.get(notebooks.language(head), BY_ID["text"])
     if not lang and "." in name:
         ext = "." + name.rsplit(".", 1)[-1]
         lang = _BY_EXT.get(ext) or _BY_EXT.get(ext.lower())
@@ -222,6 +234,8 @@ def detect(path: str, head: bytes = b"") -> Language | None:
         elif lang and lang.id == "typescript" and head.lstrip().startswith((b"<?xml", b"<!DOCTYPE TS")):
             lang = BY_ID["xml"]  # Qt translation files share the extension
         elif lang is None and ext.lower() in SUFFIXES:  # page.html.erb, values.yaml.j2: the host language, or a page
+            if ext.lower() == ".tpl" and re.search(rb"\{\{-?\s*define\b", head) and b"<" not in head[:200]:
+                return BY_ID["yaml"]  # named templates of a Helm chart
             inner = detect(name[: -len(ext)], head) if "." in name[: -len(ext)] else None
             lang = inner if inner and inner.id in HOSTS else BY_ID["html"] if ext.lower() not in (".tpl", ".tmpl", ".j2") or b"<" in head[:400] else None
         if name.endswith(".blade.php"):

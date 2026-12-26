@@ -42,11 +42,11 @@ from .textsearch import _Reader
 
 log = logging.getLogger("repoclew.technologies")
 SET_ASIDE = {NOTES[k] for k in ("generated", "vendored", "minified")}  # not written for this project
-LAYOUT = 4  # raise it when the stored facts change
+LAYOUT = 5  # raise it when the stored facts change
 MAX_PATHS = 2000  # files of one technology, for the map
 MAX_FILES, MAX_SECONDS = 20_000, 15.0  # whose imports are read
 MAX_SHOWN, MAX_PLACES, MAX_UNKNOWN = 70, 5, 25
-MANIFESTS = {"package.json": "js", "composer.json": "php", "pyproject.toml": "py", "Cargo.toml": "rs", "go.mod": "go", "Gemfile": "rb", "pom.xml": "jvm", "build.gradle": "jvm", "build.gradle.kts": "jvm", "pubspec.yaml": "dart"}
+MANIFESTS = {"package.json": "js", "composer.json": "php", "pyproject.toml": "py", "Cargo.toml": "rs", "go.mod": "go", "Gemfile": "rb", "pom.xml": "jvm", "build.gradle": "jvm", "build.gradle.kts": "jvm", "pubspec.yaml": "dart", "mix.exs": "hex"}
 LANGUAGE_IMAGES = {"python": "python", "node": "javascript", "golang": "go", "openjdk": "java", "eclipse-temurin": "java", "amazoncorretto": "java", "ruby": "ruby", "php": "php", "rust": "rust", "swift": "swift", "dart": "dart"}
 LAYOUTS = {"html", "css", "scss", "sql", "bash", "powershell"}
 GROUPS = ("language", "server", "interface", "database", "orm", "cache", "queue", "search", "template", "api", "auth", "payment", "cloud", "language model", "mail", "message", "client", "validation", "cli", "machine learning", "numbers", "format",
@@ -138,6 +138,8 @@ def manifest(path: str, raw: str) -> tuple[str, list[tuple[str, int]], str]:
     if base.startswith("build.gradle"):
         found = [(m[1], raw.count("\n", 0, m.start()) + 1) for m in re.finditer(r"[\"']([A-Za-z][\w\-]*\.[\w.\-]+(?::[\w.\-]+)?)(?::[^\"'\n]*)?[\"']", raw) if not re.search(r"\d$|\.(gradle|kts|java|kt|css|scss|xml|txt|jar)$|^https?", m[1]) and not raw[raw.rfind("\n", 0, m.start()) + 1: m.start()].lstrip().startswith("//")]
         return "jvm", found, ""
+    if base == "mix.exs":
+        return "hex", [(m[1], raw.count("\n", 0, m.start()) + 1) for m in re.finditer(r"(?m)^\s*\[?\s*\{:(\w+),", raw)], (re.search(r"\bapp:\s*:(\w+)", raw) or ["", ""])[1]
     if base == "pubspec.yaml":
         part = re.search(r"(?ms)^(?:dev_)?dependencies:\s*$.*?(?=^\w|\Z)", raw)
         return "dart", [(m[1], raw.count("\n", 0, part.start() + m.start()) + 1) for m in re.finditer(r"(?m)^  (\w+):", part[0])] if part else [], ""
@@ -167,6 +169,8 @@ def _root(eco: str, module: str) -> str:
         return ".".join(module.split(".")[:3])
     if eco == "php":
         return "\\".join(module.split("\\")[:2])
+    if eco == "hex":
+        return re.sub(r"(?<=[a-z])(?=[A-Z])", "_", module.split(".")[0]).lower()
     return re.split(r"[./:]", module)[0]
 
 

@@ -13,7 +13,8 @@ from dataclasses import dataclass
 
 from .model import CallRef, ImportRef, ParsedFile, Symbol
 
-LANGUAGES = ("vue", "svelte")
+LANGUAGES = ("vue", "svelte", "astro")
+_FENCE = re.compile(rb"\A\s*---[ \t]*\r?\n(.*?)^---[ \t]*$", re.S | re.M)  # the script of an Astro file stands before the template
 UNNAMED = "component"  # what a component is called until the name of its file is known
 MAX_BLOCKS, MAX_TAG, MAX_EXPRESSION, MAX_USES, MAX_OPEN = 24, 20_000, 4_000, 4_000, 40
 
@@ -48,6 +49,9 @@ def blocks(source: bytes) -> list[Block]:
     """The scripts and styles of the file. A tag inside a comment is not one."""
     out: list[Block] = []
     at = 0
+    if m := _FENCE.match(source):
+        out.append(Block("script", ' lang="ts" fence', m.start(1), m.end(1)))
+        at = m.end()
     while len(out) < MAX_BLOCKS and (m := _BLOCK.search(source, at)):
         if not m[1]:
             at = source.find(b"-->", m.end())
@@ -314,6 +318,8 @@ def _uses(language: str, source: bytes) -> list[tuple[str, str, int, str]]:
         for m in _ARROW.finditer(said):
             _bind(t, m[1] or m[2] or "")
     found: list[tuple[str, str, int, str]] = []
+    if language == "astro":  # {posts.map((post) => <Card post={post} />)}: elements also stand inside expressions
+        t.shown = [(m[1], m.start()) for m in re.finditer(r"<([A-Za-z][\w.]*)(?=[\s/>])", text)][:MAX_USES]
     for tag, at in t.shown:
         head, _, name = tag.rpartition(".")
         if head and head.split(".")[0] not in t.bound:
@@ -340,9 +346,9 @@ def finish(language: str, source: bytes, out: ParsedFile) -> ParsedFile:
     lines = max(1, source.count(b"\n") + (not source.endswith(b"\n")))
     own = {s.name for s in out.symbols if s.parent is None and s.kind != "method"}
     me = len(out.symbols)
-    out.symbols.append(Symbol(UNNAMED, "function", 1, lines, signature=f"<{UNNAMED}>", exported=True, name_line=1, meta={"component": "Vue" if language == "vue" else "Svelte"}))
+    out.symbols.append(Symbol(UNNAMED, "function", 1, lines, signature=f"<{UNNAMED}>", exported=True, name_line=1, meta={"component": language.capitalize()}))
     out.default_export, out.flags = UNNAMED, [*out.flags, "component"]
-    every_time = [b for b in found if b.kind == "script" and (language == "vue" and re.search(r"(?<![\w-])setup\b", b.attributes) or language == "svelte" and not re.search(r"\bmodule\b", b.attributes))]
+    every_time = [b for b in found if b.kind == "script" and (language == "vue" and re.search(r"(?<![\w-])setup\b", b.attributes) or language == "svelte" and not re.search(r"\bmodule\b", b.attributes) or b.attributes.endswith("fence"))]
     ranges = [(source.count(b"\n", 0, b.start) + 1, source.count(b"\n", 0, b.end) + 1) for b in every_time]
     calls = out.calls
     for c in calls:  # this part of the script runs for every component that is shown
@@ -369,7 +375,7 @@ def finish(language: str, source: bytes, out: ParsedFile) -> ParsedFile:
 def page(path: str, bases: Collection[str]) -> tuple[str, str] | None:
     """(framework, address) of a component that a framework shows because of its place in the folders."""
     if m := re.search(r"(?:^|/)routes/((?:[^/]+/)*)\+page(?:@[^/]*)?\.svelte$", path):  # nothing but SvelteKit names a file so
-        return "SvelteKit page", "/".join(x for x in m[1].split("/") if x and not re.fullmatch(r"\(.*\)", x))
+        return "SvelteKit page", "/".join(re.sub(r"\[(\w+)=\w+\]", r"[\1]", x) for x in m[1].split("/") if x and not re.fullmatch(r"\(.*\)", x))
     if (m := re.search(r"(?:^|/)pages/(.*)\.vue$", path)) and any(f"nuxt.config{x}" in bases for x in (".ts", ".js", ".mjs")):
         return "Nuxt page", re.sub(r"(^|/)index$", "", m[1])
     return None

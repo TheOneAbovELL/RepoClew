@@ -1,0 +1,14 @@
+project: satnaing/astro-paper@217c4e3362aa481951a6e1cc8ebde4a468f1074c
+licence: MIT
+covers: Astro
+route GET /
+route GET /about
+route GET /archives
+route GET /og.png  in og.png.ts
+route GET /posts/{slug}
+not route GET /posts/{slug}/_components/BackButton
+renders src/pages/index.astro -> Layout.astro
+renders src/pages/index.astro -> components/Card.astro
+renders src/pages/archives/index.astro -> components/Card.astro
+imports src/pages/index.astro -> utils/getSortedPosts.ts
+calls src/pages/index.astro -> getSortedPosts

@@ -79,7 +79,7 @@ def yaml_items(text: str) -> list[tuple[tuple[str, ...], str, int]]:
             value = (m[2] or "").strip()
             if value[:1] in ("|", ">"):
                 skip, value = indent, ""
-        elif rest:
+        elif rest and stack:  # a value alone at the top, such as a line of a template, belongs to nothing
             value = rest
         else:
             continue

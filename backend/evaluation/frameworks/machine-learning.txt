@@ -1,0 +1,10 @@
+project: ageron/handson-ml3@ef1c9f5ab11083584635b9b3a7846f49c58a6084
+licence: Apache-2.0
+covers: Jupyter notebooks, scikit-learn, TensorFlow
+symbol class ReplayBuffer  in 18_reinforcement_learning.ipynb
+symbol method ReplayBuffer.sample
+symbol function epsilon_greedy_policy
+calls play_multiple_episodes -> play_one_step
+calls discount_and_normalize_rewards -> discount_rewards
+symbol class DualNumber  in extra_autodiff.ipynb
+refers Add -> BinaryOperator

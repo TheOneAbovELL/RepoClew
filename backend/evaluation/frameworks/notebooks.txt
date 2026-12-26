@@ -1,0 +1,14 @@
+project: karpathy/nanoGPT@3adf61e154c3fe3fca428ad6bc3818b27a3b8291
+licence: MIT
+covers: Jupyter notebooks, PyTorch
+symbol function params  in transformer_sizing.ipynb
+symbol function flops  in transformer_sizing.ipynb
+symbol function chinchilla_flops  in scaling_laws.ipynb
+calls palm_flops -> params
+symbol class GPT  in model.py
+symbol method GPT.generate
+imports train.py -> model.py
+calls GPT.__init__ -> Block
+calls GPT.from_pretrained -> GPT
+calls train.py -> GPTConfig
+entry train.py

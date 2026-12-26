@@ -1,0 +1,13 @@
+project: piomin/sample-spring-kafka-microservices@dd5586f826131b9bf3eedc801cdc15e958dc4f79
+licence: GPL-3.0
+covers: Kafka, Kafka Streams (Spring)
+route POST /orders -> create
+route POST /orders/generate
+sends create -> orders
+sends OrderManageService -> payment-orders
+sends OrderManageService -> stock-orders
+handles orders -> onEvent
+handles payment-orders -> stream
+handles stock-orders -> stream
+model Customer
+model Product

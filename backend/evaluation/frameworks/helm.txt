@@ -1,0 +1,11 @@
+project: stefanprodan/podinfo@8d518d18f69df320d0ef90f6f668aa7c2a6586ba
+licence: Apache-2.0
+covers: Helm, Kubernetes, gorilla/mux, gRPC
+route GET /version -> versionHandler
+route POST /token -> tokenGenerateHandler
+route GET /env -> envHandler
+route GET /api/info -> infoHandler
+refers charts/podinfo/templates/service.yaml -> charts/podinfo/templates/_helpers.tpl
+refers charts/podinfo/templates/service.yaml -> charts/podinfo/values.yaml
+refers charts/podinfo/templates/deployment.yaml -> charts/podinfo/values.yaml
+entry cmd/podinfo/main.go

@@ -25,6 +25,7 @@ _RECEIVERS = re.compile(r"^(on|once|addListener|subscribe|consume|Subscribe|Queu
 _QUEUE = re.compile(r"(queue|kafka|kafkatemplate|producer|client|broker|channel|bus|events?|emitter|redis|pubsub|socket|io)$", re.I)
 _LISTENER = re.compile(r"@(?:KafkaListener|RabbitListener|JmsListener|SqsListener|OnEvent|MessagePattern|EventPattern|Process|Processor|SubscribeMessage)\(")
 _STR = re.compile(r"[\"'`]([^\"'`]*)[\"'`]")
+_BROKER = re.compile(r"(?i)kafka|amqp|rabbit|jms|sqs|pulsar|nats")
 _BUILT_IN = re.compile(r"(^|\.)(pre|post)_(save|delete|init|migrate)$|(^|\.)(m2m_changed|class_prepared|request_started|request_finished|setting_changed|got_request_exception|user_logged_in|user_logged_out|user_login_failed|connection_created)$")
 
 
@@ -40,7 +41,7 @@ def on_call(out: ParsedFile, ref: CallRef, args, items: list, text, lang: str, h
 
     if lang == "python" and _python(ref, args, items, text, note):
         return
-    if lang in _JS and _javascript(ref, args, items, text, note, handler):
+    if lang in _JS and _javascript(ref, args, items, text, note, handler, out):
         return
     if items and name in ("publishEvent", "Publish", "dispatch", "event", "dispatchSync", "Send") and lang in ("java", "kotlin", "php", "csharp"):
         first = _short(items[0], text, 200)
@@ -49,15 +50,57 @@ def on_call(out: ParsedFile, ref: CallRef, args, items: list, text, lang: str, h
             return note("send", type=made[1] if made else "", value="" if made else first.lstrip("$"))
     if lang == "php" and name in ("dispatch", "dispatchSync", "dispatchIf") and (m := re.match(r"^\\?(?:\w+\\)*([A-Z]\w+)$", ref.receiver)):  # SendMail::dispatch($order)
         return note("send", type=m[1])
+    if lang == "go" and _go(out, ref, args, items, text, note):
+        return
     topic = ref.arg0
+    if lang in ("java", "kotlin") and name in ("stream", "table", "globalTable", "to", "through") and _is_topic(topic) and any("kafka.streams" in i.module for i in out.imports):
+        return note("send" if name == "to" else "receive", name=topic)
+    if lang in ("java", "kotlin") and name in ("send", "convertAndSend", "basicPublish", "basicConsume") and not topic and items and any(_BROKER.search(i.module) for i in out.imports):
+        at = 1 if name == "basicPublish" and len(items) > 1 else 0
+        said = _short(items[at], text, 200)
+        made = re.match(r"^new\s+ProducerRecord\s*<[^>]*>\s*\(\s*([\w.]+|\"[^\"]+\")", said)
+        said = made[1] if made else said
+        if re.fullmatch(r"\"[^\"]+\"", said):
+            return note("receive" if name == "basicConsume" else "send", name=said.strip('"'))
+        if re.fullmatch(r"[\w.]+", said):
+            return note("receive" if name == "basicConsume" else "send", expr=said)
     if not _is_topic(topic):
         return
     if name == "trigger" and not _QUEUE.search(recv) and "$" not in ref.receiver:  # editor.trigger("test", "type"): a command, not an event
         return
-    if (_SENDERS.match(name) and recv or name in ("add", "send") and _QUEUE.search(recv)) and lang != "ruby":
+    if (_SENDERS.match(name) and recv or name in ("add", "send") and (_QUEUE.search(recv) or name == "send" and lang in ("java", "kotlin") and any(_BROKER.search(i.module) for i in out.imports))) and lang != "ruby":
         note("send", name=topic, on=ref.receiver if name == "add" else "")
+    elif name in ("asyncIterator", "asyncIterableIterator") and recv:  # GraphQL subscriptions: the function that asks for the events gives them on
+        note("receive", name=topic)
     elif _RECEIVERS.match(name) and recv and recv not in ("process", "$", "document", "window", "body") and not re.match(r"^\$\(|^jQuery\b", ref.receiver):
         note("receive", name=topic, handler=handler, inline=not handler)
+
+
+def _go(out: ParsedFile, ref: CallRef, args, items: list, text, note) -> bool:  # noqa: ANN001
+    """RabbitMQ: ``ch.PublishWithContext(ctx, "", q.Name, ...)`` and ``ch.Consume(q.Name, ...)``."""
+    if ref.name not in ("Publish", "PublishWithContext", "Consume", "ConsumeWithContext") or not any("amqp" in i.module for i in out.imports):
+        return False
+    shift = ref.name.endswith("WithContext")
+    at = (1 if "Publish" in ref.name else 0) + shift
+    if len(items) <= at:
+        return False
+    said = _short(items[at], text, 200)
+    role = "send" if "Publish" in ref.name else "receive"
+    if m := re.fullmatch(r"\"([^\"]+)\"", said):
+        note(role, name=m[1])
+    elif re.fullmatch(r"[\w.]+", said):
+        note(role, expr=said)
+    return True
+
+
+def _known_here(expr: str, decoded: str) -> str:
+    """The text behind a name in the same file: ``const queue = "jobs"``, ``QUEUE = "jobs"``, and in Go a queue that was declared."""
+    head, _, last = expr.partition(".")
+    if last == "Name" and (m := re.search(rf"\b{re.escape(head)}\s*(?:,\s*\w+)?\s*:?=\s*\w+\.QueueDeclare\(\s*\"([^\"]+)\"", decoded)):
+        return m[1]
+    if m := re.search(rf"(?<![\w.]){re.escape(expr.rsplit('.', 1)[-1] if '.' not in expr or expr.startswith('this.') else expr)}\s*(?::\s*[\w<>]+\s*)?:?=\s*[\"'`]([^\"'`$\n]+)[\"'`]", decoded):
+        return m[1]
+    return ""
 
 
 def _is_topic(topic: str) -> bool:
@@ -92,15 +135,46 @@ def _python(ref: CallRef, args, items: list, text, note) -> bool:  # noqa: ANN00
     return True
 
 
-def _javascript(ref: CallRef, args, items: list, text, note, handler: str) -> bool:  # noqa: ANN001
+def _javascript(ref: CallRef, args, items: list, text, note, handler: str, calls_of: ParsedFile) -> bool:  # noqa: ANN001
     from .frameworks import _assigned_to
     name, recv = ref.name, ref.receiver
-    if ref.kind == "new" and name in ("Queue", "Bull") and ref.arg0:
+    bridge = recv.rsplit(".", 1)[-1]
+    if name in ("callMain", "callRenderer", "answerMain", "answerRenderer", "callFocusedRenderer") and any("electron-better-ipc" in i.module for i in calls_of.imports):
+        said = next((m[1] for i in items[:2] if (m := re.fullmatch(r"[\"'`]([^\"'`$]+)[\"'`]", _short(i, text, 200)))), "")
+        if said:
+            note("send", command=said) if name.startswith("call") else note("receive", command=said, handler=handler, inline=not handler)
+    elif name in ("emit", "on", "once") and ref.arg0 in ("message", "error", "data", "connect") and ref.arg0 == "message" and any(i.module.split("/")[0] in ("socket.io", "socket.io-client") for i in calls_of.imports):
+        note("send" if name == "emit" else "receive", name=ref.arg0, **({} if name == "emit" else {"handler": handler, "inline": not handler}))
+    elif name in ("sendToQueue", "consume", "publish", "assertQueue") and items and re.fullmatch(r"[\w$.]+", said := _short(items[0], text, 100)) and any(i.module.startswith("amqp") for i in calls_of.imports):
+        if name == "consume":
+            note("receive", expr=said, handler=handler, inline=not handler)
+        elif name == "sendToQueue":
+            note("send", expr=said)
+        return name != "publish"
+    elif ref.arg0 and (bridge in ("ipcRenderer", "ipcMain") or name in ("send", "postMessage") and recv.endswith("webContents")):  # Electron: the window and the main process
+        if name in ("handle", "handleOnce", "on", "once", "addListener"):
+            note("receive", command=ref.arg0, handler=handler, inline=not handler)
+        elif name in ("invoke", "send", "sendSync", "sendToHost"):
+            note("send", command=ref.arg0)
+        else:
+            return False
+    elif name == "invoke" and re.fullmatch(r"\w+", ref.arg0) and recv in ("", "core", "tauri") and items:  # Tauri: a function of the Rust side
+        note("send", command=ref.arg0, tauri=True)
+    elif name in ("listen", "once") and ref.arg0 and len(items) > 1 and any("@tauri-apps" in i.module for i in calls_of.imports):
+        note("receive", name=ref.arg0, handler=handler, inline=not handler)
+    elif ref.kind == "new" and name in ("Queue", "Worker") and not ref.arg0 and items and re.fullmatch(r"[\w$.]+", said := _short(items[0], text, 100)) and any("bull" in i.module for i in calls_of.imports):
+        if name == "Queue":
+            note("queue", expr=said, on=_assigned_to(args, text))
+        else:
+            note("receive", expr=said, handler=_name(items[1], text) if len(items) > 1 else "", inline=len(items) < 2 or not _name(items[1], text))
+    elif ref.kind == "new" and name in ("Queue", "Bull") and ref.arg0:
         note("queue", name=ref.arg0, on=_assigned_to(args, text))
     elif ref.kind == "new" and name == "Worker" and ref.arg0 and len(items) > 1 and not re.search(r"\.[jt]s$", ref.arg0):
         note("receive", name=ref.arg0, handler=handler if len(items) == 2 else _name(items[1], text), inline=items[1].type in ("arrow_function", "function_expression"))
     elif name == "process" and recv and recv != "process" and items and re.search(r"queue$", recv, re.I):
         note("receive", name=ref.arg0, on=recv, handler=handler, inline=not handler)
+    elif name == "add" and recv and not ref.arg0 and len(items) >= 2 and re.search(r"queue$", recv, re.I) and re.fullmatch(r"[\w$.]+", _short(items[0], text, 100)):
+        note("send", on=recv, only_queue=True)  # mails.add(JOBS.welcome, {...}): the name of the job is a constant
     elif name == "add" and recv and ref.arg0 and len(items) >= 2 and not _QUEUE.search(recv.rsplit(".", 1)[-1]):
         note("send", name=ref.arg0, on=recv, only_queue=True)  # what the variable holds may be known in another file
     elif name in ("send", "sendBatch", "subscribe") and items and items[0].type == "object" and (found := re.findall(r"\btopics?\s*:\s*(\[[^\]]*\]|[\"'`][^\"'`]+[\"'`])", _short(items[0], text, 2000))):
@@ -139,6 +213,15 @@ def on_decorator(out: ParsedFile, s, d: str, i: int) -> None:  # noqa: ANN001
 def finish(out: ParsedFile, decoded: str) -> None:
     """Receivers that a base class or the type of a parameter gives away."""
     lang = out.language
+    for ch in out.channels:
+        if ch.get("expr") and (said := _known_here(ch["expr"], decoded)):
+            ch["name"] = said
+            del ch["expr"]
+    if lang == "rust" and "command" in decoded:
+        by_line = {s.name_line: i for i, s in enumerate(out.symbols) if s.kind == "function"}
+        for m in re.finditer(r"#\[\s*(?:tauri::)?command\b[^\]]*\]\s*(?:#\[[^\]]*\]\s*)*(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?fn\s+(\w+)", decoded):
+            if (i := by_line.get(decoded.count("\n", 0, m.start(1)) + 1)) is not None:
+                out.channels.append({"role": "receive", "name": "", "command": m[1], "line": out.symbols[i].name_line, "caller": i, "handler": "", "stated": True})
     placed = [(s.start_line, i) for i, s in enumerate(out.symbols) if s.meta.get("callback") == "event"] if lang in _JS else []
     for ch in out.channels if placed else ():
         if ch.get("inline") and (at := next((i for line, i in placed if 0 <= line - ch["line"] <= 3 and (ch["name"] in out.symbols[i].signature)), None)) is not None:

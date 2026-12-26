@@ -1,0 +1,20 @@
+project: gothinkster/django-realworld-example-app@29c9d42831fa0cfc5a4aa7561f674396eacf20a2
+licence: None
+covers: Django, Django REST framework
+route GET /api/articles/feed -> ArticlesFeedAPIView
+route POST /api/articles/{article_slug}/favorite
+route DELETE /api/articles/{article_slug}/favorite
+route DELETE /api/articles/{article_slug}/comments/{comment_pk}
+route GET /api/articles
+route GET /api/tags
+route POST /api/users/login
+route GET /api/user
+route GET /api/profiles/{username}
+model Article
+model Profile
+model User
+relates Article Profile
+relates Comment Article
+relates Profile User
+handles post_save -> create_related_profile
+entry manage.py

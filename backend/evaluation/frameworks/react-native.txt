@@ -1,0 +1,10 @@
+project: gitpoint/git-point@3f01534440ab5bda689209f50b3e08891b3e87dd
+licence: MIT
+covers: React Native, React Navigation
+renders routes.js -> EventsScreen
+renders routes.js -> IssueScreen
+renders routes.js -> SearchScreen
+renders Events -> UserListItem
+renders Events -> ViewContainer
+renders AuthProfile -> ViewContainer
+entry index.js

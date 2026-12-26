@@ -23,6 +23,7 @@ from concurrent.futures import TimeoutError as NotYet
 from sqlalchemy import select
 
 from ..db import session_scope
+from ..intel import operations
 from ..intel.configuring import yaml_items
 from ..intel.model import ParsedFile
 from ..intel.overview import is_secondary
@@ -109,9 +110,9 @@ class _Maker:
                 name = stated or ".".join([*re.sub(r"^src/", "", posixpath.splitext(path)[0]).removesuffix("/__init__").split("/"), s.name])
                 self.put("events", {"role": "receive", "name": name, "path": path, "line": s.start_line, "id": self.sid(path, i), "broker": ["Celery"], "task": True, "stated": bool(stated)})
         self._schema(path, pf, lang, f)
-        if lang in T._SERVES or lang in T._LIKE:
+        if lang in operations.SERVES or lang in operations.LIKE:
             if any("grpc" in i.module.lower() or "pb" in i.module.lower() or "proto" in i.module.lower() or "tonic" in i.module or "connectrpc" in i.module for i in pf.imports) or any(re.search(r"(Client|Stub|Server|Service|Grpc)$", c.name) for c in pf.calls) or lang in ("csharp", "ruby", "php") and any("Base" in b or "Service" in b for s in pf.symbols for b in s.bases):
-                for role, name, line in T.rpc(path, lang, self.text(path)):
+                for role, name, line in operations.rpc(path, lang, self.text(path)):
                     inner = min(((s.end_line - s.start_line, i) for i, s in enumerate(pf.symbols) if s.start_line <= line <= s.end_line), default=(0, None))[1]
                     self.put("rpcs", {"role": role, "name": name[:100], "path": path, "line": line, "id": self.sid(path, inner)})
         if lang in ("java", "kotlin", "csharp", "php") and pf.package:
@@ -137,7 +138,7 @@ class _Maker:
                     places = self.out["imports"][i.module] = []
                 if places is not None and len(places) < MAX_PLACES:
                     places.append([path, i.line, [n[:100] for n in i.names[:30]]])
-        sent = pf.http_calls if sent is None else sent
+        sent = [h for h in (pf.http_calls if sent is None else sent) if h.method != "RPC"]  # those are compared by their service
         return {"path": path, "calls": [(h, self._receiver(pf, h)) for h in sent]} if sent else None
 
     @staticmethod
@@ -353,7 +354,7 @@ def build(repo_id: str, version_id: str, parsed: dict[str, ParsedFile] | None = 
     k = _Maker(repo_id, version_id, files, ids)
     k.imports = inside
     for method, route, path, line, sid, framework, confidence, doubt in endpoints:
-        if path and not files[path].is_test and not is_secondary(path) and not re.search(r"\{[^}]*[.(\[]", route):  # {self.prefix} can be anything
+        if path and framework != "gRPC" and not files[path].is_test and not is_secondary(path) and not re.search(r"\{[^}]*[.(\[]", route):  # {self.prefix} can be anything
             k.put("endpoints", {"method": method, "route": route, "path": path, "line": line, "id": sid, "page": framework.endswith(" page"), "confidence": confidence, "doubt": doubt, "nocase": framework.startswith("ASP.NET")})
     waiting = []
     for path, pf in parsed.items() if parsed is not None else _stored(files):

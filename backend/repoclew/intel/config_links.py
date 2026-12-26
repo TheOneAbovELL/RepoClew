@@ -332,8 +332,24 @@ def _json(k: Notes) -> None:
             k.say("pointer", text_of(v).strip('"'), line_of(n))
 
 
+def _helm(k: Notes) -> None:
+    """``{{ .Values.image.tag }}`` and ``{{ include "shop.labels" . }}`` in the templates of a chart, and the named templates themselves."""
+    seen = set()
+    for i, raw in enumerate(k.src.decode("utf-8", "replace").splitlines()[:20_000], 1):
+        for m in re.finditer(r"\.Values\.([\w]+(?:\.[\w]+)*)", raw):
+            if m[1] not in seen:  # the first place stands for all of them
+                seen.add(m[1])
+                k.say("helm-value", m[1], i)
+        for m in re.finditer(r"\b(?:include|template)\s+\"([\w.\-/]+)\"", raw):
+            k.say("helm-include", m[1], i)
+        if m := re.search(r"\{\{-?\s*define\s+\"([\w.\-/]+)\"", raw):
+            k.out.symbols.append(Symbol(m[1], "section", i, i, signature=raw.strip()[:120], name_line=i, meta={"helm": True}))
+
+
 def _yaml(k: Notes) -> None:
     src = k.src
+    if b"{{" in src and re.search(rb"\.Values\.|\b(?:include|define)\s+\"", src):
+        _helm(k)
     if b"components:" in src:
         _schemas(k)
     refs, anchors = b"$ref" in src, b"&" in src
@@ -814,6 +830,30 @@ class _Links:
             self.folders[key] = found
         hit = self.folders[key].get(module, ())
         return hit[0] if len(hit) == 1 else ""
+
+    # -- Helm
+    def _helm(self, path: str, src: SymRef | None, sort: str, name: str, line: int, w: dict) -> None:
+        k = self.k
+        if "/templates/" not in f"/{path}":
+            return
+        chart = path[: f"/{path}".index("/templates/")]
+        if sort == "helm-include":
+            found = [(p, i) for p, pf in k.files.items() if p.startswith(chart) and "/templates/" in f"/{p}" and pf.language == "yaml" for i, s in enumerate(pf.symbols) if s.meta.get("helm") and s.name == name]
+            if len(found) == 1:
+                self.row("references", src, path, found[0], line, 1.0, "named template of this chart", name)
+            return
+        values = posixpath.join(chart, "values.yaml")
+        if values not in k.paths:
+            return
+        symbols, at = k.files[values].symbols, None
+        for step in name.split("."):  # as far as the file says something about it
+            below = next((i for i, s in enumerate(symbols) if s.parent == at and s.name == step), None)
+            if below is None:
+                break
+            at = below
+        if at is not None:
+            self.row("configures", (values, at), values, path, symbols[at].start_line, 1.0, f"read in line {line} of the template", name)
+            self.row("references", src, path, (values, at), line, 1.0, "value of this chart", name)
 
     # -- GraphQL and Protocol Buffers
     def _gql(self, path: str, src: SymRef | None, sort: str, name: str, line: int, w: dict) -> None:

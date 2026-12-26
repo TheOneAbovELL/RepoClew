@@ -1,0 +1,24 @@
+project: lujakob/nestjs-realworld-example-app@c1c2cc4e448b279ff083272df1ac50d20c3304fa
+licence: None
+covers: NestJS, TypeORM
+route GET /api/articles -> findAll  in article.controller.ts
+route GET /api/articles/feed -> getFeed
+route GET /api/articles/{slug} -> findOne
+route PUT /api/articles/{slug} -> update
+route DELETE /api/articles/{slug}/comments/{id} -> deleteComment
+route POST /api/articles/{slug}/favorite -> favorite
+route GET /api/tags -> findAll  in tag.controller.ts
+route POST /api/users/login -> login
+route DELETE /api/profiles/{username}/follow -> unFollow
+routes 21
+model ArticleEntity
+model Comment
+model FollowsEntity
+relates ArticleEntity UserEntity
+relates Comment ArticleEntity
+calls ArticleController.favorite -> ArticleService.favorite
+calls TagController.findAll -> TagService.findAll
+uses UserService.findAll -> UserEntity
+guard GET /api/articles/feed <- AuthMiddleware
+guard DELETE /api/articles/{slug} <- AuthMiddleware
+entry src/main.ts

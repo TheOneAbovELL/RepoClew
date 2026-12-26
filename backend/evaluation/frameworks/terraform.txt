@@ -1,0 +1,9 @@
+project: terraform-aws-modules/terraform-aws-vpc@de96717ffa9ef9315ea14687055c0d53f85db5c6
+licence: Apache-2.0
+covers: Terraform, GitHub Actions
+refers main.tf -> variables.tf
+imports examples/simple/main.tf -> main.tf
+refers examples/simple/main.tf -> variables.tf
+refers outputs.tf -> main.tf
+symbol key collectInputs  in pre-commit.yml
+refers preCommitMinVersions -> collectInputs

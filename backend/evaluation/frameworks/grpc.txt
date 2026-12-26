@@ -1,0 +1,22 @@
+project: GoogleCloudPlatform/microservices-demo@097f332bca595d1fa12c1550cf993467bbf5dab3
+licence: Apache-2.0
+covers: gRPC (Go, Python, Node.js, Java, C#), Kubernetes, Helm
+route RPC /hipstershop.CartService/AddItem -> AddItem
+route RPC /hipstershop.CheckoutService/PlaceOrder -> PlaceOrder
+route RPC /hipstershop.CurrencyService/Convert -> convert
+route RPC /hipstershop.EmailService/SendOrderConfirmation -> SendOrderConfirmation
+route RPC /hipstershop.AdService/GetAds -> getAds
+route RPC /hipstershop.RecommendationService/ListRecommendations -> ListRecommendations
+route RPC /hipstershop.ShippingService/GetQuote -> GetQuote
+route RPC /hipstershop.ProductCatalogService/SearchProducts -> SearchProducts
+requests insertCart -> RPC /hipstershop.CartService/AddItem
+requests insertCart -> AddItem
+requests placeOrderHandler -> PlaceOrder
+requests getAd -> getAds
+requests chargeCard -> RPC /hipstershop.PaymentService/Charge
+requests ListRecommendations -> ListProducts
+route GET /cart -> viewCartHandler
+route POST /cart/checkout -> placeOrderHandler
+refers kubernetes-manifests/frontend.yaml -> src/frontend/Dockerfile
+refers helm-chart/templates/frontend.yaml -> helm-chart/values.yaml
+entry src/checkoutservice/main.go

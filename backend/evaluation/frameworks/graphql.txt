@@ -1,0 +1,17 @@
+project: howtographql/graphql-js@e0a3a21dbf8e594226250b04fdc0a5776493e64d
+licence: None
+covers: GraphQL (Apollo Server), Prisma
+route QUERY feed -> feed  in schema.graphql
+route MUTATION post -> post
+route MUTATION login -> login
+route MUTATION vote -> vote
+route SUBSCRIPTION newLink
+model Link
+model User
+model Vote
+relates Vote Link
+uses signup -> User
+uses feed -> Link
+sends post -> NEW_LINK
+sends post -> newLinkSubscribe
+entry src/index.js

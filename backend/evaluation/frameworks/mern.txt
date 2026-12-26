@@ -1,0 +1,11 @@
+project: mongodb-developer/mern-stack-example@030c7a4e4f32c3f3db7688456552434634cfb14e
+licence: Apache-2.0
+covers: React Router (data routers), Express, MongoDB driver
+route GET /record
+route GET /record/{id}
+route POST /record
+route PATCH /record/{id}
+route DELETE /record/{id}
+requests RecordList -> GET /record
+entry mern/server/server.js
+entry mern/client/src/main.jsx

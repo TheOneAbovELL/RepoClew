@@ -1,0 +1,14 @@
+project: gothinkster/spring-boot-realworld-example-app@ee17e31aafe733d98c4853c8b9a74d7f2f6c924a
+licence: MIT
+covers: Spring Boot, MyBatis
+route POST /articles -> createArticle
+route GET /articles/feed -> getFeed
+route PUT /articles/{slug} -> updateArticle
+route DELETE /articles/{slug}/comments/{id} -> deleteComment
+route POST /articles/{slug}/favorite
+route POST /profiles/{username}/follow -> follow
+route GET /tags -> getTags
+route POST /users/login -> userLogin
+calls TagsApi.getTags -> TagsQueryService.allTags
+symbol interface ArticleMapper
+entry src/main/java/io/spring/RealWorldApplication.java

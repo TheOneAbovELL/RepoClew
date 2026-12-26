@@ -1,0 +1,13 @@
+project: android/architecture-samples@ee66e1526b84c026615df032c705842b7d2a521f
+licence: Apache-2.0
+covers: Android, Jetpack Compose, Room, Hilt
+entry app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoActivity.kt
+model LocalTask
+uses TaskDao -> LocalTask
+renders TodoNavGraph -> TasksScreen
+renders TodoNavGraph -> StatisticsScreen
+renders TasksScreen -> TasksContent
+renders TasksContent -> TaskItem
+renders TodoActivity -> TodoNavGraph
+calls TasksViewModel.completeTask -> TaskRepository.completeTask
+calls DefaultTaskRepository.completeTask -> TaskDao.updateCompleted

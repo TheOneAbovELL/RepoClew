@@ -1,0 +1,17 @@
+project: realworld-apps/vue-realworld-example-app@d461064469586211b0d9c87457e47093e8e6116e
+licence: MIT
+covers: Vue, Vue Router, Vuex
+route GET / -> Home
+route GET /login -> Login
+route GET /article/{slug} -> Article
+route GET /editor/{slug} -> ArticleEdit
+route GET /profile/{username}/favorites -> Profile
+renders App.vue -> TheHeader.vue
+renders ArticleList.vue -> VArticlePreview.vue
+renders VArticlePreview.vue -> ArticleMeta.vue
+renders ArticleMeta.vue -> ArticleActions.vue
+renders Article.vue -> CommentEditor.vue
+requests auth.js -> POST /users/login
+requests auth.js -> GET /user
+requests profile.js -> POST /profiles/{username}/follow
+entry src/main.js

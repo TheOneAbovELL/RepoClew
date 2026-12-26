@@ -1,0 +1,17 @@
+project: gofiber/recipes@5ea59c270ad1448e169dbbd211d2fcdb371e54b5
+licence: MIT
+covers: Fiber, GORM
+folder: auth-jwt/
+route GET /api -> Hello
+route POST /api/auth/login -> Login
+route POST /api/auth/logout -> Logout
+route GET /api/users/{id} -> GetUser
+route PATCH /api/users/{id} -> UpdateUser
+route GET /api/products -> GetAllProducts
+route DELETE /api/products/{id} -> DeleteProduct
+routes 12
+guard DELETE /api/products/{id} <- Protected
+guard POST /api/auth/logout <- Protected
+not guard GET /api/products <- Protected
+calls main -> SetupRoutes
+entry main.go

@@ -19,6 +19,7 @@ from typing import BinaryIO
 
 from ..config import Settings
 from ..intel.languages import detect
+from ..intel.notebooks import is_notebook, readable
 from .classify import DATA, SETTINGS, TESTS, classify
 
 SKIP_DIRS = {"node_modules", ".git", ".hg", ".svn", "__pycache__", ".venv", ".tox", ".mypy_cache", ".pytest_cache", ".ruff_cache", ".next",
@@ -56,6 +57,9 @@ class Skipped:
 
 
 _CONTROL = re.compile(r"[\x00-\x1f]")
+
+
+NOTEBOOK_MB = 25
 
 
 def safe_name(raw: str) -> str | None:
@@ -232,14 +236,15 @@ def read_archive(fh: BinaryIO, cfg: Settings, skipped: Skipped, index: Callable[
         if kept >= cfg.max_files or wanted is not None and name not in wanted:
             skipped.over_limit += 1
             continue
-        if info.file_size > cfg.max_file_mb << 20:
+        notebook = is_notebook(path)  # most of a notebook is pictures, which are not kept
+        limit = (max(cfg.max_file_mb, NOTEBOOK_MB) if notebook else cfg.max_file_mb) << 20
+        if info.file_size > limit:
             skipped.too_large.append(path)
             yield path, None, info.file_size
             kept += 1
             continue
         if dense and info.file_size > 1 << 20 and info.file_size > max(1, info.compress_size) * cfg.max_compression_ratio:
             raise ArchiveError("The archive expands far beyond its size, which is typical of a decompression bomb.")
-        limit = cfg.max_file_mb << 20
         try:
             with zf.open(info) as entry:
                 data = entry.read(limit + 1)
@@ -252,4 +257,6 @@ def read_archive(fh: BinaryIO, cfg: Settings, skipped: Skipped, index: Callable[
             skipped.binary += 1
             continue
         kept += 1
+        if notebook and (script := readable(data)) is not None:
+            data = script
         yield path, to_utf8(data), len(data)

@@ -1,0 +1,10 @@
+project: testdrivenio/fastapi-celery@191ff138701777838c363772253f73a276c16d68
+licence: MIT
+covers: Celery, FastAPI, Docker Compose
+route POST /tasks -> run_task
+route GET /tasks/{task_id} -> get_status
+sends run_task -> create_task
+requests getStatus -> GET /tasks/{task_id}
+requests getStatus -> get_status
+refers docker-compose.yml -> project/Dockerfile
+entry project/main.py

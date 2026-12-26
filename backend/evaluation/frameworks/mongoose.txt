@@ -1,0 +1,17 @@
+project: bradtraversy/devcamper-api@c9e7bd7f7f123552562f047473f801bb66e6806c
+licence: None
+covers: Mongoose, Express
+route GET /api/v1/bootcamps -> getBootcamps
+route PUT /api/v1/bootcamps/{id} -> updateBootcamp
+route GET /api/v1/bootcamps/{bootcampId}/courses
+route GET /api/v1/courses/{id}
+route POST /api/v1/auth/login -> login
+model Bootcamp
+model Course
+model Review
+relates Course Bootcamp
+relates Review User
+uses getCourse -> Course
+uses createBootcamp -> Bootcamp
+guard PUT /api/v1/bootcamps/{id} <- protect
+entry server.js

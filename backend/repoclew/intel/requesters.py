@@ -26,6 +26,9 @@ _CLIENT = re.compile(r"(?i)(axios|requests|httpx|http|client|session|ky|got|supe
 _SENDS = re.compile(r"^(fetch|\$fetch|ofetch|axios|ky|got|request|NewRequest|NewRequestWithContext|urlopen|GetAsync|PostAsync|PutAsync|DeleteAsync|PatchAsync|GetFromJsonAsync|PostAsJsonAsync|PutAsJsonAsync|open|exchange|getForObject|getForEntity|postForObject|postForEntity)$")
 _NO = re.compile(r"^(join|startsWith|startswith|endsWith|includes|replace|replaceAll|split|test|it|describe|expect|push|require|import|redirect|navigate|log|error|warn|info|debug|resolve|Error|assert\w*|print\w*|format|match|equal|toBe|toEqual|use|mount|include|Join|Println|Printf|Sprintf|HandleFunc|Handle|exists|readFile\w*|writeFile\w*|mkdir\w*)$")
 _ADDRESS = re.compile(r"^(?:/(?!/)[\w\-{}$.:/~?=&%\[\]()'\"]*|(?:\$\{|\{)[\w.()\[\]$]+\}/\S*)$")
+_RELATIVE = re.compile(r"^[a-z][\w-]*(?:/(?:[\w.-]+|\{[\w.()\[\]$]+\}))*$")  # get("users/login"): only for names that say that they send something
+_ASKING = re.compile(r"^(?:get|post|put|patch|delete|del|remove|query|update|request|send|call|api\w*|\w*(?:Request|Fetch|Get|Post|Put|Patch|Delete))$")
+_FIELD = re.compile(r"(?:^\{|,)\s*(url|uri|path|endpoint|route)\s*(?::\s*([^,\n}]+)|(?=[,}]))")
 _HOLE = re.compile(r"\$?\{([^{}]*)\}")
 _JS_CLIENT = re.compile(r"(?:\b|\.)([A-Za-z_$][\w$]*)\s*(?::[^=\n]{1,60})?=\s*(?:axios|ky|got|ofetch|\$fetch|wretch)\s*\.?\s*(?:create|extend|instance)?\s*\(\s*\{[^{}]{0,600}?\b(?:baseURL|baseUrl|prefixUrl|prefix)\s*:\s*([^,\n}]+)")
 _PY_CLIENT = re.compile(r"(?:\b|\.)([A-Za-z_]\w*)\s*(?::[^=\n]{1,60})?=\s*(?:httpx\.)?(?:Async)?Client\([^()]{0,400}?\bbase_url\s*=\s*([^,)\n]+)")
@@ -87,15 +90,18 @@ def _around(template: str, name: str) -> tuple[str, str] | None:
 
 
 def _params(out: ParsedFile, i: int) -> list[str]:
-    names = []
+    names, taken = [], []
     for p in out.symbols[i].params:
         m = re.search(r"[A-Za-z_]\w*", re.split(r"[:=]", p, maxsplit=1)[0] if out.language not in ("java", "csharp", "dart", "go") else p)
         name = m[0] if m else ""
         if out.language in ("java", "csharp", "dart"):
             found = re.findall(r"\w+", re.split(r"=", p, maxsplit=1)[0])
             name = found[-1] if found else ""
+        if p.lstrip()[:1] == "{" and out.language in ("javascript", "jsx", "typescript", "tsx"):  # function send({ method, path })
+            name = "{}"
+            taken += [f"{len(names)}.{x}" for x in re.findall(r"[{,]\s*(\w+)\s*(?=[,}=])", p)]
         names.append(name)
-    return names[1:] if names[:1] in (["self"], ["cls"]) else names
+    return (names[1:] if names[:1] in (["self"], ["cls"]) else names) + taken
 
 
 def _method(items: list[str], whole: str, name: str, params: list[str]) -> str:
@@ -126,13 +132,16 @@ def finish(out: ParsedFile, lines: list[str]) -> None:
             break
         if ref.caller is not None:
             params = params_of.setdefault(ref.caller, _params(out, ref.caller))
-            if any(_PATHY.match(p) for p in params):
+            if any(_PATHY.match(p.partition(".")[2] or p) for p in params):
                 n += _passes(out, ref, items, whole, params, lines)
         if ref.line in routes:
             continue
         for at, x in enumerate(items[:3]):
-            if x[:1] in "\"'`f$@rbu" and re.match(r"""^[$@rbfu]*["'`]""", x) and _ADDRESS.match(t := _parts(x)) and " " not in t:
-                out.wires.append({"kind": "asks", "name": ref.name, "line": ref.line, "at": at, "path": t[:300], "method": _method(items, whole, "", []), "on": ref.receiver})
+            key = ""
+            if x[:1] == "{" and (m := _FIELD.search(whole if at == 0 else x)) and m[2]:  # request({ url: "/orders" })
+                key, x = m[1], m[2].strip()
+            if x[:1] in "\"'`f$@rbu" and re.match(r"""^[$@rbfu]*["'`]""", x) and ((_ADDRESS.match(t := _parts(x)) or _ASKING.match(ref.name) and _RELATIVE.match(t)) and " " not in t):
+                out.wires.append({"kind": "asks", "name": ref.name, "line": ref.line, "at": at, "path": t[:300], "method": _method(items, whole, "", []), "on": ref.receiver} | ({"key": key} if key else {}))
                 n += 1
                 break
     if out.language in ("python", "javascript", "jsx", "typescript", "tsx", "vue", "svelte"):
@@ -147,19 +156,25 @@ def _passes(out: ParsedFile, ref: CallRef, items: list[str], whole: str, params:
     client = bool(_SENDS.match(ref.name) or ref.name.lower() in VERBS and _CLIENT.search(ref.receiver.rstrip("()")))
     if ref.name == "open" and not (len(items) > 1 and _method(items[:1], "", "", params)):  # xhr.open(method, url)
         client = False
-    options = re.search(r"\b(?:url|uri|path)\s*:\s*([^,\n}]+)", whole) if client and items and items[0][:1] == "{" else None
-    for at, x in enumerate([options[1]] if options else items[:4]):
+    options = _FIELD.search(whole.lstrip("(").lstrip()) if items and items[0][:1] == "{" else None
+    key = options[1] if options and not client else ""
+    for at, x in enumerate([options[2] or options[1]] if options else items[:4]):
         if not x or len(x) > 300:
             continue
+        if m := re.match(r"^[^?\"'`]{1,80}\?(?![?.])(.+?)\s:\s*(.+)$", x, re.S):  # slug ? `${resource}/${slug}` : resource
+            x = m[2] if re.fullmatch(r"[\w$]+", m[2].strip()) else m[1]
         template = _parts(x)
         hole = re.fullmatch(r"\$?\{(\$?\w+)(?:\.(?:toString\(\)|href))?\}", template)
         if hole and hole[1].lstrip("$") not in params:  # const url = `${BASE}${path}`; fetch(url)
             first = out.symbols[ref.caller].start_line
             said = [m[1] for ln in lines[first - 1:ref.line] if len(ln) < 400 and (m := re.search(rf"(?<![\w.]){re.escape(hole[1])}\s*(?::[^=\n]{{1,40}})?:?=(?!=)\s*(.+?);?\s*$", ln))]
+            if said and (m := re.match(r"^[^?\"'`]{1,80}\?(?![?.])(.+?)\s:\s*(.+)$", said[-1])):
+                said = [m[2] if re.fullmatch(r"[\w$]+", m[2].strip()) else m[1]]
             template = _parts(said[-1]) if said else ""
         for k, p in enumerate(params):
-            if _PATHY.match(p) and (found := _around(template, p)):
-                out.wires.append({"kind": "passes", "symbol": ref.caller, "param": k, "base": found[0][:80], "prefix": found[1], "method": _method(items, whole, ref.name if client else "", params), "client": client,
+            place, _, field_ = p.partition(".")
+            if _PATHY.match(field_ or p) and (found := _around(template, field_ or p)):
+                out.wires.append(({"key": field_} if field_ else {}) | ({"atkey": key} if key else {}) | {"kind": "passes", "symbol": ref.caller, "param": int(place) if field_ else k, "base": found[0][:80], "prefix": found[1], "method": _method(items, whole, ref.name if client else "", params), "client": client,
                                   "name": ref.name, "on": ref.receiver, "at": at, "line": ref.line})
                 return 1
     return 0
@@ -189,7 +204,7 @@ class Requesters:
             for w in pf.wires:
                 if w["kind"] == "passes" and w["client"]:
                     more = self._client(p, w["on"]) if not w["base"] else None
-                    out.setdefault((p, w["symbol"]), {"param": w["param"], "method": w["method"], "base": w["base"] or (more or {}).get("base", ""), "prefix": _join((more or {}).get("prefix", ""), w["prefix"]), "home": p})
+                    out.setdefault((p, w["symbol"]), {"param": w["param"], "method": w["method"], "base": w["base"] or (more or {}).get("base", ""), "prefix": _join((more or {}).get("prefix", ""), w["prefix"]), "home": p, "key": w.get("key", "")})
                 elif w["kind"] == "passes":
                     waiting.append((p, w))
         for _ in range(HOPS):
@@ -200,10 +215,10 @@ class Requesters:
                 if key in out or key in new or w["name"] not in names:
                     continue
                 to = self._called(p, w)
-                if to in out and to != key and out[to]["param"] == w["at"]:
+                if to in out and to != key and out[to]["param"] == w["at"] and out[to]["key"] == w.get("atkey", ""):
                     inner = out[to]
                     method = inner["method"] if inner["method"][:1] != "@" else w["method"]
-                    new[key] = {"param": w["param"], "method": w["method"] or method, "base": inner["base"] or w["base"], "prefix": _join(inner["prefix"], w["prefix"]), "home": inner["home"]}
+                    new[key] = {"param": w["param"], "method": w["method"] or method, "base": inner["base"] or w["base"], "prefix": _join(inner["prefix"], w["prefix"]), "home": inner["home"], "key": w.get("key", "")}
             if not new:
                 break
             out |= new
@@ -231,7 +246,7 @@ class Requesters:
         out, through = [], {}
         names = self._names
         for w in pf.wires if names else ():
-            if w["kind"] == "asks" and w["name"] in names and (to := self._called(path, w)) in self.known and self.known[to]["param"] == w["at"]:
+            if w["kind"] == "asks" and w["name"] in names and (to := self._called(path, w)) in self.known and self.known[to]["param"] == w["at"] and self.known[to]["key"] == w.get("key", ""):
                 r = self.known[to]
                 caller = next((c.caller for c in pf.calls if c.line == w["line"] and c.name == w["name"]), None)
                 base, route = r["base"], w["path"]

@@ -1,0 +1,19 @@
+project: xesina/golang-echo-realworld-example-app@e578590b51e93440c5bdfdb5a98578679c0ee383
+licence: MIT
+covers: Echo, GORM
+route POST /api/users -> SignUp
+route POST /api/users/login -> Login
+route PUT /api/user -> UpdateUser
+route GET /api/profiles/{username} -> GetProfile
+route DELETE /api/articles/{slug}/comments/{id} -> DeleteComment
+route POST /api/articles/{slug}/favorite -> Favorite
+route GET /api/articles -> Articles
+route GET /api/tags -> Tags
+routes 20
+model Article
+model Comment
+model User
+relates Article User
+relates Article Comment
+relates Article Tag
+entry main.go

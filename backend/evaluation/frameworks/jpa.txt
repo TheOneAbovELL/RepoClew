@@ -1,0 +1,15 @@
+project: spring-projects/spring-petclinic@3be767b4d6ebde5e331302c546d31a3e6884737c
+licence: Apache-2.0
+covers: Spring Boot, JPA (Hibernate)
+route GET /owners/{ownerId}
+route POST /owners/{ownerId}/pets/new
+route GET /vets
+model Owner
+model Pet
+model Vet
+relates Owner Pet
+relates Pet PetType
+relates Pet Visit
+relates Vet Specialty
+uses OwnerController -> Owner
+entry src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java

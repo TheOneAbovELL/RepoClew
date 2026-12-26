@@ -1,0 +1,11 @@
+project: adrianhajdin/project_chat_application@c0b49d1e66cbe78d238419ed2746259ec84be8e8
+licence: None
+covers: Socket.IO, React
+route GET /chat -> Chat
+sends Chat -> join
+sends Chat -> server/index.js
+sends server/index.js -> message
+sends server/index.js -> client/src/components/Chat/Chat.js
+handles roomData -> Chat
+calls server/index.js -> addUser
+entry server/index.js

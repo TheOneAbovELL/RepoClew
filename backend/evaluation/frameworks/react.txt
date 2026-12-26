@@ -1,0 +1,18 @@
+project: gothinkster/react-redux-realworld-example-app@ee72eba4056392c95a27bc48d385d3f54ba38a18
+licence: MIT
+covers: React, React Router, Redux
+route GET /login -> Login
+route GET /editor/{slug} -> Editor
+route GET /article/{id} -> Article
+route GET /@{username} -> Profile
+route GET /settings -> Settings
+renders App -> Header
+renders Home -> Banner
+renders Home -> MainView
+renders MainView -> ArticleList
+renders ArticleList -> ArticlePreview
+renders CommentContainer -> CommentList
+requests login -> POST /users/login
+requests favorite -> POST /articles/{slug}/favorite
+requests getAll -> GET /tags
+entry src/index.js

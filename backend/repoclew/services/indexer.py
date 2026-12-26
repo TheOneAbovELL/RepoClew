@@ -62,7 +62,7 @@ from .parsed import StoredFile, load
 
 log = logging.getLogger("repoclew.indexer")
 
-CONFIG_FILES = {"package.json", "tsconfig.json", "jsconfig.json", "go.mod", "requirements.txt", "pyproject.toml", "Cargo.toml", "pom.xml", "Gemfile", "composer.json", "build.gradle", "build.gradle.kts"}
+CONFIG_FILES = {"package.json", "tsconfig.json", "jsconfig.json", "go.mod", "requirements.txt", "pyproject.toml", "Cargo.toml", "pom.xml", "Gemfile", "composer.json", "build.gradle", "build.gradle.kts", "mix.exs"}
 LAYOUT = 1  # raise it when rows of an older version can no longer be copied into a new one
 Report = Callable[[str, float, str], None]
 

@@ -1,0 +1,4 @@
+project: taskforcesh/bullmq-mailbot@e7fb546a6ab0fd7cb4eda458f7a6d0e011e717c6
+licence: MIT
+covers: BullMQ
+sends src/tests/send-simple.ts -> mail.worker.ts

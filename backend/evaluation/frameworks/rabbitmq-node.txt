@@ -1,0 +1,7 @@
+project: rabbitmq/rabbitmq-tutorials@ec0741cfcd3596525c7c0599fc5841b22193c332
+licence: Apache-2.0
+covers: RabbitMQ (Node.js, amqplib)
+folder: javascript-nodejs/
+sends src/new_task.js -> task_queue
+sends src/new_task.js -> worker.js
+sends src/send.js -> receive.js

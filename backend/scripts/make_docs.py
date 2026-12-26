@@ -9,6 +9,7 @@ from pathlib import Path
 
 os.environ.setdefault("REPOCLEW_ENV", "test")
 DOCS = Path(__file__).resolve().parents[2] / "docs"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 
 def database() -> str:
@@ -37,6 +38,28 @@ def languages() -> str:
     for x in sorted(LANGUAGES, key=lambda x: (x.group, x.name)):
         rows.append(f"| {x.name} | " + " | ".join(mark.get(x.capabilities[c], str(x.capabilities[c])) for c in CAPABILITIES) + " |")
     return "\n".join(rows)
+
+
+def frameworks() -> str:
+    from evaluation.framework_table import BUILT_FIRST, FIRST, ROWS
+    from evaluation.frameworks import HERE, read
+
+    projects = {f.stem: read(f.stem) for f in sorted(HERE.glob("*.txt"))}
+    out: list[str] = []
+    area = ""
+    for group, name, state, used, _test, what, missing in ROWS:
+        if group != area:
+            area = group
+            out += ["", f"### {group}", "", "| | State | What is read | What is not | Checked on |", "| --- | --- | --- | --- | --- |"]
+        out.append(f"| {name} | {state[:1].upper() + state[1:]} | {what} | {missing} | {', '.join(f'[{p}](#{p})' for p in used.split()) or '–'} |")
+    out += ["", "### The projects", "", "| Project | Commit | Covers | Statements | Held in the first run |", "| --- | --- | --- | --- | --- |"]
+    for stem, (head, lines) in projects.items():
+        repo, sha = head["project"].split("@")
+        first = "built first" if stem in BUILT_FIRST else f"{FIRST[stem][0]} of {FIRST[stem][1]}"
+        out.append(f"| <a id=\"{stem}\"></a>{stem} | [{repo}](https://github.com/{repo}/tree/{sha}/{head.get('folder', '')}) | {head['covers']} | {len(lines)} | {first} |")
+    a, b = (sum(x[i] for x in FIRST.values()) for i in (0, 1))
+    out += ["", f"{len(projects)} projects with {sum(len(x[1]) for x in projects.values())} statements. In the first run {a} of {b} held in the {len(FIRST)} projects that were not used for building."]
+    return "\n".join(out)
 
 
 def api() -> str:
@@ -74,7 +97,7 @@ def api() -> str:
 
 def main() -> int:
     stale = []
-    for name, body in {"DATABASE_DESIGN.md": database(), "SUPPORTED_LANGUAGES.md": languages(), "API_SPECIFICATION.md": api()}.items():
+    for name, body in {"DATABASE_DESIGN.md": database(), "SUPPORTED_LANGUAGES.md": languages(), "SUPPORTED_FRAMEWORKS.md": frameworks(), "API_SPECIFICATION.md": api()}.items():
         p = DOCS / name
         old = p.read_text(encoding="utf8")
         new = re.sub(r"(<!-- generated -->\n).*?(<!-- /generated -->)", lambda m, b=body: m[1] + b + "\n" + m[2], old, flags=re.S)

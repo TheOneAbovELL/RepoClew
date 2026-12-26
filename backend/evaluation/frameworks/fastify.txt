@@ -1,0 +1,14 @@
+project: fastify/demo@d4ee38fa6bac369cddda762110b90829381ed7da
+licence: MIT
+covers: Fastify, Knex
+route POST /api/auth/login
+route GET /api
+route GET /api/tasks
+route GET /api/tasks/{id}
+route PATCH /api/tasks/{id}
+route POST /api/tasks/{id}/assign
+route GET /api/tasks/download/csv
+route PUT /api/users/update-password
+route GET /
+routes 14
+entry src/server.ts
