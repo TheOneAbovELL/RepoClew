@@ -329,7 +329,7 @@ class _Reader:
             return
         atoms = [_say(a).lstrip(":") for a in args[1:] if a.type == "atom"]
         if word == "live":
-            self.out.endpoints.append(EndpointRef("GET", whole, line, f"{name}.mount" if name else "", "Phoenix LiveView", "", None))
+            self.out.endpoints.append(EndpointRef("GET", whole, line, f"{name}.mount" if name else "", "Phoenix LiveView page", "", None))
         elif word == "forward":
             self.out.endpoints.append(EndpointRef("ANY", whole, line, name, "Phoenix", "", None))
         elif word == "match":
