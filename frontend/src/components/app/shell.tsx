@@ -85,7 +85,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className={cx("flex min-w-0 flex-1", full && "min-h-0")}>
         {!phone && (
           <nav aria-label={repoId ? say("shell.repository") : say("shell.main")} data-testid="rail" className="sticky top-12 z-20 flex h-[calc(100dvh-3rem)] w-[4.75rem] shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-line bg-canvas py-2 [scrollbar-width:none]">
-            {!repoId && rail("/app/", word("Projects"), PAGE_ICON.home, home, "nav-projects")}
+            {rail("/app/", word("Projects"), PAGE_ICON.home, home, "nav-projects")}
             {inProject && (project?.repositories.length !== 1 || !repoId) && rail(`/app/project/?project=${inProject}`, word("Project"), PAGE_ICON.project, path.startsWith("/app/project"), "nav-project")}
             {repoId && TABS.map(([page, label, id]) => rail(repoHref(page, repoId), label, PAGE_ICON[page], path.startsWith(`/app/${page}`) || (page === "repo" && path.startsWith("/app/compare")), id))}
             <span className="flex-1" />
@@ -101,9 +101,9 @@ export function Shell({ children }: { children: ReactNode }) {
 }
 
 /** Width and heading shared by the ordinary pages. */
-export function Page({ title, about, actions, children, narrow }: { title: ReactNode; about?: ReactNode; actions?: ReactNode; children: ReactNode; narrow?: boolean }) {
+export function Page({ title, about, actions, children, narrow, wide }: { title: ReactNode; about?: ReactNode; actions?: ReactNode; children: ReactNode; narrow?: boolean; /** Uses the room of a large screen. */ wide?: boolean }) {
   return (
-    <div className={cx("mx-auto w-full px-4 pt-10 pb-24 sm:px-6", narrow ? "max-w-3xl" : "max-w-6xl")}>
+    <div className={cx("mx-auto w-full px-4 pt-10 pb-24 sm:px-6", narrow ? "max-w-3xl" : wide ? "max-w-6xl min-[1600px]:max-w-[108rem] min-[1600px]:px-10" : "max-w-6xl")}>
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="min-w-0"><h1 className="text-[2rem] leading-[1.15] font-bold tracking-[-0.02em]">{title}</h1>{about && <div className="mt-1.5 max-w-prose text-[0.9375rem] text-pretty text-muted">{about}</div>}</div>
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -120,7 +120,7 @@ export function Fact({ title, children, testid }: { title: string; children: Rea
 
 export function Section({ title, aside, children, testid, id }: { title: string; aside?: ReactNode; children: ReactNode; testid?: string; id?: string }) {
   return (
-    <section data-testid={testid} id={id} className="mb-11 last:mb-0">
+    <section data-testid={testid} id={id} className="mb-11 scroll-mt-28 last:mb-0">
       <div className="mb-3 flex items-baseline justify-between gap-4"><h2 className="font-display text-[1.1875rem] font-semibold">{title}</h2>{aside && <div className="text-xs text-muted">{aside}</div>}</div>
       {children}
     </section>
