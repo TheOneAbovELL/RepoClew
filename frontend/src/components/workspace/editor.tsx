@@ -1,4 +1,5 @@
 "use client";
+import { say } from "@/lib/say";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import type { editor as E, IDisposable, IRange, Uri } from "monaco-editor";
 import { useEffect, useRef, useState } from "react";
@@ -82,7 +83,7 @@ function provide(m: M, client: QueryClient): IDisposable[] {
           const escape = (t: string) => t.replace(/[\\`*_{}[\]()#+\-.!<>|&]/g, "\\$&");
           return {
             range: new m.Range(pos.lineNumber, x.word.startColumn, pos.lineNumber, x.word.endColumn),
-            contents: [{ value: `~~~${lang}\n${(d.signature || `${d.kind} ${d.name}`).replace(/~~~/g, "")}\n~~~` }, ...(d.summary ? [{ value: escape(d.summary) }] : []), { value: `${escape(`${d.path}:${d.start}`)} · ${r.certainty === "verified" ? "verified" : "inferred, a likely match"}` }],
+            contents: [{ value: `~~~${lang}\n${(d.signature || `${d.kind} ${d.name}`).replace(/~~~/g, "")}\n~~~` }, ...(d.summary ? [{ value: escape(d.summary) }] : []), { value: `${escape(`${d.path}:${d.start}`)} · ${r.certainty === "verified" ? "verified" : say("editor.inferred-a-likely-match")}` }],
           };
         } catch { return null; }
       },
@@ -119,7 +120,7 @@ export function Editor({ repo, file, explained }: { repo: string; file: FileData
       const e = m.editor.create(host.current, {
         readOnly: true, domReadOnly: true, automaticLayout: true, model: null, fontFamily: '"JetBrains Mono Variable", Consolas, monospace', fontSize: 13, lineHeight: 21, fontLigatures: false, minimap: { enabled: false }, scrollBeyondLastLine: false, padding: { top: 10, bottom: 60 },
         lineNumbersMinChars: 4, lineDecorationsWidth: 22, folding: true, showFoldingControls: "mouseover", renderLineHighlight: "none", occurrencesHighlight: "singleFile", selectionHighlight: true, stickyScroll: { enabled: true, maxLineCount: 3 }, overviewRulerLanes: 0, overviewRulerBorder: false, hideCursorInOverviewRuler: true, guides: { indentation: true },
-        smoothScrolling: !matchMedia("(prefers-reduced-motion: reduce)").matches, contextmenu: true, links: false, quickSuggestions: false, scrollbar: { verticalScrollbarSize: 10, horizontalScrollbarSize: 10, alwaysConsumeMouseWheel: false }, fixedOverflowWidgets: true, bracketPairColorization: { enabled: false }, accessibilitySupport: "auto", ariaLabel: "Source code, read only", unicodeHighlight: { ambiguousCharacters: false }, readOnlyMessage: { value: "RepoClew shows a copy. Your files are never changed." },
+        smoothScrolling: !matchMedia("(prefers-reduced-motion: reduce)").matches, contextmenu: true, links: false, quickSuggestions: false, scrollbar: { verticalScrollbarSize: 10, horizontalScrollbarSize: 10, alwaysConsumeMouseWheel: false }, fixedOverflowWidgets: true, bracketPairColorization: { enabled: false }, accessibilitySupport: "auto", ariaLabel: say("editor.source-code-read-only"), unicodeHighlight: { ambiguousCharacters: false }, readOnlyMessage: { value: say("editor.repoclew-shows-a-copy-your-files") },
       });
       trash.push(e, ...provide(m, client));
       trash.push(e.onDidChangeCursorSelection((ev) => {
@@ -151,18 +152,18 @@ export function Editor({ repo, file, explained }: { repo: string; file: FileData
       trash.push({ dispose: useWork.subscribe(adapt) });
       adapt();
       const act = (id: string, label: string, order: number, run: () => void, keys?: number[], when = "csAnalysed") => trash.push(e.addAction({ id: `cs.${id}`, label, contextMenuGroupId: "0_repoclew", contextMenuOrder: order, keybindings: keys, precondition: when, run }));
-      act("explain", "Explain this", 1, () => { const r = range(); select(r.start, r.end); useWork.setState({ explainView: "words" }); showRight("explain"); }, [Mod.CtrlCmd | K.Enter]);
-      act("widen", "Explain the function around it", 2, wider, [Mod.CtrlCmd | Mod.Shift | K.Enter], "csInside");
-      act("behaviour", "Show what it does and needs", 3, () => { const r = range(); select(r.start, r.end); useWork.setState({ explainView: "behaviour" }); showRight("explain"); }, undefined, "csInside");
-      act("uses", "Show where this is used", 4, () => { const { path, cursor, word } = useWork.getState(), at = e.getModel()?.getWordAtPosition(e.getPosition()!); if (word && at) lookUp({ path, line: cursor, name: word, column: at.startColumn }); }, undefined, "csAnalysed && csWord");
-      act("change", "Show what a change would reach", 4.5, () => { const r = range(); select(r.start, r.end); showLinks("change"); }, undefined, "csInside");
+      act("explain", say("editor.explain-this"), 1, () => { const r = range(); select(r.start, r.end); useWork.setState({ explainView: "words" }); showRight("explain"); }, [Mod.CtrlCmd | K.Enter]);
+      act("widen", say("editor.explain-the-function-around-it"), 2, wider, [Mod.CtrlCmd | Mod.Shift | K.Enter], "csInside");
+      act("behaviour", say("editor.show-what-it-does-and-needs"), 3, () => { const r = range(); select(r.start, r.end); useWork.setState({ explainView: "behaviour" }); showRight("explain"); }, undefined, "csInside");
+      act("uses", say("editor.show-where-this-is-used"), 4, () => { const { path, cursor, word } = useWork.getState(), at = e.getModel()?.getWordAtPosition(e.getPosition()!); if (word && at) lookUp({ path, line: cursor, name: word, column: at.startColumn }); }, undefined, "csAnalysed && csWord");
+      act("change", say("editor.show-what-a-change-would-reach"), 4.5, () => { const r = range(); select(r.start, r.end); showLinks("change"); }, undefined, "csInside");
       const follow = (direction: "forward" | "backward") => () => { const { cursor, word, path } = useWork.getState(); if (word) { select(cursor, cursor); followValue(path, cursor, word, direction); } };
-      act("trace", "Follow this value to where it goes", 5, follow("forward"), [Mod.Alt | K.KeyT], "csValue");
-      act("origin", "Find where this value comes from", 6, follow("backward"), [Mod.Alt | Mod.Shift | K.KeyT], "csValue");
+      act("trace", say("editor.follow-this-value-to-where-it"), 5, follow("forward"), [Mod.Alt | K.KeyT], "csValue");
+      act("origin", say("editor.find-where-this-value-comes-from"), 6, follow("backward"), [Mod.Alt | Mod.Shift | K.KeyT], "csValue");
       // The keys say why nothing happens, instead of doing nothing.
-      trash.push(e.addAction({ id: "cs.noTrace", label: "Why this cannot be followed", precondition: "!csValue", keybindings: [Mod.Alt | K.KeyT, Mod.Alt | Mod.Shift | K.KeyT], run: () => { const { values, word } = useWork.getState(); toast(values?.reason || (word ? `${word} is not a variable of this function.` : "Put the cursor on a variable first.")); } }));
-      act("ask", "Ask about this", 7, () => { const r = range(); select(r.start, r.end); showRight("ask"); }, [Mod.CtrlCmd | K.KeyJ]);
-      act("note", "Write a note here", 8, () => { const r = range(); select(r.start, r.end); showRight("learn"); });
+      trash.push(e.addAction({ id: "cs.noTrace", label: say("editor.why-this-cannot-be-followed"), precondition: "!csValue", keybindings: [Mod.Alt | K.KeyT, Mod.Alt | Mod.Shift | K.KeyT], run: () => { const { values, word } = useWork.getState(); toast(values?.reason || (word ? say("editor.is-not-a-variable-of-this", word) : say("editor.put-the-cursor-on-a-variable"))); } }));
+      act("ask", say("editor.ask-about-this"), 7, () => { const r = range(); select(r.start, r.end); showRight("ask"); }, [Mod.CtrlCmd | K.KeyJ]);
+      act("note", say("editor.write-a-note-here"), 8, () => { const r = range(); select(r.start, r.end); showRight("learn"); });
       setReady({ m, e, marks: e.createDecorationsCollection() });
     }).catch((e: unknown) => !gone && setError(message(e)));
     return () => { gone = true; clearTimeout(timer); trash.forEach((d) => d.dispose()); setReady(null); shown.current = ""; };
@@ -200,22 +201,22 @@ export function Editor({ repo, file, explained }: { repo: string; file: FileData
       all.push({ range: new m.Range(explained.start, 1, explained.start, 1), options: { linesDecorationsClassName: "rc-margin-top" } }, { range: new m.Range(explained.end, 1, explained.end, 1), options: { linesDecorationsClassName: "rc-margin-bottom" } });
     }
     if (pointed) all.push({ range: new m.Range(pointed.start, 1, pointed.end, 1), options: { isWholeLine: true, className: "rc-pointed" } });
-    for (const n of notes.data ?? []) if (n.path === file.path) all.push({ range: new m.Range(n.start, 1, n.start, 1), options: { linesDecorationsClassName: "rc-note", hoverMessage: { value: "You wrote a note here." } } });
+    for (const n of notes.data ?? []) if (n.path === file.path) all.push({ range: new m.Range(n.start, 1, n.start, 1), options: { linesDecorationsClassName: "rc-note", hoverMessage: { value: say("editor.you-wrote-a-note-here") } } });
     marks.set(all);
     if (pointed) e.revealLinesInCenterIfOutsideViewport(pointed.start, pointed.start);
   }, [ready, explained, pointed, notes.data, file.path]);
 
   if (error) return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <ErrorState className="m-3" error={error} title="The editor did not load, so the source is shown as plain text" onRetry={() => { setError(""); setAttempt((n) => n + 1); }} />
+      <ErrorState className="m-3" error={error} title={say("editor.the-editor-did-not-load-so")} onRetry={() => { setError(""); setAttempt((n) => n + 1); }} />
       <pre tabIndex={0} className="min-h-0 flex-1 overflow-auto px-4 pb-6 font-mono text-[0.8125rem] leading-relaxed">{file.content}</pre>
     </div>
   );
   return (
     <div className="relative min-h-0 flex-1">
       <div ref={host} data-testid="editor" data-ready={!!ready} className="absolute inset-0" />
-      {!ready && <div role="status" aria-label="Loading the editor" className="absolute inset-0 grid content-start gap-3 bg-bg p-6 pl-16">{[60, 40, 75, 55, 30, 66, 48].map((w) => <div key={w} style={{ width: `${w}%` }}><Skeleton className="h-3" /></div>)}</div>}
-      {ready && file.content === "" && <div className="absolute inset-0 bg-bg p-6 text-muted">{file.note || (file.size ? "The content of this file was not stored." : "This file is empty.")}</div>}
+      {!ready && <div role="status" aria-label={say("editor.loading-the-editor")} className="absolute inset-0 grid content-start gap-3 bg-bg p-6 pl-16">{[60, 40, 75, 55, 30, 66, 48].map((w) => <div key={w} style={{ width: `${w}%` }}><Skeleton className="h-3" /></div>)}</div>}
+      {ready && file.content === "" && <div className="absolute inset-0 bg-bg p-6 text-muted">{file.note || (file.size ? say("editor.the-content-of-this-file-was") : say("editor.this-file-is-empty"))}</div>}
     </div>
   );
 }

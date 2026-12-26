@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 
 from ..config import get_settings
 from ..db import session_scope
-from ..models import AiProvider, Repository, UsageRecord, User, now
+from ..models import AiProvider, Project, Repository, UsageRecord, User, now
 from ..security import decrypt
 from .providers import (
     AIUnavailable,
@@ -235,6 +235,9 @@ def route(db: Session, user: User, repo: Repository, task: str = "answer") -> Ro
     """Who answers, when the owner of the repository allowed it at all."""
     if not repo.ai_enabled:
         return None
+    if db.scalar(select(Project.owner_id).where(Project.id == repo.project_id)) != user.id:
+        p = get_provider()  # the owner agreed to the provider of this server, not to that of everybody who may read the project
+        return Route([Candidate(None, lambda: p, p.label)], user.id, repo.id) if p is not None else None
     rows = usable(db, user.id)
     if rows:
         out = []

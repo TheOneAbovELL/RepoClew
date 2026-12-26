@@ -1,3 +1,4 @@
+import { say } from "@/lib/say";
 export class ApiError extends Error {
   constructor(message: string, readonly status: number, readonly field?: string) {
     super(message);
@@ -28,7 +29,7 @@ export async function readError(res: Response): Promise<ApiError> {
   } catch {
     // Not JSON: a proxy answered instead of the API.
   }
-  if (!detail) detail = res.status >= 500 ? "The server did not answer properly. Check that RepoClew is running." : `The request failed (${res.status}).`;
+  if (!detail) detail = res.status >= 500 ? say("api.the-server-did-not-answer-properly") : say("api.the-request-failed", res.status);
   return new ApiError(detail, res.status, field);
 }
 
@@ -43,7 +44,7 @@ async function send<T>(method: string, path: string, query?: Query, body?: unkno
     });
   } catch (e) {
     if (e instanceof DOMException && e.name === "AbortError") throw e;
-    throw new ApiError("RepoClew could not be reached. Check your connection, then try again.", 0);
+    throw new ApiError(say("api.repoclew-could-not-be-reached-check"), 0);
   }
   // The server refuses a few parallel requests of one kind for a moment. It did nothing yet, so asking again is safe.
   const wait = Number(res.headers.get("Retry-After"));
@@ -58,7 +59,7 @@ async function send<T>(method: string, path: string, query?: Query, body?: unkno
     return (await res.json()) as T;
   } catch (e) {
     if (e instanceof DOMException && e.name === "AbortError") throw e;
-    throw new ApiError("The answer did not arrive in full. Try again.", 0);
+    throw new ApiError(say("api.the-answer-did-not-arrive-in"), 0);
   }
 }
 
@@ -80,7 +81,7 @@ export function upload<T>(path: string, form: FormData, onProgress: (share: numb
     x.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
     x.onload = () => {
       const good = x.status >= 200 && x.status < 300;
-      let detail = good ? "The upload arrived, but the answer could not be read. Look at your projects before you send it again." : `The upload failed (${x.status}).`;
+      let detail = good ? say("api.the-upload-arrived-but-the-answer") : say("api.the-upload-failed", x.status);
       try {
         const body = JSON.parse(x.responseText) as { detail?: unknown };
         if (good) return resolve(body as T);
@@ -91,12 +92,12 @@ export function upload<T>(path: string, form: FormData, onProgress: (share: numb
       if (x.status === 401) signedOut();
       reject(new ApiError(detail, x.status));
     };
-    x.onerror = () => reject(new ApiError("The upload was interrupted. Check your connection, then try again.", 0));
+    x.onerror = () => reject(new ApiError(say("api.the-upload-was-interrupted-check-your"), 0));
     x.onabort = () => reject(new DOMException("Stopped", "AbortError"));
     signal?.addEventListener("abort", () => x.abort());
     x.send(form);
   });
 }
 
-export const message = (e: unknown): string => (e instanceof Error ? e.message : "Something went wrong.");
+export const message = (e: unknown): string => (e instanceof Error ? e.message : say("api.something-went-wrong"));
 export const isMissing = (e: unknown): boolean => e instanceof ApiError && e.status === 404;

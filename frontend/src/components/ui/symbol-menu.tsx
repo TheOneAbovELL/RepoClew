@@ -1,4 +1,5 @@
 "use client";
+import { say } from "@/lib/say";
 import { Copy, GitBranch, Hammer, ListTree, MessageSquare, Network, ScanText, SquareArrowOutUpRight, Waypoints } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { DropdownMenu as M } from "radix-ui";
@@ -41,21 +42,21 @@ export function SymbolMenu() {
   };
   const runs = RUNS.test(s.kind ?? ""), acts = runs || TYPES.test(s.kind ?? ""), used = acts || /table|model|entity|constant|variable|field|property/.test(s.kind ?? "") || !s.kind;
   const items: ({ id: string; label: string; icon: ReactNode; run: () => void } | null)[] = [
-    { id: "open", label: "Open", icon: <SquareArrowOutUpRight />, run: go() },
-    { id: "explain", label: "Explain", icon: <ScanText />, run: go(() => { useWork.setState({ explainView: "words" }); showRight("explain"); }) },
-    ...(acts ? [{ id: "behaviour", label: "What it does and needs", icon: <Hammer />, run: go(() => { useWork.setState({ explainView: "behaviour" }); showRight("explain"); }) }] : []),
-    ...(runs ? [{ id: "flow", label: "Follow its execution", icon: <Waypoints />, run: go(() => { useWork.setState({ flowPart: "calls" }); showRight("flow"); }) }] : []),
-    ...(used ? [{ id: "uses", label: "Where it is used", icon: <ListTree />, run: go(() => (s.id ? lookUp({ id: s.id, name: s.name, path: s.path, line: s.start }) : showLinks("uses"))) }, { id: "change", label: "What a change would reach", icon: <GitBranch />, run: go(() => showLinks("change")) }] : []),
-    { id: "ask", label: "Ask about it", icon: <MessageSquare />, run: go(() => showRight("ask")) },
+    { id: "open", label: say("symbol-menu.open"), icon: <SquareArrowOutUpRight />, run: go() },
+    { id: "explain", label: say("symbol-menu.explain"), icon: <ScanText />, run: go(() => { useWork.setState({ explainView: "words" }); showRight("explain"); }) },
+    ...(acts ? [{ id: "behaviour", label: say("symbol-menu.what-it-does-and-needs"), icon: <Hammer />, run: go(() => { useWork.setState({ explainView: "behaviour" }); showRight("explain"); }) }] : []),
+    ...(runs ? [{ id: "flow", label: say("symbol-menu.follow-its-execution"), icon: <Waypoints />, run: go(() => { useWork.setState({ flowPart: "calls" }); showRight("flow"); }) }] : []),
+    ...(used ? [{ id: "uses", label: say("symbol-menu.where-it-is-used"), icon: <ListTree />, run: go(() => (s.id ? lookUp({ id: s.id, name: s.name, path: s.path, line: s.start }) : showLinks("uses"))) }, { id: "change", label: say("symbol-menu.what-a-change-would-reach"), icon: <GitBranch />, run: go(() => showLinks("change")) }] : []),
+    { id: "ask", label: say("symbol-menu.ask-about-it"), icon: <MessageSquare />, run: go(() => showRight("ask")) },
     null,
-    { id: "graph", label: "Show it on the map", icon: <Network />, run: () => router.push(repoHref("architecture", repo, { view: "map", show: s.path })) },
-    { id: "copy", label: "Copy name", icon: <Copy />, run: () => void copyText(s.name, "Name copied") },
+    { id: "graph", label: say("symbol-menu.show-it-on-the-map"), icon: <Network />, run: () => router.push(repoHref("architecture", repo, { view: "map", show: s.path })) },
+    { id: "copy", label: say("symbol-menu.copy-name"), icon: <Copy />, run: () => void copyText(s.name, say("symbol-menu.name-copied")) },
   ];
   return (
     <M.Root open={open} onOpenChange={setOpen} modal={false}>
       <M.Trigger asChild><span aria-hidden className="pointer-events-none fixed size-0" style={{ left: at.x, top: at.y }} /></M.Trigger>
       <M.Portal>
-        <M.Content key={`${at.x},${at.y},${s.name}`} data-testid="symbol-menu" aria-label={`Actions for ${s.name}`} align="start" sideOffset={2} collisionPadding={8} className={menuSurface}
+        <M.Content key={`${at.x},${at.y},${s.name}`} data-testid="symbol-menu" aria-label={say("symbol-menu.actions-for", s.name)} align="start" sideOffset={2} collisionPadding={8} className={menuSurface}
           onCloseAutoFocus={(e) => { e.preventDefault(); const run = chosen.current; chosen.current = null; if (run) setTimeout(run); else from.current?.focus(); }}>
           <M.Label className="max-w-72 truncate px-2 py-1.5 font-mono text-xs text-muted">{s.name}</M.Label>
           {items.map((i, n) => (i ? <M.Item key={i.id} data-testid={`symbol-${i.id}`} onSelect={() => { chosen.current = i.run; }} className={menuRow()}>{i.icon}{i.label}</M.Item> : <M.Separator key={n} className="my-1 h-px bg-line" />))}

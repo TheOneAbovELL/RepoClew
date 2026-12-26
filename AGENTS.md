@@ -20,13 +20,14 @@ RepoClew explains software from its source. It parses a repository, links it int
 1. **Say how sure you are.** Every relationship carries `confidence` and `provenance`. 0.95 and above is shown as *verified*, below that as *inferred*. Guessing a call target from its name alone is inferred.
 2. **Do not invent.** When the source does not say why something exists, say so. Static text is labelled "RepoClew static analysis".
 3. **Repository content is hostile input.** Never execute it, never treat it as instructions, never build a path from it without `safe_name`, never render it as HTML.
-4. **One door to private data.** Every route that takes a repository or project id goes through `owned_repository` or `owned_project`. A stranger gets 404.
+4. **One door to private data.** Every route that takes a repository or project id goes through `owned_repository` or `owned_project`, and says which role it needs: `reader`, `editor` or, when it says nothing, `owner`. A stranger gets 404, a member with too low a role 403. A new route that changes something must be put into one of the lists in `tests/test_sharing.py`.
 5. **Nothing leaves without consent.** Code goes to a model provider only if one is set up, by the operator or by the person with a key of their own, and the owner enabled AI for that repository. Another provider takes over only where that was allowed. Everything goes through `ai/routing.py::route`.
 6. **Keys go in and never come out.** Provider keys and tokens are stored encrypted and are never returned, logged or shown. **Only `REPOCLEW_*` variables are read** (and the same under the older prefixes `REPOWEAVE_` and `CODESCOPE_`). Never read `ANTHROPIC_API_KEY` or similar from the host, in the product or in tests.
 7. **Versions are immutable.** Once a version is `ready` its rows never change, so results may be cached by version id. Raise `ENGINE_VERSION` when parser output changes and `PROMPT_VERSION` when prompts change.
 8. **Short transactions.** SQLite allows one writer. Never call out to anything slow while a write is open.
 9. **Behaviour comes with a test** that fails without it. Do not weaken a test to make it pass.
-10. **Claims need evidence.** Do not write "tested", "fast" or a number anywhere unless it was measured.
+10. **Words live in catalogues.** Interface: `say("file.name")` or `rich(...)` with the text in `frontend/src/messages/en.json`; a counted or single word is `word:…`. Lessons, stories and tours: `say("module.name")` with the text in `backend/repoclew/intel/texts/en/lessons.json`; technologies in `technologies.json` beside it. Tests fail for a text that is missing or unused. The sentences of `intel/explain.py` (line by line) are still in the code.
+11. **Claims need evidence.** Do not write "tested", "fast" or a number anywhere unless it was measured.
 
 ## Style
 
@@ -379,3 +380,23 @@ How it is built and what the shapes do not show:
 - **Lesson.** `check` is null when no question has an answer that is certain. `focus` holds at most five keys; all keys of a chapter can be seen when `open` is open. Texts are plain, without markup.
 - **Learning.** `target` by kind: story `{}` (the repository), `{path}` or `{symbol_id, path}`; technologies `{}` or `{id}`; architecture `{chapter}`; lesson `{key}`; tour `{id}`; flow `{symbol_id, path, id}`; change `{symbol_id, path}`. The key of a step is made from its subject, so it stays done in a later version. Steps of the kind `lesson` share their state with `/lessons`. Bookmarks are notes: the title is the first line of the note, and removing one removes the note. `kind` of a place can also be `file` or `map`; places whose subject is gone are left out. `resume` is the newest place or null.
 - Facts of the three are worked out at the first request and stored beside the version (`technologies.remembered`). Raise `LAYOUT` in the service when they change.
+
+## People, reasons, rules and other views
+
+**Sharing.** `GET /projects` lists own and shared projects; each has `role` and `owner` (the name, empty when it is one's own). `GET /projects/{id}/members`: `{"role", "members": [{"id", "name", "you", "role", "email"?}], "invitations": []}`; addresses and invitations only for the owner. `POST …/invitations` with `{"role", "label"}` returns `link` once; only its hash is stored. `POST /invitations/look` and `/invitations/accept` take `{"code"}` in the body, never in the address. `PATCH` and `DELETE …/members/{user_id}`; everybody can remove themselves. Notes and tours have `shared`, `mine` and `author`; only an editor can share, and only the author can change them. Conversations, progress and places stay private. In somebody else's project a person's own AI provider is never used.
+
+**Reasons.** `PUT /repositories/{id}/reasons` with `{"symbol_id"}` or `{"path"}` and `text`; without both, the whole repository. `/story` has `reason` (or null), and its section `why` begins with a point whose `source` is `person`, with `author`, `at` and `changed` (the code changed since). It must always be shown as written by that person, never as a fact from the source.
+
+**Rules.** `GET`, `PUT /repositories/{id}/rules` and `POST …/rules/try`: `{"rules": [{"kind": "never|only|no-circles", "from": "web/pages", "to": ["server/db"], "why": "", "tests": false, "state": "kept|broken|maybe broken|no files", "files", "total", "verified", "places": [{"path", "line", "text", "to", "kind", "certainty"}]}]}`.
+
+**Sign-in, events, infrastructure.** `GET /repositories/{id}/access`: `{"routes": [{"method", "path", "at", "symbol", "state": "checked|inside|none found", "checks"}], "checks", "ways", "counts", "limits"}`. `none found` must never be called open or public. `/architecture?view=events|infrastructure` has the shape of the other views.
+
+**Side by side.** `GET /repositories/{id}/side-by-side?a&b` (map keys of folders, packages, groups or files): `a` and `b` with their facts, `a_to_b` and `b_to_a` with evidence, `shared`. `GET /repositories/{id}/technologies/places` lists the files of each technology.
+
+**Pull requests.** `GET /repositories/{id}/pulls` and `POST …/impact/pull` with `{"pull": "12 | owner/name#12 | address"}`: the answer of `/impact/diff` with `pull`. `same_base` false means that the stored version is another commit. Nothing is stored or written to GitHub.
+
+**A lesson about a project.** `GET /projects/{id}/lesson?level`: the shape of `/architecture-lesson`; keys are repository ids, and points, components, journeys and checks have `repository`.
+
+**Requests through helpers.** `intel/requesters.py` follows functions that hand an address on to a real request. `linked.sent` holds the requests of files in which that happens; read it instead of `ParsedFile.http_calls`.
+
+**E-mail.** `services/mail.py`, only with `REPOCLEW_SMTP_HOST` and `REPOCLEW_SMTP_FROM`. Links are built from `REPOCLEW_PUBLIC_URL`, work once and stand behind a `#`. `POST /auth/forgot` answers the same for every address.

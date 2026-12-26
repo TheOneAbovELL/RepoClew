@@ -11,14 +11,15 @@ import re
 import threading
 from collections import defaultdict
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 
 from ..intel import ENGINE_VERSION
 from ..intel.explain import join
 from ..intel.hierarchy import Node
 from ..intel.model import FUNCTION_KINDS
 from ..intel.overview import ASIDE, is_secondary
-from ..models import File, Relationship, Symbol, Tour
+from ..intel.texts import say
+from ..models import File, Relationship, Symbol, Tour, User
 from . import flows
 from .analysis_jobs import Bounded
 from .graph import NotFound, RepoGraph, how_sure
@@ -99,12 +100,12 @@ def _lower(text: str) -> str:
 
 
 def _many(n: int, word: str) -> str:
-    return f"{n:,} {word}{'' if n == 1 else 's'}"
+    return f"{n:,} {word}{'' if n == 1 else say("tours.s")}"
 
 
 def _names(names: list[str], most: int = 4) -> str:
     names = list(dict.fromkeys(names))
-    return join(names) if len(names) <= most else f"{', '.join(names[:most])} and {len(names) - most} more"
+    return join(names) if len(names) <= most else say("tours.and-more", ', '.join(names[:most]), len(names) - most)
 
 
 def _base(path: str) -> str:
@@ -117,7 +118,7 @@ def _text(*parts: str) -> str:
 
 # ---- a tour of one flow ------------------------------------------------------------
 def _access(step: dict) -> str:
-    return {"reads": "reads", "writes": "writes", "reads and writes": "reads and writes"}.get(step["label"], "uses")
+    return {"reads": "reads", "writes": "writes", "reads and writes": say("tours.reads-and-writes")}.get(step["label"], "uses")
 
 
 def _small(step: dict, s: Symbol | None) -> bool:
@@ -158,29 +159,29 @@ def _arrives(f: dict) -> str:
     name, label = f["steps"][0]["name"], f["steps"][0]["label"]
     if f["addresses"]:
         a = f["addresses"][0]
-        return f"A request to {a['method']} {a['path']} runs {name}." + (f" The address is not certain: {f['note']}." if f["note"] else "")
+        return say("tours.a-request-to-runs", a['method'], a['path'], name) + (say("tours.the-address-is-not-certain", f['note']) if f["note"] else "")
     if f["kind"] == "action":
-        return f"The page runs {name}" + (f" on {label}." if label else " when someone acts on it.")
+        return say("tours.the-page-runs", name) + (say("tours.on", label) if label else say("tours.when-someone-acts-on-it"))
     if f["kind"] == "event":
-        return f"{name} runs when the event or task {label} arrives." if label else f"{name} runs when its event or task arrives."
+        return say("tours.runs-when-the-event-or-task", name, label) if label else say("tours.runs-when-its-event-or-task", name)
     if f["kind"] == "command":
-        return f"The command {label or name} runs {name}."
+        return say("tours.the-command-runs", label or name, name)
     if f["kind"] == "start":
-        return f"{_sentences(label, 1)}" if label else f"{_base(f['path'])} runs when the program starts."
-    return f"Other code calls {name}. Nothing in the repository shows what starts it from outside."
+        return f"{_sentences(label, 1)}" if label else say("tours.runs-when-the-program-starts", _base(f['path']))
+    return say("tours.other-code-calls-nothing-in-the", name)
 
 
 def _leads(f: dict) -> str:
     """Where a flow goes, in one sentence."""
     data, parts = f["touches"]["data"], []
-    for access, verb in (("writes", "writes"), ("reads and writes", "reads and writes"), ("reads", "reads"), ("", "uses")):
+    for access, verb in (("writes", "writes"), (say("tours.reads-and-writes"), say("tours.reads-and-writes")), ("reads", "reads"), ("", "uses")):
         names = [x["name"] for x in data if x["access"] == access]
         if names:
             parts.append(f"{verb} {_names(names)}")
     if f["touches"]["requests"]:
-        parts.append(f"sends {_names([x['name'] for x in f['touches']['requests']], 3)}")
+        parts.append(say("tours.sends", _names([x['name'] for x in f['touches']['requests']], 3)))
     if f["touches"]["events"]:
-        parts.append(f"hands work over as {_names([x['name'] for x in f['touches']['events']], 3)}")
+        parts.append(say("tours.hands-work-over-as", _names([x['name'] for x in f['touches']['events']], 3)))
     return f"It {join(parts)}." if parts else ""
 
 
@@ -194,33 +195,33 @@ def _flow_stop(w: _Writer, f: dict, s: dict, number: int, total: int) -> None:
     calls = [x["name"] for x in below if x["does"] in ("call", "passed")]
     ref = w.g.ref(here) if here is not None else {}
     said = _says(ref)
-    why = f"Step {s['step']} of {f['length']} in this flow"
+    why = say("tours.step-of-in-this-flow", s['step'], f['length'])
     if s["does"] == "start":
         fails = next((x["name"] for x in below if x["does"] == "call" and x["how"] != "passed as a value" and x["kind"] in FUNCTION_KINDS), "")
-        w.add(s["name"] if here is not None else _base(s["path"]), _text(_arrives(f), said, f"From here the code goes on to {_names(calls)}." if calls else ""), "The flow starts here.", s["path"], s["line"], here.end_line if here is not None else 0, here, s["certainty"],
-              f"What happens in {s['name']} when {fails} fails?" if fails and here is not None else "")
+        w.add(s["name"] if here is not None else _base(s["path"]), _text(_arrives(f), said, say("tours.from-here-the-code-goes-on", _names(calls)) if calls else ""), say("tours.the-flow-starts-here"), s["path"], s["line"], here.end_line if here is not None else 0, here, s["certainty"],
+              say("tours.what-happens-in-when-fails", s['name'], fails) if fails and here is not None else "")
         return
     if s["does"] == "data":
         verb, name = _access(s), before["name"] if before else _base(s["at"])
         fields = [x["name"] for x in (here.meta or {}).get("fields", [])] if here is not None else []
-        question = f"Which fields of {s['name']} does this code set, and which does it leave out?" if "writes" in s["label"] and fields else f"What does {name} do when no {s['name']} is found?" if s["label"] == "reads" and caller is not None else ""
-        w.add(f"{name} {verb} {s['name']}", _text(f"Line {s['at_line']} {verb} {s['name']}, which is stored data.", f"{s['name']}: {_lower(said)}" if said else f"{s['name']} holds {_names(fields, 6)}." if fields else ""), f"{why}. The access was found as: {s['how']}.",
+        question = say("tours.which-fields-of-does-this-code", s['name']) if "writes" in s["label"] and fields else say("tours.what-does-do-when-no-is", name, s['name']) if s["label"] == "reads" and caller is not None else ""
+        w.add(f"{name} {verb} {s['name']}", _text(say("tours.line-which-is-stored-data", s['at_line'], verb, s['name']), f"{s['name']}: {_lower(said)}" if said else say("tours.holds", s['name'], _names(fields, 6)) if fields else ""), say("tours.the-access-was-found-as", why, s['how']),
               s["at"], s["at_line"], 0, caller, s["certainty"], question)
         return
-    at = f"line {s['at_line']} of {_base(s['at'])}"
+    at = say("tours.line-of", s['at_line'], _base(s['at']))
     if s["does"] == "request":
-        how = f"{at[:1].upper() + at[1:]} sends {s['label'] or 'a request'}, and the method and address match this function."
+        how = say("tours.sends-and-the-method-and-address", at[:1].upper() + at[1:], s['label'] or 'a request')
     elif s["does"] == "event":
-        how = f"{at[:1].upper() + at[1:]} hands work over" + (f" as {s['label']}" if s["label"] else "") + ". It can run later and somewhere else."
+        how = say("tours.hands-work-over", at[:1].upper() + at[1:]) + (say("tours.as", s['label']) if s["label"] else "") + say("tours.it-can-run-later-and-somewhere")
     elif "dependency injection" in s["label"]:
-        how = f"The framework runs it and gives the result to {before['name'] if before else _base(s['at'])} ({at})."
+        how = say("tours.the-framework-runs-it-and-gives", before['name'] if before else _base(s['at']), at)
     elif s["does"] == "passed" or s["how"] == "passed as a value":
-        how = f"It is passed on as a value on {at}."
+        how = say("tours.it-is-passed-on-as-a", at)
     else:
-        how = f"{caller.name} calls it on {at}." if caller is not None else f"{at[:1].upper() + at[1:]} calls it."
-    silent = "The source does not describe it" + (f". It is declared as {ref['signature']}." if 0 < len(ref.get("signature", "")) <= 120 else ".")
-    question = f"What would {before['name']} do without the result of {s['name']}?" if number == total and before and caller is not None and s["does"] == "call" else ""
-    w.add(s["name"], _text(how, said or silent, f"It goes on to {_names(calls)}." if calls else ""), f"{why}." + ("" if s["certainty"] == "verified" else f" The link is a reasoned guess: {s['how']}."), s["path"], s["line"], here.end_line if here is not None else 0, here, s["certainty"], question)
+        how = say("tours.calls-it-on", caller.name, at) if caller is not None else say("tours.calls-it", at[:1].upper() + at[1:])
+    silent = say("tours.the-source-does-not-describe-it") + (say("tours.it-is-declared-as", ref['signature']) if 0 < len(ref.get("signature", "")) <= 120 else ".")
+    question = say("tours.what-would-do-without-the-result", before['name'], s['name']) if number == total and before and caller is not None and s["does"] == "call" else ""
+    w.add(s["name"], _text(how, said or silent, say("tours.it-goes-on-to", _names(calls)) if calls else ""), f"{why}." + ("" if s["certainty"] == "verified" else say("tours.the-link-is-a-reasoned-guess", s['how'])), s["path"], s["line"], here.end_line if here is not None else 0, here, s["certainty"], question)
 
 
 def _of_flow(g: RepoGraph, f: dict) -> dict | None:
@@ -231,17 +232,17 @@ def _of_flow(g: RepoGraph, f: dict) -> dict | None:
     for i, s in enumerate(chosen, 1):
         _flow_stop(w, f, s, i, len(chosen))
     left = f["length"] - len(chosen)
-    skipped = f"{_many(left, 'other step')} {'is' if left == 1 else 'are'} left out." if left else ""
-    return w.tour(f"flow-{f['id']}", f["name"], _text(_leads(f) or f"{_many(len(chosen), 'step').capitalize()} in the order of the source.", skipped))
+    skipped = say("tours.left-out", _many(left, 'other step'), say("tours.is") if left == 1 else say("tours.are")) if left else ""
+    return w.tour(f"flow-{f['id']}", f["name"], _text(_leads(f) or say("tours.in-the-order-of-the-source", _many(len(chosen), 'step').capitalize()), skipped))
 
 
 # ---- the first tour ------------------------------------------------------------------
 def _what_it_is(w: _Writer, ov: dict) -> None:
     about, source = _sentences(ov.get("about", "")), ov.get("about_source", "")
     if about and source:
-        w.add(f"What {ov['name']} is", _text(about, ov.get("structure", "")), f"The first sentences are from {source}. The rest was counted in the source.", source, ov.get("about_line", 1))
+        w.add(say("tours.what-is", ov['name']), _text(about, ov.get("structure", "")), say("tours.the-first-sentences-are-from-the", source), source, ov.get("about_line", 1))
     elif ov.get("key_files"):
-        w.add(f"What {ov['name']} is", _text(ov.get("structure", ""), "No README describes it, so this was counted in the source."), "This file is the one most connected to the rest of the code.", ov["key_files"][0]["path"])
+        w.add(say("tours.what-is", ov['name']), _text(ov.get("structure", ""), say("tours.no-readme-describes-it-so-this")), say("tours.this-file-is-the-one-most"), ov["key_files"][0]["path"])
 
 
 def _where_it_starts(w: _Writer, g: RepoGraph, ov: dict) -> None:
@@ -254,9 +255,9 @@ def _where_it_starts(w: _Writer, g: RepoGraph, ov: dict) -> None:
     steps = [y for x in g.lifecycle()["starts"] for y in x["steps"] if y["path"] == e["file"] and y["line"] > e["line"]]
     first = [next(y for y in steps if y.get("stage", "") == stage) for stage in dict.fromkeys(y.get("stage", "") for y in steps)][:2]
     others = [x for x in entries if x["kind"] != e["kind"] and x["file"] != e["file"]]
-    text = _text(f"{e['file']}, line {e['line']}: {_lower(_sentences(e['why'], 1))}", *(f"Line {y['line']}: {_lower(_sentences(y['text'], 1))}" for y in first), f"Another part starts in {others[0]['file']}." if others else "")
-    w.add("Where other code comes in" if e["kind"] == "library" else "Where it starts", text, "The analysis recognised this as an entry point.", e["file"], e["line"], s.end_line if s is not None else first[-1]["line"] if first else 0, s, "verified",
-          f"What would stop working without line {first[0]['line']}?" if first else "")
+    text = _text(say("tours.line", e['file'], e['line'], _lower(_sentences(e['why'], 1))), *(say("tours.line-2", y['line'], _lower(_sentences(y['text'], 1))) for y in first), say("tours.another-part-starts-in", others[0]['file']) if others else "")
+    w.add(say("tours.where-other-code-comes-in") if e["kind"] == "library" else say("tours.where-it-starts"), text, say("tours.the-analysis-recognised-this-as-an"), e["file"], e["line"], s.end_line if s is not None else first[-1]["line"] if first else 0, s, "verified",
+          say("tours.what-would-stop-working-without-line", first[0]['line']) if first else "")
 
 
 def _main_flow(g: RepoGraph, c: flows.Catalogue) -> dict | None:
@@ -280,9 +281,9 @@ def _behaviour(w: _Writer, g: RepoGraph, f: dict) -> None:
     for s in f["steps"][1:]:
         below[s["from"]].append(s)
     calls = [x for x in below[1] if x["does"] == "call" and x["how"] != "passed as a value"]
-    chosen = "It comes first among the behaviours that " + ("write stored data." if any("writes" in x["label"] for x in f["steps"] if x["does"] == "data") else "read stored data." if f["touches"]["data"] else "do more than one thing.")
+    chosen = say("tours.it-comes-first-among-the-behaviours") + (say("tours.write-stored-data") if any("writes" in x["label"] for x in f["steps"] if x["does"] == "data") else say("tours.read-stored-data") if f["touches"]["data"] else say("tours.do-more-than-one-thing"))
     w.add(f["name"], _text(_arrives(f), _says(g.ref(root)) if root is not None else "", _leads(f)), chosen, top["path"], top["line"], root.end_line if root is not None else 0, root, f["certainty"],
-          f"What does {top['name']} do when {calls[-1]['name']} fails?" if calls and root is not None else "")
+          say("tours.what-does-do-when-fails", top['name'], calls[-1]['name']) if calls and root is not None else "")
     ends = sorted((s for s in f["steps"] if s["does"] in ("data", "request", "event")), key=lambda s: (s["does"] != "data", "writes" not in s["label"], s["certainty"] != "verified", s["step"]))
     end = ends[0] if ends else None
     way, at = [], end["from"] if end else 0
@@ -293,8 +294,8 @@ def _behaviour(w: _Writer, g: RepoGraph, f: dict) -> None:
     if work is not None and work["id"] and below[work["step"]]:
         s = g.symbol(work["id"])
         then = [x["name"] for x in below[work["step"]] if x["does"] == "call"]
-        w.add(f"The work: {s.name}", _text(_says(g.ref(s)), f"In the order of the source it goes on to {_names(then)}." if then else ""), f"Of the functions on this way, {s.name} leads to the most others.", work["path"], work["line"], s.end_line, s, work["certainty"],
-              f"Which of these calls has to come before the others in {s.name}, and why?" if len(then) > 1 else "")
+        w.add(say("tours.the-work", s.name), _text(_says(g.ref(s)), say("tours.in-the-order-of-the-source-2", _names(then)) if then else ""), say("tours.of-the-functions-on-this-way", s.name), work["path"], work["line"], s.end_line, s, work["certainty"],
+              say("tours.which-of-these-calls-has-to", s.name) if len(then) > 1 else "")
     if end is not None:
         _flow_stop(w, f, end, 0, 0)
 
@@ -314,9 +315,9 @@ def _most_used(w: _Writer, g: RepoGraph, ov: dict) -> None:
     s = g.symbol(top[0]) if top and top[1] > 1 else None
     f = g.file(path)
     about = _sentences(f.summary, 1) if f.summary and not f.summary.startswith("Defines ") else ""
-    part = _text(f"{top[1]:,} of them use {s.name}.", _says(g.ref(s))) if s is not None else ""
-    question = "" if s is None else f"If {s.name} gave back something else, which caller would notice first?" if s.kind in FUNCTION_KINDS else f"What do the files that use {s.name} need from it?"
-    w.add(f"What much of the code relies on: {_base(path)}", _text(f"{_many(n, 'other file')} use {_base(path)}, tests not counted.", about, part), "Counted from the relationships between files.", path, s.start_line if s is not None else 1, s.end_line if s is not None else 0, s, how_sure(top[2]) if s is not None else "verified", question)
+    part = _text(say("tours.of-them-use", f"{top[1]:,}", s.name), _says(g.ref(s))) if s is not None else ""
+    question = "" if s is None else say("tours.if-gave-back-something-else-which", s.name) if s.kind in FUNCTION_KINDS else say("tours.what-do-the-files-that-use", s.name)
+    w.add(say("tours.what-much-of-the-code-relies", _base(path)), _text(say("tours.use-tests-not-counted", _many(n, 'other file'), _base(path)), about, part), say("tours.counted-from-the-relationships-between-files"), path, s.start_line if s is not None else 1, s.end_line if s is not None else 0, s, how_sure(top[2]) if s is not None else "verified", question)
 
 
 def _stored_data(w: _Writer, g: RepoGraph) -> None:
@@ -335,8 +336,8 @@ def _stored_data(w: _Writer, g: RepoGraph) -> None:
     names = list(dict.fromkeys(x.name for x in models))
     others = [n for n in names if n != m.name]
     path = g.file_by_id(m.file_id).path
-    w.add("What it stores", _text(f"The code describes {_many(len(names), 'kind')} of stored data: {_names(names, 6)}." if others else f"The code describes one kind of stored data: {m.name}.", f"{m.name}: {_lower(_says(g.ref(m)))}" if _says(g.ref(m)) else "", f"It holds {_names(fields, 6)}." if fields else ""),
-          f"{m.name} is described here.", path, m.start_line, m.end_line, m, "verified", f"Which part of {m.name} points to other data?" if others and any(re.search(r"_ids?$|[a-z]Ids?$", x) for x in fields) else "")
+    w.add(say("tours.what-it-stores"), _text(say("tours.the-code-describes-of-stored-data", _many(len(names), 'kind'), _names(names, 6)) if others else say("tours.the-code-describes-one-kind-of", m.name), f"{m.name}: {_lower(_says(g.ref(m)))}" if _says(g.ref(m)) else "", say("tours.it-holds", _names(fields, 6)) if fields else ""),
+          say("tours.is-described-here", m.name), path, m.start_line, m.end_line, m, "verified", say("tours.which-part-of-points-to-other", m.name) if others and any(re.search(r"_ids?$|[a-z]Ids?$", x) for x in fields) else "")
 
 
 def _tests(w: _Writer, g: RepoGraph, ov: dict, f: dict | None) -> None:
@@ -349,16 +350,16 @@ def _tests(w: _Writer, g: RepoGraph, ov: dict, f: dict | None) -> None:
     q = select(Relationship).where(*direct).order_by(Relationship.confidence.desc(), Relationship.id)
     near = g.db.scalars(q.where(Relationship.dst_symbol_id.in_(in_flow)).limit(500)).all()
     e = max(near, key=lambda e: (leads[e.dst_symbol_id], e.confidence, -e.id), default=None) or g.db.scalar(q.limit(1))  # what leads to more says more
-    have = f"The repository has {_many(files, 'test file')}."
+    have = say("tours.the-repository-has", _many(files, 'test file'))
     if e is None:
         path = g.db.scalar(select(File.path).where(File.version_id == g.v.id, File.is_test.is_(True), File.parsed.is_(True)).order_by(File.lines.desc(), File.path).limit(1))
         if path:
-            w.add("How it is tested", _text(have, "None of them calls a function of the program in a way that the analysis could follow."), "This is the longest of them.", path)
+            w.add(say("tours.how-it-is-tested"), _text(have, say("tours.none-of-them-calls-a-function")), say("tours.this-is-the-longest-of-them"), path)
         return
     tested = g.db.scalar(select(func.count(func.distinct(Relationship.dst_symbol_id))).where(*direct))
     test, target = g.symbol(e.src_symbol_id), g.symbol(e.dst_symbol_id)
-    w.add("How it is tested", _text(have, f"Tests call {_many(tested, 'function')} or types of the program directly." if tested > 1 else "", f"This one, {test.name}, calls {target.name} on line {e.line}."), f"{target.name} is part of the behaviour shown before." if target.id in in_flow else "It is the surest link from a test to the program.",
-          g.file_by_id(e.src_file_id).path, test.start_line, test.end_line, test, how_sure(e.confidence), f"Which case of {target.name} does this test leave out?")
+    w.add(say("tours.how-it-is-tested"), _text(have, say("tours.tests-call-or-types-of-the", _many(tested, 'function')) if tested > 1 else "", say("tours.this-one-calls-on-line", test.name, target.name, e.line)), say("tours.is-part-of-the-behaviour-shown", target.name) if target.id in in_flow else say("tours.it-is-the-surest-link-from"),
+          g.file_by_id(e.src_file_id).path, test.start_line, test.end_line, test, how_sure(e.confidence), say("tours.which-case-of-does-this-test", target.name))
 
 
 def _go_on(w: _Writer, g: RepoGraph, ov: dict, c: flows.Catalogue, f: dict | None) -> None:
@@ -367,13 +368,13 @@ def _go_on(w: _Writer, g: RepoGraph, ov: dict, c: flows.Catalogue, f: dict | Non
     m = max(left, key=lambda m: (m["lines"], m["path"]), default=None)
     seen = {f["id"], *(s["continues"] for s in f["steps"])} if f else set()
     i = next((i for i, x in enumerate(c.flows) if not x.start.beside and x.id not in seen and len(x.steps) >= 2), None)
-    more = f"The largest part this tour did not enter is {m['name']}, with {_many(m['files'], 'file')} and {_many(m['lines'], 'line')}." if m else ""
+    more = say("tours.the-largest-part-this-tour-did", m['name'], _many(m['files'], 'file'), _many(m['lines'], 'line')) if m else ""
     if i is not None:
         x = flows.show(g, c, [i])[0]
         s = g.load([x["steps"][0]["id"]]).get(x["steps"][0]["id"])
-        w.add("Where to go on", _text(f"Another main behaviour is “{x['name']}”. {_leads(x)}".strip(), more), "It is the next one in the list of main behaviours.", x["path"], x["line"], s.end_line if s is not None else 0, s, x["certainty"])
+        w.add(say("tours.where-to-go-on"), _text(say("tours.another-main-behaviour-is", x['name'], _leads(x)).strip(), more), say("tours.it-is-the-next-one-in"), x["path"], x["line"], s.end_line if s is not None else 0, s, x["certainty"])
     elif m is not None:
-        w.add("Where to go on", more, "Chosen by the number of lines.", m["key_files"][0])
+        w.add(say("tours.where-to-go-on"), more, say("tours.chosen-by-the-number-of-lines"), m["key_files"][0])
 
 
 def _start(g: RepoGraph, c: flows.Catalogue) -> dict | None:
@@ -389,7 +390,7 @@ def _start(g: RepoGraph, c: flows.Catalogue) -> dict | None:
     _go_on(w, g, ov, c, f)
     if not w.stops:
         return None
-    return w.tour("start", f"A first look at {ov['name']}", f"{_many(len(w.stops), 'stop')}" + (f", with “{f['name']}” as the example." if f is not None else ".") + " Read from the source; nothing was run.")
+    return w.tour("start", say("tours.a-first-look-at", ov['name']), f"{_many(len(w.stops), 'stop')}" + (say("tours.with-as-the-example", f['name']) if f is not None else ".") + say("tours.read-from-the-source-nothing-was"))
 
 
 # ---- generated tours ---------------------------------------------------------------------
@@ -460,7 +461,7 @@ def _anchored(g: RepoGraph, stops: list[dict], before: list[dict]) -> list[dict]
 def _find(g: RepoGraph, keys: _Keys, f: File | None, x: dict) -> tuple[int, str, str]:
     """(line in this version or 0, certainty, why)."""
     if f is None:
-        return 0, "inferred", f"{x['path']} is not in this version any more."
+        return 0, "inferred", say("tours.is-not-in-this-version-any", x['path'])
     if x["version"] == g.v.id:
         return x["line"], "verified", ""
     lines = g.source(f).decode("utf-8", "replace").splitlines()
@@ -471,14 +472,14 @@ def _find(g: RepoGraph, keys: _Keys, f: File | None, x: dict) -> tuple[int, str,
         if line in same:
             return line, "verified", ""
         near = [i for i in same if node.line <= i < node.line + node.lines]
-        return (near[0], "verified", "") if near else (line, "inferred", f"The code in {x['name']} has changed since this stop was written.")
+        return (near[0], "verified", "") if near else (line, "inferred", say("tours.the-code-in-has-changed-since", x['name']))
     if len(same) == 1:
         return same[0], "verified", ""
     if x["in"]:
-        return 0, "inferred", f"{x['name']} is no longer in {x['path']}."
+        return 0, "inferred", say("tours.is-no-longer-in", x['name'], x['path'])
     if x["line"] in same:
         return x["line"], "verified", ""
-    return max(1, min(x["line"], len(lines) or 1)), "inferred", "This line has changed since the stop was written."
+    return max(1, min(x["line"], len(lines) or 1)), "inferred", say("tours.this-line-has-changed-since-the")
 
 
 def _shown(g: RepoGraph, t: Tour) -> dict:
@@ -494,7 +495,7 @@ def _shown(g: RepoGraph, t: Tour) -> dict:
         nodes = keys.of_file(f).by_id
         s = next((s for s in g.enclosing(f, line, max(line, end)) if s.id in nodes), None)
         stops.append(base | {"path": f.path, "line": line, "end": max(line, end), "key": keys.of(f, s.id if s is not None else None), "symbol": g.ref(s) if s is not None else {}})
-    return {"id": str(t.id), "title": t.title, "text": t.text, "own": True, "stops": stops}
+    return {"id": str(t.id), "title": t.title, "text": t.text, "own": True, "shared": t.shared, "stops": stops}
 
 
 def _mine(g: RepoGraph, user_id: str, tour_id: str) -> Tour:
@@ -504,23 +505,31 @@ def _mine(g: RepoGraph, user_id: str, tour_id: str) -> Tour:
     return t
 
 
+def _visible(g: RepoGraph, user_id: str, tour_id: str) -> Tour:
+    t = g.db.scalar(select(Tour).where(Tour.id == int(tour_id), Tour.repository_id == g.repo.id, or_(Tour.user_id == user_id, Tour.shared.is_(True)))) if re.fullmatch(r"[1-9][0-9]{0,17}", tour_id) else None
+    if t is None:
+        raise NotFound("Tour not found.")
+    return t
+
+
 def create(g: RepoGraph, user_id: str, title: str, text: str, stops: list[dict]) -> dict:
-    if g.db.scalar(select(func.count()).select_from(Tour).where(Tour.repository_id == g.repo.id)) >= MOST_TOURS:
-        raise Full(f"A repository can hold {MOST_TOURS} tours. Remove one to add another.")
+    if g.db.scalar(select(func.count()).select_from(Tour).where(Tour.repository_id == g.repo.id, Tour.user_id == user_id)) >= MOST_TOURS:
+        raise Full(f"You can keep {MOST_TOURS} tours for a repository. Remove one to add another.")
     t = Tour(user_id=user_id, repository_id=g.repo.id, title=title, text=text, stops=_anchored(g, stops, []))
     g.db.add(t)
     g.db.commit()
-    return _shown(g, t)
+    return _with_author(g, user_id, t)
 
 
-def change(g: RepoGraph, user_id: str, tour_id: str, title: str | None, text: str | None, stops: list[dict] | None) -> dict:
+def change(g: RepoGraph, user_id: str, tour_id: str, title: str | None, text: str | None, stops: list[dict] | None, shared: bool | None = None) -> dict:
     t = _mine(g, user_id, tour_id)
+    t.shared = shared if shared is not None else t.shared
     t.title = title if title is not None else t.title
     t.text = text if text is not None else t.text
     if stops is not None:
         t.stops = _anchored(g, stops, t.stops)
     g.db.commit()
-    return _shown(g, t)
+    return _with_author(g, user_id, t)
 
 
 def remove(g: RepoGraph, user_id: str, tour_id: str) -> None:
@@ -536,16 +545,21 @@ def _head(tour_id: str, title: str, text: str, own: bool, stops: int) -> dict:
 def listing(g: RepoGraph, user_id: str) -> dict:
     """The first tour, then those that the person wrote, then the main flows."""
     made = [_head(t["id"], t["title"], t["text"], False, len(t["stops"])) for t in _generated(g).values()]
-    own = [_head(str(t.id), t.title, t.text, True, len(t.stops)) for t in g.db.scalars(select(Tour).where(Tour.repository_id == g.repo.id, Tour.user_id == user_id).order_by(Tour.id))]
+    rows = g.db.execute(select(Tour, User.name).join(User, User.id == Tour.user_id).where(Tour.repository_id == g.repo.id, or_(Tour.user_id == user_id, Tour.shared.is_(True))).order_by(Tour.id))
+    own = [_head(str(t.id), t.title, t.text, True, len(t.stops)) | {"shared": t.shared, "mine": t.user_id == user_id, "author": name or "Somebody"} for t, name in rows]
     first = [t for t in made if t["id"] == "start"]
     return {"tours": [*first, *own, *(t for t in made if t["id"] != "start")]}
+
+
+def _with_author(g: RepoGraph, user_id: str, t: Tour) -> dict:
+    return _shown(g, t) | {"mine": t.user_id == user_id, "author": g.db.scalar(select(User.name).where(User.id == t.user_id)) or "Somebody"}
 
 
 def tour(g: RepoGraph, user_id: str, tour_id: str) -> dict:
     hit = _generated(g).get(tour_id) if tour_id == "start" or tour_id.startswith("flow-") else None
     if hit is not None:
         return hit
-    return _flow_tour(g, tour_id.removeprefix("flow-")) if tour_id.startswith("flow-") else _shown(g, _mine(g, user_id, tour_id))
+    return _flow_tour(g, tour_id.removeprefix("flow-")) if tour_id.startswith("flow-") else _with_author(g, user_id, _visible(g, user_id, tour_id))
 
 
 __all__ = ["MOST_TOURS", "Full", "Refused", "change", "create", "listing", "remove", "tour"]

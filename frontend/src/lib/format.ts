@@ -1,8 +1,11 @@
+import { say, word } from "@/lib/say";
 import type { Repo } from "./types";
 
-const number = new Intl.NumberFormat("en");
+/** Language of dates and numbers. */
+const PLACE = (process.env.NEXT_PUBLIC_LANGUAGE ?? "en").replace(/^(en|xx)$/, "en-GB");
+const number = new Intl.NumberFormat(PLACE);
 export const num = (n: number | undefined): string => number.format(n ?? 0);
-export const plural = (n: number, one: string, many = `${one}s`): string => `${num(n)} ${n === 1 ? one : many}`;
+export const plural = (n: number, one: string, many = `${one}s`): string => `${num(n)} ${word(n === 1 ? one : many)}`;
 
 export function bytes(n: number): string {
   if (n < 1024) return `${n} B`;
@@ -10,29 +13,29 @@ export function bytes(n: number): string {
 }
 
 export function ago(iso: string | null | undefined, now = Date.now()): string {
-  if (!iso) return "never";
+  if (!iso) return word("never");
   const s = Math.round((now - new Date(iso).getTime()) / 1000);
-  if (s < 60) return "just now";
-  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
-  if (s < 86400 * 7) return plural(Math.floor(s / 86400), "day") + " ago";
-  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  if (s < 60) return word("just now");
+  if (s < 3600) return say("format.min-ago", Math.floor(s / 60));
+  if (s < 86400) return say("format.h-ago", Math.floor(s / 3600));
+  if (s < 86400 * 7) return say("format.ago", plural(Math.floor(s / 86400), "day"));
+  return new Date(iso).toLocaleDateString(PLACE, { day: "numeric", month: "short", year: "numeric" });
 }
 
-export const dateTime = (iso: string): string => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
-export const versionName = (v: { number: number; commit_sha: string }): string => `Version ${v.number}${v.commit_sha ? ` (${v.commit_sha.slice(0, 7)})` : ""}`;
+export const dateTime = (iso: string): string => new Date(iso).toLocaleString(PLACE, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+export const versionName = (v: { number: number; commit_sha: string }): string => `${say("format.version", v.number)}${v.commit_sha ? ` (${v.commit_sha.slice(0, 7)})` : ""}`;
 export const sourceName = (r: Pick<Repo, "source" | "source_ref" | "branch">): string =>
-  r.source === "github" ? `${r.source_ref}${r.branch ? `, branch ${r.branch}` : ""}` : { zip: "ZIP upload", local: "Local folder", sample: "Bundled sample" }[r.source];
+  r.source === "github" ? `${r.source_ref}${r.branch ? `, branch ${r.branch}` : ""}` : { zip: say("format.zip-upload"), local: say("format.local-folder"), sample: say("format.bundled-sample") }[r.source];
 
 export function browserName(agent: string): string {
   const b = /Edg\//.test(agent) ? "Edge" : /OPR\//.test(agent) ? "Opera" : /Firefox\//.test(agent) ? "Firefox" : /Chrome\//.test(agent) ? "Chrome" : /Safari\//.test(agent) ? "Safari" : "";
   const os = /Android/.test(agent) ? "Android" : /iPhone|iPad/.test(agent) ? "iOS" : /Windows/.test(agent) ? "Windows" : /Mac OS/.test(agent) ? "macOS" : /Linux/.test(agent) ? "Linux" : "";
-  return b && os ? `${b} on ${os}` : b || os || agent.slice(0, 40) || "Unknown device";
+  return b && os ? `${b} on ${os}` : b || os || agent.slice(0, 40) || say("format.unknown-device");
 }
 
-export const KINDS: Record<string, string> = { calls: "calls", renders: "renders", requests: "sends a request to", queries: "reads or writes", imports: "imports", inherits: "extends", relates: "is linked to", references: "mentions", implements: "implements", overrides: "replaces", publishes: "hands work to", handles: "handles", guards: "runs before", configures: "sets up", tests: "tests", creates: "creates" };
+export const KINDS: Record<string, string> = { calls: word("calls"), renders: word("renders"), requests: say("format.sends-a-request-to"), queries: say("format.reads-or-writes"), imports: word("imports"), inherits: word("extends"), relates: say("format.is-linked-to"), references: word("mentions"), implements: word("implements"), overrides: word("replaces"), publishes: say("format.hands-work-to"), handles: word("handles"), guards: word("runs before"), configures: word("sets up"), tests: word("tests"), creates: word("creates") };
 
-const COUNTED: Record<string, [string, string]> = { imports: ["import", "imports"], calls: ["call", "calls"], references: ["mention", "mentions"], inherits: ["extension", "extensions"], implements: ["implementation", "implementations"], overrides: ["override", "overrides"], requests: ["request", "requests"], queries: ["use of data", "uses of data"], relates: ["data link", "data links"], renders: ["part shown", "parts shown"], publishes: ["hand-over", "hand-overs"], handles: ["handler", "handlers"], guards: ["guard", "guards"], configures: ["setting", "settings"], tests: ["test", "tests"] };
+const COUNTED: Record<string, [string, string]> = { imports: ["import", "imports"], calls: ["call", "calls"], references: ["mention", "mentions"], inherits: ["extension", "extensions"], implements: ["implementation", "implementations"], overrides: ["override", "overrides"], requests: ["request", "requests"], queries: [say("format.use-of-data"), say("format.uses-of-data")], relates: ["data link", "data links"], renders: ["part shown", "parts shown"], publishes: ["hand-over", "hand-overs"], handles: ["handler", "handlers"], guards: ["guard", "guards"], configures: ["setting", "settings"], tests: ["test", "tests"] };
 /** “3 calls, 1 import”, most first. */
 export const countKinds = (kinds: Record<string, number>): string => Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => plural(n, ...(COUNTED[k] ?? [k, k]))).join(", ");
 

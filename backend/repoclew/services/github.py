@@ -101,6 +101,52 @@ def whoami(token: str) -> str:
         return _check(c.get(f"{get_settings().github_api}/user")).json()["login"]
 
 
+_PULL = re.compile(r"(?a)^(?:(?:https?://(?:www\.)?github\.com/)?([\w.-]{1,100}/[\w.-]{1,100}))?(?:/pull/|#)?(\d{1,9})(?:/(?:files|commits|checks)?)?/?$")
+
+
+def parse_pull(text: str, home: str) -> tuple[str, int]:
+    """("owner/name", number) from an address, owner/name#12 or a number alone. ``home`` is the repository that was imported from GitHub, or empty."""
+    m = _PULL.match(text.strip())
+    if not m or not m[1] and not home or m[1] and not re.search(r"(/pull/|#)\d", text):
+        raise GithubError("Paste the address of a pull request, such as https://github.com/owner/name/pull/12." if not home else "Enter the number of a pull request or paste its address.")
+    repo = parse_repo(m[1])[0] if m[1] else home
+    return repo, int(m[2])
+
+
+def _pull(d: dict) -> dict:
+    return {"number": d["number"], "title": str(d.get("title") or "")[:300], "author": str((d.get("user") or {}).get("login") or "")[:80], "state": "merged" if d.get("merged_at") else str(d.get("state") or ""), "draft": bool(d.get("draft")),
+            "base": str((d.get("base") or {}).get("ref") or "")[:200], "base_sha": str((d.get("base") or {}).get("sha") or "")[:40], "head": str((d.get("head") or {}).get("ref") or "")[:200], "updated_at": d.get("updated_at")}
+
+
+def list_pulls(repo: str, user_id: str) -> list[dict]:
+    with connect(token_for(user_id)) as c:
+        r = _check(c.get(_address(repo, "pulls"), params={"state": "open", "per_page": 30, "sort": "updated", "direction": "desc"}), repo)
+    return [_pull(d) for d in r.json()]
+
+
+def read_pull(repo: str, number: int, user_id: str, limit: int) -> tuple[dict, str]:
+    """What a pull request says about itself, and its diff. Nothing is written to GitHub."""
+    with connect(token_for(user_id)) as c:
+        at = _address(repo, "pulls", str(number))
+        r = c.get(at)
+        if r.status_code == 404:
+            raise GithubError(f"GitHub has no pull request {number} in “{repo}” that you can access. If the repository is private, connect GitHub in Settings first.")
+        about = _pull(_check(r, repo).json())
+        with c.stream("GET", at, headers={"Accept": "application/vnd.github.diff"}) as s:
+            if s.status_code == 406:
+                raise GithubError("GitHub does not give out the changes of this pull request, because there are too many. Paste a part of them instead.")
+            if s.status_code != 200:
+                s.read()
+                _check(s, repo)
+                raise GithubError("GitHub did not return the changes.")
+            data = b""
+            for part in s.iter_bytes():
+                data += part
+                if len(data) > limit:
+                    raise GithubError(f"This pull request changes more than {limit // 1000:,} KB of text. Paste a part of it instead.")
+    return about, data.decode("utf-8", "replace")
+
+
 def exchange_code(code: str) -> str:
     """Trade a sign-in code for a token. Returns "" when GitHub refuses it."""
     cfg = get_settings()

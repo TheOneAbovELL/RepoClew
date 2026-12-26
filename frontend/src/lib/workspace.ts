@@ -1,3 +1,4 @@
+import { say } from "@/lib/say";
 import { create } from "zustand";
 import { api, message, readError, url } from "./api";
 import { local } from "./hooks";
@@ -176,7 +177,7 @@ export const useChat = create<Chat>(() => ({ id: "", messages: [], live: null, h
 let local_id = -1, opening = 0;
 
 /** The browser's own words for a lost connection, such as "Failed to fetch", help nobody. */
-export const broken = (e: unknown, begun: boolean): string => (e instanceof TypeError ? (begun ? "The connection broke before the answer was complete. Ask again to get all of it." : "RepoClew could not be reached. Check your connection, then ask again.") : message(e));
+export const broken = (e: unknown, begun: boolean): string => (e instanceof TypeError ? (begun ? say("workspace.the-connection-broke-before-the-answer") : say("workspace.repoclew-could-not-be-reached-check")) : message(e));
 
 /** Lives outside the panel, so an answer keeps arriving while another tab is open. */
 export async function ask(question: string, selection: Selection | null) {
@@ -203,7 +204,7 @@ export async function ask(question: string, selection: Selection | null) {
       else if (e.type === "done") { finished = true; add({ role: "assistant", content: e.content, citations: e.citations, engine: e.engine, notice: e.notice, plan: e.plan }, e.id); }
       else throw new Error(e.message);
     }
-    if (!finished) throw new Error("The connection closed before the answer was complete.");
+    if (!finished) throw new Error(say("workspace.the-connection-closed-before-the-answer"));
   } catch (e) {
     if (!current()) return;
     const live = useChat.getState().live!, stopped = e instanceof DOMException && e.name === "AbortError";

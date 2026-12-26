@@ -1,4 +1,5 @@
 "use client";
+import { say } from "@/lib/say";
 import { AppWindow, ArrowRightLeft, Database, FileInput, FlaskConical, Play, Settings2, Shapes, type LucideIcon } from "lucide-react";
 import { EdgeLabelRenderer, type Edge, type EdgeProps } from "@xyflow/react";
 import { memo, useId, type MouseEvent } from "react";
@@ -85,7 +86,7 @@ export const CABLES = { cable: Cable };
 export function RelationKey({ list, only, onOnly, onOver, inferred, className }: { list: { family: Family; count: number }[]; only: Family | null; onOnly: (f: Family | null) => void; onOver: (f: Family | null) => void; inferred: boolean; className?: string }) {
   if (!list.length) return null;
   return (
-    <div data-testid="relation-key" role="group" aria-label="Kinds of links. Choose one to see it alone." className={cx("pointer-events-none absolute right-3 bottom-3 left-14 z-10 flex justify-center max-sm:bottom-7 max-sm:left-12", className)}>
+    <div data-testid="relation-key" role="group" aria-label={say("cable.kinds-of-links-choose-one-to")} className={cx("pointer-events-none absolute right-3 bottom-3 left-14 z-10 flex justify-center max-sm:bottom-7 max-sm:left-12", className)}>
       <div className="pointer-events-auto flex max-w-full items-center gap-0.5 overflow-x-auto rounded-xl border border-line bg-bg p-1 shadow-sheet [scrollbar-width:none]" onMouseLeave={() => onOver(null)}>
         {list.map(({ family: f, count }) => (
           <Tip key={f} side="top" label={RELATIONS[f].about}>
@@ -97,7 +98,7 @@ export function RelationKey({ list, only, onOnly, onOver, inferred, className }:
         ))}
         <span className="ml-1 flex shrink-0 items-center gap-3 border-l border-line py-1 pr-2 pl-3 text-2xs text-muted max-lg:hidden">
           <span className="flex items-center gap-1.5"><Sample />verified</span>{inferred && <span className="flex items-center gap-1.5"><Sample dashed />inferred</span>}
-          <Help>A solid line is proven in the source. A broken one is a likely match, such as a request address that fits a route. A line for several links is solid when at least one of them is proven.</Help>
+          <Help>{say("cable.a-solid-line-is-proven-in")}</Help>
         </span>
       </div>
     </div>

@@ -156,12 +156,32 @@ def ask(g: RepoGraph, question: str) -> str:
     return f"{r.text}\n\n{places}" if places else r.text
 
 
+def explain(g: RepoGraph, name: str = "", path: str = "", level: str = "intermediate") -> str:
+    """What, why, how, where and what if, in words for one level of experience."""
+    from .services import reasons
+    from .services import story as stories
+
+    sid = _symbol(g, name, path).id if name else None
+    s = reasons.into(stories.tell(g, level, sid, "" if name else path), reasons.about(g, sid, "" if name else path))
+    out = [f"{s['subject']['title']}: {s['short']}"]
+    for x in s["sections"]:
+        out.append(f"\n{x['title']}")
+        for p in x["points"]:
+            by = f" (written by {p['author']})" if p.get("source") == "person" else ""
+            out.append(f"- {p['text']}{by}" + (f" ({p['path']}:{p['line']})" if p.get("path") else "") + _sure({"certainty": p.get("certainty") or "verified"}))
+    if s["unknown"]:
+        out.append("\nWhat the source does not say")
+        out += [f"- {x}" for x in s["unknown"]]
+    return "\n".join(out)
+
+
 _S, _N = {"type": "string"}, {"type": "integer", "minimum": 1}
 _ONE = {"name": _S | {"description": "Function, method or type"}, "path": _S | {"description": "File, when the name is not unique"}}
 TOOLS: dict[str, tuple[Callable[..., str], str, dict[str, Any], list[str]]] = {
     "ask": (ask, "Answer a question about the repository in words, with the lines that prove it. Good first step.", {"question": _S}, ["question"]),
     "find": (find, "Find functions and types by name, files by path, or text.", {"query": _S, "kind": {"type": "string", "enum": ["symbols", "files", "text"]}}, ["query"]),
     "read": (read, f"Read lines of a file, at most {MAX_LINES} at once.", {"path": _S, "start": _N, "end": _N}, ["path"]),
+    "explain": (explain, "Explain a function, a type, a file or a folder in words: what it does, why it exists, how it works, where it belongs, what if it fails. Without a name or path, the whole repository.", _ONE | {"level": {"type": "string", "enum": ["beginner", "learner", "intermediate", "advanced", "deep"]}}, []),
     "about": (about, "Everything known about one function or type: callers, calls, checks before it, effects, errors, conditions.", _ONE, ["name"]),
     "impact": (impact, "What a change to a function, or to a file or folder given by path alone, can affect, why, and which tests to run.", _ONE, []),
     "references": (references, "Every place that uses a function or type, by file, nearest first and tests last. Places that only contain the word are listed apart.", _ONE | {"page": _N}, ["name"]),

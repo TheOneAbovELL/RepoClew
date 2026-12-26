@@ -70,6 +70,19 @@ class User(Base):
     plan: Mapped[str] = mapped_column(String(20), default="free")
     preferences: Mapped[dict] = mapped_column(default=dict)
     created_at: Mapped[datetime] = mapped_column(default=now)
+    email_verified_at: Mapped[datetime | None] = mapped_column(nullable=True)
+
+
+class MailToken(Base):
+    """A link that was sent by e-mail. Only its hash is stored, and it works once."""
+
+    __tablename__ = "mail_tokens"
+    id: Mapped[str] = _id()
+    user_id: Mapped[str] = _fk("users.id")
+    purpose: Mapped[str] = mapped_column(String(10))  # verify | reset
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    created_at: Mapped[datetime] = mapped_column(default=now)
+    expires_at: Mapped[datetime]
 
 
 class AuthSession(Base):
@@ -101,6 +114,55 @@ class Project(Base):
     created_at: Mapped[datetime] = mapped_column(default=now)
     updated_at: Mapped[datetime] = mapped_column(default=now, onupdate=now)
     repositories: Mapped[list[Repository]] = relationship(back_populates="project", passive_deletes=True, order_by="Repository.created_at")
+
+
+class ProjectMember(Base):
+    """Somebody besides the owner who may see a project. The owner has no row here."""
+
+    __tablename__ = "project_members"
+    project_id: Mapped[str] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True, index=True)
+    role: Mapped[str] = mapped_column(String(10))  # reader | editor
+    created_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class Invitation(Base):
+    """A link that lets one person into a project. Only its hash is stored."""
+
+    __tablename__ = "project_invitations"
+    id: Mapped[str] = _id()
+    project_id: Mapped[str] = _fk("projects.id")
+    role: Mapped[str] = mapped_column(String(10))
+    label: Mapped[str] = mapped_column(String(120), default="")  # who it is meant for, in the words of the owner
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    created_at: Mapped[datetime] = mapped_column(default=now)
+    expires_at: Mapped[datetime]
+
+
+class Reason(Base):
+    """Why a piece of code is the way it is, written by a person. It belongs to a name and not to a line, so it stays when lines move."""
+
+    __tablename__ = "reasons"
+    __table_args__ = (UniqueConstraint("repository_id", "path", "name"),)
+    id: Mapped[str] = _id()
+    repository_id: Mapped[str] = _fk("repositories.id")
+    user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    author: Mapped[str] = mapped_column(String(120), default="")
+    path: Mapped[str] = mapped_column(String(1000))  # empty for the whole repository
+    name: Mapped[str] = mapped_column(String(400), default="")  # qualified name of a function or type; empty for a file or folder
+    text: Mapped[str] = mapped_column(Text)
+    code_hash: Mapped[str] = mapped_column(String(64), default="")  # of the code when the text was written
+    updated_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class RuleSet(Base):
+    """Which parts of a repository may rely on which, as its people wrote it down."""
+
+    __tablename__ = "rule_sets"
+    repository_id: Mapped[str] = mapped_column(ForeignKey("repositories.id", ondelete="CASCADE"), primary_key=True)
+    rules: Mapped[list] = mapped_column(default=list)
+    author: Mapped[str] = mapped_column(String(120), default="")
+    updated_at: Mapped[datetime] = mapped_column(default=now)
 
 
 class Repository(Base):
@@ -309,6 +371,7 @@ class Note(Base):
     end_line: Mapped[int]
     snippet: Mapped[str] = mapped_column(String(400), default="")
     text: Mapped[str] = mapped_column(Text, default="")
+    shared: Mapped[bool] = mapped_column(Boolean, default=False)  # visible for everybody in the project
     created_at: Mapped[datetime] = mapped_column(default=now)
 
 
@@ -322,6 +385,7 @@ class Tour(Base):
     title: Mapped[str] = mapped_column(String(160))
     text: Mapped[str] = mapped_column(Text, default="")
     stops: Mapped[list] = mapped_column(default=list)
+    shared: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(default=now)
     updated_at: Mapped[datetime] = mapped_column(default=now, onupdate=now)
 

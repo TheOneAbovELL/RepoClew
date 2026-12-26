@@ -103,8 +103,9 @@ def test_other_accounts_see_nothing(client, new_client, bookshop):
     checked = 0
     real = _symbol(client, rid, "backend/app/services/pricing.py")
     client.post(f"/api/repositories/{rid}/documents", json={"kind": "overview"})
-    values = {"repo_id": rid, "project_id": pid, "note_id": note["id"], "cid": conv, "key": "overview", "kind": "overview", "symbol_id": real, "tour_id": tour, "bookmark_id": note["id"]}
-    bodies = {"/tours": {"title": "Theirs", "stops": [{"title": "Here", "path": "README.md", "line": 1, "end": 1}]}, "/tours/{tour_id}": {"title": "Theirs"}, "/rename": {"symbol_id": real, "name": "other_name"}, "/explain": {"path": "README.md", "start": 1, "end": 1}, "/ask": {"question": "hello there"}, "/notes": {"path": "README.md", "start": 1, "end": 1}, "/notes/{note_id}": {"text": "x"}, "/github": {"repository": "a/b"},
+    values = {"repo_id": rid, "project_id": pid, "note_id": note["id"], "cid": conv, "key": "overview", "kind": "overview", "symbol_id": real, "tour_id": tour, "bookmark_id": note["id"], "user_id": client.get("/api/me").json()["id"], "invitation_id": client.post(f"/api/projects/{pid}/invitations", json={}).json()["id"],
+              "reason_id": client.put(f"/api/repositories/{rid}/reasons", json={"path": "README.md", "text": "Because."}).json()["id"]}
+    bodies = {"/tours": {"title": "Theirs", "stops": [{"title": "Here", "path": "README.md", "line": 1, "end": 1}]}, "/tours/{tour_id}": {"title": "Theirs"}, "/rename": {"symbol_id": real, "name": "other_name"}, "/explain": {"path": "README.md", "start": 1, "end": 1}, "/ask": {"question": "hello there"}, "/notes": {"path": "README.md", "start": 1, "end": 1}, "/notes/{note_id}": {"text": "x"}, "/github": {"repository": "a/b"}, "/reasons": {"path": "README.md", "text": "Theirs"}, "/rules": {"rules": []}, "/rules/try": {"rules": []}, "/impact/pull": {"pull": "acme/shop#1"}, "/members/{user_id}": {"role": "reader"},
               "/answer": {"question": "q1", "choice": 0}, "/lessons/{key}": {"done": True}, "/documents": {"kind": "overview"}, "/learning/steps/{key}": {"done": True}, "/learning/bookmarks": {"title": "Theirs", "path": "README.md"}, "/learning/place": {"title": "Theirs", "kind": "map"}}
     unproven = []
     for path, ops in client.get("/api/openapi.json").json()["paths"].items():
@@ -112,7 +113,7 @@ def test_other_accounts_see_nothing(client, new_client, bookshop):
             continue
         for method in ops:
             url = path.format(**values)
-            params = {"path": "README.md", "q": "x", "line": 1, "name": "x"} | ({"from": "backend/app/main.py", "to": "backend/app/models.py"} if path.endswith("/connection") else {"repository": rid} if path.endswith("{project_id}/impact") else {})
+            params = {"path": "README.md", "q": "x", "line": 1, "name": "x"} | ({"from": "backend/app/main.py", "to": "backend/app/models.py"} if path.endswith("/connection") else {"repository": rid} if path.endswith("{project_id}/impact") else {"a": "backend/app/routes", "b": "backend/app/services"} if path.endswith("/side-by-side") else {})
             body = next((b for k, b in sorted(bodies.items(), key=lambda kv: -len(kv[0])) if path.endswith(k)), {})
             kw = {"params": params} if method in ("get", "delete") else {"params": params, "files": {"file": ("x.zip", zip_bytes({"a": "b"}))}} if path.endswith(("/upload", "/update")) else {"params": params, "json": body}
             assert other.request(method, url, **kw).status_code == 404, (method, path)

@@ -72,11 +72,36 @@ test("two repositories of one project are connected, searched and followed for a
   await expect(page.getByTestId("impact-across")).toContainText("loadStock");
 });
 
+test("a technology filters the map, and two parts are put side by side", async ({ page }) => {
+  await page.goto(`/app/architecture/?repo=${repoOf()}&view=map&open=backend/app`);
+  await page.getByTestId("map-technology").click();
+  await page.getByTestId("map-tech-fastapi").click();
+  await expect(page.getByTestId("map-overlay")).toContainText(/FastAPI is in \d+ files/);
+  await page.getByTestId("map-form-list").click();
+  await page.getByRole("button", { name: /^routes/ }).first().click();
+  await page.getByTestId("map-compare").click();
+  await page.getByRole("button", { name: /^services/ }).first().click();
+  await expect(page.getByTestId("map-beside")).toContainText("routes uses services");
+  await accessible(page, "side by side");
+});
+
+test("a rule about dependencies is written, checked and shown with its lines", async ({ page }) => {
+  await page.goto(`/app/architecture/?repo=${repoOf()}&view=rules`);
+  await page.getByTestId("rule-add").click();
+  await page.getByTestId("rule-from").fill("backend/app/routes");
+  await page.getByTestId("rule-to").fill("backend/app/models.py");
+  await accessible(page, "a new rule");
+  await page.getByTestId("rule-save").click();
+  await expect(page.getByTestId("rule")).toHaveAttribute("data-state", "broken");
+  await page.getByTestId("rule").getByRole("link").first().click();
+  await expect(page.getByTestId("workspace")).toHaveAttribute("data-path", /^backend\/app\/routes\//);
+});
+
 test("the learning screens are accessible in light and dark", async ({ page }) => {
   test.setTimeout(120_000);
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
-    for (const [url, there] of [[`/app/learn/?repo=${repoOf()}`, "learn-home"], [`/app/learn/?repo=${repoOf()}&view=technologies`, "technologies"], [`/app/learn/?repo=${repoOf()}&view=story`, "story"], [`/app/architecture/?repo=${repoOf()}&view=map&learn=2`, "chapter-title"]] as const) {
+    for (const [url, there] of [[`/app/learn/?repo=${repoOf()}`, "learn-home"], [`/app/learn/?repo=${repoOf()}&view=technologies`, "technologies"], [`/app/learn/?repo=${repoOf()}&view=story`, "story"], [`/app/architecture/?repo=${repoOf()}&view=access`, "access"], [`/app/architecture/?repo=${repoOf()}&view=map&learn=2`, "chapter-title"]] as const) {
       await page.goto(url);
       await expect(page.getByTestId(there).first()).toBeVisible();
       await page.waitForLoadState("networkidle");

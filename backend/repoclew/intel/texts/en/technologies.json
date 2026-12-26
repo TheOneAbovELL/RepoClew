@@ -1,0 +1,1673 @@
+{
+ "python": {
+  "plain": "A programming language that reads almost like English. People use it for websites, data work and small helper programs.",
+  "exact": "A dynamically typed, interpreted language with optional type hints and a large standard library.",
+  "why": "Programs are short and quick to write, and there are ready-made libraries for nearly everything.",
+  "without": "The same program would be written in another language, usually with more lines and other libraries.",
+  "terms": "Module: one file of Python code that other files can use. | Indentation: spaces at the start of a line show what belongs together, so they are part of the program. | Type hint: a note that says which kind of value is expected. Python itself does not check it.",
+  "limits": "Type hints are not enforced when the program runs. In the usual build one thread runs Python code at a time, so threads help with waiting and not with calculating.",
+  "fails": "Mistakes in types show only when the line runs. A default value such as an empty list is shared between calls."
+ },
+ "javascript": {
+  "plain": "The programming language that every web browser understands. It makes pages react to clicks and typing, and it also runs on servers.",
+  "exact": "A dynamically typed language with first-class functions and an event loop, run by browsers and by Node.js.",
+  "why": "It is the only general language that browsers run without extra steps, and the same language can be used on the server.",
+  "without": "A web page could still show text and links, but it could hardly react without loading a new page.",
+  "terms": "Event: something that happens, such as a click, to which code can react. | Promise: a stand-in for a result that arrives later. | Node.js: a program that runs JavaScript outside a browser.",
+  "limits": "One thread runs all code of a page or process, so a long calculation stops everything else. Types are converted silently.",
+  "fails": "A rejected promise that nobody handles, and work that changes shared state between two awaits."
+ },
+ "typescript": {
+  "plain": "JavaScript with notes about which kind of value goes where. A tool reads the notes and points out mistakes before the program runs.",
+  "exact": "A statically checked superset of JavaScript that is compiled, or stripped, to plain JavaScript.",
+  "why": "Many mistakes are found while writing, and editors can suggest what fits.",
+  "without": "The code would be plain JavaScript, and wrong kinds of values would show only while someone uses the program.",
+  "terms": "Type: the kind of a value, such as a number or a text. | Interface: a description of the parts an object must have. | Compiler: the tool that checks the notes and removes them.",
+  "limits": "Types are gone when the program runs, so data from outside is not checked by them. The type system is deliberately not fully sound.",
+  "fails": "Answers of a server that are declared as a type but never checked, and any, which switches checking off for everything it touches."
+ },
+ "java": {
+  "plain": "A programming language that large organisations have used for decades, above all for programs that run on servers.",
+  "exact": "A statically typed, class-based language compiled to bytecode for the Java virtual machine.",
+  "why": "Strict rules, stable behaviour over many years and mature tools suit big programs that many people work on.",
+  "without": "Teams would choose a similar language, often Kotlin or C#, for the same kind of server program.",
+  "terms": "Class: a blueprint for objects, and the unit in which Java code is written. | Virtual machine: the program that runs compiled Java on any computer. | Annotation: a mark that starts with @ and tells a framework what to do with the code below it.",
+  "limits": "Memory is managed by a garbage collector, so pauses depend on its settings. Generic types are erased when compiled.",
+  "fails": "A null value where an object was expected, and shared objects that several threads change without a lock."
+ },
+ "go": {
+  "plain": "A small programming language made at Google for programs on servers and in the command line.",
+  "exact": "A statically typed, compiled language with garbage collection, structural interfaces and goroutines.",
+  "why": "It compiles to one file that runs without anything else, and it makes doing many things at once simple.",
+  "without": "The same services would often be written in Java, Rust or Python, with more to install.",
+  "terms": "Goroutine: a function that runs beside others and costs very little. | Channel: a pipe through which goroutines hand each other values. | Package: a folder of Go files that belong together.",
+  "limits": "Errors are ordinary return values: the compiler does not insist that they are handled. Maps are not safe for writing from several goroutines.",
+  "fails": "A goroutine that waits for ever, an ignored error, and a data race on a map."
+ },
+ "php": {
+  "plain": "A programming language made for websites. The server runs it for each visit and sends the finished page to the browser.",
+  "exact": "A dynamically typed language with gradual typing, traditionally run once for every request.",
+  "why": "It is available at nearly every web host, and every request starts clean, which keeps programs simple.",
+  "without": "The pages would be produced by another server language, such as Python, Ruby or JavaScript.",
+  "terms": "Request: one visit to an address, for which the program runs once. | Namespace: a prefix that keeps equal names apart. | Autoloading: files are loaded when a class in them is first used.",
+  "limits": "Nothing stays in memory between requests in the usual set-up, so shared state has to live in a database or cache.",
+  "fails": "Values compared with == that convert types, and output that is not escaped before it reaches a page."
+ },
+ "ruby": {
+  "plain": "A programming language that aims to be pleasant to read. It became known through websites built with Ruby on Rails.",
+  "exact": "A dynamically typed, object-oriented language with blocks and open classes.",
+  "why": "Code stays short, and Rails gives a complete way to build websites.",
+  "without": "The same site would usually be built with Python, PHP or JavaScript.",
+  "terms": "Gem: a packaged library. | Block: a piece of code handed to a method. | Symbol: a fixed name written with a colon, used as a key.",
+  "limits": "Classes can be changed by any code at run time, so what a method does cannot always be seen where it is called.",
+  "fails": "A nil value on which a method is called, and names that are created while the program runs and cannot be searched for."
+ },
+ "csharp": {
+  "plain": "A programming language from Microsoft for programs on servers, desktops and in games.",
+  "exact": "A statically typed, object-oriented language that runs on .NET.",
+  "why": "It has strong tools, fast programs and one platform for web, desktop and mobile.",
+  "without": "Java or Kotlin are the closest replacements for the same kind of work.",
+  "terms": "Namespace: a prefix that groups classes. | Attribute: a mark in square brackets that tells a framework something about the code below. | LINQ: a way to filter and sort collections with one expression.",
+  "limits": "Nullable reference types are warnings and not a guarantee while the program runs.",
+  "fails": "Blocking on asynchronous work, which can stop a program completely, and a query that runs again each time it is read."
+ },
+ "c": {
+  "plain": "An old and very fast programming language that works close to the machine. Operating systems are written in it.",
+  "exact": "A statically typed, compiled language with manual memory management.",
+  "why": "Nothing stands between the program and the hardware, and nearly every system can use code written in C.",
+  "without": "Another compiled language, such as C++ or Rust, would take its place.",
+  "terms": "Pointer: a value that says where in memory something is. | Header file: a list of what a C file offers to others. | Compiler: turns the text into instructions for the processor.",
+  "limits": "The language does not check bounds or lifetimes. Undefined behaviour gives the compiler freedom to do anything.",
+  "fails": "Reading or writing past the end of memory, using memory after it was given back, and overflowing numbers."
+ },
+ "cpp": {
+  "plain": "A fast programming language used for games, browsers and other programs where speed matters.",
+  "exact": "A statically typed, compiled, multi-paradigm language with deterministic destruction and templates.",
+  "why": "It offers high-level building blocks without giving up control over speed and memory.",
+  "without": "C or Rust would be the usual choice for the same work.",
+  "terms": "Class: a blueprint that groups data with functions. | Template: code written once for many types. | RAII: an object gives back what it holds when it goes out of scope.",
+  "limits": "Memory safety rests on discipline: the compiler does not prove it.",
+  "fails": "References to things that are gone, and data races, both without an error message at the place where they happen."
+ },
+ "rust": {
+  "plain": "A fast programming language whose compiler refuses many programs that could crash or damage memory.",
+  "exact": "A statically typed, compiled language with ownership and borrowing, without a garbage collector.",
+  "why": "Programs are as fast as in C, and whole kinds of mistakes are found before the program runs.",
+  "without": "C or C++ would be used, with more care needed for memory.",
+  "terms": "Ownership: every value has exactly one owner, and it is removed when the owner is done. | Trait: a set of abilities a type can have. | Crate: a package of Rust code.",
+  "limits": "Memory safety and freedom from data races hold for safe code. Blocks marked unsafe are exempt, and deadlocks and leaks stay possible.",
+  "fails": "unwrap on a missing value, which ends the thread, and a lock held across an await."
+ },
+ "kotlin": {
+  "plain": "A modern programming language used for Android apps and servers. It works together with Java.",
+  "exact": "A statically typed language with null safety and coroutines, compiled mostly for the Java virtual machine.",
+  "why": "It needs less text than Java, can use every Java library, and makes missing values visible.",
+  "without": "The program would be written in Java.",
+  "terms": "Null safety: the type says whether a value may be missing. | Coroutine: work that can pause and continue without blocking. | Data class: a class that only holds values.",
+  "limits": "Values that come from Java are not checked for null by the compiler.",
+  "fails": "Cancelled coroutines whose cancellation is swallowed, and !! on a missing value."
+ },
+ "swift": {
+  "plain": "The programming language that Apple makes for apps on its devices.",
+  "exact": "A statically typed, compiled language with value types, optionals and reference counting.",
+  "why": "It is the main language for iPhone and Mac apps and catches many mistakes early.",
+  "without": "Apps for Apple devices would be written in the older Objective-C or with a cross-platform tool.",
+  "terms": "Optional: a value that may be missing, which has to be checked. | Protocol: a list of abilities that a type promises. | Struct: a type whose values are copied.",
+  "limits": "Memory is freed by counting references, so objects that point at each other are never freed unless one of the references is weak.",
+  "fails": "Reference cycles in closures, and ! on a missing value, which ends the app."
+ },
+ "dart": {
+  "plain": "A programming language from Google, used mainly to build apps with Flutter.",
+  "exact": "A statically typed language with sound null safety, compiled to machine code, JavaScript or WebAssembly.",
+  "why": "Changes show up in a running app within moments, and one program serves several devices.",
+  "without": "Flutter apps cannot be written in anything else.",
+  "terms": "Future: a value that arrives later. | Isolate: a separate worker with its own memory. | Null safety: a type says whether a value may be missing.",
+  "limits": "Isolates share no memory, so data is copied between them.",
+  "fails": "Heavy work on the main isolate, which freezes the screen."
+ },
+ "sql": {
+  "plain": "The language for asking a database questions, such as: which orders did this customer place?",
+  "exact": "A declarative language for defining and querying relational data.",
+  "why": "One sentence can find, sort and add up data that would need many lines of ordinary code.",
+  "without": "Code would have to read all records and pick the right ones itself.",
+  "terms": "Table: rows of the same kind, like a sheet in a spreadsheet. | Query: a question to the database. | Join: combining rows from two tables that belong together.",
+  "limits": "It says what is wanted and not how. The database chooses the way, and that choice can change as data grows.",
+  "fails": "Text from outside joined into a query, which lets a stranger change it, and a missing index on a large table."
+ },
+ "html": {
+  "plain": "The language that describes what is on a web page: headings, text, pictures, forms.",
+  "exact": "A markup language that a browser parses into a tree of elements.",
+  "why": "Every web page consists of it.",
+  "without": "There would be no page for a browser to show.",
+  "terms": "Element: one part of a page, such as a heading or a button. | Tag: the name in angle brackets that starts or ends an element. | Form: fields a visitor can fill in and send.",
+  "limits": "Browsers repair faulty markup silently, so a page can look right and still have another structure than written.",
+  "fails": "Text from visitors that is put into a page without escaping, which lets it run as code."
+ },
+ "css": {
+  "plain": "The language that says how a web page looks: colours, sizes, distances.",
+  "exact": "A declarative style language with cascading rules and inheritance.",
+  "why": "Looks are kept apart from content, so one file can change every page.",
+  "without": "Pages would show in the plain look that browsers use on their own.",
+  "terms": "Selector: says which parts of a page a rule is for. | Class: a name given to elements so that rules can find them. | Cascade: the order that decides which rule wins.",
+  "limits": "All rules share one space unless they are scoped, so a rule can reach further than intended.",
+  "fails": "Rules that override each other, and layouts that break with longer text."
+ },
+ "scss": {
+  "plain": "A more comfortable way to write CSS, the language for the look of web pages. A tool turns it into CSS.",
+  "exact": "A preprocessor language for CSS with variables, nesting and mixins; Less is a close relative.",
+  "why": "Repeated values and rules are written once.",
+  "without": "The same rules would be written as longer, plain CSS.",
+  "terms": "Variable: a name for a value such as a colour. | Mixin: a group of rules that can be reused. | Nesting: rules written inside others.",
+  "limits": "Everything is settled when it is built; the browser never sees Sass.",
+  "fails": "Deep nesting that makes rules hard to override."
+ },
+ "r": {
+  "plain": "A programming language for statistics and charts, common in research.",
+  "exact": "A dynamically typed language with vectors and data frames at its centre.",
+  "why": "Statistical methods are often published for R first.",
+  "without": "Python with its data libraries is the usual alternative.",
+  "terms": "Vector: a row of values of one kind. | Data frame: a table held in memory. | Package: a published set of functions.",
+  "limits": "Most work happens in memory and on one thread.",
+  "fails": "Values recycled silently when two vectors have different lengths."
+ },
+ "scala": {
+  "plain": "A programming language that runs where Java runs, popular for processing large amounts of data.",
+  "exact": "A statically typed language that joins object-oriented and functional programming on the Java virtual machine.",
+  "why": "It can express complicated data processing in little code and is the language Spark is written in.",
+  "without": "Java or Kotlin would be used.",
+  "terms": "Case class: a class that only holds values. | Pattern matching: choosing what to do by the shape of a value. | Implicit: something the compiler fills in.",
+  "limits": "Implicit values can make it hard to see where something comes from.",
+  "fails": "Slow builds, and libraries that only fit one version of the language."
+ },
+ "bash": {
+  "plain": "Lists of commands that are typed into a terminal, saved in a file so that they can be run again.",
+  "exact": "Scripts for sh, Bash or a similar shell, which combine other programs.",
+  "why": "They automate steps such as building or starting a program, and nearly every server can run them.",
+  "without": "People would type the commands by hand, or another tool would run them.",
+  "terms": "Pipe: gives the output of one program to the next. | Exit code: a number that says whether a program worked. | Environment variable: a named setting that programs can read.",
+  "limits": "By default a script goes on after a command has failed.",
+  "fails": "Names with spaces that fall apart without quotes."
+ },
+ "powershell": {
+  "plain": "Microsoft's language for automating a computer from the command line.",
+  "exact": "A shell and scripting language whose pipelines carry .NET objects instead of text.",
+  "why": "It can reach nearly everything in Windows.",
+  "without": "Older batch files or clicking through settings would remain.",
+  "terms": "Cmdlet: a built-in command named with a verb and a noun. | Pipeline: hands results from one command to the next. | Execution policy: decides which scripts may run.",
+  "limits": "Many errors do not stop a script unless it asks for that.",
+  "fails": "Differences between Windows PowerShell and the newer PowerShell 7."
+ },
+ "lua": {
+  "plain": "A small programming language that is often built into other programs, such as games, so that they can be extended.",
+  "exact": "A lightweight, dynamically typed language designed to be embedded.",
+  "why": "It is tiny, fast and easy to put into a larger program.",
+  "without": "Extensions would need the language of the main program.",
+  "terms": "Table: the one structure Lua has, used for lists and objects. | Coroutine: a function that can pause. | Embedding: running a language inside another program.",
+  "limits": "Names are global unless marked local.",
+  "fails": "A mistyped name, which quietly gives nil."
+ },
+ "fastapi": {
+  "plain": "A set of ready-made parts for programs that answer requests over the web. You write a function, and FastAPI connects it to a web address.",
+  "exact": "An asynchronous Python web framework that derives validation, conversion and OpenAPI documentation from type hints.",
+  "why": "Incoming data is checked automatically, and the documentation of the addresses writes itself.",
+  "without": "The program would have to read addresses, check data and write answers itself, or use another framework such as Flask or Django.",
+  "terms": "Endpoint: one address together with the function that answers it. | Dependency: something a function asks for, such as a signed-in user, which FastAPI provides before it runs. | Validation: checking that data has the expected shape.",
+  "limits": "Data is checked at the edge only. Plain functions run in a limited pool of threads, async functions on one event loop.",
+  "fails": "A slow, blocking call inside an async function, which stops every other request.",
+  "analogy": "Like the reception of an office: it looks at what a visitor wants, checks the form, and sends them to the right person."
+ },
+ "flask": {
+  "plain": "A small set of ready-made parts for websites written in Python. It connects a web address to a function.",
+  "exact": "A minimal WSGI web framework built on Werkzeug and Jinja.",
+  "why": "It is quick to learn and leaves the choice of database and structure to the project.",
+  "without": "The program would use another framework, such as Django or FastAPI, or handle web traffic itself.",
+  "terms": "Route: the link between an address and a function. | Template: a page with gaps that are filled in. | Blueprint: a group of routes that can be added to an app together.",
+  "limits": "It has no database layer, no forms and no sign-in of its own. The current request is found through a context, which exists only while one is handled.",
+  "fails": "Work outside a request that needs the context, and the built-in server used in production.",
+  "analogy": "Like a telephone switchboard: each number is connected to one person."
+ },
+ "django": {
+  "plain": "A complete kit for building websites in Python. It brings sign-in, a database layer and an admin area.",
+  "exact": "A batteries-included Python web framework with an ORM, migrations, templates, forms and authentication.",
+  "why": "Most of what a website needs is included and fits together.",
+  "without": "Each of these parts would have to be chosen and connected separately.",
+  "terms": "Model: a class that describes one kind of stored data. | View: a function or class that answers a request. | Migration: a recorded change to the database.",
+  "limits": "Queries are lazy and run when the result is read. Without ATOMIC_REQUESTS or an atomic block, each query is saved on its own.",
+  "fails": "One query for every row of a list, instead of select_related or prefetch_related."
+ },
+ "express": {
+  "plain": "A small set of ready-made parts for programs that answer web requests in JavaScript.",
+  "exact": "A minimal web framework for Node.js built around a chain of middleware functions.",
+  "why": "It is well known, small, and has an extension for almost everything.",
+  "without": "The program would use Node's own, more basic web functions or another framework.",
+  "terms": "Middleware: a function that sees each request on its way, and can change or stop it. | Route: the link between an address and a function. | Request and response: what was asked, and what is sent back.",
+  "limits": "Middleware runs in the order in which it was added. Version 4 does not catch errors of async functions; version 5 does.",
+  "fails": "A handler that never answers, and an error handler that is added before the routes."
+ },
+ "fastify": {
+  "plain": "A set of ready-made parts for fast programs that answer web requests in JavaScript.",
+  "exact": "A Node.js web framework with plugins and JSON Schema based validation and serialisation.",
+  "why": "Data is checked by a schema, and answers are written quickly.",
+  "without": "Express or another framework would take its place.",
+  "terms": "Plugin: a unit of code with its own scope. | Hook: a function that runs at a fixed point of each request. | Schema: a description of the data that is accepted.",
+  "limits": "What a plugin adds is visible only inside it unless it is marked otherwise.",
+  "fails": "A plugin that is used before it has finished loading."
+ },
+ "koa": {
+  "plain": "A very small kit for programs that answer web requests in JavaScript.",
+  "exact": "A minimal Node.js framework in which middleware wraps the rest of the chain with async functions.",
+  "why": "It leaves nearly every decision to the project.",
+  "without": "Express or Fastify would be used.",
+  "terms": "Middleware: a function that runs before and after the ones behind it. | Context: one object that holds request and answer.",
+  "limits": "It has no router of its own.",
+  "fails": "A forgotten await next(), after which the answer is sent too early."
+ },
+ "nestjs": {
+  "plain": "A kit for larger server programs in TypeScript that gives every part a fixed place.",
+  "exact": "A Node.js framework with modules, dependency injection and decorators, on top of Express or Fastify.",
+  "why": "Large teams get one clear structure.",
+  "without": "The project would need to invent its own structure around Express.",
+  "terms": "Module: a group of parts that belong together. | Controller: a class that receives requests. | Provider: a class that Nest creates and hands to those that need it.",
+  "limits": "Providers are single instances unless another scope is chosen.",
+  "fails": "Modules that need each other, and a provider that was not exported."
+ },
+ "nextjs": {
+  "plain": "A kit for websites built with React. It can prepare pages on the server, so they appear quickly.",
+  "exact": "A React framework with file-based routing, server rendering, static generation and server functions.",
+  "why": "Pages load fast, and one project holds both what people see and the code on the server.",
+  "without": "React would run only in the browser, and routing and server code would need other tools.",
+  "terms": "Server rendering: the server prepares the page before it is sent. | Route: an address, given here by the name of a folder or file. | Server component: a part of the page that runs only on the server.",
+  "limits": "Which code runs in the browser is decided by file and directive. Caching rules differ between versions.",
+  "fails": "Code or secrets for the server that end up in the browser, and pages that stay old in a cache."
+ },
+ "nuxt": {
+  "plain": "A kit for websites built with Vue. It can prepare pages on the server.",
+  "exact": "A Vue framework with file-based routing, server rendering and auto-imports.",
+  "why": "Common decisions are already made, and pages appear quickly.",
+  "without": "Vue would be combined with separate tools for routing and server rendering.",
+  "terms": "Server rendering: the server prepares the page before it is sent. | Composable: a function that holds reusable state.",
+  "limits": "Names can come from auto-imports, so a file does not show where they are from.",
+  "fails": "State shared between visitors when it is kept in a module on the server."
+ },
+ "spring-boot": {
+  "plain": "A large kit for server programs in Java. It finds the parts of a program by their marks and connects them.",
+  "exact": "An opinionated layer over the Spring Framework that configures an application from its class path and settings.",
+  "why": "A complete server starts with very little set-up.",
+  "without": "Every part of Spring would have to be configured by hand.",
+  "terms": "Bean: an object that Spring creates and hands to others. | Annotation: a mark such as @RestController that tells Spring what a class is for. | Auto-configuration: settings that Spring chooses because a library is present.",
+  "limits": "Beans are shared by all requests unless another scope is set. Marks such as @Transactional work through a wrapper around the object.",
+  "fails": "A method that calls a transactional method of its own class: the wrapper is skipped, and so is the transaction.",
+  "analogy": "Like a theatre that finds its actors by their name badges and puts each one in place before the play."
+ },
+ "spring": {
+  "plain": "A large toolbox for Java programs. Its core creates the parts of a program and hands them to each other.",
+  "exact": "The Spring Framework: dependency injection, web, transactions and data access for the Java virtual machine.",
+  "why": "Parts depend on descriptions and not on each other, which makes them easy to test and replace.",
+  "without": "Objects would create what they need themselves and be harder to separate.",
+  "terms": "Dependency injection: a part is given what it needs instead of making it. | Bean: an object that Spring manages. | Controller: a class that answers requests.",
+  "limits": "Beans are single instances by default, so fields in them are shared between threads.",
+  "fails": "State kept in a shared bean, and marks that have no effect on private methods."
+ },
+ "aspnet": {
+  "plain": "Microsoft's kit for websites and programs that answer web requests.",
+  "exact": "A web framework for .NET with a middleware pipeline, dependency injection and minimal or controller-based endpoints.",
+  "why": "Speed, sign-in, settings and logging come from one place.",
+  "without": "Another .NET web framework or another platform would be needed.",
+  "terms": "Middleware: a step that each request passes. | Controller: a class that answers requests. | Service: an object that is created and handed over by the framework.",
+  "limits": "The order of middleware decides what is protected.",
+  "fails": "A service for one request that is kept by an object that lives for the whole program."
+ },
+ "laravel": {
+  "plain": "A complete kit for websites in PHP, with a database layer, page templates and background jobs.",
+  "exact": "A full-stack PHP framework with the Eloquent ORM, Blade templates, queues and a service container.",
+  "why": "Common tasks take a few lines, and the parts are made for each other.",
+  "without": "The project would combine separate PHP libraries itself.",
+  "terms": "Eloquent: the part that turns database rows into objects. | Artisan: Laravel's command line helper. | Middleware: a check that a request passes first.",
+  "limits": "Facades look like static calls but fetch objects from a container. Mass assignment is limited only by what the model allows.",
+  "fails": "One query for every row of a list, and settings that stay old because they were cached."
+ },
+ "symfony": {
+  "plain": "A kit for larger websites in PHP, made of parts that can also be used one by one.",
+  "exact": "A PHP framework of decoupled components around an HTTP kernel and a compiled service container.",
+  "why": "It suits long-lived projects, and its parts are used by many other PHP projects.",
+  "without": "Laravel or single libraries would be used.",
+  "terms": "Bundle: a package of features. | Service: an object that the container creates. | Event: a point at which other code can join in.",
+  "limits": "The container is compiled, so changed configuration needs a fresh cache in production.",
+  "fails": "Listeners whose order is not what one expects."
+ },
+ "rails": {
+  "plain": "A complete kit for websites in Ruby. If you follow its naming rules, most things connect by themselves.",
+  "exact": "A full-stack web framework built on convention over configuration, with Active Record.",
+  "why": "Small teams build working products quickly.",
+  "without": "Smaller Ruby libraries would have to be combined by hand.",
+  "terms": "Convention: a name in the right form is enough to connect two things. | Active Record: turns database rows into objects. | Migration: a recorded change to the database.",
+  "limits": "Much is connected by names while the program runs and cannot be seen as a call in the code.",
+  "fails": "One query for every row of a list, and callbacks that run where nobody expects them."
+ },
+ "sinatra": {
+  "plain": "A very small kit for websites in Ruby.",
+  "exact": "A minimal Ruby web framework that maps routes to blocks.",
+  "why": "A complete service fits into one file.",
+  "without": "Rails or Rack alone would be used.",
+  "terms": "Route: the link between an address and a block of code. | Rack: the common connection between Ruby web servers and programs.",
+  "limits": "It has no database layer or structure of its own.",
+  "fails": "Routes that are tried in order, so that an early one hides a later one."
+ },
+ "gin": {
+  "plain": "A set of ready-made parts for programs in Go that answer web requests.",
+  "exact": "A Go web framework with a radix-tree router and a middleware chain around a context.",
+  "why": "It is fast, and it reads and checks JSON with little code.",
+  "without": "Go's own net/http package would do the same with more code.",
+  "terms": "Handler: the function that answers an address. | Middleware: a function that runs before or after handlers. | Context: the object that carries one request.",
+  "limits": "The context is reused, so it must be copied before it is used in another goroutine.",
+  "fails": "Calling Abort without returning: the function itself still goes on."
+ },
+ "echo": {
+  "plain": "A set of ready-made parts for programs in Go that answer web requests.",
+  "exact": "A Go web framework whose handlers return errors to one central error handler.",
+  "why": "Routing, checks and errors have one clear place.",
+  "without": "Go's own net/http package or Gin would be used.",
+  "terms": "Handler: the function that answers an address. | Middleware: a function around handlers.",
+  "limits": "The context belongs to one request and is reused afterwards.",
+  "fails": "An error that is written as an answer and returned as well."
+ },
+ "fiber": {
+  "plain": "A set of ready-made parts for fast web programs in Go, modelled on Express.",
+  "exact": "A Go web framework on top of fasthttp instead of net/http.",
+  "why": "It feels familiar to people who know Express.",
+  "without": "Gin, Echo or Go's own package would be used.",
+  "terms": "Handler: the function that answers an address. | Middleware: a function that each request passes.",
+  "limits": "Values from the context are reused after the handler has ended.",
+  "fails": "Keeping such a value for later, when it already belongs to another request."
+ },
+ "actix": {
+  "plain": "A kit for very fast web programs in Rust.",
+  "exact": "An asynchronous Rust web framework with typed extractors.",
+  "why": "It answers many requests at once with little memory.",
+  "without": "Axum or Rocket would be the usual alternatives.",
+  "terms": "Extractor: takes a typed value out of a request. | Handler: the async function that answers an address.",
+  "limits": "Each worker thread has its own copy of the app, so shared state has to be handed in explicitly.",
+  "fails": "Blocking work inside a handler, which stops a whole worker."
+ },
+ "axum": {
+  "plain": "A kit for web programs in Rust.",
+  "exact": "A Rust web framework from the Tokio project, built on Tower services and extractors.",
+  "why": "It uses the same building blocks as many other Rust network programs.",
+  "without": "Actix Web would be the usual alternative.",
+  "terms": "Extractor: takes a typed value out of a request. | Layer: a wrapper around handlers, such as a time limit. | State: what all handlers share.",
+  "limits": "The extractor that reads the body has to come last.",
+  "fails": "Long compiler messages when a handler does not fit."
+ },
+ "starlette": {
+  "plain": "The foundation on which FastAPI stands: it receives web requests and sends answers.",
+  "exact": "A lightweight ASGI toolkit for Python.",
+  "why": "It gives routing, middleware and WebSockets without prescribing more.",
+  "without": "The ASGI interface would have to be used directly.",
+  "terms": "ASGI: the agreed way in which Python web servers and async programs talk. | Middleware: a layer around the application.",
+  "limits": "It does not check data by itself.",
+  "fails": "Middleware that reads the body of a request before the handler does."
+ },
+ "aiohttp": {
+  "plain": "A Python library for sending and answering many web requests at the same time.",
+  "exact": "An asyncio HTTP client and server for Python.",
+  "why": "Waiting for one answer does not hold up the others.",
+  "without": "HTTPX as a client or FastAPI as a server would do.",
+  "terms": "Session: keeps connections open for the next request. | Event loop: switches between tasks while they wait.",
+  "limits": "A session belongs to one event loop.",
+  "fails": "A new session for each request, and sessions that are never closed."
+ },
+ "werkzeug": {
+  "plain": "The toolbox under Flask. It turns raw web traffic into objects that a program can use.",
+  "exact": "A comprehensive WSGI utility library for Python: requests, responses, routing.",
+  "why": "Flask builds on it, and it can be used alone.",
+  "without": "Reading and writing web traffic would have to be written by hand.",
+  "terms": "WSGI: the agreed way in which Python web servers and programs talk. | Routing: finding the function for an address.",
+  "limits": "Its server is for development only.",
+  "fails": "The interactive debugger left on where strangers can reach it."
+ },
+ "uvicorn": {
+  "plain": "The program that listens for web requests and hands them to a Python application.",
+  "exact": "An ASGI server for Python.",
+  "why": "Frameworks such as FastAPI describe what to answer, but something has to receive the traffic.",
+  "without": "Another ASGI server, such as Hypercorn, would be needed, or the application could not be reached.",
+  "terms": "Server: a program that waits for requests. | Port: a number that tells programs on one computer apart. | ASGI: the agreed way in which Python web servers and async programs talk.",
+  "limits": "One process uses one processor core; more need more workers, and workers share no memory.",
+  "fails": "State kept in memory that differs between workers."
+ },
+ "gunicorn": {
+  "plain": "The program that listens for web requests and hands them to several copies of a Python application.",
+  "exact": "A pre-fork server for Python web applications that supervises worker processes.",
+  "why": "It keeps several copies running and replaces one that stops.",
+  "without": "Another server, such as uWSGI, would be needed.",
+  "terms": "Worker: one running copy of the application. | WSGI: the agreed way in which Python web servers and programs talk.",
+  "limits": "A worker that is silent for longer than the time limit is stopped.",
+  "fails": "Slow requests that end with a worker being killed."
+ },
+ "react": {
+  "plain": "A library for building what people see in a browser from small parts, such as a button or a list.",
+  "exact": "A JavaScript library that renders a tree of components from state and updates the page when the state changes.",
+  "why": "The page always follows the data: change the data, and the page changes itself.",
+  "without": "Code would have to find and change each part of the page by hand.",
+  "terms": "Component: a function that describes one part of the page. | State: values that a component remembers; when they change, it is drawn again. | Props: values handed to a component from outside. | Hook: a function such as useState that gives a component an ability.",
+  "limits": "Drawing a component must have no side effects, because it can happen more than once. State changes are gathered and applied later.",
+  "fails": "An effect with missing dependencies, which works with old values, and lists without stable keys.",
+  "analogy": "Like a spreadsheet: change one number, and every cell that depends on it shows the new result."
+ },
+ "react-router": {
+  "plain": "It decides which part of a React page is shown for which address.",
+  "exact": "A router for React that works in the browser alone or as a framework with server rendering.",
+  "why": "People can use links and the back button without the page loading again.",
+  "without": "Every view would share one address.",
+  "terms": "Route: links an address to a component. | Navigation: changing the address without loading a new page.",
+  "limits": "Checks in the browser protect nothing: the server has to check as well.",
+  "fails": "Addresses that work by clicking and fail when they are opened directly."
+ },
+ "vue": {
+  "plain": "A kit for building what people see in a browser from small parts.",
+  "exact": "A component framework with fine-grained reactivity and templates.",
+  "why": "The page follows the data, and one file holds the structure, behaviour and look of a part.",
+  "without": "Code would have to change the page by hand, or React or Svelte would be used.",
+  "terms": "Component: one part of the page in its own file. | Reactivity: a changed value updates everything that shows it. | Template: the HTML of a component with gaps for values.",
+  "limits": "Reactivity rests on wrapped objects: a value taken out of one no longer updates the page.",
+  "fails": "Destructured state that stops updating."
+ },
+ "angular": {
+  "plain": "A complete kit for large applications in the browser, written in TypeScript.",
+  "exact": "A TypeScript framework with dependency injection, templates, routing and forms.",
+  "why": "Large teams get one agreed way for everything.",
+  "without": "React or Vue with several separate libraries would be used.",
+  "terms": "Component: a class with a template. | Service: an object that components share. | Observable: a stream of values over time.",
+  "limits": "How it notices changes depends on the version. Since version 21 it relies on signals and events; older projects use Zone.js, which checks many components after each event.",
+  "fails": "Subscriptions that are never ended."
+ },
+ "svelte": {
+  "plain": "A kit for pages in the browser that turns its parts into plain JavaScript beforehand.",
+  "exact": "A compiler that turns components into JavaScript which updates the page directly.",
+  "why": "Little code is sent to the browser.",
+  "without": "React or Vue would be used.",
+  "terms": "Component: one part of the page in its own file. | Compiler: translates components before the page is used.",
+  "limits": "The compiler prepares what is reactive. Since version 5 this is marked in the code with runes such as $state.",
+  "fails": "Differences between the rules of version 4 and 5."
+ },
+ "jquery": {
+  "plain": "An older library that makes it easier to find and change parts of a web page.",
+  "exact": "A JavaScript library for DOM queries, events and requests.",
+  "why": "It hid the differences between old browsers with short commands.",
+  "without": "Browsers can now do most of it themselves.",
+  "terms": "Selector: says which parts of the page are meant. | Plugin: an extension, such as a date picker.",
+  "limits": "It changes the page directly and keeps no picture of the state.",
+  "fails": "Text from visitors inserted with html(), which can run as code."
+ },
+ "react-native": {
+  "plain": "A kit for building phone apps with React and JavaScript.",
+  "exact": "A framework that renders native views on iOS and Android from React components.",
+  "why": "One program serves both kinds of phones.",
+  "without": "Two apps would be written, one in Swift and one in Kotlin.",
+  "terms": "Native view: a button or list that belongs to the phone itself. | Component: one part of the screen.",
+  "limits": "What the phone can do is reached through native modules, which differ between systems.",
+  "fails": "Versions of native modules that do not fit together."
+ },
+ "flutter": {
+  "plain": "Google's kit for apps on phones, desktops and the web from one program.",
+  "exact": "A UI toolkit that draws its own widgets, written in Dart.",
+  "why": "The app looks the same everywhere and is written once.",
+  "without": "Separate apps for each system, or React Native, would be needed.",
+  "terms": "Widget: one part of the screen. | State: values that a widget remembers.",
+  "limits": "It draws everything itself and does not use the buttons of the system.",
+  "fails": "Heavy work while building widgets, which makes scrolling stutter."
+ },
+ "electron": {
+  "plain": "A kit that turns a web page into a program for the desktop.",
+  "exact": "A runtime that combines Chromium and Node.js for desktop applications.",
+  "why": "People who build websites can build desktop programs.",
+  "without": "Separate programs for Windows, macOS and Linux would be needed.",
+  "terms": "Main process: the part that can use files and windows. | Renderer: the part that shows the page.",
+  "limits": "Each program brings its own browser, so it needs much memory.",
+  "fails": "A page from outside that is given access to Node.js."
+ },
+ "tailwind": {
+  "plain": "Many small, ready-made style names that are written directly into the page.",
+  "exact": "A utility-first CSS framework that generates only the classes that are used.",
+  "why": "Looks are changed where the page is written, with one shared set of sizes and colours.",
+  "without": "Style rules would be written in separate files.",
+  "terms": "Utility class: a name for one small rule, such as a distance. | Theme: the shared sizes and colours.",
+  "limits": "It finds class names by reading the text, so names put together while the program runs are not found.",
+  "fails": "A style that is missing only in the finished build."
+ },
+ "bootstrap": {
+  "plain": "Ready-made looks for web pages: buttons, menus, columns.",
+  "exact": "A CSS and JavaScript component library with a grid.",
+  "why": "A page looks tidy without a designer.",
+  "without": "The look would be written from nothing.",
+  "terms": "Grid: columns that arrange themselves by the width of the screen. | Component: a ready-made part, such as a menu.",
+  "limits": "Pages look alike unless it is changed.",
+  "fails": "Own rules that fight with those of Bootstrap."
+ },
+ "redux": {
+  "plain": "One central place where a page keeps what it knows.",
+  "exact": "A predictable state container in which pure reducers handle actions.",
+  "why": "Every change goes one way and can be followed.",
+  "without": "State would be spread over many components.",
+  "terms": "Store: the one place that holds the state. | Action: a description of what happened. | Reducer: a function that makes the next state.",
+  "limits": "Reducers must not have side effects.",
+  "fails": "State changed in place, so that the page does not notice."
+ },
+ "zustand": {
+  "plain": "A small shared memory for the parts of a page.",
+  "exact": "A minimal hook-based state store for React.",
+  "why": "Parts share values with very little code.",
+  "without": "Values would be handed down through many components.",
+  "terms": "Store: holds shared values. | Selector: picks the part of the store that a component needs.",
+  "limits": "The store lives outside React and is shared by everything that imports it.",
+  "fails": "A selector that makes a new object each time and draws the page too often."
+ },
+ "tanstack-query": {
+  "plain": "It fetches data from a server, remembers it and refreshes it when needed.",
+  "exact": "An asynchronous state library that caches server data by key.",
+  "why": "Loading, errors and refreshing are handled in one way.",
+  "without": "Each component would track loading and errors itself.",
+  "terms": "Query key: the name under which an answer is remembered. | Stale: remembered, but due to be refreshed.",
+  "limits": "What is shown can be older than what the server has.",
+  "fails": "Keys that leave out a value on which the answer depends."
+ },
+ "jinja": {
+  "plain": "It fills gaps in prepared pages, such as the name of a visitor.",
+  "exact": "A Python template engine with inheritance and optional autoescaping.",
+  "why": "The look of a page is kept apart from the code.",
+  "without": "Pages would be put together from pieces of text in the code.",
+  "terms": "Template: a page with gaps. | Escaping: making text harmless before it is put into a page.",
+  "limits": "Used alone it does not escape by default; Flask switches it on for HTML files.",
+  "fails": "Marking text from outside as safe.",
+  "analogy": "Like a form letter: the text is fixed, and names and dates are filled in."
+ },
+ "thymeleaf": {
+  "plain": "It fills gaps in prepared web pages on a Java server.",
+  "exact": "A Java template engine whose templates are valid HTML.",
+  "why": "Designers can open a page in a browser even without the server.",
+  "without": "Another template engine or a separate interface in JavaScript would be used.",
+  "terms": "Template: a page with gaps. | Model: the values a controller hands to the page.",
+  "limits": "th:text escapes text; th:utext does not.",
+  "fails": "A wrong name in a template, which shows only when the page is opened."
+ },
+ "jekyll": {
+  "plain": "It turns text files into a finished website.",
+  "exact": "A static site generator written in Ruby, with Liquid templates.",
+  "why": "The site needs no program on the server.",
+  "without": "Pages would be written as HTML by hand.",
+  "terms": "Static site: finished files that are only sent. | Front matter: settings at the top of a text file.",
+  "limits": "Everything is fixed until the next build.",
+  "fails": "A page that differs because another version of Jekyll built it."
+ },
+ "postgresql": {
+  "plain": "A program that stores information in tables and finds it again quickly, even among millions of rows.",
+  "exact": "An open-source relational database with transactions, constraints and many index types.",
+  "why": "Data survives a restart, several programs can use it at once, and rules keep it consistent.",
+  "without": "Data would be lost when the program stops, or be kept in files that two people cannot safely change at once.",
+  "terms": "Table: rows of the same kind, like a sheet in a spreadsheet. | Transaction: several changes that count together or not at all. | Index: a sorted list that makes finding rows quick.",
+  "limits": "The usual isolation level is read committed: two queries in one transaction can see different data. Each connection costs a process.",
+  "fails": "Too many open connections, and transactions left open, which keep old rows from being cleaned up.",
+  "analogy": "Like a filing cabinet with a strict clerk: everything has its drawer, and nothing incomplete is filed."
+ },
+ "mysql": {
+  "plain": "A program that stores information in tables. Very many websites use it.",
+  "exact": "A relational database; with the InnoDB engine it supports transactions and foreign keys.",
+  "why": "It is available nearly everywhere and well understood.",
+  "without": "Data would be lost when the program stops, or another database would be used.",
+  "terms": "Table: rows of the same kind. | Transaction: several changes that count together or not at all. | Index: a sorted list that makes finding rows quick.",
+  "limits": "The usual isolation level is repeatable read. Most changes to the structure of a table end the running transaction.",
+  "fails": "Text stored with the older utf8, which cannot hold every character, and deadlocks between transactions."
+ },
+ "mariadb": {
+  "plain": "A program that stores information in tables. It began as a copy of MySQL and works almost the same way.",
+  "exact": "A relational database that was forked from MySQL.",
+  "why": "It is free in every respect and fits most programs written for MySQL.",
+  "without": "MySQL or another database would be used.",
+  "terms": "Table: rows of the same kind. | Fork: a project that continues from a copy of another.",
+  "limits": "It has drifted from MySQL, so newer features differ.",
+  "fails": "Assuming that something written for a recent MySQL works unchanged."
+ },
+ "sqlite": {
+  "plain": "A small database that lives in a single file. No separate program has to run.",
+  "exact": "An embedded relational database that runs inside the application and stores everything in one file.",
+  "why": "It needs no set-up, which suits small programs, phones and trying things out.",
+  "without": "A database server such as PostgreSQL would have to be installed, or data kept in plain files.",
+  "terms": "Table: rows of the same kind, like a sheet in a spreadsheet. | Transaction: several changes that count together or not at all. | Database file: the one file that holds everything.",
+  "limits": "One writer at a time for the whole file. Foreign keys are checked only when that is switched on for the connection.",
+  "fails": "The message that the database is locked when several programs write, and a file that disappears with its container.",
+  "analogy": "Like a notebook you carry with you, where PostgreSQL would be a filing room with a clerk."
+ },
+ "h2": {
+  "plain": "A small database that can live in the memory of a Java program.",
+  "exact": "An embeddable relational database written in Java.",
+  "why": "A program can be tried or tested without installing a database.",
+  "without": "Tests would need a real database.",
+  "terms": "In-memory: data exists only while the program runs. | Compatibility mode: imitates the language of another database.",
+  "limits": "Held in memory, everything is gone after a stop. It only imitates other databases.",
+  "fails": "Tests that pass on H2 and fail on the real database."
+ },
+ "sqlserver": {
+  "plain": "Microsoft's program for storing information in tables.",
+  "exact": "A relational database with its own SQL dialect, T-SQL.",
+  "why": "It fits well with other Microsoft products.",
+  "without": "Another database, such as PostgreSQL, would be used.",
+  "terms": "Table: rows of the same kind. | Stored procedure: code that is kept and run inside the database.",
+  "limits": "By default readers wait for writers.",
+  "fails": "Queries that block each other for a long time."
+ },
+ "mongodb": {
+  "plain": "A database that stores information as documents, which can have different fields, instead of rows in tables.",
+  "exact": "A document database that stores BSON documents in collections.",
+  "why": "Data that belongs together is stored together, and its shape can change without a fixed plan.",
+  "without": "A relational database with tables would be used.",
+  "terms": "Document: one record with named fields, much like JSON. | Collection: a group of documents. | Replica set: several copies of the same database.",
+  "limits": "Changing one document is all or nothing. Changes to several need a transaction on a replica set.",
+  "fails": "Documents of different shape that code does not expect, and missing indexes."
+ },
+ "redis": {
+  "plain": "A very fast store that keeps its data in memory. It is often used to remember results for a short time.",
+  "exact": "An in-memory data structure server, used as a cache, queue, lock or counter; Valkey is a compatible fork.",
+  "why": "Reading from it is much quicker than asking a database again, and several programs can share it.",
+  "without": "The same results would be worked out or fetched again each time, or each copy of a program would have its own.",
+  "terms": "Cache: a place for results that are likely to be needed again. | Key: the name under which a value is stored. | Expiry: the time after which a value is removed.",
+  "limits": "Commands run one after the other. Depending on its settings, the last seconds before a crash can be lost, and values can be removed when memory is full.",
+  "fails": "Using it as the only place for data that must not be lost, and old results that are not removed after a change.",
+  "analogy": "Like notes on your desk: quick to reach, but not the archive."
+ },
+ "memcached": {
+  "plain": "A fast store in memory for results that may be needed again.",
+  "exact": "A distributed in-memory key-value cache.",
+  "why": "It spares the database repeated questions.",
+  "without": "Results would be fetched again each time, or Redis would be used.",
+  "terms": "Cache: a place for results that are likely to be needed again. | Key: the name under which a value is stored.",
+  "limits": "By default nothing is written to disk, and old values are dropped when memory is full.",
+  "fails": "Treating it as a database."
+ },
+ "elasticsearch": {
+  "plain": "A search engine for your own data. It finds text quickly and puts the best matches first.",
+  "exact": "A distributed search and analytics engine on Apache Lucene; OpenSearch is a fork of it.",
+  "why": "It finds words in large amounts of text, also with small mistakes.",
+  "without": "The database would search text slowly and without a useful order.",
+  "terms": "Index: a collection of documents prepared for searching. | Relevance: how well a document fits the question. | Shard: a part of an index on one machine.",
+  "limits": "New documents can be found only after a short delay. It is no replacement for a database with transactions.",
+  "fails": "An index that has drifted from the database it was filled from."
+ },
+ "sqlalchemy": {
+  "plain": "A translator between Python and a database. Your code works with objects, and SQLAlchemy turns that into questions the database understands.",
+  "exact": "A Python SQL toolkit and object-relational mapper with an explicit unit of work, the session.",
+  "why": "Code can say order.items instead of writing a query, and it works with several databases.",
+  "without": "Every read and write would be a hand-written SQL query, with code to turn rows into objects.",
+  "terms": "Model: a class that describes one table. | Session: keeps track of what was read and changed, and saves it together. | Commit: makes the changes permanent.",
+  "limits": "A session is not safe for several threads. By default objects are read again after a commit.",
+  "fails": "One query for each row when related objects are loaded late, and sessions that are not closed.",
+  "analogy": "Like an interpreter in a conversation: each side speaks its own language."
+ },
+ "alembic": {
+  "plain": "It records every change to the structure of a database and can repeat it elsewhere.",
+  "exact": "A migration tool for SQLAlchemy.",
+  "why": "Every copy of the database can be brought to the same state.",
+  "without": "People would change tables by hand and could forget one.",
+  "terms": "Migration: one recorded change to the database. | Revision: the number of such a change.",
+  "limits": "Suggested migrations do not notice everything, for example a renamed column.",
+  "fails": "Two migrations that both follow the same one, and a rename that is written as delete and add."
+ },
+ "prisma": {
+  "plain": "A translator between TypeScript and a database. One file describes the data, and matching code is generated.",
+  "exact": "A schema-first ORM that generates a typed client.",
+  "why": "The editor knows every table and field.",
+  "without": "Queries and their types would be written by hand.",
+  "terms": "Schema: the file that describes the data. | Migration: a recorded change to the database. | Client: the generated code that sends queries.",
+  "limits": "The client has to be generated again after each change of the schema.",
+  "fails": "Too many connections when many short-lived processes each make a client."
+ },
+ "typeorm": {
+  "plain": "A translator between TypeScript classes and the tables of a database.",
+  "exact": "A decorator-based ORM for TypeScript and JavaScript.",
+  "why": "Tables are described once, as classes.",
+  "without": "Queries would be written in SQL by hand.",
+  "terms": "Entity: a class that describes a table. | Repository: the object that reads and saves entities.",
+  "limits": "Relations are not loaded unless they are asked for.",
+  "fails": "synchronize switched on in production, which changes tables by itself."
+ },
+ "sequelize": {
+  "plain": "A translator between JavaScript objects and the tables of a database.",
+  "exact": "A promise-based ORM for Node.js.",
+  "why": "Code works with objects and not with SQL.",
+  "without": "Queries would be written by hand.",
+  "terms": "Model: describes one table. | Migration: a recorded change to the database.",
+  "limits": "A query belongs to a transaction only when it is told so.",
+  "fails": "A query that runs outside its transaction because the option was forgotten."
+ },
+ "mongoose": {
+  "plain": "It gives the documents in MongoDB a fixed shape and checks them.",
+  "exact": "An object document mapper for MongoDB and Node.js.",
+  "why": "Documents are checked before they are saved.",
+  "without": "Every part of the code would have to check documents itself.",
+  "terms": "Schema: the description of the fields. | Model: the object that reads and saves documents. | Populate: fetches documents that are referred to.",
+  "limits": "Checks run on save and not on every kind of update by default.",
+  "fails": "Updates that go past the checks."
+ },
+ "drizzle": {
+  "plain": "A way to write database questions in TypeScript that are checked while writing.",
+  "exact": "A typed SQL query builder and lightweight ORM for TypeScript.",
+  "why": "Queries stay close to SQL and mistakes show early.",
+  "without": "Queries would be plain text without checks.",
+  "terms": "Schema: tables described in TypeScript. | Query builder: puts a query together from function calls.",
+  "limits": "Types follow the description in code and not the real database.",
+  "fails": "A description that no longer fits the tables."
+ },
+ "hibernate": {
+  "plain": "A translator between Java objects and the tables of a database.",
+  "exact": "The Jakarta Persistence API, usually implemented by Hibernate.",
+  "why": "Code works with objects, and changes are saved by themselves.",
+  "without": "Queries and the conversion of rows would be written by hand.",
+  "terms": "Entity: a class that describes a table. | Persistence context: remembers what was loaded and changed. | Lazy loading: related objects are fetched when they are first used.",
+  "limits": "Changes are written when the context is flushed, which is not where the line stands that made them.",
+  "fails": "Related objects that are fetched after the session has closed, and one query for each row."
+ },
+ "spring-data": {
+  "plain": "It writes the code that reads and saves data for you. You only name the method.",
+  "exact": "Repository abstractions that derive queries from the names of methods.",
+  "why": "Reading and saving needs almost no code.",
+  "without": "The queries would be written by hand.",
+  "terms": "Repository: an interface for reading and saving one kind of data. | Derived query: a query made from the name of a method. | Page: one part of a long list.",
+  "limits": "Without a transaction around them, several calls are saved one by one.",
+  "fails": "A long method name that means something slightly different from what was intended."
+ },
+ "entity-framework": {
+  "plain": "A translator between C# objects and the tables of a database.",
+  "exact": "An ORM for .NET with change tracking, LINQ queries and migrations.",
+  "why": "Queries are written in C# and checked by the compiler.",
+  "without": "SQL and the conversion of rows would be written by hand.",
+  "terms": "DbContext: a session with the database. | Change tracking: remembers which objects were changed. | Migration: a recorded change to the database.",
+  "limits": "A context is not safe for several threads.",
+  "fails": "Queries that load far more than needed."
+ },
+ "gorm": {
+  "plain": "A translator between Go structs and the tables of a database.",
+  "exact": "An ORM for Go that maps structs with tags.",
+  "why": "Reading and saving needs little code.",
+  "without": "Queries would be written with Go's database/sql.",
+  "terms": "Model: a struct that describes a table. | Association: a link between two models.",
+  "limits": "Updates with a struct leave out fields that are zero or empty.",
+  "fails": "An error field that nobody looks at, and a value of zero that is not saved."
+ },
+ "sqlx": {
+  "plain": "A helper for sending questions to a database and reading the answers.",
+  "exact": "A library that runs SQL and maps rows to types; the Rust and the Go library of this name are different projects.",
+  "why": "Queries stay plain SQL, and reading the results is short.",
+  "without": "Rows would be read field by field.",
+  "terms": "Query: a question to the database. | Mapping: putting the columns of a row into the fields of a type.",
+  "limits": "What the database accepts is known only from the database itself.",
+  "fails": "A renamed column that no longer fits a field."
+ },
+ "diesel": {
+  "plain": "A helper for database questions in Rust that are checked before the program runs.",
+  "exact": "A typed query builder and ORM for Rust.",
+  "why": "Many wrong queries do not even compile.",
+  "without": "Queries would be plain text.",
+  "terms": "Schema: the tables as the compiler knows them. | Migration: a recorded change to the database.",
+  "limits": "The basic library is synchronous.",
+  "fails": "Long compiler messages."
+ },
+ "flyway": {
+  "plain": "It applies recorded changes to a database in the right order.",
+  "exact": "A migration tool based on numbered SQL files.",
+  "why": "Every copy of the database gets the same structure.",
+  "without": "People would change tables by hand.",
+  "terms": "Migration: one recorded change to the database. | Checksum: a number that shows whether a file was changed.",
+  "limits": "Applied files must not be changed any more.",
+  "fails": "A changed old file, which stops the start."
+ },
+ "doctrine": {
+  "plain": "A translator between PHP objects and the tables of a database.",
+  "exact": "A data-mapper ORM for PHP with a unit of work.",
+  "why": "Classes stay free of database code.",
+  "without": "Queries would be written by hand.",
+  "terms": "Entity: a class that describes a table. | Entity manager: loads and saves entities.",
+  "limits": "Changes are written at flush and not where they are made.",
+  "fails": "A missing flush, after which nothing is saved."
+ },
+ "celery": {
+  "plain": "It lets a Python program put work aside and have it done by another process.",
+  "exact": "A distributed task queue for Python that needs a message broker.",
+  "why": "A visitor does not have to wait for slow work such as sending mail.",
+  "without": "Slow work would be done while the visitor waits.",
+  "terms": "Task: a function that can be run later. | Worker: a process that takes tasks and does them. | Broker: the program that keeps the waiting tasks, often Redis or RabbitMQ.",
+  "limits": "By default a task counts as done when it is taken, so a crash loses it. With late acknowledgement it can run twice instead.",
+  "fails": "Tasks that must not run twice but do, and a broker that is not running.",
+  "analogy": "Like orders pinned up in a kitchen: the waiter goes on, and a cook takes the next slip."
+ },
+ "rabbitmq": {
+  "plain": "A post office for programs: one leaves a message, another collects it later.",
+  "exact": "A message broker with exchanges, queues and acknowledgements.",
+  "why": "Programs can work together without being ready at the same moment.",
+  "without": "They would call each other directly, and one that is down would stop the other.",
+  "terms": "Queue: messages that wait in order. | Producer and consumer: who sends and who receives. | Acknowledgement: the receiver says that a message is dealt with.",
+  "limits": "With acknowledgements a message arrives at least once, so a receiver has to cope with repeats. Without them it can be lost.",
+  "fails": "Queues that grow without limit because nobody collects."
+ },
+ "kafka": {
+  "plain": "A log of events that many programs can write to and read from at their own pace.",
+  "exact": "A distributed, partitioned, append-only event log.",
+  "why": "Many receivers can read the same events, also later and more than once.",
+  "without": "Programs would have to tell each other everything directly.",
+  "terms": "Topic: a named stream of events. | Partition: a part of a topic that keeps its order. | Offset: how far a reader has got.",
+  "limits": "Order holds only inside one partition. Events are usually delivered at least once.",
+  "fails": "Readers that fall behind, and an offset saved before the work was done."
+ },
+ "nats": {
+  "plain": "A light and fast messenger between programs.",
+  "exact": "A publish-subscribe messaging system; JetStream adds storage.",
+  "why": "Programs find each other by the name of a subject and not by an address.",
+  "without": "Programs would call each other directly.",
+  "terms": "Subject: the name under which messages are sent. | Subscriber: a program that listens to a subject.",
+  "limits": "Without JetStream a message is lost when nobody listens.",
+  "fails": "Expecting that a message waits for a receiver."
+ },
+ "bullmq": {
+  "plain": "It keeps work for later in Redis, for programs in JavaScript.",
+  "exact": "Redis-based job queues, made for Node.js and by now also available for other languages.",
+  "why": "Slow work does not hold up an answer.",
+  "without": "Slow work would be done while someone waits.",
+  "terms": "Job: one piece of work that waits. | Worker: a process that does jobs.",
+  "limits": "A job can run twice when its worker seems to have stopped.",
+  "fails": "A worker so busy that its lock runs out."
+ },
+ "sidekiq": {
+  "plain": "It does work in the background for programs in Ruby.",
+  "exact": "A threaded background job processor that uses Redis.",
+  "why": "Visitors do not wait for slow work.",
+  "without": "Slow work would be done while someone waits.",
+  "terms": "Job: one piece of work that waits. | Worker: the process that does jobs.",
+  "limits": "Jobs run at least once, so they must cope with a repeat.",
+  "fails": "Whole objects handed to a job instead of their number."
+ },
+ "rq": {
+  "plain": "A simple way to do work later in Python, kept in Redis.",
+  "exact": "A small Redis-backed job queue for Python.",
+  "why": "It is easier to understand than Celery.",
+  "without": "Celery would be used, or the work done at once.",
+  "terms": "Job: a function call that waits. | Worker: the process that does jobs.",
+  "limits": "It needs Redis, and its workers rely on processes as Unix has them.",
+  "fails": "Jobs that are lost when Redis is emptied."
+ },
+ "pytest": {
+  "plain": "It runs small checks that show whether Python code still does what it should.",
+  "exact": "A Python test runner with plain asserts and fixtures.",
+  "why": "Mistakes show up within moments after a change.",
+  "without": "Someone would have to try everything by hand after each change.",
+  "terms": "Test: a small program that checks another. | Fixture: something prepared for a test, such as an empty database. | Assertion: a statement that must be true.",
+  "limits": "Tests show faults and not their absence. Fixtures with a wide scope are shared.",
+  "fails": "Tests that only pass in a certain order.",
+  "analogy": "Like the checks before a flight: short, always the same, and done every time."
+ },
+ "jest": {
+  "plain": "It runs small checks for JavaScript code.",
+  "exact": "A JavaScript test runner with mocks, snapshots and coverage.",
+  "why": "Mistakes show up right after a change.",
+  "without": "Someone would have to try everything by hand.",
+  "terms": "Test: a small program that checks another. | Mock: a stand-in for a real part. | Snapshot: a saved result to compare with.",
+  "limits": "Each test file gets its own modules.",
+  "fails": "Snapshots that are updated without being read."
+ },
+ "vitest": {
+  "plain": "It runs small checks for JavaScript and TypeScript code, using the settings of Vite.",
+  "exact": "A test runner built on Vite with an interface like Jest's.",
+  "why": "Tests use the same set-up as the application.",
+  "without": "Jest or another tool would be used.",
+  "terms": "Test: a small program that checks another. | Mock: a stand-in for a real part.",
+  "limits": "Types are not checked while tests run.",
+  "fails": "Mocks that stay in place for the next test."
+ },
+ "mocha": {
+  "plain": "It runs small checks for JavaScript code.",
+  "exact": "A flexible JavaScript test runner without its own assertions.",
+  "why": "It is simple and can be combined with any library for assertions.",
+  "without": "Another tool, such as Jest, would be used.",
+  "terms": "Test: a small program that checks another. | Hook: code that runs before or after tests.",
+  "limits": "All test files share one process by default.",
+  "fails": "Asynchronous tests that forget to say when they are done."
+ },
+ "supertest": {
+  "plain": "It sends trial requests to a web program inside a test.",
+  "exact": "An HTTP assertion library for Node.js servers.",
+  "why": "Addresses are tested without starting a real server.",
+  "without": "Tests would need a running server.",
+  "terms": "Request: what is sent to an address. | Assertion: a statement that must be true.",
+  "limits": "It tests from the outside and not single functions.",
+  "fails": "A request that is never awaited."
+ },
+ "junit": {
+  "plain": "It runs small checks for Java code.",
+  "exact": "The standard test framework for the Java virtual machine.",
+  "why": "Every Java tool can run its tests.",
+  "without": "Someone would have to try everything by hand.",
+  "terms": "Test: a method that checks other code. | Assertion: a statement that must be true. | Annotation: a mark such as @Test.",
+  "limits": "A new object is made for each test method by default.",
+  "fails": "Tests that depend on their order."
+ },
+ "mockito": {
+  "plain": "It makes stand-ins for parts that a test does not want to use for real.",
+  "exact": "A mocking library for Java.",
+  "why": "One part can be tested without a database or network.",
+  "without": "Stand-ins would be written by hand.",
+  "terms": "Mock: a stand-in that does as it is told. | Verify: checks that something was called.",
+  "limits": "It shows that code talks to the stand-in as expected, not that the real part agrees.",
+  "fails": "Tests that only repeat how the code is written."
+ },
+ "phpunit": {
+  "plain": "It runs small checks for PHP code.",
+  "exact": "The standard test framework for PHP.",
+  "why": "Mistakes show up after a change.",
+  "without": "Someone would have to try everything by hand.",
+  "terms": "Test: a method that checks other code. | Assertion: a statement that must be true.",
+  "limits": "Settings and the starting file decide what is loaded.",
+  "fails": "Tests that leave data behind for the next one."
+ },
+ "rspec": {
+  "plain": "It runs small checks for Ruby code that read almost like sentences.",
+  "exact": "A behaviour-driven test framework for Ruby.",
+  "why": "Tests describe what a program should do.",
+  "without": "Minitest or trying by hand would remain.",
+  "terms": "Example: one check. | Matcher: a way to say what is expected.",
+  "limits": "Values prepared with let are made when they are first used.",
+  "fails": "Shared set-up that hides what a test needs."
+ },
+ "testify": {
+  "plain": "Helpers for writing checks in Go.",
+  "exact": "Assertions, mocks and suites for Go's testing package.",
+  "why": "Checks are shorter and say what went wrong.",
+  "without": "Checks would be written as plain conditions.",
+  "terms": "Assertion: a statement that must be true. | Suite: tests that share their preparation.",
+  "limits": "assert goes on after a failure; require stops the test.",
+  "fails": "Using assert where the next line needs the value."
+ },
+ "playwright": {
+  "plain": "It operates a real browser by itself to test a website.",
+  "exact": "Browser automation and end-to-end testing for Chromium, Firefox and WebKit.",
+  "why": "It tests what a visitor really sees.",
+  "without": "Someone would have to click through the pages.",
+  "terms": "End-to-end test: a test that uses the whole system. | Locator: a way to find something on the page.",
+  "limits": "It waits for elements by itself, but not for everything a page loads.",
+  "fails": "Tests that sometimes fail because of timing."
+ },
+ "cypress": {
+  "plain": "It clicks through a website in a browser to test it.",
+  "exact": "An end-to-end test runner that works inside the browser.",
+  "why": "Each step can be watched and repeated.",
+  "without": "Someone would have to click through the pages.",
+  "terms": "End-to-end test: a test that uses the whole system. | Command: one step, such as a click.",
+  "limits": "Commands are queued and do not return values directly.",
+  "fails": "Mixing its commands with ordinary await."
+ },
+ "selenium": {
+  "plain": "It operates a real browser from a program, usually for tests.",
+  "exact": "Browser automation through the WebDriver standard.",
+  "why": "It works with many browsers and languages.",
+  "without": "Someone would have to click through the pages.",
+  "terms": "Driver: the program that operates the browser. | Element: a part of the page.",
+  "limits": "It does not wait by itself for a page to be ready.",
+  "fails": "Tests that sometimes fail because of timing."
+ },
+ "testcontainers": {
+  "plain": "It starts a real database just for a test and removes it afterwards.",
+  "exact": "Disposable containers controlled from tests.",
+  "why": "Tests use the same kind of database as the real program.",
+  "without": "Tests would use a stand-in or a shared database.",
+  "terms": "Container: a packed program with everything it needs.",
+  "limits": "It needs a container engine such as Docker on the computer that runs the tests.",
+  "fails": "Slow starts when each test makes its own container."
+ },
+ "npm": {
+  "plain": "It fetches ready-made JavaScript libraries and runs the commands of a project.",
+  "exact": "The package registry and the package.json format of Node.js, which npm, pnpm and Yarn share.",
+  "why": "One command installs everything a project needs.",
+  "without": "Libraries would be downloaded and updated by hand.",
+  "terms": "Package: a published library. | package.json: the file that names the project, its libraries and commands. | Lock file: the exact versions that were installed.",
+  "limits": "A version such as ^1.2.0 allows newer ones; only the lock file fixes them.",
+  "fails": "An install that differs because the lock file is missing."
+ },
+ "vite": {
+  "plain": "It shows a website while you work on it and later packs it for visitors.",
+  "exact": "A development server with native modules and a production bundler.",
+  "why": "Changes appear in the browser at once.",
+  "without": "The files would need another tool, such as webpack, or be sent one by one.",
+  "terms": "Bundling: packing many files into a few. | Development server: shows the site on your own computer. | Build: making the finished files.",
+  "limits": "It removes types but does not check them. Variables that start with VITE_ are visible to everyone.",
+  "fails": "Something that works while developing and not in the finished build."
+ },
+ "webpack": {
+  "plain": "It packs the many files of a website into a few that load quickly.",
+  "exact": "A configurable module bundler for JavaScript.",
+  "why": "It can handle every kind of file through extensions.",
+  "without": "The browser would load every file separately, or a newer tool such as Vite would be used.",
+  "terms": "Bundling: packing many files into a few. | Loader: teaches webpack a kind of file.",
+  "limits": "What ends up in the result depends entirely on its settings.",
+  "fails": "Very large bundles that nobody has looked at."
+ },
+ "esbuild": {
+  "plain": "A very fast tool that packs JavaScript files.",
+  "exact": "A bundler and minifier written in Go.",
+  "why": "Building takes moments.",
+  "without": "A slower tool would be used.",
+  "terms": "Bundling: packing many files into a few. | Minify: making files smaller.",
+  "limits": "It removes types without checking them.",
+  "fails": "Relying on it to find mistakes in types."
+ },
+ "rollup": {
+  "plain": "It packs JavaScript files, mainly for libraries.",
+  "exact": "A module bundler built around ES modules and tree shaking.",
+  "why": "The result holds only what is used.",
+  "without": "Another bundler would be used.",
+  "terms": "Bundling: packing many files into a few. | Tree shaking: leaving out code that nobody uses.",
+  "limits": "It needs plugins for older kinds of modules.",
+  "fails": "Libraries packed in twice."
+ },
+ "babel": {
+  "plain": "It translates new JavaScript into older JavaScript that more browsers understand.",
+  "exact": "A JavaScript compiler made of plugins.",
+  "why": "New ways of writing can be used at once.",
+  "without": "Code would have to be written for the oldest browser.",
+  "terms": "Compiler: translates one language into another. | Preset: a ready-made set of rules.",
+  "limits": "It changes the way of writing and does not add missing functions by itself.",
+  "fails": "Missing functions in old browsers."
+ },
+ "eslint": {
+  "plain": "It reads JavaScript code and points out likely mistakes and untidy places.",
+  "exact": "A pluggable linter, above all for JavaScript and TypeScript.",
+  "why": "The same rules hold for everybody, without discussion.",
+  "without": "Reviewers would have to notice such things themselves.",
+  "terms": "Linter: a tool that looks for suspicious code. | Rule: one thing it looks for.",
+  "limits": "It reads text and does not run the program.",
+  "fails": "Rules that are switched off in so many places that they say nothing."
+ },
+ "prettier": {
+  "plain": "It gives all code the same layout by itself.",
+  "exact": "An opinionated code formatter.",
+  "why": "Nobody has to discuss spaces and line breaks.",
+  "without": "Everyone would format in their own way.",
+  "terms": "Formatter: a tool that changes only the layout of code.",
+  "limits": "It does not look for mistakes.",
+  "fails": "Large changes that contain nothing but layout."
+ },
+ "ruff": {
+  "plain": "It reads Python code and points out likely mistakes, very quickly.",
+  "exact": "A Python linter and formatter written in Rust.",
+  "why": "One fast tool replaces several.",
+  "without": "Flake8, isort and Black would be used together.",
+  "terms": "Linter: a tool that looks for suspicious code. | Formatter: gives code the same layout.",
+  "limits": "It does not check types.",
+  "fails": "Rules that are switched off and forgotten."
+ },
+ "mypy": {
+  "plain": "It checks the notes about kinds of values in Python code.",
+  "exact": "A static type checker for Python.",
+  "why": "Mistakes in types show before the program runs.",
+  "without": "They would show when the line runs.",
+  "terms": "Type hint: a note that says which kind of value is expected.",
+  "limits": "Code without hints is hardly checked by default.",
+  "fails": "Any, which switches checking off for all it touches."
+ },
+ "tox": {
+  "plain": "It runs the checks of a Python project under several versions of Python.",
+  "exact": "An environment manager and test automation tool for Python.",
+  "why": "It shows that a library works for all its users.",
+  "without": "Each version would be tried by hand.",
+  "terms": "Environment: a separate place with its own libraries.",
+  "limits": "Each environment is separate, so the first run is slow.",
+  "fails": "Environments that are out of date after a change of libraries."
+ },
+ "setuptools": {
+  "plain": "It packs a Python project so that others can install it.",
+  "exact": "The traditional build backend for Python packages.",
+  "why": "Nearly every Python tool understands it.",
+  "without": "Another build tool, such as Hatchling or Flit, would be used.",
+  "terms": "Package: a project in a form that can be installed. | Wheel: the usual file format for that.",
+  "limits": "Files that are not code are packed only when it is told so.",
+  "fails": "A package that works in its folder and lacks files once installed."
+ },
+ "poetry": {
+  "plain": "It manages the libraries of a Python project and packs it.",
+  "exact": "A dependency manager and build tool for Python with a lock file.",
+  "why": "Everyone gets the same versions.",
+  "without": "pip or uv would be used.",
+  "terms": "Lock file: the exact versions that were installed. | Virtual environment: a separate place for the libraries of one project.",
+  "limits": "The lock file is for this project and not for those who install the library.",
+  "fails": "A lock file that does not fit pyproject.toml any more."
+ },
+ "uv": {
+  "plain": "A fast tool that installs the libraries of a Python project.",
+  "exact": "A Python package and project manager written in Rust.",
+  "why": "Installing takes moments, and everyone gets the same versions.",
+  "without": "pip or Poetry would be used.",
+  "terms": "Lock file: the exact versions that were installed. | Virtual environment: a separate place for the libraries of one project.",
+  "limits": "The lock file holds only when it is used for installing.",
+  "fails": "Running plain python instead of the one that belongs to the project."
+ },
+ "maven": {
+  "plain": "It fetches the libraries of a Java project, builds it and runs its tests.",
+  "exact": "A declarative build tool with fixed phases, set up in pom.xml.",
+  "why": "Every Maven project is built in the same way.",
+  "without": "Gradle would be used, or everything would be compiled by hand.",
+  "terms": "pom.xml: the file that describes the project. | Dependency: a library the project needs. | Plugin: adds a step to the build.",
+  "limits": "When two libraries want different versions of a third, the nearest one wins, not the newest.",
+  "fails": "A method that is missing because an older version won."
+ },
+ "gradle": {
+  "plain": "It fetches the libraries of a project, builds it and runs its tests. Android projects use it.",
+  "exact": "A programmable build tool with an incremental task graph.",
+  "why": "Builds can be shaped freely, and unchanged work is skipped.",
+  "without": "Maven would be used.",
+  "terms": "Task: one step of the build. | Dependency: a library the project needs. | Wrapper: a script that fetches the right version of Gradle.",
+  "limits": "When libraries want different versions, the newest wins by default.",
+  "fails": "Build scripts that have become programs of their own."
+ },
+ "cargo": {
+  "plain": "It fetches libraries for Rust, builds the program and runs its tests.",
+  "exact": "Rust's build tool and package manager.",
+  "why": "Building, testing and publishing work the same in every Rust project.",
+  "without": "The compiler would be called by hand for each file.",
+  "terms": "Crate: a package of Rust code. | Feature: a part that can be switched on. | Workspace: several crates in one repository.",
+  "limits": "Features are added up over the whole build.",
+  "fails": "A feature that is on only because another crate asked for it."
+ },
+ "go-modules": {
+  "plain": "The list of libraries a Go program needs, with exact versions.",
+  "exact": "Go's dependency system: go.mod and go.sum.",
+  "why": "Everyone builds with the same versions.",
+  "without": "Libraries would be copied into the project.",
+  "terms": "Module: a set of Go packages with one version. | go.sum: numbers that show whether a library was changed.",
+  "limits": "The lowest version that satisfies everyone is chosen.",
+  "fails": "A major version that has to be part of the import path."
+ },
+ "composer": {
+  "plain": "It fetches ready-made libraries for PHP.",
+  "exact": "The dependency manager for PHP.",
+  "why": "One command installs what a project needs.",
+  "without": "Libraries would be copied by hand.",
+  "terms": "Package: a published library. | Autoloading: files are loaded when a class in them is first used.",
+  "limits": "Only composer.lock fixes the exact versions.",
+  "fails": "Running update where install was meant."
+ },
+ "bundler": {
+  "plain": "It fetches ready-made libraries for Ruby.",
+  "exact": "The dependency manager for Ruby gems.",
+  "why": "Everyone gets the same versions.",
+  "without": "Gems would be installed one by one.",
+  "terms": "Gem: a packaged Ruby library. | Gemfile: the list of what a project needs.",
+  "limits": "Only Gemfile.lock fixes the exact versions.",
+  "fails": "Running a program without bundle exec and getting another version."
+ },
+ "make": {
+  "plain": "It gives short names to longer commands, such as make test.",
+  "exact": "A build tool that runs recipes when their inputs are newer than their targets.",
+  "why": "Nobody has to remember the long commands.",
+  "without": "The commands would be typed by hand or kept in scripts.",
+  "terms": "Target: the name of something to make. | Recipe: the commands that make it.",
+  "limits": "It decides by the dates of files.",
+  "fails": "A file with the same name as a target, and spaces where a tab is needed."
+ },
+ "github-actions": {
+  "plain": "It runs checks by itself each time somebody uploads a change to GitHub.",
+  "exact": "A CI/CD service driven by workflow files in .github/workflows.",
+  "why": "Mistakes are found before a change is accepted.",
+  "without": "Someone would have to run the checks on their own computer and remember to do so.",
+  "terms": "Workflow: a list of steps that runs on an event. | Job: steps that run on one machine. | Continuous integration: every change is checked automatically.",
+  "limits": "Each job starts on an empty machine.",
+  "fails": "Secrets that a workflow gives to code from strangers."
+ },
+ "gitlab-ci": {
+  "plain": "It runs checks by itself each time somebody uploads a change to GitLab.",
+  "exact": "A CI/CD service driven by .gitlab-ci.yml.",
+  "why": "Mistakes are found before a change is accepted.",
+  "without": "Someone would have to run the checks by hand.",
+  "terms": "Pipeline: all steps that run for a change. | Stage: steps that may run together.",
+  "limits": "Results are handed on only when they are declared.",
+  "fails": "Jobs that depend on what an earlier one left behind."
+ },
+ "docker": {
+  "plain": "It packs a program together with everything it needs, so that it runs the same on every computer.",
+  "exact": "A tool for building images and running containers from them.",
+  "why": "“It works on my computer” stops being a problem.",
+  "without": "Everyone would install the right versions of everything by hand.",
+  "terms": "Image: the packed program, ready to start. | Container: a running copy of an image. | Dockerfile: the recipe for an image.",
+  "limits": "A container shares the core of the operating system with its host, so it separates less than a virtual machine. What is written inside is gone with the container.",
+  "fails": "Data kept in a container, programs that run as administrator, and secrets left in a layer of the image.",
+  "analogy": "Like a shipping container: the crane does not need to know what is inside."
+ },
+ "docker-compose": {
+  "plain": "It starts several packed programs together, such as a website and its database.",
+  "exact": "A tool that runs a set of containers from one YAML file.",
+  "why": "One command starts the whole system on one computer.",
+  "without": "Each program would be started by hand, in the right order.",
+  "terms": "Service: one of the programs that are started. | Volume: a place where data survives. | Network: lets services reach each other by name.",
+  "limits": "depends_on waits for a start and not for readiness, unless a health check is used. It runs on one machine.",
+  "fails": "A program that starts before its database can answer."
+ },
+ "kubernetes": {
+  "plain": "It keeps many packed programs running on many computers and replaces those that stop.",
+  "exact": "A container orchestrator that moves a cluster towards a declared state.",
+  "why": "A program stays available when a computer fails, and more copies can be started.",
+  "without": "People would start and move programs by hand.",
+  "terms": "Pod: one or more containers that run together. | Deployment: says how many copies should run. | Service: one address for all copies.",
+  "limits": "It keeps the declared state in the end and not at every moment. Pods can be stopped at any time.",
+  "fails": "Missing limits for memory, and readiness checks that say yes too early."
+ },
+ "helm": {
+  "plain": "It fills in and installs ready-made descriptions for Kubernetes.",
+  "exact": "A package manager and template engine for Kubernetes.",
+  "why": "The same set-up can be used in several places with different values.",
+  "without": "The descriptions would be copied and changed by hand.",
+  "terms": "Chart: a package of descriptions. | Values: the settings that are filled in.",
+  "limits": "Templates are text, so a result can be invalid.",
+  "fails": "Wrong indentation in the finished text."
+ },
+ "terraform": {
+  "plain": "It sets up servers and other cloud services from a written description.",
+  "exact": "A declarative infrastructure tool that compares configuration with a stored state.",
+  "why": "The set-up can be read, checked and repeated.",
+  "without": "People would click it together and forget how.",
+  "terms": "Resource: one thing that is set up, such as a server. | Plan: a preview of what would change. | State: the file that remembers what exists.",
+  "limits": "It knows only what is in its state. A run that fails half way leaves what was made so far.",
+  "fails": "Changes made by hand beside it, and secrets that stand in the state file."
+ },
+ "nginx": {
+  "plain": "A program that receives visitors of a website and passes them to the right place.",
+  "exact": "A web server and reverse proxy.",
+  "why": "It sends files quickly and shields the program behind it.",
+  "without": "The program itself would have to receive all traffic.",
+  "terms": "Reverse proxy: receives requests and passes them on. | Upstream: the program behind it.",
+  "limits": "The way an address is matched follows its own order of rules.",
+  "fails": "Limits for size and time that cut off uploads or slow answers."
+ },
+ "prometheus": {
+  "plain": "It asks programs regularly for numbers, such as how many requests they had, and remembers them.",
+  "exact": "A monitoring system that pulls metrics into a time series database.",
+  "why": "Problems can be seen before people complain.",
+  "without": "Nobody would know how a program is doing.",
+  "terms": "Metric: a number that is measured over time. | Label: splits a metric, for example by address.",
+  "limits": "It sees samples and not every event.",
+  "fails": "Labels with very many values, which use up its memory."
+ },
+ "grafana": {
+  "plain": "It draws charts from the numbers that other programs collect.",
+  "exact": "A dashboard and alerting tool for many data sources.",
+  "why": "One look shows how a system is doing.",
+  "without": "People would have to read raw numbers.",
+  "terms": "Dashboard: a page of charts. | Data source: where the numbers come from.",
+  "limits": "It shows what is measured and nothing else.",
+  "fails": "Charts whose averages hide the slow cases."
+ },
+ "opentelemetry": {
+  "plain": "It records the way of a request through several programs.",
+  "exact": "A vendor-neutral standard for traces, metrics and logs.",
+  "why": "It shows where time is lost.",
+  "without": "Each program would only know its own part.",
+  "terms": "Trace: the whole way of one request. | Span: one step on that way.",
+  "limits": "Often only a part of all requests is recorded.",
+  "fails": "A way that breaks off because the identifier was not passed on."
+ },
+ "sentry": {
+  "plain": "It collects the errors that happen to real users and tells the developers.",
+  "exact": "An error tracking service.",
+  "why": "Developers learn of errors without anyone writing to them.",
+  "without": "Errors would be hidden in log files.",
+  "terms": "Event: one error with the details around it. | Release: the version in which it happened.",
+  "limits": "It sends details to another company unless it is run by oneself.",
+  "fails": "Personal data that is sent along with an error."
+ },
+ "aws": {
+  "plain": "Computers, storage and other services that Amazon rents out over the internet.",
+  "exact": "A cloud platform, used here through one of its libraries.",
+  "why": "Nobody has to buy and look after their own machines.",
+  "without": "The project would run its own servers or use another cloud.",
+  "terms": "Bucket: a place for files in the cloud. | Region: where the machines stand. | Role: says what a program may do.",
+  "limits": "Calls go over the network and can fail or be limited, so they are repeated.",
+  "fails": "Permissions that are far too wide, and keys written into code."
+ },
+ "google-cloud": {
+  "plain": "Computers, storage and other services that Google rents out over the internet.",
+  "exact": "A cloud platform, used here through one of its libraries.",
+  "why": "Nobody has to look after their own machines.",
+  "without": "The project would run its own servers or use another cloud.",
+  "terms": "Project: the account that services belong to. | Service account: the identity of a program.",
+  "limits": "Calls go over the network and can fail.",
+  "fails": "Key files that end up in the repository."
+ },
+ "azure": {
+  "plain": "Computers, storage and other services that Microsoft rents out over the internet.",
+  "exact": "A cloud platform, used here through one of its libraries.",
+  "why": "Nobody has to look after their own machines.",
+  "without": "The project would run its own servers or use another cloud.",
+  "terms": "Resource group: services that belong together. | Managed identity: a sign-in for programs without a password.",
+  "limits": "Calls go over the network and can fail.",
+  "fails": "Connection strings that are kept in code."
+ },
+ "firebase": {
+  "plain": "Ready-made services from Google for apps, such as sign-in and a database.",
+  "exact": "A backend platform with authentication, Firestore, hosting and messaging.",
+  "why": "An app needs no server of its own.",
+  "without": "The project would write and run a server.",
+  "terms": "Firestore: its database. | Security rules: say who may read or write what.",
+  "limits": "Data is protected by rules, because apps talk to it directly.",
+  "fails": "Rules that let everybody read and write."
+ },
+ "supabase": {
+  "plain": "A ready-made database with sign-in and storage for apps.",
+  "exact": "A backend platform around PostgreSQL with row-level security.",
+  "why": "An app can use a real database without its own server.",
+  "without": "The project would write and run a server.",
+  "terms": "Row-level security: rules in the database that say who may see which row.",
+  "limits": "Whoever has the public key can reach every table without such rules.",
+  "fails": "A table on which the rules were not switched on."
+ },
+ "stripe": {
+  "plain": "A company that takes payments. The program tells it how much to charge, and Stripe deals with the card.",
+  "exact": "A payment API with tokens, webhooks and idempotency keys.",
+  "why": "Card numbers never have to pass through one's own program.",
+  "without": "The project would need a contract with a bank and strict security checks.",
+  "terms": "Token: a stand-in for a card. | Charge: one payment. | Webhook: a message from Stripe when something has happened.",
+  "limits": "The final result can arrive later through a webhook. A repeated request charges again unless it carries an idempotency key.",
+  "fails": "A payment that succeeds while saving the order fails, and webhooks that are not checked.",
+  "analogy": "Like the card terminal in a shop: the shop learns that you have paid and not your card number."
+ },
+ "sendgrid": {
+  "plain": "A company that sends e-mail for programs.",
+  "exact": "An e-mail delivery API.",
+  "why": "Mail arrives more reliably than from one's own server.",
+  "without": "The project would run a mail server.",
+  "terms": "Template: a prepared mail with gaps. | Bounce: a mail that could not be delivered.",
+  "limits": "Accepted does not mean delivered.",
+  "fails": "Assuming that a mail has arrived."
+ },
+ "twilio": {
+  "plain": "A company that sends text messages and makes calls for programs.",
+  "exact": "A communications API for SMS, voice and more.",
+  "why": "A program can reach people by phone.",
+  "without": "A contract with a phone company would be needed.",
+  "terms": "Webhook: a message to your program when something has happened.",
+  "limits": "Accepted does not mean delivered.",
+  "fails": "Costs caused by strangers who trigger messages."
+ },
+ "openai": {
+  "plain": "A service that writes and understands text. The program sends a text and receives an answer.",
+  "exact": "A hosted API for language models.",
+  "why": "A program can work with ordinary language.",
+  "without": "The project would run a model of its own or do without.",
+  "terms": "Prompt: the text that is sent. | Token: a piece of a word, by which use is counted.",
+  "limits": "Answers can differ each time and can be wrong.",
+  "fails": "Trusting an answer without a check, and text from strangers that is taken as an instruction."
+ },
+ "nodemailer": {
+  "plain": "It sends e-mail from a JavaScript program.",
+  "exact": "An SMTP client library for Node.js.",
+  "why": "Sending mail takes a few lines.",
+  "without": "The mail protocol would have to be spoken directly.",
+  "terms": "SMTP: the way in which mail servers talk. | Transport: the way by which mail leaves.",
+  "limits": "Accepted by the server does not mean delivered.",
+  "fails": "Sending while a visitor waits."
+ },
+ "requests": {
+  "plain": "It lets a Python program fetch something from a web address.",
+  "exact": "A synchronous HTTP client for Python.",
+  "why": "A request takes one readable line.",
+  "without": "Python's own, more cumbersome functions or HTTPX would be used.",
+  "terms": "Request: asking an address for something. | Status code: a number that says how it went, such as 200 or 404.",
+  "limits": "There is no time limit unless one is given. A status such as 500 is not an error by itself.",
+  "fails": "A program that hangs because a time limit is missing."
+ },
+ "httpx": {
+  "plain": "It lets a Python program fetch something from web addresses, also several at once.",
+  "exact": "A Python HTTP client with synchronous and asynchronous interfaces.",
+  "why": "It fits programs that wait for many things.",
+  "without": "Requests or aiohttp would be used.",
+  "terms": "Request: asking an address for something. | Client: keeps connections open for the next request.",
+  "limits": "It has a time limit of five seconds by default and does not follow redirects by itself.",
+  "fails": "A new client for every request."
+ },
+ "axios": {
+  "plain": "It fetches data from web addresses for a JavaScript program.",
+  "exact": "A promise-based HTTP client for browsers and Node.js.",
+  "why": "Errors, time limits and shared settings are simple.",
+  "without": "The built-in fetch would be used.",
+  "terms": "Request: asking an address for something. | Interceptor: code that sees every request or answer.",
+  "limits": "An answer such as 404 counts as an error, unlike with fetch.",
+  "fails": "No time limit unless one is set."
+ },
+ "graphql": {
+  "plain": "A way to ask a server for exactly the fields you need, in one question.",
+  "exact": "A typed query language and runtime for APIs.",
+  "why": "A page gets all it needs with one request and nothing more.",
+  "without": "Several fixed addresses would each return their own set of fields.",
+  "terms": "Schema: says what can be asked. | Query: a question. | Resolver: the function that provides one field.",
+  "limits": "Every field can cause work of its own. Errors usually arrive with status 200.",
+  "fails": "One database query for each item of a list, and questions that are far too deep."
+ },
+ "grpc": {
+  "plain": "A way for programs to call functions in other programs over the network.",
+  "exact": "A remote procedure call framework on HTTP/2 with Protocol Buffers.",
+  "why": "Both sides share one exact description of what can be called.",
+  "without": "Web addresses with JSON would be used.",
+  "terms": "Service: a group of functions that can be called. | Stub: the generated code on the calling side. | Deadline: how long a caller waits.",
+  "limits": "There is no deadline by default. Browsers need a proxy in between.",
+  "fails": "Calls without a deadline that pile up."
+ },
+ "protobuf": {
+  "plain": "A compact form for data that programs send each other, described in one file.",
+  "exact": "A binary serialisation format with a schema and generated code.",
+  "why": "Messages are small and have a fixed description.",
+  "without": "JSON would be used.",
+  "terms": "Message: a record with numbered fields. | Field number: identifies a field, instead of its name.",
+  "limits": "Old and new versions understand each other only while field numbers are never reused.",
+  "fails": "A number that is used again for another field."
+ },
+ "socketio": {
+  "plain": "It keeps a line open between a page and the server, so that both can send at any time.",
+  "exact": "A library for bidirectional events over WebSocket with fallbacks.",
+  "why": "New messages appear without asking for them again and again.",
+  "without": "The page would have to ask the server every few seconds.",
+  "terms": "WebSocket: a connection that stays open. | Event: a named message.",
+  "limits": "By default a message arrives at most once. Several servers need something that connects them.",
+  "fails": "Messages missed while the connection was down."
+ },
+ "jwt": {
+  "plain": "A signed note that says who someone is. The server can check it without looking anything up.",
+  "exact": "Signed, self-contained tokens as defined in RFC 7519.",
+  "why": "Several servers can check a sign-in without a shared list.",
+  "without": "The server would keep a list of everyone who is signed in.",
+  "terms": "Token: a text that proves a sign-in. | Signature: shows that nobody changed it. | Expiry: when it stops being valid.",
+  "limits": "It is signed and not hidden: anybody can read it. It stays valid until it expires.",
+  "fails": "Accepting a token without checking its signature or method, and having no way to withdraw one.",
+  "analogy": "Like a festival wristband: the guard looks at the band and does not call the office."
+ },
+ "passport": {
+  "plain": "It checks who someone is, for websites in JavaScript, with a password or an account elsewhere.",
+  "exact": "Authentication middleware for Node.js with interchangeable strategies.",
+  "why": "One way to sign in can be exchanged for another.",
+  "without": "Every way to sign in would be written by hand.",
+  "terms": "Strategy: one way to sign in. | Session: remembers who is signed in.",
+  "limits": "It says who someone is and not what they may do.",
+  "fails": "Addresses that were forgotten when checks were added."
+ },
+ "spring-security": {
+  "plain": "It decides who may use which part of a Java program.",
+  "exact": "Authentication and authorisation for Spring through a chain of filters.",
+  "why": "Sign-in and permissions are checked in one place, before any other code.",
+  "without": "Every controller would have to check by itself.",
+  "terms": "Filter: a step that each request passes. | Authentication: finding out who someone is. | Authorisation: deciding what they may do.",
+  "limits": "The first rule that fits an address decides.",
+  "fails": "A wide rule that stands before a strict one."
+ },
+ "bcrypt": {
+  "plain": "It turns a password into a form that cannot be turned back, so it can be stored.",
+  "exact": "A deliberately slow password hashing function with a built-in salt.",
+  "why": "Stolen data does not reveal the passwords.",
+  "without": "Another slow method, such as Argon2, would be needed. Storing passwords as they are would be dangerous.",
+  "terms": "Hash: a result that cannot be turned back. | Salt: a random addition, so that equal passwords look different.",
+  "limits": "Only the first 72 bytes of a password can be used. Some libraries cut longer ones silently, and newer ones refuse them.",
+  "fails": "A cost that was set years ago and is now too low."
+ },
+ "cryptography": {
+  "plain": "It locks and unlocks data with keys, for Python programs.",
+  "exact": "A Python library with safe recipes and low-level cryptographic primitives.",
+  "why": "Well-tested code does what nobody should write alone.",
+  "without": "Nothing should be written by hand in its place; another tested library would be used.",
+  "terms": "Encryption: making data unreadable without a key. | Key: the secret that unlocks it.",
+  "limits": "The low-level part, named hazmat, does not protect against wrong use.",
+  "fails": "A key that is stored beside what it protects."
+ },
+ "pydantic": {
+  "plain": "It checks that data has the expected shape, for example that an age is a number.",
+  "exact": "Data validation and settings for Python based on type hints.",
+  "why": "Wrong data is refused at the door with a clear message.",
+  "without": "Every function would have to check its data itself.",
+  "terms": "Model: a class that describes the expected fields. | Validation: checking and converting data.",
+  "limits": "By default it converts what it can, so the text 5 becomes the number 5. Changes after creation are not checked.",
+  "fails": "Differences between versions 1 and 2.",
+  "analogy": "Like a form with fixed fields that is handed back when something is missing."
+ },
+ "zod": {
+  "plain": "It checks that data has the expected shape, for TypeScript programs.",
+  "exact": "A schema validation library that infers static types.",
+  "why": "Data from outside is really checked, and its type comes for free.",
+  "without": "Types would be claimed and never checked.",
+  "terms": "Schema: a description of the expected data. | Parse: check the data and give it back, or raise an error.",
+  "limits": "Unknown fields are removed by default.",
+  "fails": "Declaring a type beside the schema that then differs from it."
+ },
+ "numpy": {
+  "plain": "It calculates with very many numbers at once in Python.",
+  "exact": "N-dimensional arrays and vectorised operations for Python.",
+  "why": "One line does for a million numbers what a loop would do slowly.",
+  "without": "Plain Python would take far longer.",
+  "terms": "Array: a block of numbers of one kind. | Vectorised: working on all numbers at once.",
+  "limits": "Whole numbers overflow silently. Slices share memory with the original.",
+  "fails": "Changing a slice and with it the original."
+ },
+ "pandas": {
+  "plain": "It works with tables in Python, much like a spreadsheet.",
+  "exact": "Labelled data frames for Python.",
+  "why": "Sorting, filtering and adding up tables takes few lines.",
+  "without": "Loops over rows would be written by hand.",
+  "terms": "Data frame: a table with named columns. | Index: the labels of the rows.",
+  "limits": "Everything is held in memory.",
+  "fails": "Assigning to a part of a table that turns out to be a copy."
+ },
+ "pytorch": {
+  "plain": "A toolbox for programs that learn from examples.",
+  "exact": "A tensor library with automatic differentiation and GPU support.",
+  "why": "New kinds of learning programs can be tried quickly.",
+  "without": "TensorFlow or JAX would be used.",
+  "terms": "Tensor: a block of numbers. | Model: the part that learns. | Training: adjusting a model with examples.",
+  "limits": "Results differ slightly between machines unless that is prevented.",
+  "fails": "Forgetting to switch from training to use, and running out of memory."
+ },
+ "tensorflow": {
+  "plain": "A toolbox from Google for programs that learn from examples.",
+  "exact": "A machine learning framework, mostly used through Keras.",
+  "why": "Models can run on servers, phones and in browsers.",
+  "without": "PyTorch or JAX would be used.",
+  "terms": "Tensor: a block of numbers. | Model: the part that learns. | Training: adjusting a model with examples.",
+  "limits": "Functions that are turned into graphs run their Python parts only once.",
+  "fails": "Data of a shape the model does not expect."
+ },
+ "scikit-learn": {
+  "plain": "Ready-made methods that find patterns in tables.",
+  "exact": "Classical machine learning for Python with one common interface.",
+  "why": "Methods can be exchanged by changing one line.",
+  "without": "The methods would be written by hand.",
+  "terms": "Model: the part that learns. | Fit and predict: learn from examples, then judge new ones.",
+  "limits": "It assumes that data fits into memory.",
+  "fails": "Preparing data with knowledge of the test part, which makes results look too good."
+ },
+ "click": {
+  "plain": "It helps to write programs that are used by typing commands.",
+  "exact": "A Python library for command line interfaces built from decorators.",
+  "why": "Options, help texts and error messages come almost for free.",
+  "without": "Python's own argparse would be used.",
+  "terms": "Command: something a person can type. | Option: a setting that starts with two dashes. | Argument: a value a command needs.",
+  "limits": "It ends the program itself after a command, unless told not to.",
+  "fails": "Calling a command like an ordinary function."
+ },
+ "typer": {
+  "plain": "It turns Python functions into commands that people can type.",
+  "exact": "A command line library based on Click and type hints.",
+  "why": "A function with type hints is already a command.",
+  "without": "Click or argparse would be used.",
+  "terms": "Command: something a person can type. | Option: a setting that starts with two dashes.",
+  "limits": "It follows the rules of Click underneath.",
+  "fails": "A default value that turns an argument into an option."
+ },
+ "clap": {
+  "plain": "It reads what a person typed after the name of a Rust program.",
+  "exact": "A command line argument parser for Rust.",
+  "why": "Options, help and error messages fit together.",
+  "without": "The text would be taken apart by hand.",
+  "terms": "Flag: a switch such as --verbose. | Argument: a value a command needs.",
+  "limits": "It makes the program larger and slower to build.",
+  "fails": "Two options with the same short letter, which shows when it runs."
+ },
+ "cobra": {
+  "plain": "It helps to write programs in Go that are used by typing commands.",
+  "exact": "A Go library for command line programs with subcommands.",
+  "why": "Commands, help and completion have one structure.",
+  "without": "Go's own flag package would be used.",
+  "terms": "Command: something a person can type. | Flag: a switch such as --verbose.",
+  "limits": "Commands are usually kept in package variables.",
+  "fails": "State in those variables that stays between tests."
+ },
+ "serde": {
+  "plain": "It turns values in Rust into text such as JSON, and back.",
+  "exact": "A serialisation framework for Rust with derived implementations.",
+  "why": "One mark on a type is enough.",
+  "without": "Reading and writing would be written by hand.",
+  "terms": "Serialise: turn a value into text or bytes. | Derive: let the compiler write the code.",
+  "limits": "Unknown fields are ignored by default.",
+  "fails": "A field renamed in code, which changes the format as well."
+ },
+ "tokio": {
+  "plain": "It lets a Rust program wait for many things at once.",
+  "exact": "An asynchronous runtime for Rust with tasks, timers and I/O.",
+  "why": "Thousands of connections need only a few threads.",
+  "without": "Each connection would need its own thread.",
+  "terms": "Task: a piece of work that can pause. | Runtime: the part that runs tasks while others wait.",
+  "limits": "A task gives way only at an await.",
+  "fails": "Blocking work inside a task, which holds up others."
+ },
+ "lodash": {
+  "plain": "Many small helpers for lists and objects in JavaScript.",
+  "exact": "A utility library for JavaScript.",
+  "why": "Common steps have a tested name.",
+  "without": "Newer JavaScript can do much of it by itself.",
+  "terms": "Debounce: wait until something has stopped happening. | Deep copy: a copy that shares nothing.",
+  "limits": "Many functions treat missing values as empty, silently.",
+  "fails": "The whole library in a page that needs one function."
+ },
+ "lombok": {
+  "plain": "It writes repetitive parts of Java classes by itself.",
+  "exact": "A Java annotation processor that generates accessors, constructors and more.",
+  "why": "Classes become much shorter.",
+  "without": "The code would be written by hand, or records would be used.",
+  "terms": "Annotation: a mark that starts with @. | Getter and setter: methods that read or change one field.",
+  "limits": "The generated code cannot be seen in the source.",
+  "fails": "Generated comparison methods on database entities."
+ },
+ "jackson": {
+  "plain": "It turns Java objects into JSON text, and back.",
+  "exact": "A JSON processor for Java.",
+  "why": "Data can be sent and read without extra code.",
+  "without": "Reading and writing would be written by hand.",
+  "terms": "JSON: a common text form for data. | Mapper: turns objects into text and back.",
+  "limits": "Version 2 refuses unknown fields when it is used alone. Version 3 ignores them, and so does Spring Boot.",
+  "fails": "Two objects that refer to each other, which never ends."
+ },
+ "react-hook-form": {
+  "plain": "It looks after the fields of a form on a React page.",
+  "exact": "A form library for React based on uncontrolled inputs.",
+  "why": "Large forms stay quick, and checks are simple.",
+  "without": "Each field would be tracked by hand.",
+  "terms": "Field: one place for input. | Validation: checking what was typed.",
+  "limits": "Checks in the browser do not protect the server.",
+  "fails": "Fields that lose their value when they are hidden."
+ }
+}

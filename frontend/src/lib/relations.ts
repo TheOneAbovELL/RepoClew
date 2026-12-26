@@ -1,3 +1,4 @@
+import { word } from "@/lib/say";
 import type { Hue } from "./hues";
 
 /**
@@ -11,14 +12,14 @@ interface Relation { label: string; about: string; one: string; many: string; hu
 
 /** In the order in which strands lie beside each other and the key lists them: what happens at run time first, plain structure last. */
 export const RELATIONS: Record<Family, Relation> = {
-  requests: { label: "Requests", about: "Sends a request, an event or work to another program or moment", one: "request", many: "requests", hue: "violet", head: "double", kinds: ["requests", "publishes", "handles"] },
-  calls: { label: "Calls", about: "Runs code of the other side", one: "call", many: "calls", hue: "blue", head: "filled", kinds: ["calls", "creates"] },
-  data: { label: "Data", about: "Reads or writes stored data, or is linked to it", one: "use of data", many: "uses of data", hue: "teal", head: "barred", kinds: ["queries", "relates"] },
-  shows: { label: "Shows", about: "Draws the other as part of the screen", one: "part shown", many: "parts shown", hue: "rose", head: "filled", kinds: ["renders"] },
-  setup: { label: "Set-up", about: "Configures the other, or runs before it as a check", one: "set-up", many: "set-ups", hue: "orange", head: "diamond", kinds: ["configures", "guards"] },
-  tests: { label: "Tests", about: "Checks the other", one: "test", many: "tests", hue: "green", head: "ring", kinds: ["tests"] },
-  types: { label: "Types", about: "Extends, implements or mentions a type of the other", one: "type link", many: "type links", hue: "slate", head: "hollow", kinds: ["inherits", "implements", "overrides", "references"] },
-  imports: { label: "Imports", about: "Needs the other file. Nothing is said yet about what it does with it", one: "import", many: "imports", hue: "slate", head: "open", kinds: ["imports", "external"] },
+  requests: { label: word("Requests"), about: word("Sends a request, an event or work to another program or moment"), one: word("request"), many: word("requests"), hue: "violet", head: "double", kinds: ["requests", "publishes", "handles"] },
+  calls: { label: word("Calls"), about: word("Runs code of the other side"), one: word("call"), many: word("calls"), hue: "blue", head: "filled", kinds: ["calls", "creates"] },
+  data: { label: word("Data"), about: word("Reads or writes stored data, or is linked to it"), one: word("use of data"), many: word("uses of data"), hue: "teal", head: "barred", kinds: ["queries", "relates"] },
+  shows: { label: word("Shows"), about: word("Draws the other as part of the screen"), one: word("part shown"), many: word("parts shown"), hue: "rose", head: "filled", kinds: ["renders"] },
+  setup: { label: word("Set-up"), about: word("Configures the other, or runs before it as a check"), one: word("set-up"), many: word("set-ups"), hue: "orange", head: "diamond", kinds: ["configures", "guards"] },
+  tests: { label: word("Tests"), about: word("Checks the other"), one: word("test"), many: word("tests"), hue: "green", head: "ring", kinds: ["tests"] },
+  types: { label: word("Types"), about: word("Extends, implements or mentions a type of the other"), one: word("type link"), many: word("type links"), hue: "slate", head: "hollow", kinds: ["inherits", "implements", "overrides", "references"] },
+  imports: { label: word("Imports"), about: word("Needs the other file. Nothing is said yet about what it does with it"), one: word("import"), many: word("imports"), hue: "slate", head: "open", kinds: ["imports", "external"] },
 };
 export const FAMILIES = Object.keys(RELATIONS) as Family[];
 const OF = new Map(FAMILIES.flatMap((f) => RELATIONS[f].kinds.map((k): [string, Family] => [k, f])));

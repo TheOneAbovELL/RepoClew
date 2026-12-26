@@ -126,3 +126,81 @@ def test_retrieval_finds_the_right_code(client, bookshop):
         got = [s["name"] for s in client.get(f"/api/repositories/{bookshop['id']}/search", params={"q": q, "mode": "meaning"}).json()["symbols"][:5]]
         found += bool(want & set(got))
     assert found == len(RETRIEVAL)
+
+
+# ---- pull requests ------------------------------------------------------------------------------
+PULL = {"number": 12, "title": "Charge later", "user": {"login": "ada"}, "state": "open", "base": {"ref": "main", "sha": SHA}, "head": {"ref": "later"}, "updated_at": "2026-12-01T00:00:00Z"}
+CHANGE = """diff --git a/backend/app/services/pricing.py b/backend/app/services/pricing.py
+--- a/backend/app/services/pricing.py
++++ b/backend/app/services/pricing.py
+@@ -{line},1 +{line},1 @@
+-{old}
++{new}
+"""
+
+
+@pytest.fixture
+def pulls(monkeypatch):
+    source = (SAMPLE / "backend/app/services/pricing.py").read_text("utf-8").splitlines()
+    line = next(i for i, x in enumerate(source, 1) if x.startswith("def "))
+    diff = CHANGE.format(line=line, old=source[line - 1], new=source[line - 1].replace("(", "(region, ", 1))
+    seen, answer = [], {"diff": diff}
+
+    def handle(req: httpx.Request) -> httpx.Response:
+        seen.append(req)
+        path = req.url.path
+        if path == "/repos/acme/shop":
+            return httpx.Response(200, json={"full_name": "acme/shop", "default_branch": "main", "private": False, "size": 10, "description": None})
+        if path.startswith("/repos/acme/shop/commits/"):
+            return httpx.Response(200, text=SHA)
+        if path.startswith("/repos/acme/shop/zipball/"):
+            return httpx.Response(302, headers={"location": "https://codeload.github.com/acme/shop/zip/x"})
+        if req.url.host == "codeload.github.com":
+            return httpx.Response(200, content=zip_bytes(folder(SAMPLE), "acme-shop-aaaa"))
+        if path == "/repos/acme/shop/pulls":
+            return httpx.Response(200, json=[PULL])
+        if path in ("/repos/acme/shop/pulls/12", "/repos/other/fork/pulls/3"):
+            if "diff" in req.headers["accept"]:
+                return httpx.Response(406) if answer["diff"] is None else httpx.Response(200, text=answer["diff"])
+            return httpx.Response(200, json=PULL | ({"base": {"ref": "main", "sha": "b" * 40}} if "other" in path else {}))
+        return httpx.Response(404)
+
+    monkeypatch.setattr(github, "transport", httpx.MockTransport(handle))
+    return seen, answer
+
+
+def test_the_impact_of_a_pull_request(client, new_client, pulls):
+    seen, answer = pulls
+    pid = client.post("/api/projects", json={"name": "pulls"}).json()["id"]
+    repo = client.post(f"/api/projects/{pid}/repositories/github", json={"repository": "acme/shop"}).json()["id"]
+    drain()
+    base = f"/api/repositories/{repo}"
+    assert [p["title"] for p in client.get(f"{base}/pulls").json()["pulls"]] == ["Charge later"]
+    for text in ("12", "#12", "acme/shop#12", "https://github.com/acme/shop/pull/12", "https://github.com/acme/shop/pull/12/files"):
+        d = client.post(f"{base}/impact/pull", json={"pull": text}).json()
+        assert (d["pull"]["number"], d["pull"]["author"], d["pull"]["same_base"], d["pull"]["own"]) == (12, "ada", True, True), text
+    assert d["symbols"][0]["change"] == "signature" and d["calls"], "callers that no longer fit are listed"
+    pasted = client.post(f"{base}/impact/diff", json={"diff": answer["diff"]}).json()
+    assert {k: v for k, v in d.items() if k != "pull"} == pasted, "the same as the same change pasted by hand"
+    assert all(r.method == "GET" for r in seen), "nothing is ever written to GitHub"
+    fork = client.post(f"{base}/impact/pull", json={"pull": "https://github.com/other/fork/pull/3"}).json()["pull"]
+    assert (fork["same_base"], fork["own"]) == (False, False)
+    assert new_client("pull-stranger@example.com").post(f"{base}/impact/pull", json={"pull": "12"}).status_code == 404
+
+
+@pytest.mark.parametrize("text", ["", "twelve", "https://gitlab.com/a/b/pull/1", "https://github.com/a/b", "a/b/../c#1", "https://github.com@evil.example/a/b/pull/1", "12; rm"])
+def test_other_addresses_are_refused(text):
+    with pytest.raises(github.GithubError):
+        repo, n = github.parse_pull(text, "acme/shop")
+        github._address(repo, "pulls", str(n))
+
+
+def test_a_pull_request_that_is_too_large_says_so(client, bookshop, pulls, monkeypatch):
+    _, answer = pulls
+    base = f"/api/repositories/{bookshop['id']}"
+    assert client.get(f"{base}/pulls").json() == {"repository": "", "pulls": []}, "not imported from GitHub"
+    assert "Paste the address" in client.post(f"{base}/impact/pull", json={"pull": "12"}).json()["detail"]
+    answer["diff"] = None
+    assert "too many" in client.post(f"{base}/impact/pull", json={"pull": "acme/shop#12"}).json()["detail"]
+    answer["diff"] = "x" * 700_000
+    assert "more than 600 KB" in client.post(f"{base}/impact/pull", json={"pull": "acme/shop#12"}).json()["detail"]

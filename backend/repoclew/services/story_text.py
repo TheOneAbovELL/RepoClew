@@ -8,15 +8,16 @@ from dataclasses import dataclass, field
 from ..intel import glossary, naming
 from ..intel.explain import code as quoted
 from ..intel.explain import join, sentence, words
+from ..intel.texts import say
 
 LEVELS = ("beginner", "learner", "intermediate", "advanced", "deep")
 KEYS = ("what", "why", "how", "where", "whatif")
 MOST = {"beginner": 3, "learner": 5, "intermediate": 6, "advanced": 6, "deep": 6}  # points in one section
 MOST_STEPS = {"beginner": 7, "learner": 9, "intermediate": 12, "advanced": 12, "deep": 14}
-STATUS = {"400": "the request was not understood", "401": "please sign in first", "402": "the payment did not work", "403": "you may not do this", "404": "this does not exist", "409": "this cannot be done right now", "410": "this no longer exists", "422": "something in the form is not right", "429": "too many requests",
-          "500": "something went wrong on the server", "502": "another service gave no usable answer", "503": "the service is not available right now"}
+STATUS = {"400": say("story_text.the-request-was-not-understood"), "401": say("story_text.please-sign-in-first"), "402": say("story_text.the-payment-did-not-work"), "403": say("story_text.you-may-not-do-this"), "404": say("story_text.this-does-not-exist"), "409": say("story_text.this-cannot-be-done-right-now"), "410": say("story_text.this-no-longer-exists"), "422": say("story_text.something-in-the-form-is-not"), "429": say("story_text.too-many-requests"),
+          "500": say("story_text.something-went-wrong-on-the-server"), "502": say("story_text.another-service-gave-no-usable-answer"), "503": say("story_text.the-service-is-not-available-right")}
 DOES = {"onClick": "clicks", "onSubmit": "sends a form", "onChange": "changes a field", "onInput": "types something", "onKeyDown": "presses a key", "click": "clicks", "submit": "sends a form", "change": "changes a field"}
-VERB_OF = {"GET": "asks for", "POST": "sends something to", "PUT": "changes what is at", "PATCH": "changes what is at", "DELETE": "deletes what is at"}
+VERB_OF = {"GET": "asks for", "POST": say("story_text.sends-something-to"), "PUT": say("story_text.changes-what-is-at"), "PATCH": say("story_text.changes-what-is-at"), "DELETE": say("story_text.deletes-what-is-at")}
 _FILLER = {"the", "a", "an", "it", "is", "to", "of", "and", "in", "that", "this", "for", "on", "as", "with", "by", "are", "be", "or"}
 
 
@@ -45,7 +46,7 @@ def many(n: int, one: str, more: str = "") -> str:
 
 def names(rows: list[str], most: int = 3) -> str:
     seen = list(dict.fromkeys(rows))
-    return join([code(x, 200) for x in seen[:most]]) + (f" and {len(seen) - most} more" if len(seen) > most else "")
+    return join([code(x, 200) for x in seen[:most]]) + (say("story_text.and-more", len(seen) - most) if len(seen) > most else "")
 
 
 def low(text: str) -> str:
@@ -71,7 +72,7 @@ def spoken(name: str, kind: str = "") -> str:
         kind = re.sub(r"<.*|\[.*|^.*[.:&*]", "", kind)
         plain = kind if len(kind) > 3 else ""
     said = words(apart(plain)).strip()
-    return {"db": "the database", "req": "the request", "res": "the answer", "resp": "the answer", "ctx": "the situation", "id": "a number that identifies it", "args": "further values", "kwargs": "further named values"}.get(said, f"the {said}" if said else "")
+    return {"db": "the database", "req": "the request", "res": "the answer", "resp": "the answer", "ctx": "the situation", "id": say("story_text.a-number-that-identifies-it"), "args": "further values", "kwargs": say("story_text.further-named-values")}.get(said, f"the {said}" if said else "")
 
 
 def error_words(kind: str, about: dict) -> str:
@@ -79,8 +80,8 @@ def error_words(kind: str, about: dict) -> str:
     if re.search(r"\b(is|are|was|were|has|have|had|can|could|cannot|does|did|do|fails?|failed|exceeds?|happens?|occurs?|exists?)\b", about.get("said", "")) and not re.match(r"(?i)(an? |the )?(exceptions?|errors?|base|raised|thrown|signals?|indicates?)\b", about["said"]):
         return low(about["said"])
     plain = re.sub(r"(error|exception|failure)$", "", words(kind.split(".")[-1])).strip()
-    known = {"value": "a value is not acceptable", "type": "something of the wrong kind was given", "key": "an entry is missing", "index": "a position does not exist", "file not found": "a file is missing", "runtime": "something unexpected happens", "not implemented": "this part has not been written yet",
-             "permission": "it is not allowed", "timeout": "it takes too long", "io": "reading or writing fails", "os": "the computer refuses", "attribute": "something is missing", "lookup": "something cannot be found", "import": "a needed part is missing", "panic": "something happens that was never meant to happen", "http": "the request cannot be answered", "": "something goes wrong"}
+    known = {"value": say("story_text.a-value-is-not-acceptable"), "type": say("story_text.something-of-the-wrong-kind-was"), "key": say("story_text.an-entry-is-missing"), "index": say("story_text.a-position-does-not-exist"), "file not found": say("story_text.a-file-is-missing"), "runtime": say("story_text.something-unexpected-happens"), "not implemented": say("story_text.this-part-has-not-been-written"),
+             "permission": say("story_text.it-is-not-allowed"), "timeout": say("story_text.it-takes-too-long"), "io": say("story_text.reading-or-writing-fails"), "os": say("story_text.the-computer-refuses"), "attribute": say("story_text.something-is-missing"), "lookup": say("story_text.something-cannot-be-found"), "import": say("story_text.a-needed-part-is-missing"), "panic": say("story_text.something-happens-that-was-never-meant"), "http": say("story_text.the-request-cannot-be-answered"), "": say("story_text.something-goes-wrong")}
     return known.get(plain, f"there is a problem of the kind “{plain}”")
 
 
@@ -107,19 +108,19 @@ def trigger(flow: dict, level: str) -> tuple[str, str]:
         a = flow["addresses"][0]
         where = f"{a['method']} {a['path']}"
         if level == "beginner":
-            return "A request arrives", f"someone {VERB_OF.get(a['method'], 'uses')} the address {code(a['path'])}"
-        return where, f"a {a['method']} request arrives at {code(a['path'])}"
+            return "A request arrives", say("story_text.someone-the-address", VERB_OF.get(a['method'], 'uses'), code(a['path']))
+        return where, say("story_text.a-request-arrives-at", a['method'], code(a['path']))
     if kind == "action":
         did = DOES.get(label, "does something on the page")
-        return f"Someone {did}", f"someone {did}" + ("" if level == "beginner" or not label else f" ({code(label)})")
+        return say("story_text.someone", did), say("story_text.someone-2", did) + ("" if level == "beginner" or not label else f" ({code(label)})")
     if kind == "command":
-        return "A command is typed", f"someone runs the command {code(label)}" if label else "someone runs a command"
+        return say("story_text.a-command-is-typed"), say("story_text.someone-runs-the-command", code(label)) if label else say("story_text.someone-runs-a-command")
     if kind == "event":
-        return "Something happens", f"the event {code(label)} happens" if label else "an event happens"
+        return say("story_text.something-happens"), say("story_text.the-event-happens", code(label)) if label else say("story_text.an-event-happens")
     if kind == "start":
-        return "The program starts", "the program starts"
+        return say("story_text.the-program-starts"), say("story_text.the-program-starts-2")
     name = (flow.get("symbol") or {}).get("name", "")
-    return "Another program asks", f"a program that uses this code calls {code(name) if name else 'it'}"
+    return say("story_text.another-program-asks"), say("story_text.a-program-that-uses-this-code", code(name) if name else say("story_text.it"))
 
 
 @dataclass

@@ -11,7 +11,7 @@ from conftest import import_zip
 from repoclew.intel.technologies import LEVELS, TECHNOLOGIES, by_image, by_package, in_address
 from repoclew.services.technologies import manifest
 
-KEYS = {"id", "name", "kind", "what", "analogy", "why", "role", "without", "files", "main", "where", "works_with", "concepts", "certainty"}
+KEYS = {"docs", "id", "name", "kind", "what", "analogy", "why", "role", "without", "files", "main", "where", "works_with", "concepts", "certainty"}
 KINDS = {"language", "framework", "library", "database", "service", "tool", "platform"}
 
 

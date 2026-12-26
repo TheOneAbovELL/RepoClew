@@ -15,6 +15,9 @@ createServer((req, res) => {
   if (pathname === "/repos/acme/tool") return json(200, { full_name: "acme/tool", default_branch: "main", private: false, size: 1, description: "Counts words" });
   if (/^\/repos\/acme\/tool\/commits\/(main|HEAD)$/.test(pathname)) return res.writeHead(200, { "content-type": "text/plain" }).end(sha);
   if (pathname === `/repos/acme/tool/zipball/${sha}`) return res.writeHead(200, { "content-type": "application/zip" }).end(Buffer.from(zip));
+  const pull = { number: 7, title: "Count characters instead", user: { login: "octo" }, state: "open", base: { ref: "main", sha }, head: { ref: "characters" }, updated_at: "2026-12-01T00:00:00Z" };
+  if (pathname === "/repos/acme/tool/pulls") return json(200, [pull]);
+  if (pathname === "/repos/acme/tool/pulls/7") return req.headers.accept?.includes("diff") ? res.writeHead(200, { "content-type": "text/plain" }).end('diff --git a/tool.py b/tool.py\n--- a/tool.py\n+++ b/tool.py\n@@ -1,3 +1,3 @@\n-def count_words(text):\n+def count_words(text, separator):\n     """Return the number of words."""\n-    return len(text.split())\n+    return len(text.split(separator))\n') : json(200, pull);
   if (pathname.startsWith("/ai/v1/")) {
     if (pathname === "/ai/v1/refuse") { refused = !refused; return json(200, { refused }); }
     if (refused || req.headers.authorization !== "Bearer stand-in-key-0001") return json(401, {});

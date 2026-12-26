@@ -1,4 +1,5 @@
 "use client";
+import { say } from "@/lib/say";
 import { Check, Copy } from "lucide-react";
 import { Fragment, useMemo, useState, type ReactNode } from "react";
 import { cx } from "@/lib/cx";
@@ -24,7 +25,7 @@ export function Inline({ text, cite }: { text: string; cite?: (id: string) => Re
 export function CodeBlock({ code, language, start = 1, marked, onLine, className }: { code: string; language: string; start?: number; marked?: { start: number; end: number } | null; onLine?: (line: number) => void; className?: string }) {
   const lines = useMemo(() => tokenLines(code.replace(/\n$/, ""), language), [code, language]);
   return (
-    <div className={cx("overflow-x-auto py-2 font-mono text-[0.78125rem] leading-[1.65]", className)} tabIndex={0} role="group" aria-label="Source code">
+    <div className={cx("overflow-x-auto py-2 font-mono text-[0.78125rem] leading-[1.65]", className)} tabIndex={0} role="group" aria-label={say("code.source-code")}>
       <div className="w-max min-w-full">
         {lines.map((tokens, i) => {
           const n = start + i, on = !!marked && n >= marked.start && n <= marked.end;
@@ -45,7 +46,7 @@ export function CodeBlock({ code, language, start = 1, marked, onLine, className
 export function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
   const [done, setDone] = useState(false);
   return (
-    <IconButton label={done ? "Copied" : label} onClick={async () => {
+    <IconButton label={done ? say("code.copied") : label} onClick={async () => {
       if (!(await copyText(text))) return;
       setDone(true);
       setTimeout(() => setDone(false), 1500);

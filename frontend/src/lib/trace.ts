@@ -1,3 +1,4 @@
+import { say } from "@/lib/say";
 import type { Certainty, Trace, TraceNode } from "./types";
 
 export interface TraceStep { node: TraceNode; /** How the value got here from the step it belongs to. Empty for the first one. */ how: string; certainty: Certainty; from: number; depth: number }
@@ -25,10 +26,10 @@ export function traceSteps(d: Pick<Trace, "nodes" | "edges" | "direction">): Tra
   return out;
 }
 
-const SINK: Record<string, string> = { database: "Reaches the database", network: "Is sent over the network", response: "Becomes part of the answer", file: "Reaches a file", process: "Reaches another program", page: "Is shown on a page" };
+const SINK: Record<string, string> = { database: say("trace.reaches-the-database"), network: say("trace.is-sent-over-the-network"), response: say("trace.becomes-part-of-the-answer"), file: say("trace.reaches-a-file"), process: say("trace.reaches-another-program"), page: say("trace.is-shown-on-a-page") };
 const SOURCE: Record<string, string> = { request: "Arrives with a web request", form: "Comes from a form", input: "Is typed or passed in when the program runs", environment: "Comes from an environment variable", file: "Is read from a file", database: "Is read from the database", network: "Arrives over the network" };
-const FORWARD: Record<string, string> = { assigned: "Is put in", passed: "Is handed over", returned: "Is given back", stored: "Is kept", transformed: "Is changed" };
-const BACKWARD: Record<string, string> = { assigned: "Was set here", passed: "Was handed over by the caller", returned: "Was given back by this", stored: "Was kept here", transformed: "Was made from this" };
+const FORWARD: Record<string, string> = { assigned: say("trace.is-put-in"), passed: say("trace.is-handed-over"), returned: say("trace.is-given-back"), stored: say("trace.is-kept"), transformed: say("trace.is-changed") };
+const BACKWARD: Record<string, string> = { assigned: say("trace.was-set-here"), passed: say("trace.was-handed-over-by-the-caller"), returned: say("trace.was-given-back-by-this"), stored: say("trace.was-kept-here"), transformed: say("trace.was-made-from-this") };
 /** Where the value ends up, or where it began: one entry for each kind of place, with the steps that show it. */
 export function endsOf(steps: readonly TraceStep[], direction: "forward" | "backward"): { kind: string; words: string; steps: number[] }[] {
   const out = new Map<string, { kind: string; words: string; steps: number[] }>();
@@ -41,8 +42,8 @@ export function endsOf(steps: readonly TraceStep[], direction: "forward" | "back
   });
   return [...out.values()];
 }
-export const sinkWords = (kind: string): string => SINK[kind] ?? "Leaves the program";
-export const sourceWords = (kind: string): string => SOURCE[kind] ?? "Comes from outside";
+export const sinkWords = (kind: string): string => SINK[kind] ?? say("trace.leaves-the-program");
+export const sourceWords = (kind: string): string => SOURCE[kind] ?? say("trace.comes-from-outside");
 
 /** What happens to the value at a step, in a few words. */
 export function stepWords(s: TraceStep, direction: "forward" | "backward"): string {
@@ -50,10 +51,10 @@ export function stepWords(s: TraceStep, direction: "forward" | "backward"): stri
   if (n.sink) return sinkWords(n.sink);
   if (n.source) return sourceWords(n.source);
   if (!s.how) return "Start";
-  if (direction === "backward") return s.how === "passed" && n.role === "parameter" ? "Arrived as a parameter" : (n.role === "parameter" ? "Arrived as a parameter" : BACKWARD[s.how] ?? s.how);
-  if (n.role === "condition") return "Decides what happens next";
-  if (n.role === "parameter") return n.name ? `Arrives as ${n.name}` : "Arrives as a parameter";
-  if (s.how === "transformed" && n.change) return `Is changed: ${n.change}`;
-  if (s.how === "assigned" && n.name) return `Is put in ${n.name}`;
+  if (direction === "backward") return s.how === "passed" && n.role === "parameter" ? say("trace.arrived-as-a-parameter") : (n.role === "parameter" ? say("trace.arrived-as-a-parameter") : BACKWARD[s.how] ?? s.how);
+  if (n.role === "condition") return say("trace.decides-what-happens-next");
+  if (n.role === "parameter") return n.name ? say("trace.arrives-as", n.name) : say("trace.arrives-as-a-parameter");
+  if (s.how === "transformed" && n.change) return say("trace.is-changed-2", n.change);
+  if (s.how === "assigned" && n.name) return say("trace.is-put-in-2", n.name);
   return FORWARD[s.how] ?? s.how;
 }

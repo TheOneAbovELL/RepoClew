@@ -1,3 +1,4 @@
+import { say } from "@/lib/say";
 import { useId } from "react";
 
 /** "RepoClew" drawn in Bricolage Grotesque 700, so the name looks the same before any font has loaded. */
@@ -30,7 +31,7 @@ export function Mark({ className = "size-6", winding = false }: { className?: st
 
 export function Logo({ className = "h-5" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 120 24" className={className} role="img" aria-label="RepoClew">
+    <svg viewBox="0 0 120 24" className={className} role="img" aria-label={say("logo.repoclew")}>
       <Clew />
       <path transform="translate(24.8 0)" d={WORD} fill="currentColor" />
     </svg>

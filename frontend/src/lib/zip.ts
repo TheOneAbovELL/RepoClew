@@ -1,14 +1,15 @@
+import { say } from "@/lib/say";
 import { zip, type AsyncZippable } from "fflate";
 
 /** Reasons a file stays on the person's computer. The server applies its own, stricter copy of these rules. */
 export type Reason = "dependencies" | "build" | "secret" | "binary" | "large" | "limit";
 export const REASONS: Record<Reason, string> = {
-  dependencies: "Dependencies and version control",
-  build: "Build output and lock files",
-  secret: "Files that usually hold secrets",
-  binary: "Images, archives and other binary files",
-  large: "Files that are too large",
-  limit: "Beyond the file limit",
+  dependencies: say("zip.dependencies-and-version-control"),
+  build: say("zip.build-output-and-lock-files"),
+  secret: say("zip.files-that-usually-hold-secrets"),
+  binary: say("zip.images-archives-and-other-binary-files"),
+  large: say("zip.files-that-are-too-large"),
+  limit: say("zip.beyond-the-file-limit"),
 };
 
 /** Unmistakable at any depth. The same names as SKIP_DIRS on the server. */

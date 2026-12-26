@@ -40,7 +40,7 @@ def test_the_answer_has_the_agreed_shape_and_every_place_exists(client, bookshop
     known = set(files) | {"/".join(p.split("/")[:i]) for p in files for i in range(1, p.count("/") + 1)}
     for level in LEVELS:
         o = ask(client, bookshop, level, **key(client, bookshop, SUBJECTS[kind]))
-        assert set(o) == {"level", "subject", "short", "sections", "steps", "terms", "questions", "next", "unknown"}
+        assert set(o) == {"reason", "level", "subject", "short", "sections", "steps", "terms", "questions", "next", "unknown"}
         assert o["level"] == level and o["subject"]["kind"] == kind and o["short"]
         assert set(o["subject"]) == {"title", "kind", "path", "start", "end", "symbol"}
         keys = [s["key"] for s in o["sections"]]

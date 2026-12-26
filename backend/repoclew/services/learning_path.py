@@ -17,6 +17,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 
 from ..intel.technologies import TECHNOLOGIES
+from ..intel.texts import say
 from ..models import File, LessonProgress, Note, ReadingPlaces, Symbol, now
 from . import architecture_lesson, learning, technologies, tours
 from .graph import NotFound, RepoGraph
@@ -78,91 +79,91 @@ class _Maker:
 
     # -- the paths ----------------------------------------------------------------------------
     def start(self) -> _Path:
-        p = _Path("start", f"Understand {self.name} from zero", "For you if you have never seen this repository. You do not have to know how to program.")
+        p = _Path("start", say("learning_path.understand-from-zero", self.name), say("learning_path.for-you-if-you-have-never"))
         purpose = self.chapters["purpose"]["points"]
-        p.add("story-repository", f"What {self.name} is", purpose[0]["text"]["beginner"] if purpose else "", "story", {}, 3)
+        p.add("story-repository", say("learning_path.what-is", self.name), purpose[0]["text"]["beginner"] if purpose else "", "story", {}, 3)
         main = [TECHNOLOGIES[x["id"]].name for x in self.tech if x["main"]]
-        p.add("technologies", "What it is built with", f"The words {names(main, 5)} appear everywhere in it. Knowing what each is for makes the rest readable." if len(main) > 1 else f"It is written in {main[0]}. Knowing what that is makes the rest readable." if main else "", "technologies", {}, 5)
+        p.add("technologies", say("learning_path.what-it-is-built-with"), say("learning_path.the-words-appear-everywhere-in-it", names(main, 5)) if len(main) > 1 else say("learning_path.it-is-written-in-knowing-what", main[0]) if main else "", "technologies", {}, 5)
         parts = self.chapters.get("parts", {}).get("components", [])
-        self.chapter(p, "parts", "Its major parts", f"There {'is' if len(parts) == 1 else 'are'} {many(len(parts), 'part')}: {names([x['name'] for x in parts], 4)}. See them on the map before you open any code.")
+        self.chapter(p, "parts", say("learning_path.its-major-parts"), say("learning_path.there-see-them-on-the-map", say("learning_path.is") if len(parts) == 1 else say("learning_path.are"), many(len(parts), 'part'), names([x['name'] for x in parts], 4)))
         ideas = self.lessons.get("concepts")
         if ideas:
-            self.lesson(p, "concepts", f"A few ideas come back in every program. This lesson shows them with lines from {self.name} itself.")
-        self.chapter(p, "jobs", "What each part does", self._job_of(parts))
+            self.lesson(p, "concepts", say("learning_path.a-few-ideas-come-back-in", self.name))
+        self.chapter(p, "jobs", say("learning_path.what-each-part-does"), self._job_of(parts))
         if self.main:
-            self.chapter(p, "request", architecture_lesson.WAY[self.x["nature"]], f"One example says more than a list: “{self.main['title']}” passes through {many(self.main['files'], 'file')}.")
+            self.chapter(p, "request", architecture_lesson.WAY[self.x["nature"]], say("learning_path.one-example-says-more-than-a", self.main['title'], many(self.main['files'], 'file')))
         if "start" in self.tours:
             t = self.tours["start"]
-            p.add("tour-start", t["title"], f"{many(len(t['stops']), 'stop')} in the real code, from {_stop(t['stops'][0])} to {_stop(t['stops'][-1])}.", "tour", {"id": "start"}, max(2, len(t["stops"])))
+            p.add("tour-start", t["title"], say("learning_path.in-the-real-code-from-to", many(len(t['stops']), 'stop'), _stop(t['stops'][0]), _stop(t['stops'][-1])), "tour", {"id": "start"}, max(2, len(t["stops"])))
         kept = self.chapters.get("data", {}).get("components", [])
         if kept:
-            self.lesson(p, "data", f"The program remembers {names([x['name'] for x in kept], 4)}. Here you see what each of them holds.")
-        self.chapter(p, "failure", "When something goes wrong", self.said("failure", "beginner"))
+            self.lesson(p, "data", say("learning_path.the-program-remembers-here-you-see", names([x['name'] for x in kept], 4)))
+        self.chapter(p, "failure", say("learning_path.when-something-goes-wrong"), self.said("failure", "beginner"))
         return p
 
     def _job_of(self, parts: list[dict]) -> str:
         told = [x for x in self.chapters.get("jobs", {}).get("components", parts) if "not written down" not in x["simple"]]
-        return f"For example {told[0]['name']}: {told[0]['simple']}" if told else ""
+        return say("learning_path.for-example", told[0]['name'], told[0]['simple']) if told else ""
 
     def architecture(self) -> _Path:
-        p = _Path("architecture", f"See how {self.name} is put together", "For you if you can program and want to see the structure behind the files.")
-        self.chapter(p, "parts", "Its major parts", self.said("parts", "intermediate"))
-        self.chapter(p, "talk", "How the parts talk to each other", next((f"{j['why']} What travels: {j['carries']}." for j in self.chapters.get("talk", {}).get("journey", ())), ""))
+        p = _Path("architecture", say("learning_path.see-how-is-put-together", self.name), say("learning_path.for-you-if-you-can-program"))
+        self.chapter(p, "parts", say("learning_path.its-major-parts"), self.said("parts", "intermediate"))
+        self.chapter(p, "talk", say("learning_path.how-the-parts-talk-to-each"), next((say("learning_path.what-travels", j['why'], j['carries']) for j in self.chapters.get("talk", {}).get("journey", ())), ""))
         top = self.chapters.get("important", {}).get("components", [])
-        self.chapter(p, "important", "What matters most", self.said("important", "intermediate"))
+        self.chapter(p, "important", say("learning_path.what-matters-most"), self.said("important", "intermediate"))
         if top:
-            self.file(p, top[0]["path"], f"Read {posixpath.basename(top[0]['path'])}", f"{top[0]['why']} {top[0]['said']}")
-        self.chapter(p, "data", "Where data begins and ends", self.said("data", "intermediate"))
-        self.chapter(p, "dependencies", "What it depends on", self.said("dependencies", "intermediate"))
-        self.chapter(p, "failure", "When something goes wrong", self.said("failure", "intermediate"))
+            self.file(p, top[0]["path"], say("learning_path.read", posixpath.basename(top[0]['path'])), f"{top[0]['why']} {top[0]['said']}")
+        self.chapter(p, "data", say("learning_path.where-data-begins-and-ends"), self.said("data", "intermediate"))
+        self.chapter(p, "dependencies", say("learning_path.what-it-depends-on"), self.said("dependencies", "intermediate"))
+        self.chapter(p, "failure", say("learning_path.when-something-goes-wrong"), self.said("failure", "intermediate"))
         if risky := self.x["risky"]:
-            self.symbol(p, "change", risky, f"What a change to {risky['name']} reaches", f"It is the most used piece: {many(risky['users'], 'file')} use it, and a change reaches {many(risky['direct'] + risky['transitive'], 'place')}.")
-        self.lesson(p, "changes", "The repository has more than one version here, so you can see what moved last and what it affects.")
+            self.symbol(p, "change", risky, say("learning_path.what-a-change-to-reaches", risky['name']), say("learning_path.it-is-the-most-used-piece", many(risky['users'], 'file'), many(risky['direct'] + risky['transitive'], 'place')))
+        self.lesson(p, "changes", say("learning_path.the-repository-has-more-than-one"))
         return p
 
     def feature(self) -> _Path | None:
         m = self.main
         if not m:
             return None
-        p = _Path("feature", f"Follow one behaviour: {m['title']}", "For you if you learn best from one complete example, from what starts it to what it leaves behind.")
-        self.symbol(p, "flow", m, f"What runs after {m['name']}", f"{m['name']} in {posixpath.basename(m['path'])}, line {m['line']}, leads to {many(m['steps'] - 1, 'more step')} in {many(m['files'], 'file')}.", 4, id=m["flow"])
-        self.symbol(p, "story", m, f"Understand {m['name']}", f"Everything in this path begins on line {m['line']} of {m['path']}, so it is worth reading slowly.")
+        p = _Path("feature", say("learning_path.follow-one-behaviour", m['title']), say("learning_path.for-you-if-you-learn-best"))
+        self.symbol(p, "flow", m, say("learning_path.what-runs-after", m['name']), say("learning_path.in-line-leads-to-in", m['name'], posixpath.basename(m['path']), m['line'], many(m['steps'] - 1, 'more step'), many(m['files'], 'file')), 4, id=m["flow"])
+        self.symbol(p, "story", m, say("learning_path.understand", m['name']), say("learning_path.everything-in-this-path-begins-on", m['line'], m['path']))
         t = self.tours.get(f"flow-{m['flow']}")
         if t:
-            p.add(f"tour-{_hash(m['path'] + '#' + m['name'])}", "Walk through its steps in the code", f"{t['text']} The tour has {many(len(t['stops']), 'stop')}.", "tour", {"id": t["id"]}, max(2, len(t["stops"])))
-        self.chapter(p, "request", architecture_lesson.WAY[self.x["nature"]], next((f"See what is handed over on the way, such as {j['carries']}." for j in self.chapters.get("request", {}).get("journey", ()) if not j["carries"].startswith("nothing")), ""))
-        self.lesson(p, "value", "One value from a request is followed through every function that touches it.")
-        self.lesson(p, "request", "The same kind of request, with the checks before it and every answer that is possible.")
-        self.chapter(p, "failure", "What happens when it fails", self.said("failure", "intermediate"))
-        self.symbol(p, "change", m, f"What a change to {m['name']} would reach", f"Now that you know {m['name']}, see who would notice if it behaved differently.")
+            p.add(f"tour-{_hash(m['path'] + '#' + m['name'])}", say("learning_path.walk-through-its-steps-in-the"), say("learning_path.the-tour-has", t['text'], many(len(t['stops']), 'stop')), "tour", {"id": t["id"]}, max(2, len(t["stops"])))
+        self.chapter(p, "request", architecture_lesson.WAY[self.x["nature"]], next((say("learning_path.see-what-is-handed-over-on", j['carries']) for j in self.chapters.get("request", {}).get("journey", ()) if not j["carries"].startswith("nothing")), ""))
+        self.lesson(p, "value", say("learning_path.one-value-from-a-request-is"))
+        self.lesson(p, "request", say("learning_path.the-same-kind-of-request-with"))
+        self.chapter(p, "failure", say("learning_path.what-happens-when-it-fails"), self.said("failure", "intermediate"))
+        self.symbol(p, "change", m, say("learning_path.what-a-change-to-would-reach", m['name']), say("learning_path.now-that-you-know-see-who", m['name']))
         return p
 
     def contribute(self) -> _Path:
         g, x = self.g, self.x
-        p = _Path("contribute", f"Make a first change to {self.name}", "For you if you want to change something and be sure that it still works.")
+        p = _Path("contribute", say("learning_path.make-a-first-change-to", self.name), say("learning_path.for-you-if-you-want-to"))
         guide = next((c["path"] for c in x["commands"] if "contributing" in c["path"].lower()), "") or next((f for f in g.db.scalars(select(File.path).where(File.version_id == g.v.id, func.lower(File.path).like("%contributing.%")).order_by(func.length(File.path)).limit(5)) if not beside(f) or f.startswith("docs/")), "")
         for path in dict.fromkeys([guide, *(c["path"] for c in x["commands"])]):
             mine = [c for c in x["commands"] if c["path"] == path]
             if path:
-                self.file(p, path, f"Set it up with {posixpath.basename(path)}", f"It names {many(len(mine), 'command')} to type, such as “{mine[0]['command']}” on line {mine[0]['line']}." if mine else "It says what the project expects from people who want to change it.")
+                self.file(p, path, say("learning_path.set-it-up-with", posixpath.basename(path)), say("learning_path.it-names-to-type-such-as", many(len(mine), 'command'), mine[0]['command'], mine[0]['line']) if mine else say("learning_path.it-says-what-the-project-expects"))
         tools = [t for t in self.tech if TECHNOLOGIES[t["id"]].group == "build" and t["where"]]
         if tools:
             t = max(tools, key=lambda t: (" names " in t["role"], len(t["role"])))
-            p.add(f"technologies-{t['id']}", f"How it is built: {TECHNOLOGIES[t['id']].name}", t["role"], "technologies", {"id": t["id"]}, 2)
+            p.add(f"technologies-{t['id']}", say("learning_path.how-it-is-built", TECHNOLOGIES[t['id']].name), t["role"], "technologies", {"id": t["id"]}, 2)
         style = sorted((f for f in g.db.scalars(select(File.path).where(File.version_id == g.v.id).order_by(func.length(File.path)).limit(4000)) if _FILE_OF_STYLE.search(f) and not beside(f)), key=lambda f: (f.count("/"), "editorconfig" in f, f))
         if style:
-            self.file(p, style[0], "How code should look here", f"{names(style, 3)} {'settles' if len(style) == 1 else 'settle'} rules that a tool can check, so nobody has to remember them.", 2)
+            self.file(p, style[0], say("learning_path.how-code-should-look-here"), say("learning_path.rules-that-a-tool-can-check", names(style, 3), say("learning_path.settles") if len(style) == 1 else say("learning_path.settle")), 2)
         test = next((t for t in self.tech if TECHNOLOGIES[t["id"]].group == "test" and t["where"]), None)
         if test:
-            p.add(f"technologies-{test['id']}", f"How it is tested: {TECHNOLOGIES[test['id']].name}", test["role"], "technologies", {"id": test["id"]}, 2)
-        self.chapter(p, "change", "How to change it safely", self.said("change", "learner"))
+            p.add(f"technologies-{test['id']}", say("learning_path.how-it-is-tested", TECHNOLOGIES[test['id']].name), test["role"], "technologies", {"id": test["id"]}, 2)
+        self.chapter(p, "change", say("learning_path.how-to-change-it-safely"), self.said("change", "learner"))
         safe = x["safe"]
         if safe:
-            uses = f"{many(safe['direct'], 'place')} {'uses' if safe['direct'] == 1 else 'use'} it directly" if safe["direct"] else "nothing else uses it directly"
-            self.symbol(p, "story", safe, f"Understand {safe['name']}, a small place to begin", f"It is small and {uses}." + (f" Its job: {safe['says']}" if safe["says"] else ""))
+            uses = say("learning_path.it-directly", many(safe['direct'], 'place'), say("learning_path.uses") if safe['direct'] == 1 else say("learning_path.use")) if safe["direct"] else say("learning_path.nothing-else-uses-it-directly")
+            self.symbol(p, "story", safe, say("learning_path.understand-a-small-place-to-begin", safe['name']), say("learning_path.it-is-small-and", uses) + (say("learning_path.its-job", safe['says']) if safe["says"] else ""))
             if safe["tests"]:
-                self.file(p, safe["tests"][0], f"Read its test in {posixpath.basename(safe['tests'][0])}", f"This test calls {safe['name']}. Run it before your change, change something small, and run it again.")
-            self.symbol(p, "change", safe, f"See what a change to {safe['name']} reaches", f"The index sees {many(safe['direct'] + safe['transitive'], 'place')} that {'relies' if safe['direct'] + safe['transitive'] == 1 else 'rely'} on it. Look at them before you decide.")
+                self.file(p, safe["tests"][0], say("learning_path.read-its-test-in", posixpath.basename(safe['tests'][0])), say("learning_path.this-test-calls-run-it-before", safe['name']))
+            self.symbol(p, "change", safe, say("learning_path.see-what-a-change-to-reaches", safe['name']), say("learning_path.the-index-sees-that-on-it", many(safe['direct'] + safe['transitive'], 'place'), say("learning_path.relies") if safe['direct'] + safe['transitive'] == 1 else say("learning_path.rely")))
         return p
 
     def frameworks(self) -> _Path | None:
@@ -170,14 +171,14 @@ class _Maker:
         if not chosen:
             return None
         called = [TECHNOLOGIES[t["id"]].name for t in chosen]
-        p = _Path("frameworks", f"Learn {names(called, 3)} where they are used" if len(called) > 1 else f"Learn {called[0]} where it is used", "For you if you can program but do not know the frameworks of this project.")
+        p = _Path("frameworks", say("learning_path.learn-where-they-are-used", names(called, 3)) if len(called) > 1 else say("learning_path.learn-where-it-is-used", called[0]), say("learning_path.for-you-if-you-can-program-2"))
         code = {f.path for f in self.g.db.scalars(select(File).where(File.version_id == self.g.v.id, File.path.in_({w["path"] for t in chosen for w in t["where"]}), File.parsed.is_(True)))}
         for t, name in zip(chosen, called, strict=True):
-            p.add(f"technologies-{t['id']}", f"What {name} is", t["role"], "technologies", {"id": t["id"]}, 2)
+            p.add(f"technologies-{t['id']}", say("learning_path.what-is", name), t["role"], "technologies", {"id": t["id"]}, 2)
             seen = {s["target"].get("path") for s in p.steps}
             at = next((w for w in t["where"] if w["path"] in code and w["path"] not in seen and not technologies.is_manifest(w["path"])), None)
             if at:
-                self.file(p, at["path"], f"See {name} at work in {posixpath.basename(at['path'])}", f"Line {at['line']} brings it in: {at['text']}" if at["text"] else f"It is used from line {at['line']} on.")
+                self.file(p, at["path"], say("learning_path.see-at-work-in", name, posixpath.basename(at['path'])), say("learning_path.line-brings-it-in", at['line'], at['text']) if at["text"] else say("learning_path.it-is-used-from-line-on", at['line']))
         return p
 
 

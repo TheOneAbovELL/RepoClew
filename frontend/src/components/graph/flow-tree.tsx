@@ -1,4 +1,5 @@
 "use client";
+import { rich, say } from "@/lib/say";
 import { ArrowDown, ChevronDown, ChevronRight } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Sure, Tip } from "@/components/ui/basic";
@@ -31,34 +32,34 @@ export function FlowTree({ flow }: { flow: Flow }) {
           {flow.upstream.map((u, i) => u.symbol && (
             <li key={i}>
               <Step symbol={u.symbol} stage={u.stage} quiet />
-              <div className="flex items-center gap-2 py-0.5 pl-[0.8rem] text-2xs text-faint"><ArrowDown className="size-3.5" aria-hidden /><Sure certainty={u.certainty} provenance={u.provenance} />{u.alternatives > 0 && <span>one of {u.alternatives + 1} callers</span>}</div>
+              <div className="flex items-center gap-2 py-0.5 pl-[0.8rem] text-2xs text-faint"><ArrowDown className="size-3.5" aria-hidden /><Sure certainty={u.certainty} provenance={u.provenance} />{u.alternatives > 0 && <span>{rich("flow-tree.one-of-callers", u.alternatives + 1)}</span>}</div>
             </li>
           ))}
         </ol>
       )}
       {!!flow.guards?.length && (
         <div data-testid="flow-guards" className="my-2 rounded-lg border border-line bg-panel px-3.5 py-2.5">
-          <h4 className="mb-1 text-xs font-medium text-muted">Runs before it</h4>
+          <h4 className="mb-1 text-xs font-medium text-muted">{say("flow-tree.runs-before-it")}</h4>
           <Guards list={flow.guards} />
-          {before.some((n) => n.children.length > 0) && <Folded label="Show what they call">{before.filter((n) => n.children.length > 0).map((n, i) => <Branch key={i} node={n} depth={1} />)}</Folded>}
+          {before.some((n) => n.children.length > 0) && <Folded label={say("flow-tree.show-what-they-call")}>{before.filter((n) => n.children.length > 0).map((n, i) => <Branch key={i} node={n} depth={1} />)}</Folded>}
         </div>
       )}
       <Branch node={root} depth={0} />
-      {answers.length > 0 && <Part title="How it answers" testid="flow-response"><More items={answers} first={4}>{(a, i) => <AnswerRow key={i} a={a} path={a.path || s.path} />}</More></Part>}
+      {answers.length > 0 && <Part title={say("flow-tree.how-it-answers")} testid="flow-response"><More items={answers} first={4}>{(a, i) => <AnswerRow key={i} a={a} path={a.path || s.path} />}</More></Part>}
       {(leaving.length > 0 || caught.length > 0) && (
-        <Part title="Errors" testid="flow-errors">
-          {leaving.length > 0 ? <More items={leaving} first={3}>{(r, i) => <RaiseRow key={i} r={r} own={s.id} />}</More> : <p className="text-[0.8125rem] text-muted">None was found that leaves it.</p>}
-          {caught.length > 0 && <Folded label={`${plural(caught.length, "error")} caught on the way`}>{caught.map((r, i) => <RaiseRow key={i} r={r} own={s.id} />)}</Folded>}
+        <Part title={say("flow-tree.errors")} testid="flow-errors">
+          {leaving.length > 0 ? <More items={leaving} first={3}>{(r, i) => <RaiseRow key={i} r={r} own={s.id} />}</More> : <p className="text-[0.8125rem] text-muted">{say("flow-tree.none-was-found-that-leaves-it")}</p>}
+          {caught.length > 0 && <Folded label={say("flow-tree.caught-on-the-way", plural(caught.length, "error"))}>{caught.map((r, i) => <RaiseRow key={i} r={r} own={s.id} />)}</Folded>}
         </Part>
       )}
-      {later.length > 0 && <Part title="Later" about="Handed to a queue, an event or a timer. It runs at another moment, after or beside everything above." testid="flow-later"><LaterList list={later} /></Part>}
-      <div className="mt-5 grid gap-1 text-xs text-muted">{(flow.limits ?? ["Read from the source, not from a running program."]).map((t, i) => <p key={i}><Inline text={t} /></p>)}{flow.truncated && <p>Only the first part is shown. Open a step to continue from there.</p>}</div>
+      {later.length > 0 && <Part title={say("flow-tree.later")} about={say("flow-tree.handed-to-a-queue-an-event")} testid="flow-later"><LaterList list={later} /></Part>}
+      <div className="mt-5 grid gap-1 text-xs text-muted">{(flow.limits ?? [say("flow-tree.read-from-the-source-not-from")]).map((t, i) => <p key={i}><Inline text={t} /></p>)}{flow.truncated && <p>{say("flow-tree.only-the-first-part-is-shown")}</p>}</div>
     </div>
   );
 }
 
 const LaterList = ({ list }: { list: Later[] }) => (
-  <ol className="border-l-2 border-dotted border-line-strong pl-3">{list.map(({ node, by }, i) => <li key={i} className="py-1"><p className="px-2 text-xs text-muted">Started by <Name symbol={by} />, line {node.line}{node.label && <>, as <code className="ic">{node.label}</code></>}</p><Branch node={node} depth={1} /></li>)}</ol>
+  <ol className="border-l-2 border-dotted border-line-strong pl-3">{list.map(({ node, by }, i) => <li key={i} className="py-1"><p className="px-2 text-xs text-muted">{rich("flow-tree.started-by-line", <Name symbol={by} />, node.line)}{node.label && <>{rich("flow-tree.as", <code className="ic">{node.label}</code>)}</>}</p><Branch node={node} depth={1} /></li>)}</ol>
 );
 
 function Folded({ label, children }: { label: string; children: ReactNode }) {
@@ -74,13 +75,13 @@ function Branch({ node: n, depth }: { node: FlowNode; depth: number }) {
   return (
     <div>
       <Step symbol={n.symbol} stage={n.stage} current={!depth} node={depth ? n : undefined} endpoint={n.endpoint && <Address method={n.endpoint.method} path={n.endpoint.path} doubt={doubtOf(n.endpoint)} />} cut={n.cut} />
-      {n.children.length > 0 && (depth < 2 ? list : <div className="ml-8"><Folded label={`${plural(stepsIn(n), "step")} inside`}>{list}</Folded></div>)}
+      {n.children.length > 0 && (depth < 2 ? list : <div className="ml-8"><Folded label={say("flow-tree.inside", plural(stepsIn(n), "step"))}>{list}</Folded></div>)}
     </div>
   );
 }
 
 function Step({ symbol: s, stage, current, quiet, endpoint, node: n, cut }: { symbol: SymbolRef; stage: string; current?: boolean; quiet?: boolean; endpoint?: ReactNode; node?: FlowNode; cut?: string }) {
-  const when = n?.conditions ?? [], words = n ? [n.repeats && "in a loop", n.waits && "waits for it", n.state === "framework" && "started by the framework", n.state === "possible" && !when.length && "may be skipped"].filter(Boolean) : [];
+  const when = n?.conditions ?? [], words = n ? [n.repeats && say("flow-tree.in-a-loop"), n.waits && say("flow-tree.waits-for-it"), n.state === "framework" && say("flow-tree.started-by-the-framework"), n.state === "possible" && !when.length && say("flow-tree.may-be-skipped")].filter(Boolean) : [];
   return (
     <div className="flex items-start gap-2" data-testid={n || current ? "flow-step" : undefined} data-state={n?.state ?? (current ? "established" : undefined)}>
       <button type="button" onClick={() => open(s)} {...symbolProps(s)} title={`${s.path}:${s.start}`} className={cx("flex min-w-0 flex-1 items-start gap-2.5 rounded-md px-1.5 py-1.5 text-left transition-colors", current ? "bracketed" : "hover:bg-hover")}>
@@ -90,14 +91,14 @@ function Step({ symbol: s, stage, current, quiet, endpoint, node: n, cut }: { sy
         {s.summary && <span className="block text-xs text-muted">{s.summary}</span>}
         {cut && <span className="block text-xs text-faint">{cut}</span>}</span>
       </button>
-      {n && <span className="flex shrink-0 flex-col items-end gap-0.5 pt-2"><Sure certainty={n.certainty} provenance={`${n.provenance || n.via}${n.label ? ` (${n.label})` : ""}, line ${n.line}`} />
-        <Tip label={n.note || `Open the line that ${n.state === "framework" ? "names" : "calls"} it, in ${baseName(n.at)}`}><button type="button" onClick={() => openCode(n.at, n.line)} aria-label={`Line ${n.line}, where ${s.name} is called`} className="rounded-sm font-mono text-2xs text-faint hover:text-text">:{n.line}</button></Tip></span>}
+      {n && <span className="flex shrink-0 flex-col items-end gap-0.5 pt-2"><Sure certainty={n.certainty} provenance={say("flow-tree.line", n.provenance || n.via, n.label ? ` (${n.label})` : "", n.line)} />
+        <Tip label={n.note || say("flow-tree.open-the-line-that-it-in", n.state === "framework" ? "names" : "calls", baseName(n.at))}><button type="button" onClick={() => openCode(n.at, n.line)} aria-label={say("flow-tree.line-where-is-called", n.line, s.name)} className="rounded-sm font-mono text-2xs text-faint hover:text-text">:{n.line}</button></Tip></span>}
     </div>
   );
 }
 
-const ANSWER: Record<Answer["kind"], string> = { returned: "Answers", sent: "Sends", stopped: "Stops here", error: "Fails" };
+const ANSWER: Record<Answer["kind"], string> = { returned: "Answers", sent: "Sends", stopped: say("flow-tree.stops-here"), error: say("flow-tree.fails") };
 function AnswerRow({ a, path }: { a: Answer; path: string }) {
   const code = a.text.replace(/^Returns /, "");
-  return <Place path={path} start={a.line} end={a.line} title={<><span>{ANSWER[a.kind] ?? a.kind}{a.status && ` with ${a.status}`}</span><code className="line-clamp-2 text-xs font-normal break-all text-muted">{code}</code></>} below={a.when.length > 0 && <Only when={a.when} />} aside={<Sure certainty={a.certainty} />} />;
+  return <Place path={path} start={a.line} end={a.line} title={<><span>{ANSWER[a.kind] ?? a.kind}{a.status && say("flow-tree.with", a.status)}</span><code className="line-clamp-2 text-xs font-normal break-all text-muted">{code}</code></>} below={a.when.length > 0 && <Only when={a.when} />} aside={<Sure certainty={a.certainty} />} />;
 }

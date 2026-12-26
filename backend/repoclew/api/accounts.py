@@ -5,8 +5,8 @@ from __future__ import annotations
 from datetime import timedelta
 from urllib.parse import urlencode
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from fastapi.responses import RedirectResponse
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
+from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy import Integer, cast, delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -31,7 +31,7 @@ from ..security import (
     unsign,
     verify_password,
 )
-from ..services import github, semantic
+from ..services import github, mail, semantic
 from . import schemas as S
 from .repositories import delete_files, erase
 
@@ -39,7 +39,7 @@ router = APIRouter()
 
 
 def user_out(u: User) -> dict:
-    return {"id": u.id, "email": u.email, "name": u.name, "plan": u.plan, "preferences": u.preferences, "created_at": u.created_at}
+    return {"id": u.id, "email": u.email, "name": u.name, "plan": u.plan, "preferences": u.preferences, "email_verified": u.email_verified_at is not None, "created_at": u.created_at}
 
 
 def _set_cookie(res: Response, token: str) -> None:
@@ -52,12 +52,12 @@ def public_config() -> dict:
     """What the interface needs to know before anyone signs in."""
     s, p = get_settings(), get_provider()
     return {"registration_open": s.registration_open, "ai": {"configured": p is not None, "label": p.label if p else "", "model": p.model if p else ""}, "semantic_search": semantic.enabled(),
-            "github_oauth": bool(s.github_client_id and s.github_client_secret), "support_email": s.support_email,
+            "mail": mail.enabled(), "github_oauth": bool(s.github_client_id and s.github_client_secret), "support_email": s.support_email,
             "limits": {"upload_mb": s.max_upload_mb, "files": s.max_files, "file_mb": s.max_file_mb, "unpacked_mb": s.max_unpacked_mb}}
 
 
 @router.post("/auth/register", status_code=201)
-def register(body: S.Register, request: Request, response: Response, db: Session = Depends(get_db)) -> dict:
+def register(body: S.Register, request: Request, response: Response, later: BackgroundTasks, db: Session = Depends(get_db)) -> dict:
     if not get_settings().registration_open:
         raise HTTPException(403, "New accounts are not being accepted on this server.")
     hit(db, f"register:{client_ip(request)}", 10, 3600)
@@ -67,7 +67,17 @@ def register(body: S.Register, request: Request, response: Response, db: Session
         db.flush()
     except IntegrityError as exc:
         db.rollback()
+        if get_settings().require_verified_email:  # the same answer as for a new address, so that nobody learns who has an account
+            if mail_allowed(db, body.email):
+                later.add_task(mail.send_exists, body.email)
+            return {"confirm": True}
         raise HTTPException(409, "An account with this email already exists. Try signing in.") from exc
+    if mail.enabled():
+        later.add_task(mail.send_verification, body.email)
+    if get_settings().require_verified_email:
+        audit(db, "register", request, user.id)
+        db.commit()
+        return {"confirm": True}
     token = start_session(db, user, request)
     audit(db, "register", request, user.id)
     db.commit()
@@ -76,7 +86,7 @@ def register(body: S.Register, request: Request, response: Response, db: Session
 
 
 @router.post("/auth/login")
-def login(body: S.Login, request: Request, response: Response, db: Session = Depends(get_db)) -> dict:
+def login(body: S.Login, request: Request, response: Response, later: BackgroundTasks, db: Session = Depends(get_db)) -> dict:
     ip = client_ip(request)
     hit(db, f"login-ip:{ip}", 30, 900)
     hit(db, f"login:{ip}:{body.email}", 10, 900)
@@ -86,11 +96,71 @@ def login(body: S.Login, request: Request, response: Response, db: Session = Dep
         audit(db, "login_failed", request, user.id if user else None)
         db.commit()
         raise HTTPException(401, "The email or password is not correct.")
+    if get_settings().require_verified_email and user.email_verified_at is None:  # only somebody who knows the password gets here
+        if mail_allowed(db, body.email):
+            later.add_task(mail.send_verification, body.email)
+        return JSONResponse({"detail": "Confirm your address first. We have sent you the link again."}, 403, background=later)
     token = start_session(db, user, request)
     audit(db, "login", request, user.id)
     db.commit()
     _set_cookie(response, token)
     return user_out(user)
+
+
+def mail_allowed(db: Session, email: str) -> bool:
+    """At most three messages an hour to one address, whoever asks. Beyond that nothing is sent, and nobody is told."""
+    try:
+        hit(db, f"mail:{email}", 3, 3600)
+    except HTTPException:
+        return False
+    return True
+
+
+@router.post("/auth/forgot", status_code=202)
+def forgot(body: S.Forgot, request: Request, later: BackgroundTasks, db: Session = Depends(get_db)) -> dict:
+    """Send a link for a new password. The answer is the same whether there is such an account or not, and the message leaves after it."""
+    if not mail.enabled():
+        raise HTTPException(404, "This server cannot send e-mail. Ask the person who runs it for a new password.")
+    hit(db, f"forgot:{client_ip(request)}", 20, 3600)
+    if mail_allowed(db, body.email):
+        later.add_task(mail.send_reset, body.email)
+    return {"sent": True}
+
+
+@router.post("/auth/reset", status_code=204)
+def reset(body: S.Reset, request: Request, db: Session = Depends(get_db)) -> None:
+    """Set a new password with a link from an e-mail. Everybody who was signed in to this account is signed out."""
+    hit(db, f"reset:{client_ip(request)}", 20, 3600)
+    user = mail.take(db, body.token, "reset")
+    if user is None:
+        db.commit()
+        raise HTTPException(400, "This link does not work any more. Ask for a new one.")
+    user.password_hash = hash_password(body.password)
+    user.email_verified_at = user.email_verified_at or now()  # the link arrived there
+    db.execute(delete(AuthSession).where(AuthSession.user_id == user.id))
+    audit(db, "password_reset", request, user.id)
+    db.commit()
+
+
+@router.post("/auth/verify", status_code=204)
+def verify(body: S.Verify, request: Request, db: Session = Depends(get_db)) -> None:
+    hit(db, f"verify:{client_ip(request)}", 30, 3600)
+    user = mail.take(db, body.token, "verify")
+    if user is not None:
+        mail.verified(db, user)
+        audit(db, "email_verified", request, user.id)
+    db.commit()
+    if user is None:
+        raise HTTPException(400, "This link does not work any more. Sign in to get a new one.")
+
+
+@router.post("/me/verification", status_code=202)
+def send_verification(later: BackgroundTasks, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    if not mail.enabled():
+        raise HTTPException(404, "This server cannot send e-mail.")
+    if user.email_verified_at is None and mail_allowed(db, user.email):
+        later.add_task(mail.send_verification, user.email)
+    return {"sent": True}
 
 
 @router.post("/auth/logout", status_code=204)

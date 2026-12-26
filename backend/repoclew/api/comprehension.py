@@ -14,7 +14,7 @@ import anyio
 import anyio.to_thread
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response
 from fastapi.responses import StreamingResponse
-from sqlalchemy import delete, select
+from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import Session
 from starlette.types import Receive, Scope, Send
 
@@ -33,7 +33,7 @@ from ..models import (
     now,
 )
 from ..security import current_user, hit, owned_repository, slot
-from ..services import documents, isolated, learning, navigation, owners, semantic
+from ..services import aspects, documents, isolated, learning, navigation, owners, semantic
 from ..services.graph import NotFound, RepoGraph
 from . import schemas as S
 
@@ -82,14 +82,14 @@ def graph(repo_id: str, user: User = Depends(current_user), db: Session = Depend
     A browser sends at most six requests to one address at once, so ordinary use stays below eight.
     """
     with slot(db, user.id, "repository", limit=8):
-        yield RepoGraph.current(db, owned_repository(db, user, repo_id))
+        yield RepoGraph.current(db, owned_repository(db, user, repo_id, "reader"))
 
 
 def readable(repo_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> Iterator[RepoGraph]:
     """Like ``graph``, but during a first import it already gives the version whose files are stored. For file contents only:
     relationships may be missing or half written until the version is ready."""
     with slot(db, user.id, "repository", limit=8):
-        yield RepoGraph.readable(db, owned_repository(db, user, repo_id))
+        yield RepoGraph.readable(db, owned_repository(db, user, repo_id, "reader"))
 
 
 @router.get("/languages")
@@ -198,13 +198,22 @@ def impact(symbol_id: Id, g: RepoGraph = Depends(graph)) -> dict:
 
 
 @router.get("/repositories/{repo_id}/architecture")
-def architecture(view: str = Query("system", pattern="^(system|modules|calls|api|data)$"), focus: int | None = Query(None, ge=1, le=MAX_ID), g: RepoGraph = Depends(graph)) -> dict:
+def architecture(view: str = Query("system", pattern="^(system|modules|calls|api|data|events|infrastructure)$"), focus: int | None = Query(None, ge=1, le=MAX_ID), g: RepoGraph = Depends(graph)) -> dict:
+    if view in ("events", "infrastructure"):
+        return aspects.events(g) if view == "events" else aspects.infrastructure(g)
     return g.architecture(view, focus)
+
+
+@router.get("/repositories/{repo_id}/access")
+def access(g: RepoGraph = Depends(graph), user: User = Depends(current_user)) -> dict:
+    """Which routes ask who is there, which checks do it, and where accounts and sessions are handled."""
+    with soon(user.id, "access"):
+        return aspects.access(g)
 
 
 # ---- assistant ---------------------------------------------------------------------
 def _conversation(db: Session, user: User, repo_id: str, cid: str) -> Conversation:
-    owned_repository(db, user, repo_id)
+    owned_repository(db, user, repo_id, "reader")
     c = db.scalar(select(Conversation).where(Conversation.id == cid, Conversation.repository_id == repo_id, Conversation.user_id == user.id))
     if c is None:
         raise HTTPException(404, "Conversation not found.")
@@ -217,7 +226,7 @@ def _message(m: Message) -> dict:
 
 @router.get("/repositories/{repo_id}/conversations")
 def conversations(repo_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> list[dict]:
-    owned_repository(db, user, repo_id)
+    owned_repository(db, user, repo_id, "reader")
     rows = db.scalars(select(Conversation).where(Conversation.repository_id == repo_id, Conversation.user_id == user.id).order_by(Conversation.updated_at.desc()).limit(50))
     return [{"id": c.id, "title": c.title, "updated_at": c.updated_at} for c in rows]
 
@@ -240,7 +249,7 @@ def ask(repo_id: str, body: S.AskIn, conversation_id: str | None = None, user: U
     hit(db, f"ask:{user.id}", 40, 60)
     with slot(db, user.id, "ask"):
         pass  # refuse with 429 before anything is stored; the stream below takes the place for its whole length
-    repo = owned_repository(db, user, repo_id)
+    repo = owned_repository(db, user, repo_id, "reader")
     RepoGraph.current(db, repo)
     if conversation_id:
         c = _conversation(db, user, repo_id, conversation_id)
@@ -345,14 +354,15 @@ def finish_lesson(key: str, body: S.LessonDone, g: RepoGraph = Depends(graph), u
 
 
 # ---- notes ---------------------------------------------------------------------------
-def _note(n: Note) -> dict:
-    return {"id": n.id, "path": n.path, "start": n.start_line, "end": n.end_line, "snippet": n.snippet, "text": n.text, "created_at": n.created_at}
+def _note(n: Note, user: User, author: str = "") -> dict:
+    return {"shared": n.shared, "mine": n.user_id == user.id, "author": author or user.name or "Somebody", "id": n.id, "path": n.path, "start": n.start_line, "end": n.end_line, "snippet": n.snippet, "text": n.text, "created_at": n.created_at}
 
 
 @router.get("/repositories/{repo_id}/notes")
 def notes(repo_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> list[dict]:
-    owned_repository(db, user, repo_id)
-    return [_note(n) for n in db.scalars(select(Note).where(Note.repository_id == repo_id, Note.user_id == user.id).order_by(Note.created_at.desc()))]
+    owned_repository(db, user, repo_id, "reader")
+    rows = db.execute(select(Note, User.name).join(User, User.id == Note.user_id).where(Note.repository_id == repo_id, or_(Note.user_id == user.id, Note.shared.is_(True))).order_by(Note.created_at.desc()))
+    return [_note(n, user, name) for n, name in rows]
 
 
 @router.post("/repositories/{repo_id}/notes", status_code=201)
@@ -361,22 +371,24 @@ def add_note(body: S.NoteIn, g: RepoGraph = Depends(graph), user: User = Depends
     n = Note(user_id=user.id, repository_id=g.repo.id, path=body.path, start_line=body.start, end_line=max(body.start, body.end), text=body.text, snippet=g.lines(f, body.start, body.start).strip()[:400])
     g.db.add(n)
     g.db.commit()
-    return _note(n)
+    return _note(n, user)
 
 
 @router.patch("/repositories/{repo_id}/notes/{note_id}")
 def edit_note(repo_id: str, note_id: str, body: S.NotePatch, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    owned_repository(db, user, repo_id, "editor" if body.shared else "reader")
     n = db.scalar(select(Note).where(Note.id == note_id, Note.repository_id == repo_id, Note.user_id == user.id))
     if n is None:
         raise HTTPException(404, "Note not found.")
-    n.text = body.text
+    n.text = body.text if body.text is not None else n.text
+    n.shared = body.shared if body.shared is not None else n.shared
     db.commit()
-    return _note(n)
+    return _note(n, user)
 
 
 @router.delete("/repositories/{repo_id}/notes/{note_id}", status_code=204)
 def delete_note(repo_id: str, note_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> None:
-    owned_repository(db, user, repo_id)
+    owned_repository(db, user, repo_id, "reader")
     if not db.execute(delete(Note).where(Note.id == note_id, Note.repository_id == repo_id, Note.user_id == user.id)).rowcount:
         raise NotFound("Note not found.")
     db.commit()
@@ -394,7 +406,8 @@ def list_documents(g: RepoGraph = Depends(graph)) -> list[dict]:
 
 
 @router.post("/repositories/{repo_id}/documents")
-def create_document(body: S.DocumentIn, g: RepoGraph = Depends(graph), user: User = Depends(current_user)) -> dict:
+def create_document(repo_id: str, body: S.DocumentIn, g: RepoGraph = Depends(graph), user: User = Depends(current_user)) -> dict:
+    owned_repository(g.db, user, repo_id, "editor")  # everybody in the project reads the same documents
     hit(g.db, f"document:{user.id}", 40, 600)
     with slot(g.db, user.id, "document"):
         d, notice = documents.generate(g.db, user, g, body.kind, body.ai)

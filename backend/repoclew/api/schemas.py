@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, Field, SecretStr, StringConstraints
+from pydantic import AfterValidator, BaseModel, Field, SecretStr, StringConstraints, model_validator
 
 from ..services.github import valid_ref
 
@@ -42,6 +42,19 @@ class Register(BaseModel):
     email: Email
     password: NewPassword
     name: Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)] = ""
+
+
+class Forgot(BaseModel):
+    email: Email
+
+
+class Reset(BaseModel):
+    token: str = Field(min_length=20, max_length=100)
+    password: NewPassword
+
+
+class Verify(BaseModel):
+    token: str = Field(min_length=20, max_length=100)
 
 
 class Login(BaseModel):
@@ -115,7 +128,8 @@ class NoteIn(Selection):
 
 
 class NotePatch(BaseModel):
-    text: str = Field(max_length=4000)
+    text: str | None = Field(None, max_length=4000)
+    shared: bool | None = None
 
 
 class TokenIn(BaseModel):
@@ -179,6 +193,39 @@ class TourPatch(BaseModel):
     title: TourTitle | None = None
     text: TourText | None = None
     stops: list[TourStopIn] | None = Field(None, min_length=1, max_length=40)
+    shared: bool | None = None
+
+
+def _place(v: str) -> str:
+    v = v.replace("\\", "/").strip().strip("/")
+    if not v or ".." in v.split("/") or v.count("*") > 8 or v.count("**") > 3:
+        raise ValueError("Enter a path of the repository. * stands for a part of a name, ** for any folders.")
+    return v
+
+
+RulePlace = Annotated[str, Field(max_length=300), AfterValidator(_place)]
+
+
+class Rule(BaseModel):
+    kind: Literal["never", "only", "no-circles"]
+    from_: RulePlace = Field(alias="from")
+    to: list[RulePlace] = Field(default_factory=list, max_length=20)
+    why: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = ""
+    tests: bool = False
+
+    @model_validator(mode="after")
+    def _complete(self) -> Rule:
+        if self.kind == "never" and not self.to:
+            raise ValueError("Say what it must not rely on.")
+        return self
+
+
+class RulesIn(BaseModel):
+    rules: list[Rule] = Field(max_length=100)
+
+
+class PullIn(BaseModel):
+    pull: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
 
 
 class DiffIn(BaseModel):

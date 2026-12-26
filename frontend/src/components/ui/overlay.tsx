@@ -1,4 +1,5 @@
 "use client";
+import { say } from "@/lib/say";
 import { CircleCheck, Info, TriangleAlert, X } from "lucide-react";
 import { ContextMenu as C, Dialog as D, DropdownMenu as M } from "radix-ui";
 import { useRef, useState, type ReactNode } from "react";
@@ -13,7 +14,7 @@ export function useDialogFocus() {
   return {
     onOpenAutoFocus: (e: Event) => {
       opener.current = document.activeElement as HTMLElement | null;
-      const field = (e.currentTarget as HTMLElement).querySelector<HTMLElement>("input, textarea, select");
+      const field = (e.currentTarget as HTMLElement).querySelector<HTMLElement>(say("overlay.input-textarea-select"));
       if (field) { e.preventDefault(); field.focus(); }
     },
     onCloseAutoFocus: (e: Event) => {
@@ -34,7 +35,7 @@ export function Dialog({ open, onOpenChange, title, description, children, wide,
           className={cx("fixed top-[12vh] left-1/2 z-50 max-h-[76vh] w-[calc(100vw-2rem)] -translate-x-1/2 animate-dialog overflow-y-auto rounded-xl bg-bg p-6 shadow-pop focus:outline-none dark:bg-panel", wide ? "max-w-2xl" : "max-w-md")}>
           <div className="flex items-start justify-between gap-4">
             <D.Title className="text-lg font-semibold tracking-tight">{title}</D.Title>
-            <D.Close className="-mt-1 -mr-1.5 rounded-md p-1.5 text-muted transition-colors hover:bg-hover hover:text-text" aria-label="Close"><X className="size-4" /></D.Close>
+            <D.Close className="-mt-1 -mr-1.5 rounded-md p-1.5 text-muted transition-colors hover:bg-hover hover:text-text" aria-label={say("overlay.close")}><X className="size-4" /></D.Close>
           </div>
           {description && <D.Description asChild><div className="mt-1 text-[0.8125rem] text-muted">{description}</div></D.Description>}
           <div className="mt-5">{children}</div>
@@ -56,10 +57,10 @@ export function Confirm({ open, onOpenChange, title, children, action, type, onC
         setError("");
         try { await onConfirm(); setTyped(""); onOpenChange(false); } catch (err) { setError(message(err)); } finally { setBusy(false); }
       }}>
-        {type && <Field label={`Type “${type}” to confirm`} htmlFor="confirm-name"><Input id="confirm-name" data-testid="confirm-input" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} /></Field>}
+        {type && <Field label={say("overlay.type-to-confirm", type)} htmlFor="confirm-name"><Input id="confirm-name" data-testid="confirm-input" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} /></Field>}
         {error && <p role="alert" className="text-[0.8125rem] text-danger">{error}</p>}
         <div className="flex justify-end gap-2">
-          <Button onClick={() => change(false)} data-testid="confirm-cancel">Cancel</Button>
+          <Button onClick={() => change(false)} data-testid="confirm-cancel">{say("overlay.cancel")}</Button>
           <Button type="submit" variant="danger" busy={busy} disabled={!!type && typed.trim() !== type} data-testid="confirm-ok">{action}</Button>
         </div>
       </form>
@@ -125,7 +126,7 @@ export async function copyText(text: string, done?: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
   } catch {
-    toast("The browser did not allow copying. Select the text and copy it by hand.", "error");
+    toast(say("overlay.the-browser-did-not-allow-copying"), "error");
     return false;
   }
   if (done) toast(done);
@@ -140,7 +141,7 @@ export function Toaster() {
         <div key={t.id} role={t.kind === "error" ? "alert" : undefined} data-testid="toast" data-kind={t.kind} className="pointer-events-auto flex max-w-md animate-dialog items-center gap-2.5 rounded-xl bg-raised py-2.5 pr-2.5 pl-3.5 text-[0.8125rem] shadow-pop">
           <Icon aria-hidden className={cx("size-4 shrink-0", tone)} />
           <span className="min-w-0">{t.text}</span>
-          <button type="button" aria-label="Dismiss" className="rounded-sm p-1 text-muted hover:text-text" onClick={() => useToasts.setState((s) => ({ list: s.list.filter((x) => x.id !== t.id) }))}><X className="size-3.5" /></button>
+          <button type="button" aria-label={say("overlay.dismiss")} className="rounded-sm p-1 text-muted hover:text-text" onClick={() => useToasts.setState((s) => ({ list: s.list.filter((x) => x.id !== t.id) }))}><X className="size-3.5" /></button>
         </div>
       ); })}
     </div>

@@ -1,3 +1,4 @@
+import { say } from "@/lib/say";
 import { cableOf, portsOf, strandWidth, type Rect } from "./cables";
 import { arrangeMap, edgeId, strongest } from "./map";
 import { hueOfLayer, RELATIONS, strandsOf, strongestOf } from "./relations";
@@ -21,7 +22,7 @@ export function drawMap(d: MapData, title: string, note: string, ink: Ink, lines
   const all = [...rects.values()], left = Math.min(0, ...all.map((r) => r.x)) - 32, top = Math.min(0, ...all.map((r) => r.y)) - 76, width = Math.max(320, ...all.map((r) => r.x + r.width)) - left + 32, height = Math.max(80, ...all.map((r) => r.y + r.height)) - top + 48;
   const nodes = [...d.nodes].filter((n) => rects.has(n.key)).sort((a, b) => depth.get(a.key)! - depth.get(b.key)!), box = (open: boolean) => nodes.filter((n) => n.open === open).map((n) => {
     const r = rects.get(n.key)!, hue = ink(`--hue-${hueOfLayer(n.layer)}`), mono = n.kind === "file" || n.kind === "symbol", dashed = n.kind === "group" || n.kind === "outside" ? ' stroke-dasharray="5 4"' : "";
-    const about = n.kind === "outside" ? "outside" : n.kind === "symbol" ? `line ${n.line}` : n.kind === "file" ? `${n.lines.toLocaleString("en-US")} lines` : `${n.files.toLocaleString("en-US")} files`;
+    const about = n.kind === "outside" ? "outside" : n.kind === "symbol" ? `line ${n.line}` : n.kind === "file" ? say("draw-map.lines", n.lines.toLocaleString("en-US")) : say("draw-map.files", n.files.toLocaleString("en-US"));
     return `<g><rect x="${r.x}" y="${r.y}" width="${r.width}" height="${r.height}" rx="12" fill="${open ? hue : ink("--raised")}" fill-opacity="${open ? 0.06 : 1}" stroke="${hue}" stroke-opacity="0.55"${dashed}/>`
       + (open ? "" : `<rect x="${r.x + 10}" y="${r.y + 12}" width="4" height="${r.height - 24}" rx="2" fill="${hue}"/>`)
       + `<text x="${r.x + (open ? 14 : 24)}" y="${r.y + (open ? 25 : r.height / 2 - 2)}" font-size="13" font-weight="600" fill="${ink("--text")}"${mono ? ' font-family="ui-monospace, Consolas, monospace"' : ""}>${safe(cut(n.label, r.width - 40, mono ? 7.9 : 7.1))}</text>`
@@ -51,9 +52,9 @@ export async function toPicture(svg: string): Promise<Blob> {
     image.src = href;
     await image.decode();
     const scale = Math.min(2, 8000 / Math.max(image.width, image.height)), canvas = Object.assign(document.createElement("canvas"), { width: Math.round(image.width * scale), height: Math.round(image.height * scale) }), ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("This browser cannot make a picture. Save the drawing as SVG instead.");
+    if (!ctx) throw new Error(say("draw-map.this-browser-cannot-make-a-picture"));
     ctx.scale(scale, scale);
     ctx.drawImage(image, 0, 0);
-    return await new Promise((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error("The map is too large for a picture. Save it as SVG instead."))), "image/png"));
+    return await new Promise((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error(say("draw-map.the-map-is-too-large-for")))), "image/png"));
   } finally { URL.revokeObjectURL(href); }
 }

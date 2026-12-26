@@ -1,4 +1,5 @@
 "use client";
+import { say } from "@/lib/say";
 import { keepPreviousData, queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -11,12 +12,14 @@ import type { AiProviders, Config, FileData, Level, Project, RepoFull, Status, T
 export const useMe = () => useQuery({ queryKey: ["me"], queryFn: () => api.get<User>("/me"), staleTime: 60_000, retry: (n, e) => !(e instanceof ApiError && e.status === 401) && n < 1 });
 export const useAiProviders = () => useQuery({ queryKey: ["ai-providers"], queryFn: () => api.get<AiProviders>("/ai/providers"), staleTime: 30_000 });
 /** Whether AI can be used, and who would receive code: the first choice, and those that take over when it fails. */
-export const useAi = () => { const d = useAiProviders().data, all = d?.receivers ?? []; return { ready: !!d, configured: all.length > 0, label: all[0] ?? "", all: all.length > 1 ? `${all[0]}, or ${all.slice(1).join(" or ")} when that fails` : all[0] ?? "" }; };
+export const useAi = () => { const d = useAiProviders().data, all = d?.receivers ?? []; return { ready: !!d, configured: all.length > 0, label: all[0] ?? "", all: all.length > 1 ? say("hooks.or-when-that-fails", all[0], all.slice(1).join(" or ")) : all[0] ?? "" }; };
 export const useConfig = () => useQuery({ queryKey: ["config"], queryFn: () => api.get<Config>("/config"), staleTime: Infinity });
 export const useProjects = () => useQuery({
   queryKey: ["projects"], queryFn: () => api.get<Project[]>("/projects"),
   refetchInterval: (q) => (q.state.data?.some((p) => p.repositories.some((r) => busy(r.job?.status))) ? 1500 : false),
 });
+/** What this person may do in the project of a repository. While that is not known, nothing is offered. */
+export const useRole = (repo: string) => useProjects().data?.find((p) => p.repositories.some((r) => r.id === repo))?.role;
 export const busy = (status?: string): boolean => status === "queued" || status === "running";
 
 /** Everything read from an indexed version is final, so it is fetched once and dropped when a new version arrives.

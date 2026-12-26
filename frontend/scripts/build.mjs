@@ -1,7 +1,8 @@
 // Builds the export beside the one in use and swaps them at the end, so that a running server keeps its pages.
 // A build that fails leaves `out` as it was.
+// REPOCLEW_LANGUAGE=de builds the interface with src/messages/de.json. "xx" marks every text that comes from the catalogue, so that others stand out.
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, readdirSync, renameSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, relative, sep } from "node:path";
 
@@ -23,8 +24,14 @@ if (!existsSync(out) && existsSync(old)) await retry("restore the previous expor
 await remove(old);
 await remove(fresh);
 
+const language = process.env.REPOCLEW_LANGUAGE ?? "en", messages = join(root, "src", "messages"), chosen = join(messages, "chosen.json");
+if (!/^[a-z]{2}(-[A-Z]{2})?$/.test(language)) throw new Error("REPOCLEW_LANGUAGE is a code such as de or pt-BR");
+const words = language === "en" ? {} : JSON.parse(readFileSync(join(messages, `${language === "xx" ? "en" : language}.json`), "utf8"));
+writeFileSync(chosen, JSON.stringify(language === "xx" ? Object.fromEntries(Object.entries(words).map(([k, v]) => [k, `⟦${v}⟧`])) : words) + "\n");
+
 const next = createRequire(import.meta.url).resolve("next/dist/bin/next");
-const built = spawnSync(process.execPath, [next, "build"], { cwd: root, stdio: "inherit", env: { ...process.env, REPOCLEW_OUT: "out.new" } });
+const built = spawnSync(process.execPath, [next, "build"], { cwd: root, stdio: "inherit", env: { ...process.env, REPOCLEW_OUT: "out.new", NEXT_PUBLIC_LANGUAGE: language } });
+writeFileSync(chosen, "{}\n");
 if (built.status !== 0) { await remove(fresh); process.exit(built.status ?? 1); }
 if (!existsSync(join(fresh, "index.html"))) throw new Error("The build finished without an export.");
 
