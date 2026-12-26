@@ -42,7 +42,7 @@ from .textsearch import _Reader
 
 log = logging.getLogger("repoclew.technologies")
 SET_ASIDE = {NOTES[k] for k in ("generated", "vendored", "minified")}  # not written for this project
-LAYOUT = 5  # raise it when the stored facts change
+LAYOUT = 6  # raise it when the stored facts change
 MAX_PATHS = 2000  # files of one technology, for the map
 MAX_FILES, MAX_SECONDS = 20_000, 15.0  # whose imports are read
 MAX_SHOWN, MAX_PLACES, MAX_UNKNOWN = 70, 5, 25
@@ -579,6 +579,8 @@ def _assemble(g: RepoGraph, x: _Facts) -> dict:
     for i, f in x.files.items():
         if (t := OF_LANGUAGE.get(f.language)) in TECHNOLOGIES and i not in x.aside:
             languages[t] += f.lines
+            if TECHNOLOGIES[t].group != "language":  # schema.prisma or main.tf: the file itself is the proof, also when nothing imports or names the tool
+                x.note(TECHNOLOGIES[t], f.path, 1, "file")
     ids = [t for t, _ in languages.most_common()] + [t for t in dict.fromkeys([*x.used, *x.named]) if t not in languages]
     chosen = [TECHNOLOGIES[t] for t in ids if t not in x.own]
     if "spring-boot" in ids:  # Boot brings it along; two entries would say the same twice

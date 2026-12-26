@@ -115,3 +115,21 @@ def test_hostile_names_stay_plain_text(client):
     assert "react" in found and found["postgresql"]["where"][0]["path"] == "compose.yaml"
     everything = json.dumps([list(found.values()), unknown], ensure_ascii=False)
     assert not re.search("[\u202a-\u202e\u2066-\u2069\u0000-\u0008]", everything)
+
+
+def test_a_file_alone_can_prove_a_technology(client):
+    """Nothing imports or names these tools; only the kind of a file says that they are used."""
+    files = {"app.py": "def one():\n    return 1\n", "api/schema.graphql": "type Query {\n  one: Int\n}\n", "db/schema.prisma": "model User {\n  id Int @id\n}\n", "web/Card.astro": "---\nconst a = 1;\n---\n<p>{a}</p>\n",
+             "infra/main.tf": "variable \"a\" {}\n", "api/rpc.proto": "syntax = \"proto3\";\nmessage A {}\n", "tests/fixtures/old.graphql": "type Query {\n  two: Int\n}\n"}
+    rid = import_zip(client, files, "files only")["id"]
+    for level in LEVELS:
+        found, _ = read(client, rid, level)
+        for name, path in (("graphql", "api/schema.graphql"), ("prisma", "db/schema.prisma"), ("astro", "web/Card.astro"), ("terraform", "infra/main.tf")):
+            assert found[name]["role"] and path in {w["path"] for w in found[name]["where"]}, name
+    assert client.get(f"/api/repositories/{rid}/technologies/places").status_code == 200
+
+
+def test_a_technology_that_only_tests_have_as_a_file(client):
+    rid = import_zip(client, {"app.py": "def one():\n    return 1\n", "tests/schema.graphql": "type Query {\n  two: Int\n}\n"}, "tests only")["id"]
+    found, _ = read(client, rid)
+    assert "graphql" not in found or found["graphql"]["role"] and found["graphql"]["where"]

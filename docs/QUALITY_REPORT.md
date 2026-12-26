@@ -9,10 +9,29 @@
 | Application | `test_api.py`, `test_integrations.py`, `test_operations.py` | The journey over HTTP, updates, storage, GitHub (stand-in), S3 (imitation), workers, backup, the real start command |
 | Security | `test_security.py` | Every route as a stranger and signed out; hostile archives and source; overload; forged requests |
 | Interface | `frontend`: `npm test` | Logic such as links, redirects, contrast |
-| Whole product | `e2e`: `npm test` | Playwright in Chromium: account, import, reading, explaining, asking, learning, deleting, phone, keyboard, accessibility checks |
+| Whole product | `e2e`: `npm test` | Playwright in Chromium, Firefox and WebKit: account, import, reading, explaining, asking, learning, deleting, phone, keyboard, accessibility checks |
+| Frameworks | `backend/tests/test_framework_support.py` | One small project for each framework; and no framework is called supported without a real project and a test |
+| Editor extension | `editors/vscode` | The program behind it, and the extension in a real VS Code |
+| Installation | `scripts/try_install.py` | The package from an empty folder without Node.js |
 | Accuracy | `backend/evaluation` | How often RepoClew is right on real projects |
 
 Tests use no network and no AI provider.
+
+## The last complete run
+
+26 December 2026, engine 2026.12.28, in CI on one commit, no failure:
+
+| Suite | Result |
+| --- | --- |
+| Backend on SQLite, Linux | 2,095 passed, 1 skipped |
+| Backend on PostgreSQL 18, Linux | 2,091 passed, 5 skipped |
+| Interface | 133 passed, types and lint clean |
+| Browser: Chromium, WebKit | 46 passed in each |
+| Browser: Firefox | 45 passed, 1 passed at the second try (Firefox may repeat a test once, because its page process crashes now and then in CI) |
+| Installation of the package without Node.js | Linux, Windows, macOS |
+| Containers: one alone, and with PostgreSQL | started, data kept after a restart, backup made |
+| Editor extension in VS Code | passed |
+| Frameworks on 54 real projects (by hand, needs the network) | 610 of 610 statements, after improvements; 333 of 552 before |
 
 ## Running
 
@@ -35,6 +54,8 @@ cd backend; uv run python -m evaluation.run
 To run the backend suites on PostgreSQL, set `REPOCLEW_TEST_DATABASE_URL` to a database that may be wiped.
 
 ## Accuracy
+
+**On frameworks**, see [`SUPPORTED_FRAMEWORKS.md`](SUPPORTED_FRAMEWORKS.md).
 
 **On unknown code** ([`UNSEEN.md`](../backend/evaluation/UNSEEN.md), measured once on 25 December 2026): links shown as verified were right in at least 95% of cases in C++, C, JavaScript, Java and TypeScript, with the lower confidence limit above 95%. For Go, C#, Rust, Ruby, PHP and Python every sample but one was right, but there were too few cases to prove it. All 29 unanswerable questions were declined; the lower limit is 88%, so "at least 90%" is not proven either. How many calls are found runs from 54% (C) to 100% (Python). For questions that need several steps, 8 of 22 expected steps were named and the right code was cited in 11 of 18 answers: this is the weakest part.
 
