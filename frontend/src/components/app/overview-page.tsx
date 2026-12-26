@@ -82,14 +82,14 @@ function Facts({ repo, ov }: { repo: RepoFull; ov: Overview }) {
         {ov.about && <p data-testid="repo-about" className="max-w-3xl text-xl leading-relaxed tracking-[-0.008em]">{ov.about} {ov.about_source && <Link href={codeHref(repo.id, ov.about_source, ov.about_line)} className="text-xs whitespace-nowrap text-muted underline underline-offset-3">from {ov.about_source}</Link>}</p>}
         <p data-testid="repo-structure" className={ov.about ? "mt-3 max-w-3xl text-[0.9375rem] leading-relaxed text-muted" : "max-w-3xl text-xl leading-relaxed"}>{ov.structure}</p>
         {ov.frameworks.length > 0 && <ul aria-label="Built with" className="mt-4 flex flex-wrap gap-1.5">{[...ov.frameworks, ...ov.external.map((x) => x.name)].slice(0, 12).map((f) => <li key={f} className="rounded-full border border-line bg-bg px-2.5 py-1 text-xs font-medium shadow-key">{f}</li>)}</ul>}
-        <nav aria-label="Where to go from here" className="mt-7 grid gap-3 md:grid-cols-3">
+        <nav aria-label="Where to go from here" className="mt-7 grid grid-cols-1 gap-3 md:grid-cols-3">
           <Way to={repoHref("learn", repo.id)} icon="learn" title="Understand it from zero" text="No knowledge needed. You choose how deep it goes" main />
           <Way to={repoHref("architecture", repo.id, { view: "map", learn: 1 })} icon="architecture" title="Learn how it is built" text="A lesson beside the map, part by part" />
           <Way to={repoHref("workspace", repo.id)} icon="workspace" title="Read the code" text="With what it does and why beside it" />
         </nav>
       </div>
       <SystemView repo={repo.id} ov={ov} />
-      <div className="grid gap-x-10 gap-y-11 lg:grid-cols-[minmax(0,1fr)_19rem]">
+      <div className="grid grid-cols-1 gap-x-10 gap-y-11 lg:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="min-w-0">
           <Discover repo={repo.id} ov={ov} />
           <Section title="What this program does" testid="repo-flows" aside={<Link className="underline underline-offset-3" href={repoHref("architecture", repo.id, { view: "flow" })}>Full view</Link>}><FlowList repo={repo.id} first={6} onPick={(f) => router.push(f.symbol.id ? repoHref("architecture", repo.id, { view: "flow", symbol: f.symbol.id }) : codeHref(repo.id, f.path, f.line))} /></Section>

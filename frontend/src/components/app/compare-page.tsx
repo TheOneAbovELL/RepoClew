@@ -57,7 +57,7 @@ function Result({ repo, d, current }: { repo: string; d: Compare; current: boole
     <div data-testid="compare" data-from={d.from} data-to={d.to}>
       <p className="max-w-3xl text-lg leading-relaxed">{sentence(d)}</p>
       <div className="mt-4 mb-9">{current && <ButtonLink data-testid="compare-on-map" href={repoHref("architecture", repo, { view: "map", mark: `changes:${d.from}-${d.to}` })}>Show on the map</ButtonLink>}</div>
-      <div className="grid gap-x-10 gap-y-11 lg:grid-cols-[minmax(0,1fr)_19rem]">
+      <div className="grid grid-cols-1 gap-x-10 gap-y-11 lg:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="min-w-0">
           <Section title="What to check" testid="compare-risks">
             {!d.risks.length ? <p className="text-muted">Nothing in the structure points to a problem. A change in behaviour can still be there.</p> : (

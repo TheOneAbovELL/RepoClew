@@ -36,7 +36,7 @@ export function AuthForm({ mode, side }: { mode: "login" | "register"; side?: Re
   const at = (field: string) => (error?.field === field ? error.text : undefined);
   const other = `${creating ? "/login/" : "/register/"}${params.get("next") ? `?next=${encodeURIComponent(next)}` : ""}`;
   return (
-    <div className="grid min-h-dvh bg-bg lg:grid-cols-[minmax(26rem,1fr)_minmax(0,1.25fr)]">
+    <div className="grid grid-cols-1 min-h-dvh bg-bg lg:grid-cols-[minmax(26rem,1fr)_minmax(0,1.25fr)]">
     <main className="mx-auto flex w-full max-w-sm flex-col justify-center px-4 py-12">
       <Link href="/" className="mb-10 w-fit rounded-sm"><Logo className="h-6.5" /></Link>
       <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.022em]">{creating ? "Create an account" : "Sign in"}</h1>

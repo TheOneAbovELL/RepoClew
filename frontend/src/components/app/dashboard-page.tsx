@@ -39,7 +39,7 @@ export function DashboardPage() {
       {projects.isPending ? <div className="grid gap-3" role="status" aria-label="Loading projects"><Skeleton className="h-6 w-40" /><Skeleton className="h-18 rounded-xl" /><Skeleton className="h-18 rounded-xl" /></div>
         : projects.isError ? <ErrorState error={projects.error} onRetry={() => void projects.refetch()} />
         : all.length === 0 ? (
-          <div className="sheet grid divide-line max-md:divide-y md:grid-cols-2 md:divide-x">
+          <div className="sheet grid grid-cols-1 divide-line max-md:divide-y md:grid-cols-2 md:divide-x">
             <div className="p-7 sm:p-9">
               <IconTile icon={FolderOpen} className="mb-5 size-11 [&_svg]:size-5" />
               <h2 className="text-lg font-semibold tracking-[-0.012em]">Start with your own code</h2>
@@ -58,7 +58,7 @@ export function DashboardPage() {
             {recent.length > 1 && (
               <section className="mb-10">
                 <h2 className="mb-3 text-[0.8125rem] font-medium text-muted">Recently opened</h2>
-                <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">{recent.map(({ r, p }) => <li key={r.id}><Link href={repoHref("workspace", r.id)} className="flex items-center gap-3 rounded-lg border border-line bg-bg px-3 py-2.5 transition-colors duration-150 hover:border-line-strong/70 hover:bg-hover/60"><PAGE_ICON.workspace aria-hidden className="size-4 shrink-0 text-faint" /><span className="min-w-0"><span className="block truncate text-[0.8125rem] font-medium">{r.name}</span><span className="block truncate text-xs text-faint">{p.name}, {ago(r.last_opened_at)}</span></span></Link></li>)}</ul>
+                <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">{recent.map(({ r, p }) => <li key={r.id}><Link href={repoHref("workspace", r.id)} className="flex items-center gap-3 rounded-lg border border-line bg-bg px-3 py-2.5 transition-colors duration-150 hover:border-line-strong/70 hover:bg-hover/60"><PAGE_ICON.workspace aria-hidden className="size-4 shrink-0 text-faint" /><span className="min-w-0"><span className="block truncate text-[0.8125rem] font-medium">{r.name}</span><span className="block truncate text-xs text-faint">{p.name}, {ago(r.last_opened_at)}</span></span></Link></li>)}</ul>
               </section>
             )}
             <div className="grid gap-9">

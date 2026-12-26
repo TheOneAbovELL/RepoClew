@@ -132,7 +132,7 @@ export function ImportPage() {
         )}
         {source === "github" && (
           <div className="grid gap-4">
-            <div className="grid gap-4 sm:grid-cols-[1fr_12rem]">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_12rem]">
               <Field label="Repository" htmlFor="gh-repo" hint="owner/name, or the address from your browser"><Input id="gh-repo" data-testid="import-github-input" placeholder="owner/name" value={address} onChange={(e) => setAddress(e.target.value)} list="gh-mine" spellCheck={false} autoCapitalize="none" /></Field>
               <Field label="Branch" htmlFor="gh-branch" hint="Empty means the default one"><Input id="gh-branch" data-testid="import-github-branch" value={branch} onChange={(e) => setBranch(e.target.value)} spellCheck={false} /></Field>
             </div>
@@ -181,7 +181,7 @@ export function ImportPage() {
         ) : <div><Button variant="primary" size="lg" disabled={!ready} onClick={() => void submit()} data-testid="import-submit">{source === "sample" ? "Import the sample" : "Import and index"}</Button></div>}
       </div>
 
-      <div className="mt-10 grid gap-8 text-[0.8125rem] leading-relaxed text-muted sm:grid-cols-2">
+      <div className="mt-10 grid grid-cols-1 gap-8 text-[0.8125rem] leading-relaxed text-muted sm:grid-cols-2">
         <div><h2 className="mb-1.5 font-semibold text-text">What is left out</h2><p>Dependencies such as node_modules, version control data, lock files, images and other binaries, and files that usually hold secrets, such as .env and private keys. Folders such as build, dist, bin or vendor are left out only when their contents show that a tool filled them; your own code in them is kept. Files above {limits.file_mb} MB are listed but not read. At most {num(limits.files)} files are kept.</p></div>
         <div><h2 className="mb-1.5 font-semibold text-text">Where it goes</h2><p>The source is stored on this RepoClew server, readable only through your account, until you delete the repository. {ai.configured ? `Nothing is sent to ${ai.all} unless you switch AI on for the repository.` : "You have no AI provider set up, so nothing is sent anywhere else."}</p></div>
       </div>

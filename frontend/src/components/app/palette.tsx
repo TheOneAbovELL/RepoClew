@@ -128,7 +128,7 @@ const SHORTCUTS: [string, [string, string][]][] = [
 ];
 function Shortcuts() {
   return (
-    <div className="grid gap-6 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
       {SHORTCUTS.map(([title, rows]) => (
         <section key={title}>
           <h3 className="mb-2 text-xs text-muted">{title}</h3>

@@ -87,7 +87,7 @@ function Row({ p, index, models, found }: { p: AiProvider; index: number; models
         <p className="text-xs text-muted">{p.has_key ? `Key ${p.key_hint ? `ending in ${p.key_hint}` : "stored"}` : "No key"}{p.vendor === "custom" || p.vendor === "ollama" ? `, ${p.base_url}` : ""}</p>
         <div className="ml-auto flex items-center gap-2 text-xs text-muted"><span>{p.enabled ? "On" : "Off"}</span><Switch label={`Use ${p.name}`} testid="ai-enabled" checked={p.enabled} onChange={(on) => void patch({ enabled: on })} /></div>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Model id={`${id}-model`} label="Model" testid="ai-model" value={p.model} models={models} empty="Choose a model" save={(model) => void patch({ model })} />
         <Model id={`${id}-fast`} label="Model for short tasks" testid="ai-fast" value={p.fast_model} models={models} empty="The same" save={(fast_model) => void patch({ fast_model })} />
       </div>

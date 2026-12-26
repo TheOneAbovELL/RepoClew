@@ -41,7 +41,7 @@ export function LearnHome({ repo, name }: { repo: string; name: string }) {
           </li>
         ))}</ol>
       </section>}
-      {(d.bookmarks.length > 0 || d.recent.length > 1) && <div className="mt-12 grid gap-10 border-t border-line pt-7 md:grid-cols-2">
+      {(d.bookmarks.length > 0 || d.recent.length > 1) && <div className="mt-12 grid grid-cols-1 gap-10 border-t border-line pt-7 md:grid-cols-2">
         {d.bookmarks.length > 0 && <section><h2 className="font-semibold">Kept for later</h2><p className="mb-1 text-xs text-faint">From your notes, which you can edit below</p><ul>{d.bookmarks.slice(0, 8).map((b) => <li key={b.id} className="flex items-start gap-1 border-b border-line py-2 last:border-0"><Link href={codeHref(repo, b.path, b.line, b.end)} className="min-w-0 flex-1"><span className="block truncate font-medium hover:underline">{b.title}</span><span className="block truncate font-mono text-2xs text-faint">{b.path}, {lineLabel(b.line, b.end).toLowerCase()}</span></Link></li>)}</ul></section>}
         {d.recent.length > 1 && <section><h2 className="mb-2 font-semibold">Recently explored</h2><ul>{d.recent.slice(0, 8).map((r, i) => <li key={i} className="border-b border-line py-2 last:border-0"><Link href={hrefOf(repo, r)} className="block truncate hover:underline">{r.title}</Link></li>)}</ul></section>}
       </div>}

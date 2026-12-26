@@ -56,7 +56,7 @@ function System({ d, project }: { d: Connections; project: string }) {
   return (
     <>
       <div className="relative h-[26rem] overflow-hidden rounded-xl border border-line bg-bg" data-testid="project-map"><Graph nodes={nodes} edges={edges} selected={chosen} onSelect={setChosen} label="Repositories of this project and what connects them" nodeTestid="project-node" /></div>
-      <div className="mt-8 grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_17rem]">
+      <div className="mt-8 grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_17rem]">
         <section data-testid="project-links">
           <div className="mb-3 flex flex-wrap items-center gap-2"><h2 className="mr-2 text-[1.0625rem] font-semibold tracking-[-0.01em]">{chosen ? `Connections of ${by.get(chosen)?.name}` : "What connects them"}</h2>{chosen && <IconButton label="Show all connections" className="size-6" onClick={() => setChosen(null)}><X className="size-3.5" /></IconButton>}{kinds.length > 1 && kinds.map(([k, n]) => <button key={k} type="button" aria-pressed={kind === k} className={pill(kind === k)} onClick={() => setKind(kind === k ? "" : k)}>{LINK_WORD[k] ?? k} {num(n)}</button>)}</div>
           {!links.length && <Empty className="sheet px-5" title={d.repositories.length < 2 ? "One repository so far" : "No connection was found"}>{d.repositories.length < 2 ? "Add the other parts of the system, such as its interface, its services or shared packages." : "Nothing in the code proves that these repositories use each other. Names that only look alike are not counted."}</Empty>}

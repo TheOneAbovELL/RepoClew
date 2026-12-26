@@ -20,7 +20,7 @@ export function LandingPreview() {
       <div className="flex items-stretch overflow-x-auto border-b border-line [scrollbar-width:none]" role="group" aria-label="Sample files">
         {preview.files.map((f, i) => <button key={f.path} type="button" aria-pressed={i === at} onClick={() => choose(i)} className={cx("flex shrink-0 items-center gap-2 border-r border-line px-4 py-3 font-mono text-xs outline-offset-[-3px] transition-colors", i === at ? "bg-bg shadow-[inset_0_2px_0_var(--marker)]" : "text-muted hover:text-text")}><FileGlyph path={f.path} />{f.path.split("/").at(-1)}</button>)}
       </div>
-      <div className="grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <div className="h-[22rem] min-w-0 overflow-y-auto border-line bg-bg max-lg:border-b lg:h-[33rem] lg:border-r"><CodeBlock key={file.path} code={file.content} language={file.language} marked={marked ?? { start: line, end: line }} onLine={setLine} /></div>
         <div className="flex h-[26rem] min-w-0 flex-col lg:h-[33rem]">
           <div className="border-b border-line p-3"><LevelPicker value={level} onChange={setLevel} testid="landing-preview-level" /></div>
