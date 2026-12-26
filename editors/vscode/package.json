@@ -1,0 +1,150 @@
+{
+  "name": "repoclew",
+  "displayName": "RepoClew",
+  "description": "What a function is for, what a change reaches, and answers about your code, from your own RepoClew.",
+  "version": "0.1.0",
+  "publisher": "repoclew",
+  "private": true,
+  "license": "Apache-2.0",
+  "icon": "icon.png",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Education",
+    "Other"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": false
+  },
+  "scripts": {
+    "test": "node --test test/client.test.js",
+    "test:editor": "node test/run-editor.js",
+    "package": "vsce package --no-dependencies --allow-missing-repository"
+  },
+  "devDependencies": {
+    "@vscode/test-electron": "^3.0.0",
+    "@vscode/vsce": "^4.1.1"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "repoclew.explain",
+        "title": "Explain this function",
+        "category": "RepoClew"
+      },
+      {
+        "command": "repoclew.explainFile",
+        "title": "Explain this file",
+        "category": "RepoClew"
+      },
+      {
+        "command": "repoclew.impact",
+        "title": "What does a change here reach?",
+        "category": "RepoClew"
+      },
+      {
+        "command": "repoclew.ask",
+        "title": "Ask about this project",
+        "category": "RepoClew"
+      },
+      {
+        "command": "repoclew.open",
+        "title": "Open this place in RepoClew",
+        "category": "RepoClew"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "submenu": "repoclew.menu",
+          "group": "navigation@90",
+          "when": "editorTextFocus && resourceScheme == file"
+        }
+      ],
+      "repoclew.menu": [
+        {
+          "command": "repoclew.explain",
+          "group": "1"
+        },
+        {
+          "command": "repoclew.explainFile",
+          "group": "1"
+        },
+        {
+          "command": "repoclew.impact",
+          "group": "2"
+        },
+        {
+          "command": "repoclew.open",
+          "group": "3"
+        }
+      ]
+    },
+    "submenus": [
+      {
+        "id": "repoclew.menu",
+        "label": "RepoClew"
+      }
+    ],
+    "configuration": {
+      "title": "RepoClew",
+      "properties": {
+        "repoclew.account": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "The e-mail address of your account in RepoClew on this computer."
+        },
+        "repoclew.command": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "uvx",
+            "repoclew"
+          ],
+          "scope": "machine",
+          "markdownDescription": "How RepoClew is started. From its source: `[\"uv\", \"run\", \"--project\", \"C:/path/to/backend\", \"repoclew\"]`. Only your own settings can change this, never a project."
+        },
+        "repoclew.address": {
+          "type": "string",
+          "default": "http://localhost:8000",
+          "scope": "machine",
+          "markdownDescription": "Where the interface runs, for \u201cOpen this place in RepoClew\u201d."
+        },
+        "repoclew.level": {
+          "type": "string",
+          "enum": [
+            "beginner",
+            "learner",
+            "intermediate",
+            "advanced",
+            "deep"
+          ],
+          "enumItemLabels": [
+            "New",
+            "Learning",
+            "Working",
+            "Senior",
+            "Expert"
+          ],
+          "default": "intermediate",
+          "description": "Who the explanations are for."
+        },
+        "repoclew.repository": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "description": "Name of the repository in RepoClew. Empty means the name of this folder."
+        }
+      }
+    }
+  }
+}

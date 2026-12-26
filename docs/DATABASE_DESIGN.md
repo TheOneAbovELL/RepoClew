@@ -95,6 +95,12 @@ erDiagram
     varchar code_hash
     datetime updated_at
   }
+  rule_sets {
+    varchar repository_id PK
+    json rules
+    varchar author
+    datetime updated_at
+  }
   repositories {
     varchar id PK
     varchar project_id FK
@@ -340,6 +346,7 @@ erDiagram
   projects ||--o{ project_invitations : project_id
   repositories ||--o{ reasons : repository_id
   users |o--o{ reasons : user_id
+  repositories ||--o{ rule_sets : repository_id
   projects ||--o{ repositories : project_id
   repository_versions |o--o{ repositories : current_version_id
   repositories ||--o{ repository_versions : repository_id

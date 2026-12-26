@@ -269,6 +269,9 @@ export interface PartFacts {
 }
 export interface Between { kinds: Record<string, number>; total: number; verified: number; evidence: { path: string; line: number; text: string; kind: string }[] }
 export interface SideBySide { a: PartFacts; b: PartFacts; inside: boolean; a_to_b: Between; b_to_a: Between; shared: string[]; shared_total: number; limits: string[] }
+export interface Rule { kind: "never" | "only" | "no-circles"; from: string; to: string[]; why: string; tests: boolean }
+export interface CheckedRule extends Rule { state: "kept" | "broken" | "maybe broken" | "no files"; files: number; total: number; verified: number; places: { path: string; line: number; text: string; to: string; kind: string; certainty: Certainty }[] }
+export interface Rules { rules: CheckedRule[]; author: string; updated_at: string | null; broken: number; limits: string[] }
 export interface Chapter {
   key: string; title: string; question: string; minutes: number; points: Point[]; focus: string[]; open: string[]; components: { key: string; name: string; job: string; why: string; path: string; line: number; repository?: string }[];
   journey: { from: string; to: string; carries: string; why: string; path: string; line: number; certainty: Certainty | ""; repository?: string }[]; check: { question: string; options: string[]; answer: number; because: string; path: string; line: number; repository?: string } | null;

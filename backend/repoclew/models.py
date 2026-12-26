@@ -155,6 +155,16 @@ class Reason(Base):
     updated_at: Mapped[datetime] = mapped_column(default=now)
 
 
+class RuleSet(Base):
+    """Which parts of a repository may rely on which, as its people wrote it down."""
+
+    __tablename__ = "rule_sets"
+    repository_id: Mapped[str] = mapped_column(ForeignKey("repositories.id", ondelete="CASCADE"), primary_key=True)
+    rules: Mapped[list] = mapped_column(default=list)
+    author: Mapped[str] = mapped_column(String(120), default="")
+    updated_at: Mapped[datetime] = mapped_column(default=now)
+
+
 class Repository(Base):
     __tablename__ = "repositories"
     id: Mapped[str] = _id()

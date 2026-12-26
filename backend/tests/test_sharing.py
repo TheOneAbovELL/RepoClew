@@ -14,9 +14,9 @@ READER_MAY = {
     ("post", "/repositories/{repo_id}/ask"), ("post", "/repositories/{repo_id}/explain"), ("post", "/repositories/{repo_id}/notes"), ("patch", "/repositories/{repo_id}/notes/{note_id}"), ("delete", "/repositories/{repo_id}/notes/{note_id}"),
     ("post", "/repositories/{repo_id}/tours"), ("patch", "/repositories/{repo_id}/tours/{tour_id}"), ("delete", "/repositories/{repo_id}/tours/{tour_id}"), ("put", "/repositories/{repo_id}/lessons/{key}"), ("post", "/repositories/{repo_id}/lessons/{key}/answer"),
     ("put", "/repositories/{repo_id}/learning/steps/{key}"), ("post", "/repositories/{repo_id}/learning/bookmarks"), ("delete", "/repositories/{repo_id}/learning/bookmarks/{bookmark_id}"), ("put", "/repositories/{repo_id}/learning/place"),
-    ("delete", "/repositories/{repo_id}/conversations/{cid}"), ("post", "/repositories/{repo_id}/rename"), ("post", "/repositories/{repo_id}/impact/diff"), ("post", "/repositories/{repo_id}/impact/pull")}
+    ("delete", "/repositories/{repo_id}/conversations/{cid}"), ("post", "/repositories/{repo_id}/rename"), ("post", "/repositories/{repo_id}/impact/diff"), ("post", "/repositories/{repo_id}/impact/pull"), ("post", "/repositories/{repo_id}/rules/try")}
 EDITOR_MAY_TOO = {("post", "/projects/{project_id}/repositories/upload"), ("post", "/projects/{project_id}/repositories/github"), ("post", "/projects/{project_id}/repositories/sample"), ("post", "/repositories/{repo_id}/update"), ("post", "/repositories/{repo_id}/sync"),
-                  ("post", "/repositories/{repo_id}/cancel"), ("post", "/repositories/{repo_id}/retry"), ("post", "/repositories/{repo_id}/documents"), ("put", "/repositories/{repo_id}/reasons"), ("delete", "/repositories/{repo_id}/reasons/{reason_id}")}
+                  ("post", "/repositories/{repo_id}/cancel"), ("post", "/repositories/{repo_id}/retry"), ("post", "/repositories/{repo_id}/documents"), ("put", "/repositories/{repo_id}/reasons"), ("put", "/repositories/{repo_id}/rules"), ("delete", "/repositories/{repo_id}/reasons/{reason_id}")}
 OWNER_ONLY = {("patch", "/projects/{project_id}"), ("delete", "/projects/{project_id}"), ("post", "/projects/{project_id}/invitations"), ("delete", "/projects/{project_id}/invitations/{invitation_id}"), ("patch", "/projects/{project_id}/members/{user_id}"),
               ("delete", "/projects/{project_id}/members/{user_id}"), ("patch", "/repositories/{repo_id}"), ("delete", "/repositories/{repo_id}")}
 
@@ -45,7 +45,7 @@ def test_every_route_knows_its_role(client, new_client, shared):
     rid, pid = repo["id"], repo["project_id"]
     me = client.get("/api/me").json()["id"]
     values = {"repo_id": rid, "project_id": pid, "user_id": me, "invitation_id": "x", "reason_id": "x", "note_id": "x", "tour_id": "1", "key": "overview", "bookmark_id": "x", "cid": "x", "kind": "overview", "symbol_id": 1}
-    bodies = {"/invitations": {}, "/members/{user_id}": {"role": "editor"}, "/reasons": {"path": "README.md", "text": "Because."}, "/documents": {"kind": "overview"}, "/github": {"repository": "a/b"}, "/{project_id}": {"name": "Taken over"}, "/{repo_id}": {"ai_enabled": True}}
+    bodies = {"/invitations": {}, "/members/{user_id}": {"role": "editor"}, "/reasons": {"path": "README.md", "text": "Because."}, "/rules": {"rules": []}, "/documents": {"kind": "overview"}, "/github": {"repository": "a/b"}, "/{project_id}": {"name": "Taken over"}, "/{repo_id}": {"ai_enabled": True}}
     seen = set()
     for path, ops in client.get("/api/openapi.json").json()["paths"].items():
         short = path.removeprefix("/api")

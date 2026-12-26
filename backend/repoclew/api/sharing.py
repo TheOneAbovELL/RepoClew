@@ -19,11 +19,12 @@ from sqlalchemy.orm import Session
 
 from ..config import get_settings
 from ..db import get_db
-from ..models import Invitation, Project, ProjectMember, User, now
+from ..models import Invitation, Project, ProjectMember, RuleSet, User, now
 from ..security import audit, current_user, hit, owned_project, owned_repository, role_in
-from ..services import reasons
+from ..services import reasons, rules
 from ..services.graph import RepoGraph
-from .comprehension import MAX_ID, graph
+from . import schemas as S
+from .comprehension import MAX_ID, graph, soon
 
 router = APIRouter()
 MOST_MEMBERS, LASTS = 50, timedelta(days=7)
@@ -147,6 +148,31 @@ def accept(body: CodeIn, request: Request, user: User = Depends(current_user), d
     except IntegrityError:  # two requests of the same person
         db.rollback()
     return {"project_id": p.id}
+
+
+# ---- rules for dependencies ------------------------------------------------------------
+@router.get("/repositories/{repo_id}/rules")
+def read_rules(g: RepoGraph = Depends(graph), user: User = Depends(current_user)) -> dict:
+    """The rules of the repository, each with the places that break it in the current version."""
+    with soon(user.id, "rules"):
+        return rules.answer(g)
+
+
+@router.post("/repositories/{repo_id}/rules/try")
+def try_rules(body: S.RulesIn, g: RepoGraph = Depends(graph), user: User = Depends(current_user)) -> dict:
+    """Check rules without keeping them."""
+    with soon(user.id, "rules"):
+        return {"rules": rules.check(g, [r.model_dump(by_alias=True) for r in body.rules]), "limits": rules.LIMITS}
+
+
+@router.put("/repositories/{repo_id}/rules")
+def write_rules(repo_id: str, body: S.RulesIn, g: RepoGraph = Depends(graph), user: User = Depends(current_user)) -> dict:
+    """Replace the rules of the repository."""
+    owned_repository(g.db, user, repo_id, "editor")
+    g.db.merge(RuleSet(repository_id=g.repo.id, rules=[r.model_dump(by_alias=True) for r in body.rules], author=user.name or "Somebody", updated_at=now()))
+    g.db.commit()
+    with soon(user.id, "rules"):
+        return rules.answer(g)
 
 
 # ---- reasons -------------------------------------------------------------------------

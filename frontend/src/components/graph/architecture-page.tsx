@@ -30,6 +30,7 @@ import { ImpactView } from "./impact";
 import { Lifecycle } from "./lifecycle";
 import { Pasted } from "./pasted";
 import { ReachView } from "./reach";
+import { RulesView } from "./rules";
 
 const VIEWS = [
   { id: "map", label: "Map", about: "From the whole system down to a function, and how the parts are linked" }, { id: "calls", label: "Calls", about: "Functions and who calls them" },
@@ -38,6 +39,7 @@ const VIEWS = [
   { id: "infrastructure", label: "Infrastructure", about: "Containers, workloads, cloud resources and pipelines" },
   { id: "flow", label: "Execution flow", about: "One operation from beginning to end" }, { id: "impact", label: "Change impact", about: "What a change to a function, file or folder can reach" },
   { id: "history", label: "Size and history", about: "How large each part is, how often it changes and who knows it" },
+  { id: "rules", label: "Rules", about: "Which part may rely on which, and what breaks that" },
 ] as const;
 type View = (typeof VIEWS)[number]["id"];
 export type Go = (v: View, s?: number, more?: { path?: string; show?: string }) => void;
@@ -58,7 +60,7 @@ export function ArchitecturePage() {
         <p className="ml-auto hidden truncate text-xs text-muted xl:block">{view.about}</p>
       </div>
       {view.id === "flow" ? <FlowView key="flow" repo={id} symbol={symbol} show={show} go={go} /> : view.id === "impact" ? <ImpactPage key="impact" repo={id} symbol={symbol} path={symbol ? "" : path} pasted={show === "pasted"} go={go} />
-        : view.id === "history" ? <HistoryView repo={id} /> : view.id === "access" ? <AccessView repo={id} go={go} /> : view.id === "map" ? <MapView repo={id} goTo={(v, s, p) => go(v, s, p ? { path: p } : undefined)} /> : <Diagram key={`${view.id}-${symbol}`} repo={id} view={view.id} focus={view.id === "calls" ? symbol : 0} go={go} />}
+        : view.id === "history" ? <HistoryView repo={id} /> : view.id === "rules" ? <RulesView repo={id} /> : view.id === "access" ? <AccessView repo={id} go={go} /> : view.id === "map" ? <MapView repo={id} goTo={(v, s, p) => go(v, s, p ? { path: p } : undefined)} /> : <Diagram key={`${view.id}-${symbol}`} repo={id} view={view.id} focus={view.id === "calls" ? symbol : 0} go={go} />}
     </div>
   );
 }

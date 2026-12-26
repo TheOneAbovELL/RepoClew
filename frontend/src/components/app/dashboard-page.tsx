@@ -2,15 +2,15 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { BookOpenText, FileArchive, FolderOpen, FolderPlus, GitBranch, MoreHorizontal, Pencil, Plus, Trash2, Users } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { Button, ButtonLink, Empty, ErrorState, Field, IconButton, IconLink, Input, Skeleton } from "@/components/ui/basic";
 import { IconTile, PAGE_ICON } from "@/components/ui/glyph";
 import { Confirm, Dialog, Menu, toast, toastError, type MenuEntry } from "@/components/ui/overlay";
 import { api, message } from "@/lib/api";
 import { ago, num, sourceName, wasCancelled } from "@/lib/format";
 import { busy, useProjects } from "@/lib/hooks";
-import { repoHref } from "@/lib/links";
+import { codeHref, repoHref } from "@/lib/links";
 import type { Project, Repo } from "@/lib/types";
 import { LanguageBar } from "./language-bar";
 import { People } from "./members";
@@ -24,6 +24,10 @@ export function DashboardPage() {
   const refresh = () => client.invalidateQueries({ queryKey: ["projects"] });
   const all = projects.data ?? [];
   const recent = all.flatMap((p) => p.repositories.map((r) => ({ r, p }))).filter((x) => x.r.last_opened_at && x.r.version).sort((a, b) => b.r.last_opened_at!.localeCompare(a.r.last_opened_at!)).slice(0, 4);
+
+  // An editor knows the name of a repository and not its id. Its link opens the place in the newest one with that name.
+  const asked = useSearchParams(), named = asked.get("name"), target = named ? all.flatMap((p) => p.repositories).filter((r) => r.name === named).at(-1) : undefined;
+  useEffect(() => { if (target) router.replace(codeHref(target.id, asked.get("path") ?? "", Number(asked.get("line")) || undefined)); }, [target, asked, router]);
 
   const trySample = async (into?: Project) => {
     setTrying(true);

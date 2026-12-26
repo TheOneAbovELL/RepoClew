@@ -85,6 +85,18 @@ test("a technology filters the map, and two parts are put side by side", async (
   await accessible(page, "side by side");
 });
 
+test("a rule about dependencies is written, checked and shown with its lines", async ({ page }) => {
+  await page.goto(`/app/architecture/?repo=${repoOf()}&view=rules`);
+  await page.getByTestId("rule-add").click();
+  await page.getByTestId("rule-from").fill("backend/app/routes");
+  await page.getByTestId("rule-to").fill("backend/app/models.py");
+  await accessible(page, "a new rule");
+  await page.getByTestId("rule-save").click();
+  await expect(page.getByTestId("rule")).toHaveAttribute("data-state", "broken");
+  await page.getByTestId("rule").getByRole("link").first().click();
+  await expect(page.getByTestId("workspace")).toHaveAttribute("data-path", /^backend\/app\/routes\//);
+});
+
 test("the learning screens are accessible in light and dark", async ({ page }) => {
   test.setTimeout(120_000);
   for (const colorScheme of ["light", "dark"] as const) {

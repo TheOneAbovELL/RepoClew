@@ -14,7 +14,8 @@ test("a project is shared with a reader, who sees a reason that its owner wrote"
   await page.getByTestId("reason-write").click();
   await page.getByTestId("reason-text").fill("Tax is left out on purpose, because it differs by country.");
   await page.getByTestId("reason-save").click();
-  await expect(page.getByTestId("by-person")).toContainText("Written by Test Person");
+  const owner = (await (await page.request.get("/api/me")).json()).name as string; // another test changes it
+  await expect(page.getByTestId("by-person")).toContainText(`Written by ${owner}`);
   await page.goto(`/app/project/?project=${project}`);
   await page.getByTestId("project-people").click();
   await page.getByLabel("Who is it for?").fill("Ada");
@@ -30,7 +31,7 @@ test("a project is shared with a reader, who sees a reason that its owner wrote"
   await other.getByTestId("auth-email").fill(ada.email);
   await other.getByTestId("auth-password").fill(ada.password);
   await other.getByTestId("auth-submit").click();
-  await expect(other.getByTestId("invitation")).toContainText(`Test Person invites you to ${name}`);
+  await expect(other.getByTestId("invitation")).toContainText(`${owner} invites you to ${name}`);
   expect(other.url(), "the code does not stay in the address").not.toContain("#");
   await other.getByTestId("invitation-accept").click();
   await expect(other).toHaveURL(new RegExp(`/app/project/\\?project=${project}`));
