@@ -6,7 +6,7 @@ State on 26 December 2026, engine 2026.12.28. "Verified" means that it was run a
 
 | Area | Notes |
 | --- | --- |
-| Installation | One package with interface and sample, run with `uvx` from an empty folder without Node.js (Windows by hand, Linux in CI); one Docker command that makes its own secret, alone and with PostgreSQL (CI) |
+| Installation | One package with interface and sample, run with `uvx` from an empty folder without Node.js (Linux, Windows and macOS in CI); one Docker command that makes its own secret, alone and with PostgreSQL (CI) |
 | Accounts, projects, repositories | Sessions, limits, audit log, complete deletion |
 | Shared projects | Roles (reader, editor, owner), invitations, shared notes and tours. Every route was attacked as a stranger, a reader and an editor |
 | Password reset and address verification | Through an SMTP server that the operator sets up; tested with a local stand-in |
@@ -36,7 +36,7 @@ State on 26 December 2026, engine 2026.12.28. "Verified" means that it was run a
 | E-mail | Tested against a local stand-in, not a real mail server |
 | S3 storage | Tested against an imitation |
 | Compiler indexes (SCIP) | Tried with TypeScript and Python indexes only |
-| macOS | Only if the CI run with all systems was started, see `QUALITY_REPORT.md` |
+| macOS | The package installs and starts; the test suites do not run there |
 | Search by meaning | Works; small measured benefit; off by default |
 
 ## Partial

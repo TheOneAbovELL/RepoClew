@@ -5,7 +5,7 @@ A box is ticked only with evidence: a test, a measurement or a recorded check. T
 | Stage | Meaning | Reached |
 | --- | --- | --- |
 | Development complete | Everything planned for this release is implemented and connected | No |
-| Locally verified | All suites pass on one commit-like state, and the main journeys were used in a browser | Yes, 26 December 2026, engine 2026.12.28 |
+| Locally verified | All suites pass on one commit-like state, and the main journeys were used in a browser | Yes, 26 December 2026, engine 2026.12.28, in CI as well |
 | Release candidate | Locally verified, evaluated on unseen projects, no known release-blocking fault | Not yet: the open boxes below |
 | Deployment-ready | Containers, HTTPS set-up, e-mail, backups and monitoring were tried on a real server | No |
 | Production-validated | Real people used it for a time under observation | No |
