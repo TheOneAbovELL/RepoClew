@@ -1,23 +1,25 @@
 "use client";
 import { useQueryClient } from "@tanstack/react-query";
-import { BookOpenText, FileArchive, FolderOpen, FolderPlus, GitBranch, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import { BookOpenText, FileArchive, FolderOpen, FolderPlus, GitBranch, MoreHorizontal, Pencil, Plus, Trash2, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, ButtonLink, Empty, ErrorState, Field, IconButton, IconLink, Input, Skeleton } from "@/components/ui/basic";
 import { IconTile, PAGE_ICON } from "@/components/ui/glyph";
-import { Confirm, Dialog, Menu, toast, toastError } from "@/components/ui/overlay";
+import { Confirm, Dialog, Menu, toast, toastError, type MenuEntry } from "@/components/ui/overlay";
 import { api, message } from "@/lib/api";
 import { ago, num, sourceName, wasCancelled } from "@/lib/format";
 import { busy, useProjects } from "@/lib/hooks";
 import { repoHref } from "@/lib/links";
 import type { Project, Repo } from "@/lib/types";
 import { LanguageBar } from "./language-bar";
+import { People } from "./members";
 import { Page } from "./shell";
 
 export function DashboardPage() {
   const projects = useProjects(), router = useRouter(), client = useQueryClient();
   const [form, setForm] = useState<{ open: boolean; project?: Project }>({ open: false });
+  const [people, setPeople] = useState<Project | null>(null);
   const [removing, setRemoving] = useState<Project | null>(null), [trying, setTrying] = useState(false);
   const refresh = () => client.invalidateQueries({ queryKey: ["projects"] });
   const all = projects.data ?? [];
@@ -26,7 +28,7 @@ export function DashboardPage() {
   const trySample = async (into?: Project) => {
     setTrying(true);
     try {
-      const p = into ?? all[0] ?? (await api.post<Project>("/projects", { name: "My first project" }));
+      const p = into ?? all.find((p) => p.role !== "reader") ?? (await api.post<Project>("/projects", { name: "My first project" }));
       const r = await api.post<Repo>(`/projects/${p.id}/repositories/sample`);
       await refresh();
       router.push(repoHref("repo", r.id));
@@ -66,12 +68,14 @@ export function DashboardPage() {
                 <section key={p.id} data-testid="project" data-project-id={p.id}>
                   <div className="mb-2.5 flex items-center gap-3">
                     <h2 className="min-w-0 truncate text-[1.0625rem] font-semibold tracking-[-0.01em]">{p.name}</h2>
+                    {p.role !== "owner" && <span className="shrink-0 text-xs text-muted">Shared by {p.owner}</span>}
                     {p.description && <p className="hidden min-w-0 truncate text-[0.8125rem] text-muted sm:block">{p.description}</p>}
                     <div className="ml-auto flex items-center gap-1">
-                      <ButtonLink size="sm" variant="ghost" href={`/app/import/?project=${p.id}`} data-testid="project-import"><Plus className="size-3.5" />Add</ButtonLink>
+                      {p.role !== "reader" && <ButtonLink size="sm" variant="ghost" href={`/app/import/?project=${p.id}`} data-testid="project-import"><Plus className="size-3.5" />Add</ButtonLink>}
                       <Menu trigger={<IconButton label={`Options for ${p.name}`} data-testid="project-menu"><MoreHorizontal className="size-4" /></IconButton>} items={[
+                        { label: p.role === "owner" ? "Share with people" : "People", icon: <Users />, testid: "project-share", onSelect: () => setPeople(p) }, ...(p.role !== "owner" ? [] : ["line",
                         { label: "Rename or describe", icon: <Pencil />, testid: "project-rename", onSelect: () => setForm({ open: true, project: p }) }, "line",
-                        { label: "Delete project", icon: <Trash2 />, danger: true, testid: "project-delete", onSelect: () => setRemoving(p) },
+                        { label: "Delete project", icon: <Trash2 />, danger: true, testid: "project-delete", onSelect: () => setRemoving(p) }] satisfies MenuEntry[]),
                       ]} />
                     </div>
                   </div>
@@ -82,6 +86,7 @@ export function DashboardPage() {
             </div>
           </>
         )}
+      {people && <People project={people} open onClose={() => setPeople(null)} />}
       <ProjectForm key={`${form.project?.id}-${form.open}`} open={form.open} project={form.project} onClose={() => setForm({ open: false })} onSaved={() => void refresh()} />
       <Confirm open={!!removing} onOpenChange={(o) => !o && setRemoving(null)} title={`Delete ${removing?.name ?? "project"}?`} action="Delete project" type={removing?.repositories.length ? removing.name : undefined}
         onConfirm={async () => { await api.del(`/projects/${removing!.id}`); await refresh(); toast("Project deleted", "success"); }}>

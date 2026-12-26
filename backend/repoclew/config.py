@@ -111,6 +111,14 @@ class Settings(BaseSettings):
     keep_versions: int = Field(default=3, ge=1)
     audit_days: int = 365
 
+    smtp_host: str = ""  # e-mail for confirming addresses and for new passwords; empty turns both off
+    smtp_port: int = 587
+    smtp_security: Literal["starttls", "tls", "none"] = "starttls"
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
+    require_verified_email: bool = False  # nobody signs in before the address is confirmed
+
     max_projects: int = 50
     max_repositories: int = 100
 
@@ -155,6 +163,8 @@ class Settings(BaseSettings):
             if self.ai_provider != "anthropic":
                 raise ValueError(f"REPOCLEW_AI_MODEL must be set when the provider is '{self.ai_provider}'")
             self.ai_model = "anthropic-model"
+        if self.require_verified_email and not (self.smtp_host and self.smtp_from):
+            raise ValueError("REPOCLEW_REQUIRE_VERIFIED_EMAIL needs REPOCLEW_SMTP_HOST and REPOCLEW_SMTP_FROM")
         return self
 
     @property

@@ -19,6 +19,7 @@ import { baseName } from "@/lib/tree";
 import type { Architecture, ArchNode, Catalogue, Flow, Impact, PathImpact, SearchResult, SymbolRef } from "@/lib/types";
 import { mainFlow } from "@/lib/discover";
 import { FlowTree } from "./flow-tree";
+import { AccessView } from "./access";
 import { Across } from "./across";
 import { FlowList } from "./flows";
 import { HistoryView } from "./history";
@@ -33,11 +34,13 @@ import { ReachView } from "./reach";
 const VIEWS = [
   { id: "map", label: "Map", about: "From the whole system down to a function, and how the parts are linked" }, { id: "calls", label: "Calls", about: "Functions and who calls them" },
   { id: "api", label: "API", about: "Each endpoint, who sends requests to it and what it runs" }, { id: "data", label: "Data", about: "What is stored and how it is linked" },
+  { id: "access", label: "Sign-in", about: "Which addresses ask who is there, and what does the asking" }, { id: "events", label: "Events", about: "What is announced or queued, who sends it and who picks it up" },
+  { id: "infrastructure", label: "Infrastructure", about: "Containers, workloads, cloud resources and pipelines" },
   { id: "flow", label: "Execution flow", about: "One operation from beginning to end" }, { id: "impact", label: "Change impact", about: "What a change to a function, file or folder can reach" },
   { id: "history", label: "Size and history", about: "How large each part is, how often it changes and who knows it" },
 ] as const;
 type View = (typeof VIEWS)[number]["id"];
-type Go = (v: View, s?: number, more?: { path?: string; show?: string }) => void;
+export type Go = (v: View, s?: number, more?: { path?: string; show?: string }) => void;
 
 export function ArchitecturePage() {
   const id = useRepoId(), repo = useRepo(id), params = useSearchParams(), router = useRouter();
@@ -55,21 +58,21 @@ export function ArchitecturePage() {
         <p className="ml-auto hidden truncate text-xs text-muted xl:block">{view.about}</p>
       </div>
       {view.id === "flow" ? <FlowView key="flow" repo={id} symbol={symbol} show={show} go={go} /> : view.id === "impact" ? <ImpactPage key="impact" repo={id} symbol={symbol} path={symbol ? "" : path} pasted={show === "pasted"} go={go} />
-        : view.id === "history" ? <HistoryView repo={id} /> : view.id === "map" ? <MapView repo={id} goTo={(v, s, p) => go(v, s, p ? { path: p } : undefined)} /> : <Diagram key={`${view.id}-${symbol}`} repo={id} view={view.id} focus={view.id === "calls" ? symbol : 0} go={go} />}
+        : view.id === "history" ? <HistoryView repo={id} /> : view.id === "access" ? <AccessView repo={id} go={go} /> : view.id === "map" ? <MapView repo={id} goTo={(v, s, p) => go(v, s, p ? { path: p } : undefined)} /> : <Diagram key={`${view.id}-${symbol}`} repo={id} view={view.id} focus={view.id === "calls" ? symbol : 0} go={go} />}
     </div>
   );
 }
 
 /** Boxes and lines drawn at first. More than about this many are specks on a laptop. */
 const FIRST = 40, LINES = 45;
-const WIDTH = { calls: 204, api: 250, data: 236 } as const;
+const WIDTH = { calls: 204, api: 250, data: 236, events: 220, infrastructure: 236 } as const;
 type DiagramView = keyof typeof WIDTH;
 
 function Diagram({ repo, view, focus, go }: { repo: string; view: DiagramView; focus: number; go: Go }) {
   const q = useRepoData<Architecture>(repo, "architecture", { view, ...(focus ? { focus } : {}) });
   const phone = useMedia("(max-width: 767px)"), [chosen, setChosen] = useState<string | null>(null), [asList, setAsList] = useState<boolean | null>(null);
   // Wide graphs shrink to specks on a phone, so these two open as a list there. The diagram is one press away.
-  const list = asList ?? (phone && (view === "calls" || view === "api")), d = q.data, node = d?.nodes.find((n) => n.id === chosen);
+  const list = asList ?? (phone && view !== "data"), d = q.data, node = d?.nodes.find((n) => n.id === chosen);
   const [limit, setLimit] = useState(FIRST), [near, setNear] = useState<ReadonlySet<string>>(new Set());
   // The best connected boxes come first. Choosing one from a list, or asking for its neighbours, adds those.
   const ends = useMemo(() => { // The addresses are the subject of the API view, so the first of them are drawn with what answers them, however few lines they have.
@@ -86,7 +89,7 @@ function Diagram({ repo, view, focus, go }: { repo: string; view: DiagramView; f
   }, [d, view, kept]);
   if (q.isError) return <ErrorState className="m-4" error={q.error} onRetry={() => void q.refetch()} />;
   if (!d) return <div className="p-4"><Skeleton className="h-[60vh] w-full" /></div>;
-  if (!d.nodes.length) return <Empty className="px-6" title={{ calls: "No calls were linked", api: "No HTTP endpoint was recognised", data: "No stored data was recognised" }[view]}>{view === "data" ? "Models from common libraries and SQL tables are supported." : view === "api" ? "Routes of common web frameworks are supported. See the language table on the start page for the limits." : "The index holds nothing to draw here."}</Empty>;
+  if (!d.nodes.length) return <Empty className="px-6" title={{ calls: "No calls were linked", api: "No HTTP endpoint was recognised", data: "No stored data was recognised", events: "No events, queues or signals were recognised", infrastructure: "No infrastructure files were recognised" }[view]}>{view === "events" ? "Kafka, RabbitMQ, Celery, Bull, Redis channels, signals and event emitters are recognised when the name of the event is written as text." : view === "infrastructure" ? "Dockerfiles, Compose, Kubernetes, Terraform and GitHub Actions are read." : view === "data" ? "Models from common libraries and SQL tables are supported." : view === "api" ? "Routes of common web frameworks are supported. See the language table on the start page for the limits." : "The index holds nothing to draw here."}</Empty>;
   const layersInOrder = [...new Set(d.nodes.map((n) => n.layer || n.path?.split("/").slice(0, -1).join("/") || ""))];
   return (
     <div className="relative flex min-h-0 flex-1 gap-2 max-lg:flex-col md:px-2 md:pb-2">
@@ -127,7 +130,7 @@ function Card({ n, view }: { n: ArchNode; view: DiagramView }) {
       <ul className="bg-bg/70 px-3 pt-1.5 pb-1.5">{n.fields?.slice(0, 8).map((f) => <li key={f.name} className="flex h-[18px] justify-between gap-2 font-mono text-2xs"><span className="truncate">{f.name}</span><span className="truncate text-faint">{f.type}</span></li>)}{(n.fields?.length ?? 0) > 8 && <li className="text-2xs text-faint">{n.fields!.length - 8} more</li>}</ul></div>
   );
   return (
-    <div className="flex h-full items-center gap-2.5 px-2.5"><LayerTile layer={layerOf(n)} kind={n.type === "endpoint" ? undefined : n.type === "model" ? undefined : "symbol"} method={n.type === "endpoint" ? n.label.split(" ")[0] : undefined} /><div className="flex min-w-0 flex-1 flex-col">
+    <div className="flex h-full items-center gap-2.5 px-2.5"><LayerTile layer={layerOf(n)} kind={n.type === "function" || n.type === "type" || n.type === "client" ? "symbol" : undefined} method={n.type === "endpoint" ? n.label.split(" ")[0] : undefined} /><div className="flex min-w-0 flex-1 flex-col">
       <span className={cx("truncate text-[0.8125rem] font-medium", n.type === "endpoint" && "font-mono text-xs")}>{n.type === "endpoint" && doubtOf(n) ? <Address path={n.label.replace(/^[A-Z]+ /, "")} doubt={doubtOf(n)} /> : n.type === "endpoint" ? n.label.replace(/^[A-Z]+ /, "") : n.label}</span>
       <span className="truncate text-2xs text-faint" title={meta(n)}>{view === "calls" ? (n.path ?? "").split("/").slice(-2).join("/") : meta(n)}</span>
     </div></div>

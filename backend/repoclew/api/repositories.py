@@ -30,7 +30,7 @@ from ..models import (
     now,
 )
 from ..models import File as SourceFile
-from ..security import audit, current_user, hit, owned_project, owned_repository
+from ..security import audit, current_user, hit, owned_project, owned_repository, role_in, visible_projects
 from ..services import github
 from ..services import history as histories
 from ..services.archive import safe_name
@@ -61,7 +61,7 @@ def repo_out(db: Session, r: Repository, full: bool = False) -> dict:
 
 
 def _new_repo(db: Session, user: User, project: Project, name: str, source: str, ref: str, branch: str = "", repo_id: str | None = None) -> Repository:
-    n = db.scalar(select(func.count()).select_from(Repository).join(Project).where(Project.owner_id == user.id))
+    n = db.scalar(select(func.count()).select_from(Repository).join(Project).where(Project.owner_id == project.owner_id))
     if n >= get_settings().max_repositories:
         raise HTTPException(409, f"An account can hold {get_settings().max_repositories} repositories. Remove one to add another.")
     r = Repository(id=repo_id or new_id(), project_id=project.id, name=name[:160], source=source, source_ref=ref[:300], branch=branch)
@@ -195,14 +195,15 @@ def _stored_history(repo_id: str, file: UploadFile | None) -> Iterator[dict]:
 
 
 # ---- projects ------------------------------------------------------------------
-def project_out(db: Session, p: Project) -> dict:
-    return {"id": p.id, "name": p.name, "description": p.description, "created_at": p.created_at, "updated_at": p.updated_at, "repositories": [repo_out(db, r) for r in p.repositories]}
+def project_out(db: Session, p: Project, user: User) -> dict:
+    role = role_in(db, user, p)
+    return {"role": role, "owner": "" if role == "owner" else db.scalar(select(User.name).where(User.id == p.owner_id)) or "Somebody", "id": p.id, "name": p.name, "description": p.description, "created_at": p.created_at, "updated_at": p.updated_at, "repositories": [repo_out(db, r) for r in p.repositories]}
 
 
 @router.get("/projects")
 def list_projects(user: User = Depends(current_user), db: Session = Depends(get_db)) -> list[dict]:
-    rows = db.scalars(select(Project).where(Project.owner_id == user.id).options(selectinload(Project.repositories)).order_by(Project.updated_at.desc()))
-    return [project_out(db, p) for p in rows]
+    rows = db.scalars(select(Project).where(visible_projects(user)).options(selectinload(Project.repositories)).order_by(Project.updated_at.desc()))
+    return [project_out(db, p, user) for p in rows]
 
 
 @router.post("/projects", status_code=201)
@@ -212,12 +213,12 @@ def create_project(body: S.ProjectIn, user: User = Depends(current_user), db: Se
     p = Project(owner_id=user.id, name=body.name, description=body.description)
     db.add(p)
     db.commit()
-    return project_out(db, p)
+    return project_out(db, p, user)
 
 
 @router.get("/projects/{project_id}")
 def get_project(project_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
-    return project_out(db, owned_project(db, user, project_id))
+    return project_out(db, owned_project(db, user, project_id, "reader"), user)
 
 
 @router.patch("/projects/{project_id}")
@@ -228,7 +229,7 @@ def update_project(project_id: str, body: S.ProjectPatch, user: User = Depends(c
     if body.description is not None:
         p.description = body.description
     db.commit()
-    return project_out(db, p)
+    return project_out(db, p, user)
 
 
 @router.delete("/projects/{project_id}", status_code=204)
@@ -247,7 +248,7 @@ def delete_project(project_id: str, request: Request, user: User = Depends(curre
 @router.post("/projects/{project_id}/repositories/upload", status_code=201)
 def upload(project_id: str, request: Request, file: UploadFile = File(...), name: str = Form("", max_length=160), source: str = Form("zip", pattern="^(zip|local)$"), scip: UploadFile | None = File(None), scip_root: str = Form("", max_length=900), history: UploadFile | None = File(None), user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
     hit(db, f"import:{user.id}", 40, 3600)
-    p = owned_project(db, user, project_id)
+    p = owned_project(db, user, project_id, "editor")
     size, root = _receive(file), _receive_index(scip, scip_root)
     label = re.sub(r"\.zip$", "", (name or file.filename or "Repository").replace("\\", "/").rsplit("/", 1)[-1], flags=re.I).strip() or "Repository"
     rid = new_id()
@@ -262,7 +263,7 @@ def upload(project_id: str, request: Request, file: UploadFile = File(...), name
 @router.post("/projects/{project_id}/repositories/github", status_code=201)
 def import_github(project_id: str, body: S.GithubImport, request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
     hit(db, f"import:{user.id}", 40, 3600)
-    p = owned_project(db, user, project_id)
+    p = owned_project(db, user, project_id, "editor")
     try:
         full, branch = github.parse_repo(body.repository)
         info = github.describe(full, user.id)
@@ -280,7 +281,7 @@ def import_github(project_id: str, body: S.GithubImport, request: Request, user:
 def import_sample(project_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
     """Import the bundled Bookshop example through the normal pipeline."""
     hit(db, f"import:{user.id}", 40, 3600)
-    p = owned_project(db, user, project_id)
+    p = owned_project(db, user, project_id, "editor")
     root = get_settings().samples_dir / "bookshop"
     if not root.is_dir():
         raise HTTPException(404, "The sample repository is not installed on this server.")
@@ -300,7 +301,7 @@ def import_sample(project_id: str, user: User = Depends(current_user), db: Sessi
 # ---- repositories ------------------------------------------------------------------
 @router.get("/repositories/{repo_id}")
 def get_repository(repo_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
-    r = owned_repository(db, user, repo_id)
+    r = owned_repository(db, user, repo_id, "reader")
     if r.last_opened_at is None or (now() - r.last_opened_at).total_seconds() > 60:
         r.last_opened_at = now()
         db.commit()
@@ -309,7 +310,7 @@ def get_repository(repo_id: str, user: User = Depends(current_user), db: Session
 
 @router.get("/repositories/{repo_id}/status")
 def repository_status(repo_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
-    r = owned_repository(db, user, repo_id)
+    r = owned_repository(db, user, repo_id, "reader")
     job = _latest_job(db, r.id)
     readable = r.current_version_id is None and job is not None and job.status in ("queued", "running") and db.scalar(select(RepositoryVersion.id).where(RepositoryVersion.id == job.version_id, RepositoryVersion.status == "readable"))
     return {"job": job_out(job), "ready": r.current_version_id is not None, "version_id": r.current_version_id, "usable": bool(r.current_version_id or readable)}
@@ -339,7 +340,7 @@ def delete_repository(repo_id: str, request: Request, user: User = Depends(curre
 
 @router.get("/repositories/{repo_id}/versions")
 def versions(repo_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> list[dict]:
-    r = owned_repository(db, user, repo_id)
+    r = owned_repository(db, user, repo_id, "reader")
     rows = db.scalars(select(RepositoryVersion).where(RepositoryVersion.repository_id == r.id).order_by(RepositoryVersion.number.desc()))
     return [{"id": v.id, "number": v.number, "status": v.status, "commit_sha": v.commit_sha, "content_hash": v.content_hash, "created_at": v.created_at, "indexed_at": v.indexed_at, "stats": v.stats, "current": v.id == r.current_version_id} for v in rows]
 
@@ -348,7 +349,7 @@ def versions(repo_id: str, user: User = Depends(current_user), db: Session = Dep
 def update_from_upload(repo_id: str, file: UploadFile = File(...), scip: UploadFile | None = File(None), scip_root: str = Form("", max_length=900), history: UploadFile | None = File(None), user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
     """Index a newer copy. Unchanged files are not parsed again."""
     hit(db, f"import:{user.id}", 40, 3600)
-    r = owned_repository(db, user, repo_id)
+    r = owned_repository(db, user, repo_id, "editor")
     size, root = _receive(file), _receive_index(scip, scip_root)
     with _stored(key := f"{r.id}/uploads/{new_id()}.zip", file.file), _stored_index(r.id, scip, root) as index, _stored_history(r.id, history) as log_of_git:
         j = _enqueue(db, user, r, {"archive": key} | index | log_of_git, size=size)
@@ -359,7 +360,7 @@ def update_from_upload(repo_id: str, file: UploadFile = File(...), scip: UploadF
 @router.post("/repositories/{repo_id}/sync", status_code=202)
 def sync(repo_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
     hit(db, f"import:{user.id}", 40, 3600)
-    r = owned_repository(db, user, repo_id)
+    r = owned_repository(db, user, repo_id, "editor")
     if r.source != "github":
         raise HTTPException(400, "Only repositories imported from GitHub can be synced. Upload a newer copy instead.")
     before = _latest_job(db, r.id)
@@ -371,7 +372,7 @@ def sync(repo_id: str, user: User = Depends(current_user), db: Session = Depends
 @router.post("/repositories/{repo_id}/cancel", status_code=202)
 def cancel(repo_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
     """Stop an import. The worker notices at its next write; an earlier version stays in use."""
-    r = owned_repository(db, user, repo_id)
+    r = owned_repository(db, user, repo_id, "editor")
     j = _latest_job(db, r.id)
     if j is None or not db.execute(update(Job).where(Job.id == j.id, Job.status.in_(("queued", "running"))).values(status="failed", error="The import was cancelled.", finished_at=now())).rowcount:
         raise HTTPException(409, "There is no import to cancel.")
@@ -388,7 +389,7 @@ def cancel(repo_id: str, user: User = Depends(current_user), db: Session = Depen
 
 @router.post("/repositories/{repo_id}/retry", status_code=202)
 def retry(repo_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
-    r = owned_repository(db, user, repo_id)
+    r = owned_repository(db, user, repo_id, "editor")
     j = _latest_job(db, r.id)
     if j is None or j.status != "failed":
         raise HTTPException(409, "There is no failed import to retry.")

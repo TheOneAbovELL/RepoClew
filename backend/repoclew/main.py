@@ -32,6 +32,7 @@ from .api import (
     learning_routes,
     providers,
     repositories,
+    sharing,
     teaching,
     workspace,
 )
@@ -107,7 +108,7 @@ def create_app() -> FastAPI:
         return JSONResponse({"detail": exc.detail}, exc.status_code, headers=exc.headers)
 
     api = APIRouter(prefix="/api")
-    for r in (accounts.router, repositories.router, comprehension.router, analysis.router, providers.router, extras.router, learning_routes.router, teaching.router, workspace.router):
+    for r in (accounts.router, repositories.router, comprehension.router, analysis.router, providers.router, extras.router, learning_routes.router, teaching.router, workspace.router, sharing.router):
         api.include_router(r)
 
     @api.api_route("/{rest:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False)

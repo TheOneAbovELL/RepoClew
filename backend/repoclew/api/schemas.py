@@ -44,6 +44,19 @@ class Register(BaseModel):
     name: Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)] = ""
 
 
+class Forgot(BaseModel):
+    email: Email
+
+
+class Reset(BaseModel):
+    token: str = Field(min_length=20, max_length=100)
+    password: NewPassword
+
+
+class Verify(BaseModel):
+    token: str = Field(min_length=20, max_length=100)
+
+
 class Login(BaseModel):
     email: Email
     password: str = Field(max_length=200)
@@ -115,7 +128,8 @@ class NoteIn(Selection):
 
 
 class NotePatch(BaseModel):
-    text: str = Field(max_length=4000)
+    text: str | None = Field(None, max_length=4000)
+    shared: bool | None = None
 
 
 class TokenIn(BaseModel):
@@ -179,6 +193,7 @@ class TourPatch(BaseModel):
     title: TourTitle | None = None
     text: TourText | None = None
     stops: list[TourStopIn] | None = Field(None, min_length=1, max_length=40)
+    shared: bool | None = None
 
 
 class DiffIn(BaseModel):

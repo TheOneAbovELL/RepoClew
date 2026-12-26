@@ -13,17 +13,18 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import timedelta
 from functools import lru_cache
+from typing import Literal
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 from cryptography.fernet import Fernet, InvalidToken
 from fastapi import Depends, HTTPException, Request
-from sqlalchemy import delete, select
+from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import Session
 
 from .config import get_settings
 from .db import get_db
-from .models import AuditLog, AuthSession, Project, RateCounter, Repository, User, now
+from .models import AuditLog, AuthSession, Project, ProjectMember, RateCounter, Repository, User, now
 
 COOKIE, OLD_COOKIE = "repoclew_session", "codescope_session"  # the old one keeps people signed in after an upgrade
 _hasher = PasswordHasher()
@@ -124,19 +125,42 @@ def current_user(s: AuthSession = Depends(current_session), db: Session = Depend
     return user
 
 
-def owned_project(db: Session, user: User, project_id: str) -> Project:
-    p = db.scalar(select(Project).where(Project.id == project_id, Project.owner_id == user.id))
-    if p is None:
-        raise HTTPException(404, "Project not found.")
-    return p
+Role = Literal["reader", "editor", "owner"]
+ROLES: dict[str, int] = {"reader": 0, "editor": 1, "owner": 2}
 
 
-def owned_repository(db: Session, user: User, repo_id: str) -> Repository:
+def role_in(db: Session, user: User, project: Project) -> str | None:
+    if project.owner_id == user.id:
+        return "owner"
+    role = db.scalar(select(ProjectMember.role).where(ProjectMember.project_id == project.id, ProjectMember.user_id == user.id))
+    return role if role in ("reader", "editor") else None
+
+
+def _allowed(db: Session, user: User, project: Project | None, need: Role, missing: str) -> Project:
+    """Strangers cannot tell a project of others from one that does not exist. Members are told what they may not do."""
+    role = role_in(db, user, project) if project is not None else None
+    if project is None or role is None:
+        raise HTTPException(404, missing)
+    if ROLES[role] < ROLES[need]:
+        raise HTTPException(403, "Only the owner of this project can do that." if need == "owner" else "You can read this project but not change it. Ask its owner for the role of an editor.")
+    return project
+
+
+def owned_project(db: Session, user: User, project_id: str, need: Role = "owner") -> Project:
+    """A project in which this person has at least the role ``need``. Without a word from the route, only the owner gets in."""
+    return _allowed(db, user, db.get(Project, project_id), need, "Project not found.")
+
+
+def owned_repository(db: Session, user: User, repo_id: str, need: Role = "owner") -> Repository:
     """The only way API code reaches a repository. Someone else's looks exactly like a missing one."""
-    r = db.scalar(select(Repository).join(Project).where(Repository.id == repo_id, Project.owner_id == user.id))
-    if r is None:
-        raise HTTPException(404, "Repository not found.")
+    r = db.get(Repository, repo_id)
+    _allowed(db, user, db.get(Project, r.project_id) if r is not None else None, need, "Repository not found.")
     return r
+
+
+def visible_projects(user: User):  # noqa: ANN201
+    """A condition for every project that this person may read."""
+    return or_(Project.owner_id == user.id, Project.id.in_(select(ProjectMember.project_id).where(ProjectMember.user_id == user.id)))
 
 
 def hit(db: Session, key: str, limit: int, seconds: int) -> None:

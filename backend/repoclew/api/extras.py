@@ -10,7 +10,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response
 
 from ..models import User
-from ..security import current_user
+from ..security import current_user, owned_repository
 from ..services import history as histories
 from ..services import rename as renaming
 from ..services import tours
@@ -72,9 +72,11 @@ def add_tour(body: S.TourIn, g: RepoGraph = Depends(graph), user: User = Depends
 
 
 @router.patch("/repositories/{repo_id}/tours/{tour_id}")
-def edit_tour(tour_id: TourId, body: S.TourPatch, g: RepoGraph = Depends(graph), user: User = Depends(current_user)) -> dict:
+def edit_tour(repo_id: str, tour_id: TourId, body: S.TourPatch, g: RepoGraph = Depends(graph), user: User = Depends(current_user)) -> dict:
+    if body.shared:
+        owned_repository(g.db, user, repo_id, "editor")
     with soon(user.id, "tours"), _refusals():
-        return tours.change(g, user.id, tour_id, body.title, body.text, [s.model_dump() for s in body.stops] if body.stops is not None else None)
+        return tours.change(g, user.id, tour_id, body.title, body.text, [s.model_dump() for s in body.stops] if body.stops is not None else None, body.shared)
 
 
 @router.delete("/repositories/{repo_id}/tours/{tour_id}", status_code=204)

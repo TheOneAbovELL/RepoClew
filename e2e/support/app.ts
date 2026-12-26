@@ -22,7 +22,8 @@ export const test = base.extend<{ problems: string[]; allowProblems: RegExp[] }>
     page.on("pageerror", (e) => problems.push(String(e)));
     await use(problems);
     // Firefox reports a font whose download ends because the next page is opened (NS_BINDING_ABORTED).
-    expect(problems.filter((p) => !/downloadable font: download failed.*status=2152398850/.test(p) && !allowProblems.some((a) => a.test(p))), "errors in the browser console").toEqual([]);
+    // WebKit reports requests of our own page in the same way when the next page is opened before their answer.
+    expect(problems.filter((p) => !/downloadable font: download failed.*status=2152398850|Fetch API cannot load http: ?\/+127\.0\.0\.1:\d+\/api\/\S* due to access control checks/.test(p) && !allowProblems.some((a) => a.test(p))), "errors in the browser console").toEqual([]);
   }, { auto: true }],
 });
 export { expect };

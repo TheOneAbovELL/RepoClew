@@ -119,7 +119,7 @@ def test_a_saved_tour_is_listed_changed_and_removed(client, shop):
     assert t["own"] and t["stops"][0] | {"symbol": t["stops"][0]["symbol"]["name"]} == {"title": "Prices", "text": "Added up here.", "why": "", "path": "app/shop.py", "line": 4, "end": 4, "key": "symbol:app/shop.py#total", "symbol": "total", "certainty": "verified", "question": "Why sum?"}
     assert t["stops"][1]["key"] == "app/old.py" and t["stops"][1]["symbol"] == {}
     listed = next(x for x in get(client, shop)["tours"] if x["id"] == t["id"])
-    assert listed == {"id": t["id"], "title": "My way", "text": "In short.", "own": True, "stops": 2, "minutes": 2}
+    assert listed == {"id": t["id"], "title": "My way", "text": "In short.", "own": True, "stops": 2, "minutes": 2, "shared": False, "mine": True, "author": "Test"}
     r = client.patch(f"/api/repositories/{shop}/tours/{t['id']}", json={"title": "Better", "stops": [stop(line=9)]}).json()
     assert (r["title"], r["text"], len(r["stops"]), r["stops"][0]["symbol"]["name"]) == ("Better", "In short.", 1, "receipt") and get(client, shop, t["id"]) == r
     assert client.delete(f"/api/repositories/{shop}/tours/{t['id']}").status_code == 204
@@ -138,7 +138,7 @@ def test_what_cannot_be_saved(client, shop, monkeypatch):
     t = save(client, shop, *[stop(text="a\x00b\nc" + "x" * 1000)] * 40)
     assert t["stops"][0]["text"].startswith("ab\nc")
     monkeypatch.setattr(tours, "MOST_TOURS", 1)
-    assert "can hold 1 tours" in save(client, shop, stop(), status=409)["detail"]
+    assert "keep 1 tours" in save(client, shop, stop(), status=409)["detail"]
 
 
 def test_stops_find_their_place_in_a_later_version(client):

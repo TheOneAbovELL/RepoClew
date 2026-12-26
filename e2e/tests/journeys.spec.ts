@@ -76,7 +76,7 @@ test("the learning screens are accessible in light and dark", async ({ page }) =
   test.setTimeout(120_000);
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
-    for (const [url, there] of [[`/app/learn/?repo=${repoOf()}`, "learn-home"], [`/app/learn/?repo=${repoOf()}&view=technologies`, "technologies"], [`/app/learn/?repo=${repoOf()}&view=story`, "story"], [`/app/architecture/?repo=${repoOf()}&view=map&learn=2`, "chapter-title"]] as const) {
+    for (const [url, there] of [[`/app/learn/?repo=${repoOf()}`, "learn-home"], [`/app/learn/?repo=${repoOf()}&view=technologies`, "technologies"], [`/app/learn/?repo=${repoOf()}&view=story`, "story"], [`/app/architecture/?repo=${repoOf()}&view=access`, "access"], [`/app/architecture/?repo=${repoOf()}&view=map&learn=2`, "chapter-title"]] as const) {
       await page.goto(url);
       await expect(page.getByTestId(there).first()).toBeVisible();
       await page.waitForLoadState("networkidle");

@@ -1,11 +1,11 @@
 export type Level = "beginner" | "learner" | "intermediate" | "advanced" | "deep";
 export type Certainty = "verified" | "inferred";
 
-export interface User { id: string; email: string; name: string; plan: string; preferences: Record<string, string | number | boolean>; created_at: string }
+export interface User { id: string; email: string; name: string; plan: string; preferences: Record<string, string | number | boolean>; created_at: string; email_verified: boolean }
 export interface Config {
   registration_open: boolean;
   ai: { configured: boolean; label: string; model: string };
-  semantic_search: boolean; github_oauth: boolean; support_email: string;
+  semantic_search: boolean; github_oauth: boolean; mail: boolean; support_email: string;
   limits: { upload_mb: number; files: number; file_mb: number; unpacked_mb: number };
 }
 export interface Job { id: string; status: "queued" | "running" | "done" | "failed"; stage: string; progress: number; message: string; error: string; created_at: string; finished_at: string | null; version_id: string }
@@ -35,7 +35,9 @@ export interface Repo {
   job: Job | null; version: VersionRef | null; languages: LanguageShare[]; counts: Partial<Counts>; structure: string;
 }
 export interface RepoFull extends Repo { overview: Partial<Overview> }
-export interface Project { id: string; name: string; description: string; created_at: string; updated_at: string; repositories: Repo[] }
+export type Role = "reader" | "editor" | "owner";
+export interface Members { role: Role; members: { id: string; name: string; email?: string; you: boolean; role: Role }[]; invitations: { id: string; role: Role; label: string; expires_at: string }[] }
+export interface Project { role: Role; /** Name of the owner when it is somebody else. */ owner: string; id: string; name: string; description: string; created_at: string; updated_at: string; repositories: Repo[] }
 export interface Status { job: Job | null; ready: boolean; version_id: string | null; usable?: boolean }
 
 export interface TreeFile { path: string; language: string; lines: number; size: number; importance: number; test: boolean; summary: string; stored: boolean; note?: string }
@@ -178,7 +180,7 @@ export type Block =
 export interface LinkItem { path: string; start: number; end: number; title: string; text: string }
 export interface Question { id: string; prompt: string; options: string[]; given: number | null; answer?: number; why?: string }
 export interface Lesson extends LessonHead { blocks: Block[]; questions: Question[] }
-export interface Note { id: string; path: string; start: number; end: number; snippet: string; text: string; created_at: string }
+export interface Note { shared: boolean; mine: boolean; author: string; id: string; path: string; start: number; end: number; snippet: string; text: string; created_at: string }
 export interface DocHead { kind: string; title: string; about: string; created_at: string | null; engine: string | null }
 export interface Doc { kind: string; title: string; content: string; engine: string; created_at: string; version: number; notice?: string }
 export interface Conversation { id: string; title: string; updated_at: string }
@@ -227,7 +229,7 @@ export interface History {
   available: boolean; commits: number; people: number; from: string; to: string; limits: string[]; files: FileHistory[];
   folders: { path: string; commits: number; people: { name: string; share: number }[]; heat: number; single: boolean }[]; together: { a: string; b: string; times: number; share: number; linked: boolean }[];
 }
-export interface TourHead { id: string; title: string; text: string; own: boolean; stops: number; minutes: number }
+export interface TourHead { shared?: boolean; mine?: boolean; author?: string; id: string; title: string; text: string; own: boolean; stops: number; minutes: number }
 export interface TourStop { title: string; text: string; why: string; path: string; line: number; end: number; key: string; symbol: Partial<SymbolRef>; certainty: Certainty | ""; question: string }
 export interface Tour { id: string; title: string; text: string; own: boolean; stops: TourStop[] }
 export interface Rename {
@@ -247,11 +249,13 @@ export interface CrossSearch { q: string; searched: number; waiting: string[]; l
 export interface CrossImpact { subject: { repository: RepoRef; path: string }; inside: { direct: number; transitive: number; endpoints: number }; unknown: string[]; limits: string[]; repositories: { repository: RepoRef; level: LinkLevel; total: number; items: (Spot & { why: string; level: LinkLevel; through: { repository: string; name: string; path: string; line: number; how: string }[] })[] }[] }
 // ---- teaching ----
 /** `repository` is there when a lesson speaks about several of them. */
-export interface Point { repository?: string; text: string; path?: string; line?: number; certainty?: Certainty | ""; source?: "code" | "documentation" | "tests" | "configuration" | "knowledge" }
+export interface Point { repository?: string; text: string; path?: string; line?: number; certainty?: Certainty | ""; source?: "code" | "documentation" | "tests" | "configuration" | "knowledge" | "person"; /** Only for the words of a person. */ author?: string; at?: string; changed?: boolean }
 export interface Term { term: string; text: string }
 export interface StoryStep { title: string; text: string; stage: string; path: string; line: number; symbol: Partial<SymbolRef> | null; certainty: Certainty | "" }
 export interface StoryQuestion { text: string; kind: "ask" | "callers" | "flow" | "values" | "change" | "story"; symbol_id: number | null; path: string }
+export interface Reason { id: string; path: string; name: string; text: string; author: string; at: string; /** The code was changed after this was written. */ changed: boolean }
 export interface Story {
+  reason: Reason | null;
   level: Level; subject: { title: string; kind: string; path: string; start: number; end: number; symbol: Partial<SymbolRef> | null }; short: string; sections: { key: "what" | "why" | "how" | "where" | "whatif"; title: string; points: Point[] }[];
   steps: StoryStep[]; terms: Term[]; questions: StoryQuestion[]; next: { title: string; why: string; path: string; symbol: Partial<SymbolRef> | null }[]; unknown: string[];
 }
@@ -264,3 +268,10 @@ export interface ArchitectureLesson { title: string; about: string; chapters: Ch
 export interface LearnStep { key: string; title: string; why: string; kind: "story" | "technologies" | "architecture" | "lesson" | "tour" | "flow" | "change"; target: Record<string, string | number>; minutes: number; done: boolean }
 export interface LearnPlace { title: string; kind: string; target: Record<string, string | number>; at?: string }
 export interface Learning { paths: { key: string; title: string; for: string; steps: LearnStep[] }[]; bookmarks: { id: string; title: string; path: string; line: number; end: number }[]; recent: LearnPlace[]; resume: LearnPlace | null }
+
+export interface AccessCheck { name: string; kind: "sign-in" | "permission"; path: string; line: number; symbol: Partial<SymbolRef>; certainty: Certainty; how: string }
+export interface Access {
+  routes: { method: string; path: string; at: { path: string; line: number }; symbol: Partial<SymbolRef>; certainty: Certainty; note: string; state: "checked" | "inside" | "none found"; checks: AccessCheck[] }[];
+  checks: { name: string; kind: "sign-in" | "permission"; path: string; line: number; symbol: Partial<SymbolRef>; text: string; routes: number; before: number }[];
+  ways: { what: string; places: { name: string; path: string; line: number; symbol: Partial<SymbolRef>; text: string }[] }[]; counts: Record<string, number>; limits: string[];
+}

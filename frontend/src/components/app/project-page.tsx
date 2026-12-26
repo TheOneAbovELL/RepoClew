@@ -1,6 +1,6 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
-import { GraduationCap, Plus, X } from "lucide-react";
+import { GraduationCap, Plus, Users, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Button, ButtonLink, Empty, ErrorState, IconButton, pill, SearchInput, Skeleton, SkeletonText } from "@/components/ui/basic";
@@ -15,6 +15,7 @@ import { codeHref, repoHref } from "@/lib/links";
 import { LINK_LEVEL, LINK_WORD } from "@/lib/across";
 import type { ArchitectureLesson, Chapter, Connections, CrossLink, CrossSearch, Spot } from "@/lib/types";
 import Link from "next/link";
+import { People } from "./members";
 import { Page } from "./shell";
 
 const FOUND: Record<string, string> = { symbol: "Functions and types", endpoint: "Addresses", data: "Stored data", event: "Events and queues", package: "Packages", setting: "Settings", file: "Files", text: "In the text" };
@@ -25,6 +26,7 @@ const ROLE: Record<string, [string, string]> = { interface: ["Interface", "Inter
 export function ProjectPage() {
   const params = useSearchParams(), id = params.get("project") ?? "", projects = useProjects(), project = projects.data?.find((p) => p.id === id);
   const [turn, setTurn] = useState(Number(params.get("learn")) || 0), learn = (n: number) => { setTurn(n); window.history.replaceState(null, "", `/app/project/?project=${id}${n ? `&learn=${n}` : ""}`); };
+  const [people, setPeople] = useState(false);
   const [typed, setTyped] = useState(params.get("q") ?? ""), q = useDebounced(typed.trim(), 220);
   const links = useQuery({ queryKey: ["project", id, "connections"], queryFn: ({ signal }) => api.get<Connections>(`/projects/${id}/connections`, undefined, signal), enabled: !!id, staleTime: 20_000 });
   if (projects.isError) return <Page title="Project"><ErrorState error={projects.error} onRetry={() => void projects.refetch()} /></Page>;
@@ -34,7 +36,9 @@ export function ProjectPage() {
   const several = (links.data?.repositories.filter((r) => r.ready).length ?? 0) > 1;
   const find = (v: string) => { setTyped(v); window.history.replaceState(null, "", `/app/project/?project=${id}${v.trim() ? `&q=${encodeURIComponent(v.trim())}` : ""}`); };
   return (
-    <Page title={project.name} about={project.description || `${plural(project.repositories.length, "repository", "repositories")}, read as one system.`} actions={<>{several && <Button variant="primary" data-testid="project-learn" onClick={() => learn(1)}><GraduationCap className="size-4" />Learn how it works together</Button>}<ButtonLink href={`/app/import/?project=${id}`}><Plus className="size-4" />Add a repository</ButtonLink></>}>
+    <Page title={project.name} about={project.description || `${plural(project.repositories.length, "repository", "repositories")}, read as one system.`} actions={<><Button data-testid="project-people" onClick={() => setPeople(true)}><Users className="size-4" />People</Button>{several && <Button variant="primary" data-testid="project-learn" onClick={() => learn(1)}><GraduationCap className="size-4" />Learn how it works together</Button>}{project.role !== "reader" && <ButtonLink href={`/app/import/?project=${id}`}><Plus className="size-4" />Add a repository</ButtonLink>}</>}>
+      <People project={project} open={people} onClose={() => setPeople(false)} />
+      {project.role !== "owner" && <p className="-mt-3 mb-5 text-[0.8125rem] text-muted">{project.owner} shares this project with you. You are {project.role === "editor" ? "an editor" : "a reader"}.</p>}
       <SearchInput value={typed} onChange={(e) => find(e.target.value)} data-testid="project-search" aria-label="Search all repositories of this project" placeholder="Search functions, addresses, stored data, events, settings and text in all repositories" />
       <div className="mt-8">{q.length > 1 ? <Results project={id} q={q} /> : links.isError ? <ErrorState error={links.error} onRetry={() => void links.refetch()} /> : !links.data ? <Skeleton className="h-96 w-full" /> : <System d={links.data} project={id} />}</div>
     </Page>

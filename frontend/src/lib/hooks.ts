@@ -17,6 +17,8 @@ export const useProjects = () => useQuery({
   queryKey: ["projects"], queryFn: () => api.get<Project[]>("/projects"),
   refetchInterval: (q) => (q.state.data?.some((p) => p.repositories.some((r) => busy(r.job?.status))) ? 1500 : false),
 });
+/** What this person may do in the project of a repository. While that is not known, nothing is offered. */
+export const useRole = (repo: string) => useProjects().data?.find((p) => p.repositories.some((r) => r.id === repo))?.role;
 export const busy = (status?: string): boolean => status === "queued" || status === "running";
 
 /** Everything read from an indexed version is final, so it is fetched once and dropped when a new version arrives.

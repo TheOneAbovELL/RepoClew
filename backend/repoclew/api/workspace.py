@@ -16,7 +16,7 @@ router = APIRouter()
 
 
 def project(project_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> Project:
-    return owned_project(db, user, project_id)
+    return owned_project(db, user, project_id, "reader")
 
 
 @router.get("/projects/{project_id}/connections")
@@ -55,7 +55,7 @@ def impact(repository: str = Query(min_length=1, max_length=32), symbol_id: int 
 
 def _inside(db: Session, user: User, p: Project, repo_id: str):  # noqa: ANN202
     """A repository of this project. One of another project looks like a missing one, also when it belongs to the same person."""
-    r = owned_repository(db, user, repo_id)
+    r = owned_repository(db, user, repo_id, "reader")
     if r.project_id != p.id:
         raise HTTPException(404, "Repository not found.")
     return r

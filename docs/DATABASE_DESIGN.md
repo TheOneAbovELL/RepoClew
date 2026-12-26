@@ -35,6 +35,15 @@ erDiagram
     varchar plan
     json preferences
     datetime created_at
+    datetime email_verified_at
+  }
+  mail_tokens {
+    varchar id PK
+    varchar user_id FK
+    varchar purpose
+    varchar token_hash UK
+    datetime created_at
+    datetime expires_at
   }
   auth_sessions {
     varchar id PK
@@ -58,6 +67,32 @@ erDiagram
     varchar name
     varchar description
     datetime created_at
+    datetime updated_at
+  }
+  project_members {
+    varchar project_id PK
+    varchar user_id PK
+    varchar role
+    datetime created_at
+  }
+  project_invitations {
+    varchar id PK
+    varchar project_id FK
+    varchar role
+    varchar label
+    varchar token_hash UK
+    datetime created_at
+    datetime expires_at
+  }
+  reasons {
+    varchar id PK
+    varchar repository_id FK
+    varchar user_id FK
+    varchar author
+    varchar path
+    varchar name
+    text text
+    varchar code_hash
     datetime updated_at
   }
   repositories {
@@ -217,6 +252,7 @@ erDiagram
     integer end_line
     varchar snippet
     text text
+    boolean shared
     datetime created_at
   }
   tours {
@@ -226,6 +262,7 @@ erDiagram
     varchar title
     text text
     json stops
+    boolean shared
     datetime created_at
     datetime updated_at
   }
@@ -294,9 +331,15 @@ erDiagram
     bigint window PK
     integer count
   }
+  users ||--o{ mail_tokens : user_id
   users ||--o{ auth_sessions : user_id
   users ||--o{ github_credentials : user_id
   users ||--o{ projects : owner_id
+  projects ||--o{ project_members : project_id
+  users ||--o{ project_members : user_id
+  projects ||--o{ project_invitations : project_id
+  repositories ||--o{ reasons : repository_id
+  users |o--o{ reasons : user_id
   projects ||--o{ repositories : project_id
   repository_versions |o--o{ repositories : current_version_id
   repositories ||--o{ repository_versions : repository_id

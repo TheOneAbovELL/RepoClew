@@ -1,10 +1,10 @@
 "use client";
-import { BookOpen } from "lucide-react";
+import { BookOpen, PenLine } from "lucide-react";
 import Link from "next/link";
 import { LevelPicker, Sure } from "@/components/ui/basic";
 import { Inline } from "@/components/ui/code";
 import { cx } from "@/lib/cx";
-import { where } from "@/lib/format";
+import { ago, where } from "@/lib/format";
 import { usePrefs } from "@/lib/hooks";
 import { codeHref, repoHref } from "@/lib/links";
 import type { LearnPlace, LearnStep, Point, Term } from "@/lib/types";
@@ -19,8 +19,8 @@ export const Source = ({ path, line = 1, className, repo }: { path?: string; lin
 export function Points({ items, className }: { items: Point[]; className?: string }) {
   return (
     <ul className={cx("grid gap-3", className)}>
-      {items.map((p, i) => <li key={i}><p className="leading-relaxed"><Inline text={p.text} /></p>
-        {(p.path || p.source === "knowledge" || p.certainty === "inferred") && <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5"><Source path={p.path} line={p.line} repo={p.repository} />{p.source === "knowledge" && <span className="inline-flex items-center gap-1 text-2xs text-faint"><BookOpen aria-hidden className="size-3" />General knowledge</span>}{p.certainty === "inferred" && <Sure certainty="inferred" />}</p>}</li>)}
+      {items.map((p, i) => <li key={i} className={p.source === "person" ? "border-l-2 border-accent pl-3" : undefined}><p className={cx("leading-relaxed", p.source === "person" && "whitespace-pre-wrap")}>{p.source === "person" ? p.text : <Inline text={p.text} />}</p>
+        {(p.path || p.source === "knowledge" || p.source === "person" || p.certainty === "inferred") && <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5"><Source path={p.path} line={p.line} repo={p.repository} />{p.source === "knowledge" && <span className="inline-flex items-center gap-1 text-2xs text-faint"><BookOpen aria-hidden className="size-3" />General knowledge</span>}{p.source === "person" && <span className="inline-flex flex-wrap items-center gap-1 text-2xs text-faint" data-testid="by-person"><PenLine aria-hidden className="size-3" />Written by {p.author}{p.at && `, ${ago(p.at)}`}{p.changed && ". The code was changed since"}</span>}{p.certainty === "inferred" && <Sure certainty="inferred" />}</p>}</li>)}
     </ul>
   );
 }

@@ -11,14 +11,14 @@ import re
 import threading
 from collections import defaultdict
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 
 from ..intel import ENGINE_VERSION
 from ..intel.explain import join
 from ..intel.hierarchy import Node
 from ..intel.model import FUNCTION_KINDS
 from ..intel.overview import ASIDE, is_secondary
-from ..models import File, Relationship, Symbol, Tour
+from ..models import File, Relationship, Symbol, Tour, User
 from . import flows
 from .analysis_jobs import Bounded
 from .graph import NotFound, RepoGraph, how_sure
@@ -494,7 +494,7 @@ def _shown(g: RepoGraph, t: Tour) -> dict:
         nodes = keys.of_file(f).by_id
         s = next((s for s in g.enclosing(f, line, max(line, end)) if s.id in nodes), None)
         stops.append(base | {"path": f.path, "line": line, "end": max(line, end), "key": keys.of(f, s.id if s is not None else None), "symbol": g.ref(s) if s is not None else {}})
-    return {"id": str(t.id), "title": t.title, "text": t.text, "own": True, "stops": stops}
+    return {"id": str(t.id), "title": t.title, "text": t.text, "own": True, "shared": t.shared, "stops": stops}
 
 
 def _mine(g: RepoGraph, user_id: str, tour_id: str) -> Tour:
@@ -504,23 +504,31 @@ def _mine(g: RepoGraph, user_id: str, tour_id: str) -> Tour:
     return t
 
 
+def _visible(g: RepoGraph, user_id: str, tour_id: str) -> Tour:
+    t = g.db.scalar(select(Tour).where(Tour.id == int(tour_id), Tour.repository_id == g.repo.id, or_(Tour.user_id == user_id, Tour.shared.is_(True)))) if re.fullmatch(r"[1-9][0-9]{0,17}", tour_id) else None
+    if t is None:
+        raise NotFound("Tour not found.")
+    return t
+
+
 def create(g: RepoGraph, user_id: str, title: str, text: str, stops: list[dict]) -> dict:
-    if g.db.scalar(select(func.count()).select_from(Tour).where(Tour.repository_id == g.repo.id)) >= MOST_TOURS:
-        raise Full(f"A repository can hold {MOST_TOURS} tours. Remove one to add another.")
+    if g.db.scalar(select(func.count()).select_from(Tour).where(Tour.repository_id == g.repo.id, Tour.user_id == user_id)) >= MOST_TOURS:
+        raise Full(f"You can keep {MOST_TOURS} tours for a repository. Remove one to add another.")
     t = Tour(user_id=user_id, repository_id=g.repo.id, title=title, text=text, stops=_anchored(g, stops, []))
     g.db.add(t)
     g.db.commit()
-    return _shown(g, t)
+    return _with_author(g, user_id, t)
 
 
-def change(g: RepoGraph, user_id: str, tour_id: str, title: str | None, text: str | None, stops: list[dict] | None) -> dict:
+def change(g: RepoGraph, user_id: str, tour_id: str, title: str | None, text: str | None, stops: list[dict] | None, shared: bool | None = None) -> dict:
     t = _mine(g, user_id, tour_id)
+    t.shared = shared if shared is not None else t.shared
     t.title = title if title is not None else t.title
     t.text = text if text is not None else t.text
     if stops is not None:
         t.stops = _anchored(g, stops, t.stops)
     g.db.commit()
-    return _shown(g, t)
+    return _with_author(g, user_id, t)
 
 
 def remove(g: RepoGraph, user_id: str, tour_id: str) -> None:
@@ -536,16 +544,21 @@ def _head(tour_id: str, title: str, text: str, own: bool, stops: int) -> dict:
 def listing(g: RepoGraph, user_id: str) -> dict:
     """The first tour, then those that the person wrote, then the main flows."""
     made = [_head(t["id"], t["title"], t["text"], False, len(t["stops"])) for t in _generated(g).values()]
-    own = [_head(str(t.id), t.title, t.text, True, len(t.stops)) for t in g.db.scalars(select(Tour).where(Tour.repository_id == g.repo.id, Tour.user_id == user_id).order_by(Tour.id))]
+    rows = g.db.execute(select(Tour, User.name).join(User, User.id == Tour.user_id).where(Tour.repository_id == g.repo.id, or_(Tour.user_id == user_id, Tour.shared.is_(True))).order_by(Tour.id))
+    own = [_head(str(t.id), t.title, t.text, True, len(t.stops)) | {"shared": t.shared, "mine": t.user_id == user_id, "author": name or "Somebody"} for t, name in rows]
     first = [t for t in made if t["id"] == "start"]
     return {"tours": [*first, *own, *(t for t in made if t["id"] != "start")]}
+
+
+def _with_author(g: RepoGraph, user_id: str, t: Tour) -> dict:
+    return _shown(g, t) | {"mine": t.user_id == user_id, "author": g.db.scalar(select(User.name).where(User.id == t.user_id)) or "Somebody"}
 
 
 def tour(g: RepoGraph, user_id: str, tour_id: str) -> dict:
     hit = _generated(g).get(tour_id) if tour_id == "start" or tour_id.startswith("flow-") else None
     if hit is not None:
         return hit
-    return _flow_tour(g, tour_id.removeprefix("flow-")) if tour_id.startswith("flow-") else _shown(g, _mine(g, user_id, tour_id))
+    return _flow_tour(g, tour_id.removeprefix("flow-")) if tour_id.startswith("flow-") else _with_author(g, user_id, _visible(g, user_id, tour_id))
 
 
 __all__ = ["MOST_TOURS", "Full", "Refused", "change", "create", "listing", "remove", "tour"]

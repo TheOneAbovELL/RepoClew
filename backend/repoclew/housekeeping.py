@@ -13,7 +13,19 @@ from sqlalchemy import delete, select
 
 from .config import get_settings
 from .db import session_scope
-from .models import AuditLog, AuthSession, File, Job, Project, RateCounter, Repository, RepositoryVersion, now
+from .models import (
+    AuditLog,
+    AuthSession,
+    File,
+    Invitation,
+    Job,
+    MailToken,
+    Project,
+    RateCounter,
+    Repository,
+    RepositoryVersion,
+    now,
+)
 from .storage import get_storage
 
 log = logging.getLogger("repoclew.housekeeping")
@@ -24,6 +36,7 @@ MIN_AGE = 24 * 3600.0  # younger files may belong to an import that is still bei
 def tables() -> dict[str, int]:
     done = {}
     for name, stmt in {"sessions": delete(AuthSession).where(AuthSession.expires_at < now()),
+                       "links": delete(MailToken).where(MailToken.expires_at < now()), "invitations": delete(Invitation).where(Invitation.expires_at < now()),
                        "counters": delete(RateCounter).where(RateCounter.window < int(time.time())),
                        "audit": delete(AuditLog).where(AuditLog.created_at < now() - timedelta(days=get_settings().audit_days))}.items():
         with session_scope() as db:  # one short transaction each
