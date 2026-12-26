@@ -27,7 +27,7 @@ const Box = memo(function Box({ data, selected }: NodeProps<Node<Data>>) {
   );
 });
 const TYPES = { box: Box };
-const FIT = { padding: { top: "56px", right: "32px", bottom: "72px", left: "60px" }, maxZoom: 1.1 } as const, STILL = { padding: { top: "20px", right: "34px", bottom: "20px", left: "22px" }, maxZoom: 1 } as const;
+const FIT = { padding: { top: "56px", right: "32px", bottom: "72px", left: "60px" }, maxZoom: 1.1 } as const, STILL = { padding: { top: "20px", right: "34px", bottom: "20px", left: "22px" }, maxZoom: 1 } as const, SNUG = { padding: { top: "24px", right: "18px", bottom: "64px", left: "18px" }, maxZoom: 1.1 } as const;
 
 export function layout(nodes: Pick<GNode, "id" | "width" | "height">[], edges: Pick<GEdge, "source" | "target" | "label">[], down: boolean): Map<string, Point> { return arrangeGraph(nodes, edges, down).at; }
 /** Where the boxes lie, and the ways of the lines around them, in the order of `edges`. */
@@ -57,10 +57,11 @@ export function arrangeGraph(nodes: Pick<GNode, "id" | "width" | "height">[], ed
 const WORDS = 9;
 
 /** Boxes and cables, laid out automatically. `still` is a picture inside a page: it does not move, and scrolling goes on over it. */
-export function Graph({ nodes, edges, down = false, selected, onSelect, label, nodeTestid = "arch-node", minZoom = 0.25, still, readable, tight }: {
+export function Graph({ nodes, edges, down = false, selected, onSelect, label, nodeTestid = "arch-node", minZoom = 0.25, still, readable, tight, snug }: {
   nodes: GNode[]; edges: GEdge[]; down?: boolean; selected?: string | null; onSelect: (id: string | null) => void; label: string; nodeTestid?: string; minZoom?: number; still?: boolean;
   /** Never drawn smaller than this, so that the names can be read. The drawing starts at its top left and the rest is a drag away. */ readable?: number;
   /** Keeps no room for the words on the lines, so that the boxes stand closer. */ tight?: boolean;
+  /** A narrow place with room above and below: hardly any margin at the sides, so that the names stay large. */ snug?: boolean;
 }) {
   const [only, setOnly] = useState<Family | null>(null), [over, setOver] = useState<Family | null>(null), [line, setLine] = useState<string | null>(null);
   const families = useMemo(() => countFamilies(edges.map((e) => ({ [e.kind]: e.count ?? 1 }))), [edges]), family = over ?? (families.some((f) => f.family === only) ? only : null);
@@ -79,10 +80,10 @@ export function Graph({ nodes, edges, down = false, selected, onSelect, label, n
   }), [edges, selected, down, family, line, ports, ways]);
   return (
     <>
-    <ReactFlow aria-label={label} nodes={flowNodes} edges={flowEdges} nodeTypes={TYPES} edgeTypes={CABLES} fitView={!readable} fitViewOptions={still ? STILL : FIT} {...(still ? { panOnDrag: false, zoomOnScroll: false, zoomOnPinch: false, zoomOnDoubleClick: false, preventScrolling: false } : {})} onlyRenderVisibleElements={nodes.length > 100} minZoom={minZoom} maxZoom={2} nodesDraggable={false} nodesConnectable={false} edgesFocusable={false} deleteKeyCode={null} selectionKeyCode={null} multiSelectionKeyCode={null}
+    <ReactFlow aria-label={label} nodes={flowNodes} edges={flowEdges} nodeTypes={TYPES} edgeTypes={CABLES} fitView={!readable} fitViewOptions={still ? STILL : snug ? SNUG : FIT} {...(still ? { panOnDrag: false, zoomOnScroll: false, zoomOnPinch: false, zoomOnDoubleClick: false, preventScrolling: false } : {})} onlyRenderVisibleElements={nodes.length > 100} minZoom={minZoom} maxZoom={2} nodesDraggable={false} nodesConnectable={false} edgesFocusable={false} deleteKeyCode={null} selectionKeyCode={null} multiSelectionKeyCode={null}
       onNodeClick={(_, n) => onSelect(n.id)} onPaneClick={() => onSelect(null)} onEdgeMouseEnter={(_, e) => setLine(e.id)} onEdgeMouseLeave={() => setLine(null)}
       onNodesChange={(changes) => { for (const c of changes) if (c.type === "select" && c.selected) onSelect(c.id); }}>
-      {readable ? <FromTop on={nodes} places={places} least={readable} /> : <Fit on={nodes} still={still} />}
+      {readable ? <FromTop on={nodes} places={places} least={readable} /> : <Fit on={nodes} still={still} snug={snug} />}
       {!still && <><Background variant={BackgroundVariant.Dots} gap={24} size={1.25} color="var(--border)" /><Controls showInteractive={false} position="bottom-left" /></>}
     </ReactFlow>
     {!still && <RelationKey list={families} only={only} onOnly={setOnly} onOver={setOver} inferred={edges.some((e) => e.certainty === "inferred")} />}
@@ -109,8 +110,8 @@ function FromTop({ on, places, least }: { on: GNode[]; places: Map<string, Point
 }
 
 /** Fits the view again when another set of boxes is shown. */
-function Fit({ on, still }: { on: unknown; still?: boolean }) {
+function Fit({ on, still, snug }: { on: unknown; still?: boolean; snug?: boolean }) {
   const { fitView } = useReactFlow();
-  useEffect(() => { const t = requestAnimationFrame(() => void fitView(still ? STILL : FIT)); return () => cancelAnimationFrame(t); }, [on, still, fitView]);
+  useEffect(() => { const t = requestAnimationFrame(() => void fitView(still ? STILL : snug ? SNUG : FIT)); return () => cancelAnimationFrame(t); }, [on, still, snug, fitView]);
   return null;
 }
