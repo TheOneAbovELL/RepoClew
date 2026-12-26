@@ -19,19 +19,20 @@ Tests use no network and no AI provider.
 
 ## The last complete run
 
-26 December 2026, engine 2026.12.28, in CI on one commit, no failure:
+27 December 2026, engine 2026.12.28, in CI on commit `ae0401a`, no failure and no test repeated. Installation on Windows and macOS was checked on the commit before it, and the frameworks on 26 December.
 
 | Suite | Result |
 | --- | --- |
-| Backend on SQLite, Linux | 2,095 passed, 1 skipped |
-| Backend on PostgreSQL 18, Linux | 2,091 passed, 5 skipped |
+| Backend on SQLite, Linux | 2,097 passed, 1 skipped |
+| Backend on PostgreSQL 18, Linux | 2,093 passed, 5 skipped |
 | Interface | 133 passed, types and lint clean |
-| Browser: Chromium, WebKit | 46 passed in each |
-| Browser: Firefox | 45 passed, 1 passed at the second try (a fault of Firefox 159 with the accessibility checker; since then the tests use Firefox 162 and never repeat a test) |
+| Browser: Chromium, Firefox, WebKit | 46 passed in each |
 | Installation of the package without Node.js | Linux, Windows, macOS |
 | Containers: one alone, and with PostgreSQL | started, data kept after a restart, backup made |
 | Editor extension in VS Code | passed |
 | Frameworks on 54 real projects (by hand, needs the network) | 610 of 610 statements, after improvements; 333 of 552 before |
+
+A second run of the same commit at the same time failed in two tests that depended on timing. One was a fault of RepoClew: a history that took too long could be reported as missing. Both are corrected since.
 
 ## Running
 
