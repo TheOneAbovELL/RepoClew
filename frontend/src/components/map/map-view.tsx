@@ -1,5 +1,5 @@
 "use client";
-import { ChevronRight, Download, List, Table2, X } from "lucide-react";
+import { ChevronRight, Download, Layers, List, Table2, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { Observations } from "@/components/app/observations";
@@ -7,7 +7,7 @@ import { Button, ErrorState, IconButton, segment, segments, Skeleton } from "@/c
 import { PAGE_ICON } from "@/components/ui/glyph";
 import { arrows } from "@/lib/arrows";
 import { cx } from "@/lib/cx";
-import { num } from "@/lib/format";
+import { num, plural } from "@/lib/format";
 import { message } from "@/lib/api";
 import { useMedia, usePrefs, useRepo, useRepoData } from "@/lib/hooks";
 import { repoHref } from "@/lib/links";
@@ -18,8 +18,9 @@ import { Menu, toastError } from "@/components/ui/overlay";
 import { boxOf, edgeId, keysTo, marksOf, strongest } from "@/lib/map";
 import { countFamilies, type Family } from "@/lib/relations";
 import { baseName } from "@/lib/tree";
-import type { Compare, Impact, MapData, MapNode, PathImpact, Tour, ArchitectureLesson } from "@/lib/types";
+import type { Compare, Impact, MapData, MapNode, PathImpact, TechnologyPlaces, Tour, ArchitectureLesson } from "@/lib/types";
 import { Canvas, LINES } from "./canvas";
+import { Beside } from "./beside";
 import { EdgePanel, MapList, NodePanel, WayPanel } from "./panel";
 import { LinkTable } from "./table";
 import { TourPanel } from "./tour";
@@ -37,8 +38,11 @@ export function MapView({ repo, goTo }: { repo: string; goTo: (view: "impact" | 
   const asked = params.get("open"), open = useMemo(() => (asked ?? (show ? keysTo(show).join(",") : "")).split(",").filter(Boolean), [asked, show]);
   const q = useRepoData<MapData>(repo, "map", { open: open.join(","), root, ...(every ? { edges: "all" } : {}) }, { keep: true }), d = q.data;
   const phone = useMedia("(max-width: 767px)"), narrow = useMedia("(max-width: 1023px)"), [picked, setForm] = useState<Form | null>(null), form = picked ?? (phone ? "list" : "map");
-  const [chosenKey, setChosen] = useState<string | null>(null), [line, setLine] = useState<string | null>(null), [from, setFrom] = useState<string | null>(null), [way, setWay] = useState<{ from: string; to: string } | null>(null), [full, setFull] = useState(false), [only, setOnly] = useState<Family | null>(null), [pointed, setPointed] = useState<Family | null>(null), [focus, setFocus] = useState<string | null>(null);
+  const [chosenKey, setChosen] = useState<string | null>(null), [line, setLine] = useState<string | null>(null), [from, setFrom] = useState<string | null>(null), [way, setWay] = useState<{ from: string; to: string } | null>(null), [aim, setAim] = useState<"way" | "beside">("way"), [pair, setPair] = useState<{ a: string; b: string } | null>(null), [full, setFull] = useState(false), [only, setOnly] = useState<Family | null>(null), [pointed, setPointed] = useState<Family | null>(null), [focus, setFocus] = useState<string | null>(null);
   const overlay = useMarks(repo, mark), marks = useMemo(() => (d && overlay.paths ? marksOf(d.nodes, overlay.paths) : null), [d, overlay.paths]), info = useRepo(repo), notes = info.data?.overview.observations ?? [];
+  const techs = useRepoData<TechnologyPlaces[]>(repo, "technologies/places", undefined, { keep: true });
+  // A technology filters: what it does not touch fades. Changes and impact only mark.
+  const held = useMemo(() => { if (!mark.startsWith("tech:") || !d || !marks) return null; const up = new Map(d.nodes.map((n) => [n.key, n.parent])), out = new Set<string>(); for (const k of marks.keys()) for (let p: string | undefined = k; p; p = up.get(p)) out.add(p); return out; }, [mark, d, marks]);
   const guide = useRepoData<Tour>(repo, `tours/${tour}`, undefined, { enabled: !!tour }), place = guide.data?.stops[stop]?.path ?? "", [led, setLed] = useState("");
   // The lesson: each chapter opens what it speaks about and lights it. Its number is in the address.
   const learn = Number(params.get("learn")) || 0, level = usePrefs((s) => s.level), lesson = useRepoData<ArchitectureLesson>(repo, "architecture-lesson", { level }, { enabled: learn > 0, keep: true }), chapters = lesson.data?.chapters ?? [], turn = Math.min(learn, Math.max(1, chapters.length)) - 1, chapter = learn ? chapters[turn] : undefined;
@@ -73,8 +77,8 @@ export function MapView({ repo, goTo }: { repo: string; goTo: (view: "impact" | 
     return new Set(keys.map((k) => (known.has(k) ? k : (boxOf(d.nodes, k.replace(/^symbol:|#.*$/g, ""))?.key ?? ""))).filter(Boolean));
   }, [learn, d, chapter, looked, wanted.length]);
   const choose = (key: string | null) => {
-    if (from && key && key !== from) { setWay({ from, to: key }); setFrom(null); setChosen(null); setLine(null); return; }
-    setChosen(key); setLine(null); setWay(null);
+    if (from && key && key !== from) { if (aim === "way") setWay({ from, to: key }); else setPair({ a: from, b: key }); setFrom(null); setChosen(null); setLine(null); return; }
+    setChosen(key); setLine(null); setWay(null); setPair(null);
   };
   const toggle = (n: MapNode) => { if (n.kind === "outside" || !n.children) return; const on = open.includes(n.key) || n.open; go({ open: on ? open.filter((k) => k !== n.key) : [...open, n.key] }); setLine(null); setFocus(on ? n.parent || null : n.key); };
   const into = (key: string) => { go({ root: key, open: [] }, true); setChosen(null); setFocus(null); setLine(null); setWay(null); };
@@ -110,7 +114,7 @@ export function MapView({ repo, goTo }: { repo: string; goTo: (view: "impact" | 
   return (
     <div className="relative flex min-h-0 flex-1 gap-2 max-lg:flex-col md:px-2 md:pb-2" onKeyDownCapture={onKey}>
       <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-line bg-bg md:rounded-xl md:border md:shadow-sheet" aria-busy={q.isPlaceholderData}>
-        <div className="relative order-2 min-h-0 flex-1">{drawn ? <LessonDiagram c={chapter!} map={d} chosen={looked?.length === 1 ? looked[0]! : null} pair={looked?.length === 2 ? looked : null} choose={(k) => setLooked(k ? [k] : null)} small={phone} /> : form === "map" ? <div data-testid="arch-graph" data-root={root} className={cx("absolute inset-0", from && "[&_.react-flow__node]:cursor-crosshair")}><Canvas d={d} chosen={chosenKey ?? from} link={line} way={wayKeys ?? lit} show={seen} marks={marks} word={overlay.word} all={full} down={narrow} focus={focus} family={family} held={families.some((f) => f.family === only) ? only : null} onChoose={choose} onLink={(id) => { setLine(id); setChosen(null); setWay(null); }} onToggle={toggle} /><RelationKey list={families} only={only} onOnly={setOnly} onOver={setPointed} inferred={d.edges.some((e) => e.certainty === "inferred")} /></div>
+        <div className="relative order-2 min-h-0 flex-1">{drawn ? <LessonDiagram c={chapter!} map={d} chosen={looked?.length === 1 ? looked[0]! : null} pair={looked?.length === 2 ? looked : null} choose={(k) => setLooked(k ? [k] : null)} small={phone} /> : form === "map" ? <div data-testid="arch-graph" data-root={root} className={cx("absolute inset-0", from && "[&_.react-flow__node]:cursor-crosshair")}><Canvas d={d} chosen={chosenKey ?? from} link={line} way={wayKeys ?? lit ?? held} show={seen} marks={marks} word={overlay.word} all={full} down={narrow} focus={focus} family={family} held={families.some((f) => f.family === only) ? only : null} onChoose={choose} onLink={(id) => { setLine(id); setChosen(null); setWay(null); }} onToggle={toggle} /><RelationKey list={families} only={only} onOnly={setOnly} onOver={setPointed} inferred={d.edges.some((e) => e.certainty === "inferred")} /></div>
           : form === "table" ? <LinkTable d={d} chosen={chosenKey} link={line} onChoose={choose} onLink={(id) => { setLine(id); setChosen(null); setWay(null); }} onToggle={toggle} />
             : <MapList d={d} chosen={chosenKey} onChoose={choose} onToggle={toggle} marks={marks} />}</div>
         {drawn && <div className="absolute top-3 left-3 z-10"><Button size="sm" data-testid="lesson-map" onClick={() => setWhole(true)}>Show it on the whole map</Button></div>}
@@ -124,20 +128,21 @@ export function MapView({ repo, goTo }: { repo: string; goTo: (view: "impact" | 
           {form === "map" && <Menu align="start" trigger={<Button size="sm" data-testid="map-save"><Download className="size-3.5" />Save</Button>} items={[
             { label: "Drawing (SVG)", testid: "map-save-svg", onSelect: () => save(`${file}.svg`, new Blob([drawing()], { type: "image/svg+xml" })) },
             { label: "Picture (PNG)", testid: "map-save-png", onSelect: () => void toPicture(drawing()).then((b) => save(`${file}.png`, b), toastError) }]} />}
+          <Menu align="start" trigger={<Button size="sm" data-testid="map-technology"><Layers className="size-3.5" />Technology</Button>} items={!techs.data ? [{ heading: "Looking at the files" }] : !techs.data.length ? [{ heading: "No technology was recognised" }] : [...techs.data].sort((a, b) => Number(b.main) - Number(a.main) || b.paths.length - a.paths.length).slice(0, 24).map((t) => ({ label: `${t.name} (${num(t.paths.length)})`, testid: `map-tech-${t.id}`, onSelect: () => go({ mark: `tech:${t.id}` }) }))} />
           {open.length > 0 && <Button size="sm" onClick={() => { go({ open: [] }); setChosen(null); setFocus(null); }}>Close all</Button>}
         </div>
         {(from || overlay.bar) && (
           <div role="status" data-testid={from ? "map-connecting" : "map-overlay"} className="absolute inset-x-3 bottom-16 z-20 mx-auto flex w-fit max-w-full flex-wrap items-center gap-2 rounded-xl bg-raised py-2 pr-2 pl-3.5 text-[0.8125rem] shadow-pop max-md:inset-x-2">
-            {from ? <><span>Choose the other end. How does <span className="font-medium">{name(from)}</span> reach it?</span><Button size="sm" onClick={() => setFrom(null)}>Cancel</Button></>
+            {from ? <><span>{aim === "way" ? <>Choose the other end. How does <span className="font-medium">{name(from)}</span> reach it?</> : <>Choose a folder or a file to put beside <span className="font-medium">{name(from)}</span>.</>}</span><Button size="sm" onClick={() => setFrom(null)}>Cancel</Button></>
               : <>{overlay.bar}{!!overlay.paths?.length && <Button size="sm" onClick={() => go({ open: [...new Set([...open, ...overlay.paths!.slice(0, 15).flatMap(keysTo)])] })}>Open those parts</Button>}<IconButton label="Take it off the map" onClick={() => go({ mark: null })}><X className="size-3.5" /></IconButton></>}
           </div>
         )}
       </div>
-      {way ? <WayPanel repo={repo} from={way.from} to={way.to} names={name} close={() => setWay(null)} swap={() => setWay({ from: way.to, to: way.from })} choose={(p) => choose(d.nodes.find((n) => n.key === p)?.key ?? boxOf(d.nodes, p.replace(/^symbol:|#.*$/g, ""))?.key ?? null)} />
+      {pair ? <Beside repo={repo} a={pair.a} b={pair.b} close={() => setPair(null)} swap={() => setPair({ a: pair.b, b: pair.a })} /> : way ? <WayPanel repo={repo} from={way.from} to={way.to} names={name} close={() => setWay(null)} swap={() => setWay({ from: way.to, to: way.from })} choose={(p) => choose(d.nodes.find((n) => n.key === p)?.key ?? boxOf(d.nodes, p.replace(/^symbol:|#.*$/g, ""))?.key ?? null)} />
         : learn && !edge ? <LessonPanel after={repoHref("learn", repo)} lesson={lesson.data} error={lesson.error} retry={() => void lesson.refetch()} at={turn} chosen={looked?.length === 1 ? looked[0]! : chosenKey} look={(k) => { setLooked(k); setChosen(null); setLine(null); }} go={(i) => { setLooked(null); setChosen(null); go({ learn: i + 1 }, true); }} close={() => { setLooked(null); go({ learn: 0 }); }} />
         : tour && (!node || node.key === boxOf(d.nodes, place)?.key) && !edge ? <TourPanel repo={repo} tour={guide.data} error={guide.error} retry={() => void guide.refetch()} at={Math.min(stop, Math.max(0, (guide.data?.stops.length ?? 1) - 1))} go={(i) => { setChosen(null); go({ stop: i }, true); }} close={() => { go({ tour: "", open }); setChosen(null); }} />
         : edge ? <EdgePanel d={d} e={edge} close={() => setLine(null)} choose={choose} />
-          : node ? <NodePanel key={node.key} d={d} n={node} close={() => choose(null)} choose={choose} toggle={() => toggle(node)} into={() => into(node.key)} connect={() => { setFrom(node.key); setFocus(null); }} mark={marks?.has(node.key) && overlay.word ? `${marks.get(node.key)!.upTo ? "Up to " : ""}${num(marks.get(node.key)!.count)} ${overlay.word} here.` : undefined}
+          : node ? <NodePanel key={node.key} d={d} n={node} close={() => choose(null)} choose={choose} toggle={() => toggle(node)} into={() => into(node.key)} connect={() => { setAim("way"); setFrom(node.key); setFocus(null); }} compare={() => { setAim("beside"); setFrom(node.key); setFocus(null); }} mark={marks?.has(node.key) && overlay.word ? `${marks.get(node.key)!.upTo ? "Up to " : ""}${num(marks.get(node.key)!.count)} ${overlay.word} here.` : undefined}
             impact={() => goTo("impact", node.kind === "symbol" ? node.symbol_id! : 0, node.kind === "symbol" ? undefined : node.path)} calls={() => goTo("calls", node.symbol_id!)} />
             : notes.length > 0 && !phone && !root && <aside data-testid="arch-observations" aria-label="What the structure shows" className="shrink-0 overflow-y-auto border border-line bg-panel shadow-sheet p-5 max-lg:h-[30%] md:rounded-xl lg:w-80"><h2 className="mb-4 text-base font-semibold tracking-[-0.01em]">What the structure shows</h2><Observations repo={repo} list={notes} /></aside>}
     </div>
@@ -148,18 +153,21 @@ export function MapView({ repo, goTo }: { repo: string; goTo: (view: "impact" | 
 function useMarks(repo: string, mark: string): { paths: string[] | null; word: string; bar: React.ReactNode } {
   const [kind, rest] = [mark.slice(0, mark.indexOf(":")), mark.slice(mark.indexOf(":") + 1)], [first, second] = rest.split("-"), symbol = /^\d+$/.test(rest) ? rest : "", [wideFor, setWideFor] = useState(""), wide = wideFor === mark;
   const c = useRepoData<Compare>(repo, "compare", { from: first ?? "", to: second ?? "" }, { enabled: kind === "changes" }), one = useRepoData<Impact>(repo, `impact/${symbol}`, undefined, { enabled: kind === "impact" && !!symbol }), whole = useRepoData<PathImpact>(repo, "impact", { path: rest }, { enabled: kind === "impact" && !symbol });
+  const tech = useRepoData<TechnologyPlaces[]>(repo, "technologies/places", undefined, { enabled: kind === "tech", keep: true });
   const pasted = usePasted((s) => (kind === "pasted" && s.repo === repo ? s.result : null));
   const lists = useMemo(() => {
+    if (kind === "tech") return tech.data && { near: tech.data.find((t) => t.id === rest)?.paths ?? [], far: [] };
     if (kind === "pasted") return pasted ? pastedPaths(pasted) : { near: [], far: [] };
     if (kind === "changes") return c.data && { near: c.data.files.filter((f) => f.change !== "removed").map((f) => f.path), far: [...new Set(c.data.affected.map((a) => a.path))] };
     const levels = (symbol ? one.data : whole.data)?.levels;
     return levels && { near: [...new Set(levels.filter((l) => l.level === "direct").flatMap((l) => l.items.map((i) => i.path)))], far: [...new Set(levels.filter((l) => l.level !== "uncertain").flatMap((l) => l.items.map((i) => i.path)))] };
-  }, [kind, symbol, pasted, c.data, one.data, whole.data]);
+  }, [kind, symbol, rest, pasted, tech.data, c.data, one.data, whole.data]);
   if (!kind) return { paths: null, word: "", bar: null };
-  const failed = [c, one, whole].find((x) => x.isError), changes = kind !== "impact", subject = one.data?.symbol.name ?? baseName(rest);
+  const failed = [c, one, whole, tech].find((x) => x.isError), changes = kind !== "impact", subject = one.data?.symbol.name ?? baseName(rest);
   if (failed) return { paths: null, word: "", bar: <><span>{message(failed.error)}</span><Button size="sm" onClick={() => void failed.refetch()}>Try again</Button></> };
   if (!lists) return { paths: null, word: "", bar: <span className="animate-pulse-soft">Working out what to colour</span> };
   if (kind === "pasted" && !pasted) return { paths: null, word: "", bar: <span>The pasted change is gone: it is not kept when the page is loaded again.</span> };
+  if (kind === "tech") return { paths: lists.near, word: "with it", bar: <span>{lists.near.length ? <><span className="font-medium">{tech.data?.find((t) => t.id === rest)?.name}</span> is in {plural(lists.near.length, "file")}</> : "This technology is not in this version"}</span> };
   const choice = (on: boolean, text: string, n: number, set: boolean) => <button type="button" role="radio" aria-checked={on} onClick={() => setWideFor(set ? mark : "")} className={cx("rounded-sm px-1.5 py-0.5 text-xs", on ? "bg-marker-wash font-medium" : "text-muted hover:text-text")}>{text} {num(n)}</button>;
   return { paths: wide ? lists.far : lists.near, word: changes ? (wide ? "affected" : "changed") : "affected", bar: <><span>{kind === "pasted" ? "The pasted change" : changes ? `Version ${first} to ${second}` : <>If <span className="font-medium">{subject}</span> changes</>}, files</span><span role="radiogroup" aria-label="Which files" className="flex gap-0.5">{choice(!wide, changes ? "changed" : "directly", lists.near.length, false)}{choice(wide, changes ? "that use them" : "in all", lists.far.length, true)}</span></> };
 }

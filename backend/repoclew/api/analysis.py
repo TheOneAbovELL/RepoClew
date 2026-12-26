@@ -2,15 +2,17 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from ..ai import summaries
 from ..models import User
 from ..security import current_user, hit, slot
 from ..services import behaviour as behaviours
-from ..services import compare, flows, pending, trace
+from ..services import compare, flows, github, pending, trace
 from ..services import map as maps
+from ..services import side_by_side as beside
 from ..services.graph import RepoGraph
+from ..services.patch import MAX_TEXT
 from . import schemas as S
 from .comprehension import MAX_ID, MAX_LINE, Id, graph
 
@@ -96,6 +98,13 @@ def connection(source: str = Query(alias="from", min_length=1, max_length=2000),
         return maps.connection(g, source, target)
 
 
+@router.get("/repositories/{repo_id}/side-by-side")
+def side_by_side(a: str = Query(min_length=1, max_length=2000), b: str = Query(min_length=1, max_length=2000), g: RepoGraph = Depends(graph), user: User = Depends(current_user)) -> dict:
+    """Two folders, packages or files compared: size, purpose, what they rely on, and what connects them."""
+    with slot(g.db, user.id, "side-by-side"):
+        return beside.compare(g, a, b)
+
+
 @router.get("/repositories/{repo_id}/catalogue")
 def catalogue(symbol_id: int | None = Query(None, ge=1, le=MAX_ID), kind: str = Query("", pattern="^(|start|action|endpoint|event|command|function)$"), limit: int = Query(40, ge=1, le=100), offset: int = Query(0, ge=0, le=100_000), g: RepoGraph = Depends(graph), user: User = Depends(current_user)) -> dict:
     """The main behaviours of the program, best first. With a symbol: every flow that passes through it, and the step it has there."""
@@ -108,3 +117,36 @@ def impact_of_diff(body: S.DiffIn, g: RepoGraph = Depends(graph), user: User = D
     """What a change that is not imported yet can break. The diff is read against the current version and is not kept."""
     with slot(g.db, user.id, "impact"):
         return pending.of_diff(g, body.diff)
+
+
+def _home(g: RepoGraph) -> str:
+    return g.repo.source_ref if g.repo.source == "github" else ""
+
+
+@router.get("/repositories/{repo_id}/pulls")
+def open_pulls(g: RepoGraph = Depends(graph), user: User = Depends(current_user)) -> dict:
+    """Open pull requests of a repository that was imported from GitHub."""
+    if not (home := _home(g)):
+        return {"repository": "", "pulls": []}
+    hit(g.db, f"github-read:{user.id}", 60, 600)
+    try:
+        return {"repository": home, "pulls": github.list_pulls(home, user.id)}
+    except github.GithubError as exc:
+        raise HTTPException(502, str(exc)) from exc
+
+
+@router.post("/repositories/{repo_id}/impact/pull")
+def impact_of_pull(body: S.PullIn, g: RepoGraph = Depends(graph), user: User = Depends(current_user)) -> dict:
+    """What a pull request on GitHub can break. It is read once with the rights of this person; nothing is stored or written there."""
+    hit(g.db, f"github-read:{user.id}", 60, 600)
+    try:
+        repo, number = github.parse_pull(body.pull, _home(g))
+        about, diff = github.read_pull(repo, number, user.id, MAX_TEXT)
+    except github.GithubError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    with slot(g.db, user.id, "impact"):
+        out = pending.of_diff(g, diff)
+    here = g.v.commit_sha or ""
+    same = bool(here) and here == about["base_sha"]
+    return out | {"pull": about | {"repository": repo, "address": f"https://github.com/{repo}/pull/{number}", "same_base": same, "own": repo == _home(g)}}
+

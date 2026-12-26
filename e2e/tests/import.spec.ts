@@ -14,8 +14,12 @@ test("GitHub import through a local stand-in", async ({ page }) => {
   await page.getByTestId("import-tab-github").click();
   await page.getByTestId("import-github-input").fill("acme/tool");
   await page.getByTestId("import-submit").click();
-  await indexed(page);
+  const repo = await indexed(page);
   await expect(page.getByTestId("repo-about")).toContainText("Counts the words");
+  await page.goto(`/app/architecture/?repo=${repo}&view=impact&show=pasted`);
+  await page.getByTestId("pull-list").getByRole("button").first().click();
+  await expect(page.getByTestId("pull-about")).toContainText("Count characters instead");
+  await expect(page.getByTestId("pasted")).toContainText("count_words");
 });
 
 test.describe("refused", () => {

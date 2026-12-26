@@ -54,7 +54,7 @@ function LinkRow({ e, other, choose }: { e: MapEdge; other: MapNode | undefined;
   );
 }
 
-export function NodePanel({ d, n, close, choose, toggle, into, impact, calls, connect, mark }: { d: MapData; n: MapNode; close: () => void; choose: (key: string) => void; toggle: () => void; into: () => void; impact: () => void; calls: () => void; connect: () => void; mark?: string }) {
+export function NodePanel({ d, n, close, choose, toggle, into, impact, calls, connect, compare, mark }: { compare: () => void; d: MapData; n: MapNode; close: () => void; choose: (key: string) => void; toggle: () => void; into: () => void; impact: () => void; calls: () => void; connect: () => void; mark?: string }) {
   const by = new Map(d.nodes.map((x) => [x.key, x])), sort = (l: MapEdge[]) => [...l].sort((a, b) => b.weight - a.weight), out = sort(d.edges.filter((e) => e.source === n.key)), into_ = sort(d.edges.filter((e) => e.target === n.key)), can = n.children > 0 && n.kind !== "outside";
   const links = (title: string, Icon: LucideIcon, list: MapEdge[], other: "source" | "target") => list.length > 0 && <div className="mt-5"><h3 className="mb-1.5 flex items-center gap-2 border-t border-line pt-4 text-[0.8125rem] font-semibold"><Icon aria-hidden className="size-4 text-faint" />{title}<span className="font-normal text-faint tabular-nums">{num(list.length)}</span></h3><More as="ol" items={list} first={8}>{(e) => <LinkRow key={edgeId(e)} e={e} other={by.get(e[other])} choose={choose} />}</More></div>;
   return (
@@ -68,6 +68,7 @@ export function NodePanel({ d, n, close, choose, toggle, into, impact, calls, co
         {(n.kind === "symbol" ? !!n.symbol_id : ["file", "folder", "package"].includes(n.kind) && !!n.path) && <Button size="sm" onClick={impact}>Change impact</Button>}
         {n.kind === "symbol" && !!n.symbol_id && <Button size="sm" onClick={calls}>Calls around it</Button>}
         {!n.key.startsWith("outside:") && <Button size="sm" onClick={connect} data-testid="map-connect">How is it connected to</Button>}
+        {["folder", "package", "file", "group"].includes(n.kind) && <Button size="sm" onClick={compare} data-testid="map-compare">Compare with</Button>}
       </div>
       {links("Uses", ArrowUpRight, out, "target")}{links("Used by", ArrowDownLeft, into_, "source")}
       {!out.length && !into_.length && <p className="mt-5 text-[0.8125rem] text-muted">{n.open ? "Its links are drawn at the parts inside it." : "No link to the other parts on this map was found."}</p>}

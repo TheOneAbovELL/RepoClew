@@ -3,14 +3,15 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { create } from "zustand";
 import { Both } from "@/components/app/compare-page";
-import { Button, ButtonLink, ErrorState, Sure, textareaClass } from "@/components/ui/basic";
+import { Button, ButtonLink, ErrorState, Field, Input, Sure, textareaClass } from "@/components/ui/basic";
 import { Address, doubtOf, More, Place } from "@/components/workspace/shared";
 import { api } from "@/lib/api";
 import { cx } from "@/lib/cx";
 import { titleOf } from "@/lib/discover";
 import { num, plural, where } from "@/lib/format";
 import { repoHref } from "@/lib/links";
-import type { DiffImpact } from "@/lib/types";
+import { useRepo, useRepoData } from "@/lib/hooks";
+import type { DiffImpact, Pull } from "@/lib/types";
 import { Levels, RiskNote } from "./impact";
 
 const MOST = 600_000;
@@ -21,18 +22,26 @@ const CHANGE: Record<string, string> = { body: "Code inside changed", signature:
 
 /** Paste a change that is not imported yet, and see what it can break. */
 export function Pasted({ repo }: { repo: string }) {
-  const kept = usePasted(), mine = kept.repo === repo, [text, setText] = useState(mine ? kept.text : ""), d = mine ? kept.result : null;
+  const info = useRepo(repo), kept = usePasted(), mine = kept.repo === repo, [text, setText] = useState(mine ? kept.text : ""), d = mine ? kept.result : null;
   const run = useMutation({ mutationFn: () => api.post<DiffImpact>(`/repositories/${repo}/impact/diff`, { diff: text }), onSuccess: (result) => usePasted.setState({ repo, text, result }) }), long = text.length > MOST;
+  const [pull, setPull] = useState(""), open = useRepoData<{ repository: string; pulls: Pull[] }>(repo, "pulls", undefined, { enabled: info.data?.source === "github" });
+  const read = useMutation({ mutationFn: (which: string) => api.post<DiffImpact>(`/repositories/${repo}/impact/pull`, { pull: which }), onSuccess: (result) => usePasted.setState({ repo, text: "", result }) }), failed = read.isError ? read.error : run.isError ? run.error : null, working = run.isPending || read.isPending;
   return (
     <div data-testid="pasted">
       <h2 className="text-base font-semibold">What would this change reach?</h2>
-      <p className="mt-1 text-[0.8125rem] text-muted">Paste the output of <code className="ic">git diff</code>. It is read against the version shown here, and not kept.</p>
-      <form className="mt-3" onSubmit={(e) => { e.preventDefault(); run.mutate(); }}>
+      <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); if (pull.trim()) { run.reset(); read.mutate(pull.trim()); } }}>
+        <div className="min-w-64 flex-1"><Field label="A pull request on GitHub" htmlFor="pull"><Input id="pull" data-testid="pull-input" value={pull} maxLength={300} placeholder={info.data?.source === "github" ? "Its number or address" : "https://github.com/owner/name/pull/12"} onChange={(e) => setPull(e.target.value)} /></Field></div>
+        <Button type="submit" variant="primary" busy={read.isPending} disabled={!pull.trim()} data-testid="pull-run">Read it</Button>
+      </form>
+      {(open.data?.pulls.length ?? 0) > 0 && <ul className="mt-2" data-testid="pull-list">{open.data!.pulls.slice(0, 8).map((x) => <li key={x.number}><button type="button" disabled={working} onClick={() => { setPull(String(x.number)); run.reset(); read.mutate(String(x.number)); }} className="-mx-2 flex w-[calc(100%+1rem)] items-baseline gap-2 rounded-md px-2 py-1.5 text-left text-[0.8125rem] hover:bg-hover"><span className="font-mono text-xs text-faint">#{x.number}</span><span className="min-w-0 flex-1 truncate">{x.title}</span><span className="text-xs text-faint">{x.author}{x.draft && ", draft"}</span></button></li>)}</ul>}
+      <p className="mt-6 text-[0.8125rem] text-muted">Or paste the output of <code className="ic">git diff</code>. It is read against the version shown here, and not kept.</p>
+      <form className="mt-3" onSubmit={(e) => { e.preventDefault(); read.reset(); run.mutate(); }}>
         <textarea data-testid="pasted-diff" aria-label="The change, as a unified diff" spellCheck={false} rows={d ? 4 : 12} value={text} onChange={(e) => setText(e.target.value)} placeholder={"diff --git a/src/app.py b/src/app.py\n@@ -10,7 +10,7 @@"} className={cx(textareaClass, "font-mono leading-relaxed")} />
         <div className="mt-2 flex items-center gap-3"><Button type="submit" variant="primary" busy={run.isPending} disabled={!text.trim() || long} data-testid="pasted-run">See what it reaches</Button>{long && <p className="text-xs text-danger">That is {num(text.length)} characters. The limit is {num(MOST)}. Paste it in parts.</p>}</div>
       </form>
-      {run.isError && <ErrorState className="mt-5" title="This change could not be read" error={run.error} />}
-      {d && !run.isPending && !run.isError && (d.supported ? <Result repo={repo} d={d} /> : <p className="mt-5 text-muted">{d.reason || "This is not a change that can be read."}</p>)}
+      {failed && <ErrorState className="mt-5" title="This change could not be read" error={failed} />}
+      {d?.pull && !working && !failed && <div data-testid="pull-about" className="mt-6 border-l-2 border-accent pl-3 text-[0.8125rem]"><a href={d.pull.address} target="_blank" rel="noreferrer noopener" className="font-medium underline underline-offset-3">{d.pull.title}</a><p className="text-muted">{d.pull.repository} #{d.pull.number} by {d.pull.author}, {d.pull.state}</p>{!d.pull.own && <p className="mt-1">This belongs to another repository than the one shown here.</p>}{d.pull.own && !d.pull.same_base && <p className="mt-1">It starts from another commit than the version stored here. Lines that no longer match are listed as unknown.</p>}</div>}
+      {d && !working && !failed && (d.supported ? <Result repo={repo} d={d} /> : <p className="mt-5 text-muted">{d.reason || "This is not a change that can be read."}</p>)}
     </div>
   );
 }

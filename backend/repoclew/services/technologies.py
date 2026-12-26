@@ -42,7 +42,8 @@ from .textsearch import _Reader
 
 log = logging.getLogger("repoclew.technologies")
 SET_ASIDE = {NOTES[k] for k in ("generated", "vendored", "minified")}  # not written for this project
-LAYOUT = 3  # raise it when the stored facts change
+LAYOUT = 4  # raise it when the stored facts change
+MAX_PATHS = 2000  # files of one technology, for the map
 MAX_FILES, MAX_SECONDS = 20_000, 15.0  # whose imports are read
 MAX_SHOWN, MAX_PLACES, MAX_UNKNOWN = 70, 5, 25
 MANIFESTS = {"package.json": "js", "composer.json": "php", "pyproject.toml": "py", "Cargo.toml": "rs", "go.mod": "go", "Gemfile": "rb", "pom.xml": "jvm", "build.gradle": "jvm", "build.gradle.kts": "jvm", "pubspec.yaml": "dart"}
@@ -78,6 +79,11 @@ def beside(path: str) -> bool:
 _kept = Bounded(24)  # (version, what) -> facts; a finished version never changes
 _locks: dict[tuple, threading.Lock] = {}
 _guard = threading.Lock()
+
+
+def places(g: RepoGraph) -> list[dict]:
+    """Every technology with the files that show it, for the map."""
+    return [{"id": r["id"], "name": TECHNOLOGIES[r["id"]].name, "kind": TECHNOLOGIES[r["id"]].kind, "main": r["main"], "paths": r["paths"]} for r in facts(g)["technologies"]]
 
 
 def fact_key(repo_id: str, version_id: str, what: str, layout: int) -> str:
@@ -604,7 +610,7 @@ def _assemble(g: RepoGraph, x: _Facts) -> dict:
             f = by_path[w["path"]]
             lines = x.text(f).splitlines() if f.size < 1_000_000 else []
             w["text"] = clean(lines[w["line"] - 1], 160) if 0 < w["line"] <= len(lines) else ""
-        out.append({"id": t.id, "role": roles.role(t), "files": len(files) or len({p["path"] for p in x.named.get(t.id, ())}), "main": t.id in main, "imported": len(roles.program.get(t.id, ())), "set_up": any(p["how"] != "manifest" for p in x.named.get(t.id, ())), "tests_only": bool(x.used.get(t.id)) and not roles.program.get(t.id) and not x.named.get(t.id), "where": where, "works_with": together.get(t.id, []), "certainty": "verified"})
+        out.append({"id": t.id, "role": roles.role(t), "files": len(files) or len({p["path"] for p in x.named.get(t.id, ())}), "main": t.id in main, "imported": len(roles.program.get(t.id, ())), "set_up": any(p["how"] != "manifest" for p in x.named.get(t.id, ())), "tests_only": bool(x.used.get(t.id)) and not roles.program.get(t.id) and not x.named.get(t.id), "where": where, "paths": sorted({x.files[i].path for i in files} | {p["path"] for p in x.named.get(t.id, ())})[:MAX_PATHS], "works_with": together.get(t.id, []), "certainty": "verified"})
     unknown = [u for (eco, _), u in x.unknown.items() if not _ours(u["name"], x, eco)]
     unknown.sort(key=lambda u: (-u["files"], not u["declared"], u["name"]))
     return {"technologies": out, "unknown": [{"name": u["name"], "path": u["path"], "line": u["line"], "files": u["files"]} for u in unknown[:MAX_UNKNOWN]], "more": max(0, len(unknown) - MAX_UNKNOWN), "limits": x.limits, "itself": sorted(x.own), "name": ov.get("name", "")}

@@ -44,6 +44,13 @@ def list_technologies(level: S.Level = "beginner", g: RepoGraph = Depends(graph)
         return technologies.answer(g, level)
 
 
+@router.get("/repositories/{repo_id}/technologies/places")
+def technology_places(g: RepoGraph = Depends(graph), user: User = Depends(current_user)) -> list[dict]:
+    """Every technology with the files that show it, so that the map can point them out."""
+    with soon(user.id, "learning"):
+        return technologies.places(g)
+
+
 @router.get("/repositories/{repo_id}/architecture-lesson")
 def read_architecture_lesson(level: S.Level = "beginner", g: RepoGraph = Depends(graph), user: User = Depends(current_user)) -> dict:
     """A lesson to be read beside the map. Chapters without facts are left out."""

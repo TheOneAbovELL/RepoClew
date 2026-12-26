@@ -102,7 +102,9 @@ export interface ContractFields {
   requests: number; limits: string[];
 }
 /** What a change that was only pasted would reach. */
+export interface Pull { number: number; title: string; author: string; state: string; draft: boolean; base: string; base_sha: string; head: string; updated_at: string | null }
 export interface DiffImpact {
+  /** Only when the change came from GitHub. */ pull?: Pull & { repository: string; address: string; same_base: boolean; own: boolean };
   supported: boolean; reason: string; version: number; truncated: boolean; limits: string[]; risk: Risk; levels: Reached["levels"]; unknown: { path: string; line: number; text: string }[];
   files: { path: string; change: string; to_path: string; known: boolean; reason: string; moved: number }[]; symbols: { symbol: SymbolRef; change: "body" | "signature" | "removed"; lines: number[]; before: string; after: string }[]; outside: { path: string; line: number; text: string; kind: string }[];
   flows: ProgramFlow[]; flows_total: number; endpoints: (Endpoint & { address_changes: boolean; why: string; depth: number })[]; tests: { path: string; how: string; why: string; names: string[] }[];
@@ -260,6 +262,13 @@ export interface Story {
   steps: StoryStep[]; terms: Term[]; questions: StoryQuestion[]; next: { title: string; why: string; path: string; symbol: Partial<SymbolRef> | null }[]; unknown: string[];
 }
 export interface Technology { id: string; name: string; kind: string; what: string; analogy: string; why: string; role: string; without: string; files: number; main: boolean; where: { path: string; line: number; text: string }[]; works_with: { id: string; how: string }[]; concepts: Term[]; certainty: Certainty }
+export interface TechnologyPlaces { id: string; name: string; kind: string; main: boolean; paths: string[] }
+export interface PartFacts {
+  key: string; name: string; kind: string; files: number; lines: number; tests: number; languages: { name: string; lines: number }[]; layer: string; functions: number; types: number; about: string; main_file: string; endpoints: string[]; endpoint_count: number;
+  data: { name: string; access: string[] }[]; technologies: string[]; relies_on: number; used_by: number; tested: { direct: number; indirect: number; files: number }; history: { commits: number; people: string[]; heat: number } | null;
+}
+export interface Between { kinds: Record<string, number>; total: number; verified: number; evidence: { path: string; line: number; text: string; kind: string }[] }
+export interface SideBySide { a: PartFacts; b: PartFacts; inside: boolean; a_to_b: Between; b_to_a: Between; shared: string[]; shared_total: number; limits: string[] }
 export interface Chapter {
   key: string; title: string; question: string; minutes: number; points: Point[]; focus: string[]; open: string[]; components: { key: string; name: string; job: string; why: string; path: string; line: number; repository?: string }[];
   journey: { from: string; to: string; carries: string; why: string; path: string; line: number; certainty: Certainty | ""; repository?: string }[]; check: { question: string; options: string[]; answer: number; because: string; path: string; line: number; repository?: string } | null;

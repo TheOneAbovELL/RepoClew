@@ -72,6 +72,19 @@ test("two repositories of one project are connected, searched and followed for a
   await expect(page.getByTestId("impact-across")).toContainText("loadStock");
 });
 
+test("a technology filters the map, and two parts are put side by side", async ({ page }) => {
+  await page.goto(`/app/architecture/?repo=${repoOf()}&view=map&open=backend/app`);
+  await page.getByTestId("map-technology").click();
+  await page.getByTestId("map-tech-fastapi").click();
+  await expect(page.getByTestId("map-overlay")).toContainText(/FastAPI is in \d+ files/);
+  await page.getByTestId("map-form-list").click();
+  await page.getByRole("button", { name: /^routes/ }).first().click();
+  await page.getByTestId("map-compare").click();
+  await page.getByRole("button", { name: /^services/ }).first().click();
+  await expect(page.getByTestId("map-beside")).toContainText("routes uses services");
+  await accessible(page, "side by side");
+});
+
 test("the learning screens are accessible in light and dark", async ({ page }) => {
   test.setTimeout(120_000);
   for (const colorScheme of ["light", "dark"] as const) {

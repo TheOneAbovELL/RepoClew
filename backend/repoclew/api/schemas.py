@@ -196,5 +196,9 @@ class TourPatch(BaseModel):
     shared: bool | None = None
 
 
+class PullIn(BaseModel):
+    pull: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
+
+
 class DiffIn(BaseModel):
     diff: str = Field(min_length=1, max_length=600_000)
