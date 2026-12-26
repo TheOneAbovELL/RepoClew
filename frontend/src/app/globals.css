@@ -151,6 +151,9 @@
 @keyframes pulse-soft { 50% { opacity: 0.45; } }
 
 @layer base {
+  /* A grid without columns of its own would grow with its longest line that must not wrap. */
+  .grid { grid-template-columns: minmax(0, 1fr); }
+
   html { scroll-padding-top: 5rem; }
   body { background: var(--canvas); color: var(--text); font-family: var(--font-sans); font-size: 0.875rem; line-height: 1.5; -webkit-font-smoothing: antialiased; }
   *, ::before, ::after { border-color: var(--border); }

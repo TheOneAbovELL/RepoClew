@@ -6,7 +6,7 @@ import json
 import re
 
 import pytest
-from conftest import import_zip
+from conftest import drain, import_zip, zip_bytes
 
 from repoclew.intel.technologies import LEVELS
 from repoclew.services.architecture_lesson import documented
@@ -130,9 +130,33 @@ def test_text_from_names_is_not_a_description():
 
 
 def test_the_first_chapter_says_what_a_program_is_about_when_the_readme_does_not(client):
-    from conftest import import_zip
+    from conftest import drain, import_zip, zip_bytes
 
     rid = import_zip(client, {"README.md": "# App\n\nBuild it with pip and run it with uvicorn on your machine.\n", "requirements.txt": "sqlalchemy\n", "app/models.py": "from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Owner(Base):\n    __tablename__ = \"owners\"\n    id: Mapped[int] = mapped_column(primary_key=True)\n\n\nclass Visit(Base):\n    __tablename__ = \"visits\"\n    id: Mapped[int] = mapped_column(primary_key=True)\n"}, "clinic")["id"]
     first = client.get(f"/api/repositories/{rid}/architecture-lesson", params={"level": "beginner"}).json()["chapters"][0]
     point = next(p for p in first["points"] if "what it is about" in p["text"])
     assert "Owner" in point["text"] and "Visit" in point["text"] and point["path"] == "app/models.py" and point["certainty"] == "inferred"
+
+
+def test_an_import_leaves_the_first_lesson_ready(client, bookshop, monkeypatch):
+    """Nothing is worked out on the first visit, and an old version takes its prepared lessons with it."""
+    from repoclew.config import get_settings
+    from repoclew.services import architecture_lesson, learning_path, prepare, technologies
+    from repoclew.storage import get_storage
+
+    for module in (technologies, architecture_lesson, learning_path):
+        monkeypatch.setattr(module, "_gather", lambda g: pytest.fail("worked out again"))
+    technologies._kept.clear()
+    base = f"/api/repositories/{bookshop['id']}"
+    for part in ("architecture-lesson", "technologies", "learning"):
+        assert client.get(f"{base}/{part}").status_code == 200, part
+    monkeypatch.undo()
+
+    monkeypatch.setattr(get_settings(), "keep_versions", 1)
+    repo = import_zip(client, {"a.py": "def first(): ...\n"}, "short-lived")
+    listed = lambda: {k for k, *_ in get_storage().list() if k.startswith(repo["id"])}  # noqa: E731
+    names = [k for k in listed() if "/architecture-" in k]
+    assert len(names) == 1 and set(prepare.keys(repo["id"], names[0].split("/")[1])) <= listed()
+    assert client.post(f"/api/repositories/{repo['id']}/update", files={"file": ("b.zip", zip_bytes({"a.py": "def second(): ...\n"}))}).is_success
+    drain()
+    assert names[0] not in listed() and any("/architecture-" in k for k in listed())

@@ -191,8 +191,12 @@ def _gather(g: RepoGraph) -> dict:
     return {"paths": [p.head | {"steps": p.steps} for p in made if p is not None and len(p.steps) >= 2]}
 
 
+def facts_layout() -> int:
+    return LAYOUT * 1000 + architecture_lesson.LAYOUT * 100 + technologies.LAYOUT
+
+
 def paths(g: RepoGraph) -> list[dict]:
-    return remembered(g, "learning-paths", LAYOUT * 1000 + architecture_lesson.LAYOUT * 100 + technologies.LAYOUT, _gather)["paths"]
+    return remembered(g, "learning-paths", facts_layout(), _gather)["paths"]
 
 
 # ---- what a person did --------------------------------------------------------------------------------

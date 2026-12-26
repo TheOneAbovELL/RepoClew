@@ -573,6 +573,13 @@ def run_index(lease: Lease, report: Report) -> None:
     job.keep_history()
     job.keep_offers()
     job.publish()
+    job.parsed = job.linked = None  # a large repository needs the memory for its lessons
+    try:
+        from .prepare import prepare  # not needed by the processes that only read files
+
+        prepare(job.repo_id)
+    except Exception:
+        log.exception("Preparing the lessons after job %s failed", lease.job_id)
     try:  # the import has succeeded; housekeeping repeats whatever fails here
         if job.payload.get("archive"):
             job.storage.delete(job.payload["archive"])
@@ -594,6 +601,8 @@ def _text(value: str, limit: int | None = None) -> str:
 
 def prune(repo_id: str) -> None:
     """Keep the newest versions and delete packs that nothing refers to any more."""
+    from .prepare import keys as prepared
+
     storage = get_storage()
     with session_scope() as db:
         rows = db.execute(select(RepositoryVersion.id, RepositoryVersion.status).where(RepositoryVersion.repository_id == repo_id).order_by(RepositoryVersion.number.desc())).all()
@@ -611,7 +620,7 @@ def prune(repo_id: str) -> None:
         with session_scope() as db:
             family = select(RepositoryVersion.id).where(RepositoryVersion.repository_id == repo_id)
             used = {p for p in packs if db.scalar(select(File.id).where(File.version_id.in_(family), (File.pack == p) | (File.parse_pack == p)).limit(1))}
-        for key in [*(packs - used), f"{repo_id}/{v}/vectors.npz", f"{repo_id}/{v}/words.npz", unresolved.key(repo_id, v), offers.key(repo_id, v), *history.keys(repo_id, v), _state_key(repo_id, v)]:
+        for key in [*(packs - used), f"{repo_id}/{v}/vectors.npz", f"{repo_id}/{v}/words.npz", unresolved.key(repo_id, v), offers.key(repo_id, v), *history.keys(repo_id, v), *prepared(repo_id, v), _state_key(repo_id, v)]:
             storage.delete(key)
 
 

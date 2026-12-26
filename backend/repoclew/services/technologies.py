@@ -80,6 +80,10 @@ _locks: dict[tuple, threading.Lock] = {}
 _guard = threading.Lock()
 
 
+def fact_key(repo_id: str, version_id: str, what: str, layout: int) -> str:
+    return f"{repo_id}/{version_id}/{what}-{ENGINE_VERSION}-{layout}.json"
+
+
 def remembered(g: RepoGraph, what: str, layout: int, make: Callable[[RepoGraph], dict]) -> dict:
     """Facts about a finished version: from memory, from storage, or worked out once and stored beside the version."""
     key = (g.v.id, what, ENGINE_VERSION, layout)
@@ -91,7 +95,7 @@ def remembered(g: RepoGraph, what: str, layout: int, make: Callable[[RepoGraph],
         with lock:
             if (hit := _kept.get(key)) is not None:
                 return hit
-            name = f"{g.repo.id}/{g.v.id}/{what}-{ENGINE_VERSION}-{layout}.json"
+            name = fact_key(g.repo.id, g.v.id, what, layout)
             try:
                 hit = json.loads(zlib.decompress(get_storage().get(name)))
             except (Missing, StorageError, zlib.error, ValueError):
