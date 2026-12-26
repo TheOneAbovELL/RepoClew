@@ -23,7 +23,6 @@ export default defineConfig({
   testDir: "tests",
   workers: 1, // one account and one worker process are shared
   fullyParallel: false,
-  retries: process.env.CI && process.env.E2E_BROWSER === "firefox" ? 1 : 0, // its page has crashed there; a second pass is reported as flaky, never hidden
   timeout: 60_000,
   expect: { timeout: 15_000 },
   reporter: [["list"], ["html", { open: "never" }]],

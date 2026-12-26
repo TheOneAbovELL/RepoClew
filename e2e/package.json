@@ -5,10 +5,10 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": { "test": "playwright test", "report": "playwright show-report" },
-  "overrides": { "playwright-core": "1.65.1" },
+  "overrides": { "playwright-core": "1.66.1" },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.0",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.66.1",
     "@types/node": "^22.0.0",
     "fflate": "^0.8.2",
     "typescript": "^5.7.0"

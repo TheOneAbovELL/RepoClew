@@ -27,7 +27,7 @@ Tests use no network and no AI provider.
 | Backend on PostgreSQL 18, Linux | 2,091 passed, 5 skipped |
 | Interface | 133 passed, types and lint clean |
 | Browser: Chromium, WebKit | 46 passed in each |
-| Browser: Firefox | 45 passed, 1 passed at the second try (Firefox may repeat a test once, because its page process crashes now and then in CI) |
+| Browser: Firefox | 45 passed, 1 passed at the second try (a fault of Firefox 159 with the accessibility checker; since then the tests use Firefox 162 and never repeat a test) |
 | Installation of the package without Node.js | Linux, Windows, macOS |
 | Containers: one alone, and with PostgreSQL | started, data kept after a restart, backup made |
 | Editor extension in VS Code | passed |
