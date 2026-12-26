@@ -364,7 +364,7 @@ class Linker:
                     self.partial.setdefault((fam, self.dir[path], s.meta["owner"]), {}).setdefault(s.name, (path, i))
                 if s.meta.get("model"):
                     for name in (s.name.lower(), str(s.meta.get("table", "")).lower()):
-                        if pf.language == "sql":
+                        if pf.language == "sql" or pf.language == "prisma" and "/migrations/" in path:  # an old copy of the schema
                             tables.append((name, (path, i)))
                         else:
                             self.models.setdefault(name, (path, i))

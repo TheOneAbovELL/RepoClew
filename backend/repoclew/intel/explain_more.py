@@ -337,6 +337,17 @@ def _solidity(text: str, _last: bool) -> tuple[str, list[str]]:  # noqa: PLR0911
     return "", []
 
 
+def _joined(top: list[dict], rows: list[dict]) -> list[str]:
+    """Steps for a summary: a condition is told together with the first thing that it leads to."""
+    out = []
+    for r in top:
+        below = next((x for x in rows if x["start"] > r["start"]), None)
+        inside = below["text"][:1].lower() + below["text"][1:] if below is not None and below["depth"] > r["depth"] and not below["text"].startswith("A note") else ""
+        said = re.sub(r"(?:, do the steps below|, do the following)\.$", f": {inside}" if inside else ", more steps follow.", r["text"])
+        out.append(said)
+    return out
+
+
 def explain(language: str, source: bytes, start: int, end: int, level: str) -> dict:
     lines = source.decode("utf-8", "replace").splitlines()
     start, end = sorted((max(1, min(start, len(lines) or 1)), max(1, min(end, len(lines) or 1))))
@@ -368,7 +379,9 @@ def explain(language: str, source: bytes, start: int, end: int, level: str) -> d
     top = [r for r in rows if r["depth"] <= (1 if whole else 0)] or rows
     steps = [r["text"] for r in (top[1:] if whole and len(top) > 1 else top)]
     doc = whole.doc if whole else ""
-    simple = (f"The source says: “{doc.splitlines()[0][:300]}” " if doc else f"The source does not describe `{whole.name}`, so this is read from its lines. " if whole else "") + (" ".join(steps[:5]) if whole in functions or not whole else f"It has {len([s for s in functions if whole.start_line <= s.start_line <= whole.end_line])} functions.")
+    head = re.split(r"(?<=[.!?])\s|\n\s*\n|\n\s*[*#@-]", doc.strip())[0] if doc else ""
+    told = _joined(top[1:] if whole and len(top) > 1 else top, rows)
+    simple = (f"The source says: “{re.sub(r'\s+', ' ', head)[:300]}” " if head else f"The source does not describe `{whole.name}`, so this is read from its lines. " if whole else "") + (("" if head and whole else " ".join(told[:5])) if whole in functions or not whole else f"It has {len([s for s in functions if whole.start_line <= s.start_line <= whole.end_line])} functions.")
     if level in ("beginner", "learner"):
         for idea in ideas[:3]:
             row = next((r for r in rows if idea in read(next(t for a, _, t in parts if a == r["start"]), False)[1]), None)

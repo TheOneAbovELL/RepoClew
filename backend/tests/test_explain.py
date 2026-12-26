@@ -437,3 +437,10 @@ def test_solidity_line_by_line():
     assert said[7].startswith("Go on only if `balances[msg.sender] >= value`. Otherwise everything done so far in this call is undone")
     assert said[9].startswith("Add `value` to `balances[to]`") and "Report `Moved`" in said[10] and "with the error `Nothing`" in said[11] and said[12].startswith("Finish, and hand back `true`.")
     assert explain_selection("solidity", source, 14, 14)["title"] == "Closing line" and explain_selection("elixir", b"\n\n", 1, 1)["title"] == "Empty line"
+
+
+def test_a_summary_does_not_point_to_steps_that_are_not_there():
+    source = b"contract A {\n    function pay(uint256 n) public {\n        if (n == 0) {\n            revert Nothing();\n        }\n        total += n;\n    }\n    /// Moves it\n    /// at once. More.\n    function go() public { run(); }\n}\n"
+    ex = explain_selection("solidity", source, 2, 7, "beginner")
+    assert "below" not in ex["simple"] and "If `n == 0`: stop and undo everything" in ex["simple"] and "Add `n` to `total`" in ex["simple"]
+    assert explain_selection("solidity", source, 10, 10, "beginner")["simple"] == "The source says: \u201cMoves it at once.\u201d"
