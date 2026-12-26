@@ -384,3 +384,48 @@ def test_proxies(path, text, expected):
 def test_words_that_say_nothing():
     assert all(connections.general(r) for r in ("/", "/health", "/api/v1/login", "/{id}", "/api")) and not connections.general("/api/orders/{id}")
     assert workspace._worst("verified", "possible") == "possible"
+
+
+# ---- a lesson about the whole system ---------------------------------------------------------------
+@pytest.mark.parametrize("level", ["beginner", "learner", "intermediate", "advanced", "deep"])
+def test_a_lesson_about_the_whole_system(client, shop, level):
+    pid, ids = shop
+    d = ask(client, pid, "lesson", level=level)
+    chapters = {c["key"]: c for c in d["chapters"]}
+    assert list(chapters) == ["purpose", "talk", "request", "dependencies", "change"]
+    for c in d["chapters"]:
+        assert c["points"] and set(c["focus"]) <= set(ids.values())
+        for x in [*c["points"], *c["journey"], *([c["check"]] if c["check"] else [])]:
+            assert not x["path"] or client.get(f"/api/repositories/{x['repository']}/file", params={"path": x["path"]}).json()["lines"] >= x["line"], x
+        for j in c["journey"]:
+            assert {j["from"], j["to"]} <= set(ids.values())
+    assert len({c["question"] for c in d["chapters"]}) == 5
+
+
+def test_a_request_is_followed_through_the_repositories(client, shop):
+    pid, ids = shop
+    c = next(c for c in ask(client, pid, "lesson")["chapters"] if c["key"] == "request")
+    way = [(j["from"], j["to"]) for j in c["journey"]]
+    assert way[0] == (ids["web"], ids["orders"]), c
+    said = " ".join(p["text"] for p in c["points"])
+    assert all(name in said for name in ("loadOrder", "GET /api/orders/{…}", "read_order", "find_order"))
+    assert c["check"]["options"][c["check"]["answer"]] == "orders"
+
+
+def test_a_request_goes_on_through_a_service_and_an_event(second):
+    web = {"package.json": '{"name": "w"}', "a.ts": "export async function buy(id: string) {\n  return fetch(`/api/purchases/${id}/confirm`, { method: 'POST' });\n}\n"}
+    first = {"requirements.txt": "fastapi\nkafka-python\n", "main.py": 'from fastapi import FastAPI\nfrom kafka import KafkaProducer\n\napp = FastAPI()\nproducer = KafkaProducer()\n\n\n@app.post("/api/purchases/{id}/confirm")\ndef confirm(id: int):\n    """Confirms a purchase."""\n    tell(id)\n    return id\n\n\ndef tell(id):\n    producer.send("purchase-confirmed", b"x")\n'}
+    then = {"requirements.txt": "kafka-python\n", "main.py": 'from kafka import KafkaConsumer\n\n\ndef pack(m):\n    """Packs a parcel."""\n    return m\n\n\ndef run():\n    for m in KafkaConsumer("purchase-confirmed"):\n        pack(m)\n'}
+    pid, ids = make(second, {"web": web, "purchases": first, "parcels": then}, "chain")
+    c = next(c for c in ask(second, pid, "lesson")["chapters"] if c["key"] == "request")
+    assert [(j["from"], j["to"]) for j in c["journey"]] == [(ids["web"], ids["purchases"]), (ids["purchases"], ids["parcels"])]
+    assert c["journey"][1]["certainty"] == "inferred", "an event is never proven"
+    later = next(c for c in ask(second, pid, "lesson")["chapters"] if c["key"] == "dependencies")["points"]
+    assert not any("When parcels is not running" in p["text"] or "When purchases is not running, a part of parcels" in p["text"] for p in later)
+
+
+def test_a_lesson_needs_two_repositories_and_its_owner(client, new_client, shop):
+    alone, _ = make(client, {"one": STOCK}, "alone")
+    assert ask(client, alone, "lesson")["chapters"] == []
+    assert client.get(f"/api/projects/{shop[0]}/lesson", params={"level": "nobody"}).status_code == 422
+    assert new_client("lesson-stranger@example.com").get(f"/api/projects/{shop[0]}/lesson").status_code == 404

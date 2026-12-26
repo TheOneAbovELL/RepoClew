@@ -84,3 +84,16 @@ test("the learning screens are accessible in light and dark", async ({ page }) =
     }
   }
 });
+
+test("a lesson about several repositories points into each of them", async ({ page }) => {
+  const all = await (await page.request.get("/api/projects")).json(), system = all.find((p: { name: string }) => p.name === "Shop system"); // made two tests before
+  await page.goto(`/app/project/?project=${system.id}`);
+  await page.getByTestId("project-learn").click();
+  await expect(page.getByTestId("chapter-title")).toHaveText("What this system is made of");
+  await page.getByTestId("chapter-next").click();
+  await expect(page.getByTestId("chapter-title")).toHaveText("Who needs whom");
+  await accessible(page, "project lesson");
+  await page.getByTestId("lesson-link").first().click();
+  await page.getByTestId("architecture-lesson").getByRole("link", { name: /line \d+/ }).first().click();
+  await expect(page).toHaveURL(/\/app\/workspace\/\?.*repo=/);
+});

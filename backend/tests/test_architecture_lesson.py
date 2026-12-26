@@ -130,7 +130,7 @@ def test_text_from_names_is_not_a_description():
 
 
 def test_the_first_chapter_says_what_a_program_is_about_when_the_readme_does_not(client):
-    from conftest import drain, import_zip, zip_bytes
+    from conftest import import_zip
 
     rid = import_zip(client, {"README.md": "# App\n\nBuild it with pip and run it with uvicorn on your machine.\n", "requirements.txt": "sqlalchemy\n", "app/models.py": "from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Owner(Base):\n    __tablename__ = \"owners\"\n    id: Mapped[int] = mapped_column(primary_key=True)\n\n\nclass Visit(Base):\n    __tablename__ = \"visits\"\n    id: Mapped[int] = mapped_column(primary_key=True)\n"}, "clinic")["id"]
     first = client.get(f"/api/repositories/{rid}/architecture-lesson", params={"level": "beginner"}).json()["chapters"][0]

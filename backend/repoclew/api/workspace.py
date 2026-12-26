@@ -8,7 +8,8 @@ from sqlalchemy.orm import Session
 from ..db import get_db
 from ..models import Project, User
 from ..security import current_user, owned_project, owned_repository
-from ..services import workspace, workspace_search
+from ..services import system_lesson, workspace, workspace_search
+from . import schemas as S
 from .comprehension import MAX_ID, soon
 
 router = APIRouter()
@@ -23,6 +24,13 @@ def connections(p: Project = Depends(project), user: User = Depends(current_user
     """What connects the repositories of a project, with both ends and how sure each link is."""
     with soon(user.id, "workspace", limit=2):
         return workspace.answer(db, p)
+
+
+@router.get("/projects/{project_id}/lesson")
+def lesson(level: S.Level = "beginner", p: Project = Depends(project), user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    """How the repositories of a project work together, as a lesson. Without at least two finished repositories it has no chapters."""
+    with soon(user.id, "workspace", limit=2):
+        return system_lesson.answer(db, p, level)
 
 
 @router.get("/projects/{project_id}/search")

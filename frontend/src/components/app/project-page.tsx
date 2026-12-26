@@ -1,18 +1,19 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
-import { Plus, X } from "lucide-react";
+import { GraduationCap, Plus, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { ButtonLink, Empty, ErrorState, IconButton, pill, SearchInput, Skeleton, SkeletonText } from "@/components/ui/basic";
+import { Button, ButtonLink, Empty, ErrorState, IconButton, pill, SearchInput, Skeleton, SkeletonText } from "@/components/ui/basic";
 import { FileGlyph, SymbolIcon } from "@/components/ui/glyph";
 import { Graph, type GEdge, type GNode } from "@/components/graph/graph";
+import { LessonPanel } from "@/components/learn/architecture-lesson";
 import { api } from "@/lib/api";
 import { cx } from "@/lib/cx";
 import { num, plural, where } from "@/lib/format";
-import { useDebounced, useProjects } from "@/lib/hooks";
+import { useDebounced, usePrefs, useProjects } from "@/lib/hooks";
 import { codeHref, repoHref } from "@/lib/links";
 import { LINK_LEVEL, LINK_WORD } from "@/lib/across";
-import type { Connections, CrossLink, CrossSearch, Spot } from "@/lib/types";
+import type { ArchitectureLesson, Chapter, Connections, CrossLink, CrossSearch, Spot } from "@/lib/types";
 import Link from "next/link";
 import { Page } from "./shell";
 
@@ -23,14 +24,17 @@ const ROLE: Record<string, [string, string]> = { interface: ["Interface", "Inter
 
 export function ProjectPage() {
   const params = useSearchParams(), id = params.get("project") ?? "", projects = useProjects(), project = projects.data?.find((p) => p.id === id);
+  const [turn, setTurn] = useState(Number(params.get("learn")) || 0), learn = (n: number) => { setTurn(n); window.history.replaceState(null, "", `/app/project/?project=${id}${n ? `&learn=${n}` : ""}`); };
   const [typed, setTyped] = useState(params.get("q") ?? ""), q = useDebounced(typed.trim(), 220);
   const links = useQuery({ queryKey: ["project", id, "connections"], queryFn: ({ signal }) => api.get<Connections>(`/projects/${id}/connections`, undefined, signal), enabled: !!id, staleTime: 20_000 });
   if (projects.isError) return <Page title="Project"><ErrorState error={projects.error} onRetry={() => void projects.refetch()} /></Page>;
   if (!projects.data) return <Page title="Project"><SkeletonText lines={6} /></Page>;
   if (!project) return <Page title="Project"><Empty title="This project does not exist" action={<ButtonLink href="/app/">All projects</ButtonLink>}>It may have been deleted, or it belongs to another account.</Empty></Page>;
+  if (turn && links.data) return <Lesson project={project.id} name={project.name} d={links.data} turn={turn} go={learn} />;
+  const several = (links.data?.repositories.filter((r) => r.ready).length ?? 0) > 1;
   const find = (v: string) => { setTyped(v); window.history.replaceState(null, "", `/app/project/?project=${id}${v.trim() ? `&q=${encodeURIComponent(v.trim())}` : ""}`); };
   return (
-    <Page title={project.name} about={project.description || `${plural(project.repositories.length, "repository", "repositories")}, read as one system.`} actions={<ButtonLink href={`/app/import/?project=${id}`}><Plus className="size-4" />Add a repository</ButtonLink>}>
+    <Page title={project.name} about={project.description || `${plural(project.repositories.length, "repository", "repositories")}, read as one system.`} actions={<>{several && <Button variant="primary" data-testid="project-learn" onClick={() => learn(1)}><GraduationCap className="size-4" />Learn how it works together</Button>}<ButtonLink href={`/app/import/?project=${id}`}><Plus className="size-4" />Add a repository</ButtonLink></>}>
       <SearchInput value={typed} onChange={(e) => find(e.target.value)} data-testid="project-search" aria-label="Search all repositories of this project" placeholder="Search functions, addresses, stored data, events, settings and text in all repositories" />
       <div className="mt-8">{q.length > 1 ? <Results project={id} q={q} /> : links.isError ? <ErrorState error={links.error} onRetry={() => void links.refetch()} /> : !links.data ? <Skeleton className="h-96 w-full" /> : <System d={links.data} project={id} />}</div>
     </Page>
@@ -39,18 +43,41 @@ export function ProjectPage() {
 
 const Level = ({ level }: { level: CrossLink["level"] }) => <span title={LINK_LEVEL[level][1]} className="inline-flex shrink-0 items-center gap-1.5 text-2xs text-faint"><svg width="18" height="6" aria-hidden><line x2="18" y1="3" y2="3" stroke="currentColor" strokeWidth="1.5" strokeDasharray={level === "verified" ? undefined : level === "strong" ? "5 3" : "1.5 3"} /></svg>{LINK_LEVEL[level][0]}</span>;
 
+/** The repositories as boxes and what connects them as lines, one line for each kind between two boxes. A line leads to what is relied on; with `travel`, an event leads to the one who gets it. */
+function draw(d: Connections, line: (l: CrossLink) => boolean, box: (id: string) => boolean = () => true, travel = false) {
+  const nodes: GNode[] = d.repositories.filter((r) => box(r.id)).map((r) => ({ id: r.id, width: 232, height: 74, label: `${r.name}, ${ROLE[r.role]?.[0] ?? ""}`, layer: ROLE[r.role]?.[1] ?? "", quiet: !r.ready, body: <div className="flex h-full flex-col justify-center px-3.5"><p className="truncate text-[0.875rem] font-semibold">{r.name}</p><p className="truncate text-2xs text-muted">{r.ready ? [ROLE[r.role]?.[0], r.languages.slice(0, 2).join(", ")].filter(Boolean).join(", ") : "Not read yet"}</p><p className="truncate text-2xs text-faint">{[r.endpoints && plural(r.endpoints, "address", "addresses"), plural(r.files, "file")].filter(Boolean).join(", ")}</p></div> }));
+  const sum = new Map<string, GEdge & { n: number; what: string }>();
+  for (const l of d.links) if (line(l) && box(l.from) && box(l.to)) {
+    const [a, b] = travel && l.kind === "event" ? [l.to, l.from] : [l.from, l.to], key = `${a}\n${b}\n${l.kind}`, e = sum.get(key);
+    if (e) { e.n += 1; if (l.level === "verified") e.certainty = "verified"; } else sum.set(key, { source: a, target: b, kind: GRAPH[l.kind] ?? "references", n: 1, what: l.kind, certainty: l.level === "verified" ? "verified" : "inferred" });
+  }
+  return { nodes, edges: [...sum.values()].map((e) => ({ ...e, count: e.n, label: `${e.n} ${e.n === 1 ? WORDS[e.what]?.[0] : WORDS[e.what]?.[1]}` })) };
+}
+
+/** A lesson about all repositories together, beside a drawing that shows what the chapter speaks about. */
+function Lesson({ project, name, d, turn, go }: { project: string; name: string; d: Connections; turn: number; go: (n: number) => void }) {
+  const level = usePrefs((s) => s.level), [looked, setLooked] = useState<string[] | null>(null);
+  const q = useQuery({ queryKey: ["project", project, "lesson", level], queryFn: ({ signal }) => api.get<ArchitectureLesson>(`/projects/${project}/lesson`, { level }, signal), placeholderData: (x) => x, staleTime: 20_000 });
+  const chapters = q.data?.chapters ?? [], at = Math.min(turn, Math.max(1, chapters.length)) - 1, c: Chapter | undefined = chapters[at];
+  const { nodes, edges } = useMemo(() => {
+    const seen = looked && looked.length > 1 ? new Set(looked) : c && c.key !== "purpose" && c.focus.length > 1 ? new Set(c.focus) : null;
+    const way = c?.key === "request" ? new Set(c.journey.map((j) => `${j.from}\n${j.to}`)) : null;
+    // The way of a request shows only the lines that it takes.
+    return draw(d, (l) => !way || ["api", "event", "package"].includes(l.kind) && (way.has(`${l.from}\n${l.to}`) || way.has(`${l.to}\n${l.from}`)), (id) => !seen || seen.has(id), !!way);
+  }, [d, c, looked]);
+  const turnTo = (n: number) => { setLooked(null); go(n); };
+  return (
+    <div className="flex h-[calc(100dvh-3rem)] flex-col gap-2 p-2 max-md:h-auto max-md:p-0 lg:flex-row" data-testid="project-lesson">
+      <div className="relative min-h-0 min-w-0 flex-1 overflow-hidden border border-line bg-bg max-lg:min-h-72 md:rounded-xl"><Graph key={`${at}-${looked?.join() ?? ""}`} nodes={nodes} edges={edges} selected={looked?.length === 1 ? looked[0]! : null} onSelect={(id) => setLooked(id ? [id] : null)} label={`Repositories of ${name} in this chapter`} nodeTestid="project-node" /></div>
+      {q.data && !chapters.length ? <Empty title="Nothing to teach yet">A lesson needs at least two repositories that have finished indexing.</Empty> : <LessonPanel after={`/app/project/?project=${project}`} lesson={q.data} error={q.error} retry={() => void q.refetch()} at={at} chosen={looked?.length === 1 ? looked[0]! : null} look={setLooked} go={(i) => turnTo(i + 1)} close={() => turnTo(0)} />}
+    </div>
+  );
+}
+
 function System({ d, project }: { d: Connections; project: string }) {
   const [chosen, setChosen] = useState<string | null>(null), [kind, setKind] = useState(""), by = useMemo(() => new Map(d.repositories.map((r) => [r.id, r])), [d]);
   const links = d.links.filter((l) => (!kind || l.kind === kind) && (!chosen || l.from === chosen || l.to === chosen)), kinds = Object.entries(d.counts).filter(([, n]) => n);
-  const { nodes, edges } = useMemo(() => {
-    const nodes: GNode[] = d.repositories.map((r) => ({ id: r.id, width: 232, height: 74, label: `${r.name}, ${ROLE[r.role]?.[0] ?? ""}`, layer: ROLE[r.role]?.[1] ?? "", quiet: !r.ready, body: <div className="flex h-full flex-col justify-center px-3.5"><p className="truncate text-[0.875rem] font-semibold">{r.name}</p><p className="truncate text-2xs text-muted">{r.ready ? [ROLE[r.role]?.[0], r.languages.slice(0, 2).join(", ")].filter(Boolean).join(", ") : "Not read yet"}</p><p className="truncate text-2xs text-faint">{[r.endpoints && plural(r.endpoints, "address", "addresses"), plural(r.files, "file")].filter(Boolean).join(", ")}</p></div> }));
-    const sum = new Map<string, GEdge & { n: number; what: string }>();
-    for (const l of d.links) if (!kind || l.kind === kind) {
-      const key = `${l.from}\n${l.to}\n${l.kind}`, e = sum.get(key);
-      if (e) { e.n += 1; if (l.level === "verified") e.certainty = "verified"; } else sum.set(key, { source: l.from, target: l.to, kind: GRAPH[l.kind] ?? "references", n: 1, what: l.kind, certainty: l.level === "verified" ? "verified" : "inferred" });
-    }
-    return { nodes, edges: [...sum.values()].map((e) => ({ ...e, count: e.n, label: `${e.n} ${e.n === 1 ? WORDS[e.what]?.[0] : WORDS[e.what]?.[1]}` })) };
-  }, [d, kind]);
+  const { nodes, edges } = useMemo(() => draw(d, (l) => !kind || l.kind === kind), [d, kind]);
   if (!d.repositories.length) return <Empty title="No repositories yet" action={<ButtonLink variant="primary" href={`/app/import/?project=${project}`}>Add a repository</ButtonLink>}>Put the repositories of one system into this project. What connects them is then worked out from their code.</Empty>;
   const pairs = new Map<string, CrossLink[]>(); for (const l of links) pairs.set(`${l.from}\n${l.to}`, [...(pairs.get(`${l.from}\n${l.to}`) ?? []), l]);
   return (

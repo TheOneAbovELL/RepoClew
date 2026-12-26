@@ -246,7 +246,8 @@ export interface Connections {
 export interface CrossSearch { q: string; searched: number; waiting: string[]; limits: string[]; groups: { kind: string; total: number; items: { repository: RepoRef; title: string; note: string; path: string; line: number; text: string; symbol: Partial<SymbolRef> | null; used_by: number; across: number }[] }[] }
 export interface CrossImpact { subject: { repository: RepoRef; path: string }; inside: { direct: number; transitive: number; endpoints: number }; unknown: string[]; limits: string[]; repositories: { repository: RepoRef; level: LinkLevel; total: number; items: (Spot & { why: string; level: LinkLevel; through: { repository: string; name: string; path: string; line: number; how: string }[] })[] }[] }
 // ---- teaching ----
-export interface Point { text: string; path?: string; line?: number; certainty?: Certainty | ""; source?: "code" | "documentation" | "tests" | "configuration" | "knowledge" }
+/** `repository` is there when a lesson speaks about several of them. */
+export interface Point { repository?: string; text: string; path?: string; line?: number; certainty?: Certainty | ""; source?: "code" | "documentation" | "tests" | "configuration" | "knowledge" }
 export interface Term { term: string; text: string }
 export interface StoryStep { title: string; text: string; stage: string; path: string; line: number; symbol: Partial<SymbolRef> | null; certainty: Certainty | "" }
 export interface StoryQuestion { text: string; kind: "ask" | "callers" | "flow" | "values" | "change" | "story"; symbol_id: number | null; path: string }
@@ -256,8 +257,8 @@ export interface Story {
 }
 export interface Technology { id: string; name: string; kind: string; what: string; analogy: string; why: string; role: string; without: string; files: number; main: boolean; where: { path: string; line: number; text: string }[]; works_with: { id: string; how: string }[]; concepts: Term[]; certainty: Certainty }
 export interface Chapter {
-  key: string; title: string; question: string; minutes: number; points: Point[]; focus: string[]; open: string[]; components: { key: string; name: string; job: string; why: string; path: string; line: number }[];
-  journey: { from: string; to: string; carries: string; why: string; path: string; line: number; certainty: Certainty | "" }[]; check: { question: string; options: string[]; answer: number; because: string; path: string; line: number } | null;
+  key: string; title: string; question: string; minutes: number; points: Point[]; focus: string[]; open: string[]; components: { key: string; name: string; job: string; why: string; path: string; line: number; repository?: string }[];
+  journey: { from: string; to: string; carries: string; why: string; path: string; line: number; certainty: Certainty | ""; repository?: string }[]; check: { question: string; options: string[]; answer: number; because: string; path: string; line: number; repository?: string } | null;
 }
 export interface ArchitectureLesson { title: string; about: string; chapters: Chapter[] }
 export interface LearnStep { key: string; title: string; why: string; kind: "story" | "technologies" | "architecture" | "lesson" | "tour" | "flow" | "change"; target: Record<string, string | number>; minutes: number; done: boolean }
