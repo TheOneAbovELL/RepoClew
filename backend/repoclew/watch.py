@@ -331,7 +331,13 @@ def git_log(root: Path, out: BinaryIO) -> str:
     if program is None:
         return "Git was not found, so no history is sent."
     done = subprocess.Popen([program, *history.GIT_LOG], cwd=root, env=git_environment(root), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, shell=False)
-    timer = threading.Timer(GIT_SECONDS, done.kill)
+    late = threading.Event()
+
+    def stop() -> None:
+        late.set()  # before the end of Git, which the reader below can notice at once
+        done.kill()
+
+    timer = threading.Timer(GIT_SECONDS, stop)
     timer.start()
     size = 0
     try:
@@ -341,12 +347,11 @@ def git_log(root: Path, out: BinaryIO) -> str:
                 break
             out.write(chunk)
     finally:
-        late = not timer.is_alive()
         timer.cancel()
         done.kill()  # nothing more is read; does nothing when it has ended
         done.stdout.close()  # type: ignore[union-attr]
         code = done.wait()
-    if late:
+    if late.is_set():
         return f"Git took longer than {GIT_SECONDS:g} seconds, so no history is sent."
     if size > history.MAX_BYTES:
         out.truncate(_last_commit(out))

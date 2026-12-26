@@ -221,6 +221,8 @@ def test_slow_and_long_answers_end(env, folder, monkeypatch):
     monkeypatch.setattr(watch, "GIT_SECONDS", 0.2)  # a program that certainly takes longer stands in for Git
     monkeypatch.setattr(watch, "find_git", lambda root: sys.executable)
     monkeypatch.setattr(history, "GIT_LOG", ["-c", "import time; time.sleep(60)"])
+    kill = subprocess.Popen.kill
+    monkeypatch.setattr(subprocess.Popen, "kill", lambda self: (kill(self), time.sleep(0.3)))  # its output ends while the timer is still at work
     assert "took longer" in watch.git_log(folder, io.BytesIO())
 
 

@@ -26,7 +26,10 @@ test("a file that takes too long to analyse can still be read, and says so", asy
   await openFile(page, repo, "slow.js", 1, 2);
   await expect(page.getByTestId("file-not-analysed")).toBeVisible();
   await expect(page.getByTestId("editor").locator(".view-line").first()).toContainText("function f0");
-  await openFile(page, repo, "ok.js", 1, 3);
+  // Within the page: loading a new one would cancel the editor's worker, which is still busy with the long file.
+  await page.getByTestId("side-files").click();
+  await page.getByTestId("tree-item").filter({ hasText: "ok.js" }).first().click();
+  await expect(page.getByTestId("workspace")).toHaveAttribute("data-path", "ok.js");
   await expect(page.getByTestId("file-not-analysed")).toHaveCount(0);
   await page.getByTestId("explain-view-words").click();
   await expect(page.getByTestId("explain-simple")).toContainText("fine");
