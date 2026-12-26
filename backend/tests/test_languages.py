@@ -196,3 +196,8 @@ def test_deeply_nested_input_is_survivable():
 
 def test_registered_ids_match():
     assert BY_ID["tsx"].grammar == "tsx"
+
+
+def test_grouped_php_imports_keep_their_namespace():
+    refs = parse_source("php", b"<?php\nuse Acme\\Shared\\{Money, Text\\Line as L};\nuse Plain\\One;\n").imports
+    assert [(r.module, r.aliases) for r in refs] == [("Acme\\Shared\\Money", {"Money": "Money"}), ("Acme\\Shared\\Text\\Line", {"L": "Line"}), ("Plain\\One", {"One": "One"})]

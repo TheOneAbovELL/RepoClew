@@ -429,3 +429,40 @@ def test_a_lesson_needs_two_repositories_and_its_owner(client, new_client, shop)
     assert ask(client, alone, "lesson")["chapters"] == []
     assert client.get(f"/api/projects/{shop[0]}/lesson", params={"level": "nobody"}).status_code == 422
     assert new_client("lesson-stranger@example.com").get(f"/api/projects/{shop[0]}/lesson").status_code == 404
+
+
+# ---- helpers, gRPC, C# and PHP packages -------------------------------------------------------------
+def test_requests_through_a_shared_helper_reach_the_other_repository(second):
+    web = {"package.json": '{"name": "w"}', "src/http.ts": 'const BASE = import.meta.env.VITE_API ?? "";\nasync function call(method: string, path: string) {\n  const res = await fetch(`${BASE}/api${path}`, { method });\n  return res.json();\n}\nexport const load = (path: string) => call("GET", path);\n', "src/lamps.ts": 'import { load } from "./http";\nexport const lamps = (room: string) => load(`/lamps/${room}/state`);\n'}
+    server = {"requirements.txt": "fastapi\n", "main.py": 'from fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.get("/api/lamps/{room}/state")\ndef state(room: str):\n    return room\n'}
+    pid, ids = make(second, {"web": web, "home": server}, "helper")
+    answer = ask(second, pid)
+    assert rows(answer, ids, "api") == {("web", "home", "api", "GET /api/lamps/{}/state", "strong")}, answer
+    assert answer["links"][0]["source"]["symbol"]["name"] == "lamps"
+
+
+PROTO = 'syntax = "proto3";\npackage acme.stock.v1;\nservice Stock {\n  rpc Level (Ask) returns (Answer);\n}\nmessage Ask { string sku = 1; }\nmessage Answer { int32 left = 1; }\n'
+
+
+def test_grpc_clients_find_the_service(second):
+    serves = {"go.mod": "module github.com/acme/stock\n", "proto/stock.proto": PROTO, "main.go": 'package main\n\nimport (\n\t"google.golang.org/grpc"\n\tpb "github.com/acme/stock/gen/stockpb"\n)\n\ntype server struct{ pb.UnimplementedStockServer }\n\nfunc main() {\n\ts := grpc.NewServer()\n\tpb.RegisterStockServer(s, &server{})\n}\n'}
+    python = {"requirements.txt": "grpcio\n", "protos/stock.proto": PROTO, "shop.py": "import grpc\nimport stock_pb2_grpc\n\n\ndef level(sku):\n    channel = grpc.insecure_channel(\"stock:50051\")\n    stub = stock_pb2_grpc.StockStub(channel)\n    return stub.Level(sku)\n"}
+    csharp = {"Web.csproj": '<Project><ItemGroup><PackageReference Include="Grpc.Net.Client" Version="2" /></ItemGroup></Project>', "Shop.cs": "using Grpc.Net.Client;\nusing Acme.Stock.V1;\nnamespace Web;\npublic class Shop {\n  public object Level(GrpcChannel channel) {\n    var client = new Stock.StockClient(channel);\n    return client.Level(new Ask());\n  }\n}\n"}
+    other = {"requirements.txt": "grpcio\n", "a.py": "import grpc\nfrom elsewhere_pb2_grpc import WeatherStub\n\n\ndef rain(channel):\n    return WeatherStub(channel)\n"}
+    pid, ids = make(second, {"stock": serves, "shop": python, "web": csharp, "weather": other}, "rpc")
+    answer = ask(second, pid)
+    assert rows(answer, ids, "api") == {("shop", "stock", "api", "gRPC Stock", "verified"), ("web", "stock", "api", "gRPC Stock", "strong")}, answer
+    x = next(x for x in answer["links"] if x["title"] == "gRPC Stock" and x["from"] == ids["shop"])
+    assert x["source"]["symbol"]["name"] == "level" and (x["target"]["path"], x["target"]["line"]) == ("main.go", 12)
+
+
+def test_csharp_and_php_packages(second):
+    tools = {"src/Acme.Tools.csproj": "<Project><PropertyGroup><PackageId>Acme.Tools</PackageId></PropertyGroup></Project>", "src/Money.cs": "namespace Acme.Tools.Money;\npublic static class Price { public static string Show(int x) => \"\"; }\n"}
+    shop = {"Shop.csproj": '<Project><ItemGroup><PackageReference Include="Acme.Tools" Version="1.0" /></ItemGroup></Project>', "Cart.cs": "using System;\nusing Acme.Tools.Money;\nusing Acme.Other;\nnamespace Shop;\npublic class Cart { public string Sum() => Price.Show(3); }\n"}
+    library = {"composer.json": '{"name": "acme/mail", "autoload": {"psr-4": {"Acme\\\\Mail\\\\": "src/"}}}', "src/Sender.php": "<?php\nnamespace Acme\\Mail;\nclass Sender { public function send() {} }\n"}
+    site = {"composer.json": '{"name": "acme/site", "require": {"acme/mail": "^1.0", "php": ">=8"}}', "app/Order.php": "<?php\nnamespace Site;\nuse Acme\\Mail\\{Sender, Missing};\nuse Other\\Mail\\Sender as S;\nclass Order { public function done() { (new Sender())->send(); } }\n"}
+    pid, ids = make(second, {"tools": tools, "shop": shop, "mail": library, "site": site}, "packages")
+    answer = ask(second, pid)
+    assert rows(answer, ids, "package") == {("shop", "tools", "package", "Acme.Tools", "verified"), ("shop", "tools", "package", "Acme.Tools.Money from Acme.Tools", "verified"), ("site", "mail", "package", "acme/mail", "verified"), ("site", "mail", "package", "Sender from acme/mail", "verified")}, answer
+    x = next(x for x in answer["links"] if x["title"].startswith("Sender"))
+    assert (x["target"]["path"], x["target"]["symbol"]["name"], x["source"]["line"]) == ("src/Sender.php", "Sender", 3)

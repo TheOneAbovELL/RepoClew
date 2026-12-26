@@ -159,6 +159,9 @@ def php(n) -> list[ImportRef]:
         raw = _text(n)
         m = re.match(r"(.+?)\s+as\s+(\w+)$", raw)
         path, alias = (m[1], m[2]) if m else (raw, raw.rsplit("\\", 1)[-1])
+        if n.parent is not None and n.parent.type == "namespace_use_group":  # use Acme\Shared\{A, B as C};
+            before = next((_text(c) for c in n.parent.parent.named_children if c.type == "namespace_name"), "") if n.parent.parent is not None else ""
+            path = f"{before}\\{re.sub(r'^(function|const) ', '', path)}" if before else path
         return [ImportRef(path.lstrip("\\"), [path.rsplit("\\", 1)[-1]], {alias: path.rsplit("\\", 1)[-1]}, _line(n))]
     if n.type.startswith(("require", "include")) and n.type.endswith("_expression"):
         m = _QUOTED.search(_text(n))

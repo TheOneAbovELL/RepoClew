@@ -21,7 +21,8 @@ export const test = base.extend<{ problems: string[]; allowProblems: RegExp[] }>
     page.on("console", (m) => { if (m.type() === "error") problems.push(`${m.text()} (${m.location().url})`); });
     page.on("pageerror", (e) => problems.push(String(e)));
     await use(problems);
-    expect(problems.filter((p) => !allowProblems.some((a) => a.test(p))), "errors in the browser console").toEqual([]);
+    // Firefox reports a font whose download ends because the next page is opened (NS_BINDING_ABORTED).
+    expect(problems.filter((p) => !/downloadable font: download failed.*status=2152398850/.test(p) && !allowProblems.some((a) => a.test(p))), "errors in the browser console").toEqual([]);
   }, { auto: true }],
 });
 export { expect };

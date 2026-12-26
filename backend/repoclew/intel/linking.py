@@ -28,6 +28,7 @@ from .frameworks_more import link_frameworks, play_handler, router_of
 from .languages import BY_ID
 from .linkstate import FileLinks, LinkState, digest, edges_digest, flatten, remembered, short_digest
 from .model import FUNCTION_KINDS, GIVEN, PARENT, CallRef, Edge, EndpointRef, ParsedFile, Symbol
+from .requesters import Requesters
 from .styles import _from_roots as style_roots
 from .styles import candidates as style_candidates
 from .styles import link_styles
@@ -215,6 +216,7 @@ class LinkedRepo:
     external: dict[str, dict] = field(default_factory=dict)      # service name -> {category, files}
     packages: Counter = field(default_factory=Counter)           # third-party packages -> import count
     unresolved_requests: list[dict] = field(default_factory=list)
+    sent: dict[str, list] = field(default_factory=dict)  # requests of files in which helpers are involved, as they really leave
     unresolved_calls: list[dict] = field(default_factory=list)  # {"file", "line", "text", "why"}: targets only known while running
     importance: dict[str, float] = field(default_factory=dict)
     unknown: dict[str, dict[str, dict]] = field(default_factory=dict)  # name -> cause -> {"count", "examples": [{"path", "line"}]}: member calls without a target
@@ -2481,8 +2483,12 @@ class Linker:
             before = len(self.out.endpoints)
             self._file_routes(path, pf)
             self.routes += [(e, None, path) for e in self.out.endpoints[before:]]
+        helpers = Requesters(self)
         for path, pf in self.files.items():
-            for h in pf.http_calls:
+            sent = helpers.of(path, pf) if path in self.code else pf.http_calls
+            if sent != pf.http_calls:
+                self.out.sent[path] = sent
+            for h in sent:
                 self._match_request(path, h)
 
     def _endpoint(self, path: str, pf: ParsedFile, method: str, full: str, line: int, fw: str, handler: str, idx: int | None, host: str = "") -> None:

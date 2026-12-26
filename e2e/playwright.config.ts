@@ -6,7 +6,7 @@ import { defineConfig, devices } from "@playwright/test";
 // One browser for each run: chromium (default), firefox or webkit.
 const desktop = devices[{ chromium: "Desktop Chrome", firefox: "Desktop Firefox", webkit: "Desktop Safari" }[process.env.E2E_BROWSER ?? "chromium"] ?? ""];
 if (!desktop) throw new Error("E2E_BROWSER is chromium, firefox or webkit");
-const phone = devices[process.env.E2E_BROWSER === "webkit" ? "iPhone 15" : "Pixel 7"]; // Firefox cannot act as a phone
+const phone = process.env.E2E_BROWSER === "firefox" ? { ...desktop, viewport: { width: 393, height: 851 } } : devices[process.env.E2E_BROWSER === "webkit" ? "iPhone 15" : "Pixel 7"]; // Firefox has no phone mode, only the width
 
 const root = path.resolve(import.meta.dirname, ".."), data = path.join(import.meta.dirname, ".run");
 const port = Number(process.env.E2E_PORT ?? 8111), stub = port + 1;
@@ -47,7 +47,7 @@ export default defineConfig({
         REPOCLEW_GITHUB_API: `http://127.0.0.1:${stub}`,
         REPOCLEW_PUBLIC_URL: base,
         REPOCLEW_AI_PROVIDER: "none",
-        REPOCLEW_PARSE_SECONDS: "2", // so that one file can be made too slow to analyse
+        REPOCLEW_PARSE_SECONDS: "1", // so that one file can be made too slow to analyse
       },
     },
   ],

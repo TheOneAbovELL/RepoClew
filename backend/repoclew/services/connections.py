@@ -448,8 +448,10 @@ class Connector:
     def _uses(self, a: Repo, r: Repo, p: dict, level: str) -> None:
         """Places that import the package, with the name that they take from it. ``want`` is looked up in the index afterwards."""
         eco, name, folder = p["eco"], p["name"], posixpath.dirname(p["path"])
-        classes = {(pack, posixpath.splitext(posixpath.basename(f))[0]): f for pack, f in r.offer["java"]} if eco == "maven" else {}
-        ends = {"npm": (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".mts", ".cts", ".vue", ".svelte"), "python": (".py", ".pyi"), "go": (".go",), "cargo": (".rs",), "maven": (".java", ".kt", ".kts"), "gem": (".rb",)}.get(eco)
+        classes = {(pack, posixpath.splitext(posixpath.basename(f))[0]): f for pack, f in r.offer["java"] if f.endswith((".java", ".kt"))} if eco == "maven" else {}
+        home = {pack: f for pack, f in reversed(r.offer["java"]) if f.endswith(".cs") and (not folder or f.startswith(folder + "/"))} if eco == "nuget" else {}
+        files = {f for _, f in r.offer["java"] if f.endswith(".php")} if eco == "composer" else set()
+        ends = {"npm": (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".mts", ".cts", ".vue", ".svelte"), "python": (".py", ".pyi"), "go": (".go",), "cargo": (".rs",), "maven": (".java", ".kt", ".kts"), "gem": (".rb",), "nuget": (".cs",), "composer": (".php",)}.get(eco)
         for module, places in a.offer["imports"].items() if ends else ():
             hint = ""
             if eco == "npm" and (module == name or module.startswith(name + "/")):
@@ -467,6 +469,19 @@ class Connector:
                 for path, line, _ in places:
                     if path.endswith(ends):
                         self.link(a, r, "package", f"{cls} from {name}", level, f"{module} is a class of this package.", {"path": path, "line": line, "id": None}, {"path": classes[(pack, cls)], "line": 1, "id": None}, want=cls, exact=classes[(pack, cls)], package=name)
+                continue
+            elif eco == "nuget" and module in home:
+                for path, line, _ in places:
+                    if path.endswith(ends):
+                        self.link(a, r, "package", f"{module} from {name}", level, f"The file uses the namespace {module}, which {home[module]} of this package declares.", {"path": path, "line": line, "id": None}, {"path": home[module], "line": 1, "id": None}, package=name)
+                continue
+            elif eco == "composer" and (space := max((s for s in p.get("folders", ()) if module.startswith(s[0])), key=lambda s: len(s[0]), default=None)):
+                cls, where = module.rsplit("\\", 1)[-1], posixpath.normpath(posixpath.join(folder, space[1], *module[len(space[0]):].split("\\"))) + ".php"
+                if where not in files:
+                    continue
+                for path, line, _ in places:
+                    if path.endswith(ends):
+                        self.link(a, r, "package", f"{cls} from {name}", level, f"{module} lies in {where} of this package, as its composer.json says.", {"path": path, "line": line, "id": None}, {"path": where, "line": 1, "id": None}, want=cls, exact=where, package=name)
                 continue
             else:
                 continue
@@ -509,6 +524,37 @@ class Connector:
             for e in r.offer["events"]:
                 if id(e) not in paired and e["broker"] and (e["role"] == "send" or not e["task"]):
                     self.alone(r, "event", e["name"], e, "Nothing here waits for it." if e["role"] == "send" else "Nothing here sends it.")
+
+    # -- gRPC --------------------------------------------------------------------------------
+    def calls(self) -> None:
+        """A client of a gRPC service and the repository that serves it. Only names that a .proto file here defines are services."""
+        defined: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))  # name -> package -> repositories
+        for r in self.repos:
+            for t in r.offer["types"]:
+                if t["sort"] == "service" and not _SHARED_SPACE.match(t["package"]):
+                    defined[t["name"]][t["package"]].add(r.id)
+                    defined[t["name"].removesuffix("Service")][t["package"]].add(r.id)
+        serves: dict[str, dict[str, dict]] = defaultdict(dict)
+        for r in self.repos:
+            for x in r.offer.get("rpcs", ()):
+                if x["role"] == "serves" and x["name"] in defined:
+                    serves[x["name"].removesuffix("Service")].setdefault(r.id, x)
+        for a in self.repos:
+            for x in a.offer.get("rpcs", ()):
+                if x["role"] != "asks" or x["name"] not in defined:
+                    continue
+                found = serves[x["name"].removesuffix("Service")]
+                if a.id in found:
+                    continue
+                if not found:
+                    self.alone(a, "api", f"gRPC {x['name']}", x, "No repository here serves it.")
+                    continue
+                packages = defined[x["name"]]
+                for rid, there in list(found.items())[:MAX_ANSWERS]:
+                    both = next((p for p, who in packages.items() if {a.id, rid} <= who), None)
+                    level = "possible" if len(found) > 1 or len(packages) > 1 and both is None else "verified" if both is not None else "strong"
+                    why = (f"Both have the service {both + '.' if both else ''}{x['name']} in a .proto file" if both is not None else f"The service {x['name']} is defined in a .proto file of this project") + f", {a.name} makes a client for it and {self.by_id[rid].name} serves it." + (f" {len(found)} repositories here serve it." if len(found) > 1 else "")
+                    self.link(a, self.by_id[rid], "api", f"gRPC {x['name']}", level, why, place(x), place(there))
 
     # -- stored data -----------------------------------------------------------------------------
     def data(self) -> None:
@@ -629,7 +675,7 @@ class Connector:
                     self.link(a, same, "service", u["slug"], "possible", f"{what} a repository {u['slug']}. Only the name fits; where this one comes from is not known.", {"path": u["path"], "line": u["line"], "id": None}, self.front(same))
 
     def run(self) -> dict:
-        for step in (self.requests, self.packages, self.events, self.data, self.types, self.settings, self.containers):
+        for step in (self.requests, self.calls, self.packages, self.events, self.data, self.types, self.settings, self.containers):
             step()
         limits = ["Links come from what the source and its settings say. Addresses that are put together while the program runs, and settings of the real environment, are not seen.",
                   "Tests, examples and documentation are left out."]

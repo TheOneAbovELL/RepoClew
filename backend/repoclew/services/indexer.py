@@ -521,7 +521,7 @@ class _Import:
     def keep_offers(self) -> None:
         """What this version offers to the other repositories of its project. Without it, the first request makes it."""
         try:
-            offers.keep(self.repo_id, self.version_id, self.parsed)
+            offers.keep(self.repo_id, self.version_id, self.parsed, self.linked.sent)
         except Exception:
             log.exception("What the repository offers to others was not stored: job %s", self.lease.job_id)
         self.lap("offers")

@@ -35,7 +35,7 @@ from .classify import KIND_OF
 from .parsed import load
 
 log = logging.getLogger("repoclew.offers")
-LAYOUT = 1  # raise it when a summary is made differently
+LAYOUT = 2  # raise it when a summary is made differently
 MOST = 5000  # of each kind
 MAX_READ = 4000  # files whose text is read
 MAX_PLACES = 60  # uses of one imported module
@@ -58,7 +58,7 @@ class _Maker:
         self.holders: dict[str, list[tuple[str, int, int]]] = defaultdict(list)  # variable that can hold an address -> its places
         self.imports: dict[tuple[str, int], bool] = {}  # places that lead to a file of this repository
         self.out: dict = {"endpoints": [], "requests": [], "packages": [], "imports": {}, "events": [], "tables": [], "databases": [], "settings": [], "services": [], "proxies": [], "types": [], "schemas": [],
-                          "images": [], "uses": [], "slugs": [], "ports": [], "brokers": [], "java": [], "cut": []}
+                          "images": [], "uses": [], "slugs": [], "ports": [], "brokers": [], "java": [], "rpcs": [], "cut": []}
 
     def text(self, path: str) -> str:
         """The source of a file, without what is beyond the limit."""
@@ -89,12 +89,12 @@ class _Maker:
             self.out["cut"].append(kind)
 
     # -- one file -------------------------------------------------------------------
-    def look(self, path: str, pf: ParsedFile) -> dict | None:
+    def look(self, path: str, pf: ParsedFile, sent: list | None = None) -> dict | None:
         """Take what one file states. Returns what has to wait until all files are known."""
         f, lang, base = self.files[path], pf.language, posixpath.basename(path)
         aside = f.is_test or is_secondary(path)
         if T.is_manifest(path) and not aside:
-            self.out["packages"].append(T.manifest(path, self.text(path))) if len(self.out["packages"]) < 500 else None
+            self.out["packages"].append(T.manifest(path, self.text(path)) | ({"folders": T.php_folders(self.text(path))} if posixpath.basename(path) == "composer.json" else {})) if len(self.out["packages"]) < 500 else None
         self._describing(path, pf, base, lang, aside)
         if aside:
             return None
@@ -109,7 +109,12 @@ class _Maker:
                 name = stated or ".".join([*re.sub(r"^src/", "", posixpath.splitext(path)[0]).removesuffix("/__init__").split("/"), s.name])
                 self.put("events", {"role": "receive", "name": name, "path": path, "line": s.start_line, "id": self.sid(path, i), "broker": ["Celery"], "task": True, "stated": bool(stated)})
         self._schema(path, pf, lang, f)
-        if lang in ("java", "kotlin") and pf.package:
+        if lang in T._SERVES or lang in T._LIKE:
+            if any("grpc" in i.module.lower() or "pb" in i.module.lower() or "proto" in i.module.lower() or "tonic" in i.module or "connectrpc" in i.module for i in pf.imports) or any(re.search(r"(Client|Stub|Server|Service|Grpc)$", c.name) for c in pf.calls) or lang in ("csharp", "ruby", "php") and any("Base" in b or "Service" in b for s in pf.symbols for b in s.bases):
+                for role, name, line in T.rpc(path, lang, self.text(path)):
+                    inner = min(((s.end_line - s.start_line, i) for i, s in enumerate(pf.symbols) if s.start_line <= line <= s.end_line), default=(0, None))[1]
+                    self.put("rpcs", {"role": role, "name": name[:100], "path": path, "line": line, "id": self.sid(path, inner)})
+        if lang in ("java", "kotlin", "csharp", "php") and pf.package:
             self.out["java"].append([pf.package, path]) if len(self.out["java"]) < 20_000 else None
         if any(w["kind"] in ("env", "property") for w in pf.wires):
             self._settings_in_code(path, pf)
@@ -132,7 +137,8 @@ class _Maker:
                     places = self.out["imports"][i.module] = []
                 if places is not None and len(places) < MAX_PLACES:
                     places.append([path, i.line, [n[:100] for n in i.names[:30]]])
-        return {"path": path, "calls": [(h, self._receiver(pf, h)) for h in pf.http_calls]} if pf.http_calls else None
+        sent = pf.http_calls if sent is None else sent
+        return {"path": path, "calls": [(h, self._receiver(pf, h)) for h in sent]} if sent else None
 
     @staticmethod
     def _receiver(pf: ParsedFile, h: object) -> str:
@@ -331,8 +337,9 @@ def _stored(files: dict[str, object]) -> Iterator[tuple[str, ParsedFile]]:
             yield path, ParsedFile(language=f.language)
 
 
-def build(repo_id: str, version_id: str, parsed: dict[str, ParsedFile] | None = None) -> dict:
-    """Work the summary out. ``parsed`` saves reading the parse results again during an import."""
+def build(repo_id: str, version_id: str, parsed: dict[str, ParsedFile] | None = None, sent: dict[str, list] | None = None) -> dict:
+    """Work the summary out. ``parsed`` saves reading the parse results again during an import, and ``sent`` has the requests
+    that go through helpers, which only linking knows."""
     with session_scope() as db:
         files = {f.path: f for f in db.execute(select(*_COLUMNS).where(File.version_id == version_id).order_by(File.path))}
         ids = rows.symbol_blocks(db, version_id)
@@ -350,7 +357,7 @@ def build(repo_id: str, version_id: str, parsed: dict[str, ParsedFile] | None = 
             k.put("endpoints", {"method": method, "route": route, "path": path, "line": line, "id": sid, "page": framework.endswith(" page"), "confidence": confidence, "doubt": doubt, "nocase": framework.startswith("ASP.NET")})
     waiting = []
     for path, pf in parsed.items() if parsed is not None else _stored(files):
-        if path in files and not KIND_OF.get(files[path].note) and (more := k.look(path, pf)):
+        if path in files and not KIND_OF.get(files[path].note) and (more := k.look(path, pf, (sent or {}).get(path))):
             waiting.append(more)
     k.requests(waiting, own)
     return k.finish()
@@ -367,8 +374,8 @@ def key(repo_id: str, version_id: str) -> str:
     return f"{repo_id}/{version_id}/offers-{LAYOUT}.json.z"
 
 
-def keep(repo_id: str, version_id: str, parsed: dict[str, ParsedFile] | None = None) -> dict:
-    out = build(repo_id, version_id, parsed)
+def keep(repo_id: str, version_id: str, parsed: dict[str, ParsedFile] | None = None, sent: dict[str, list] | None = None) -> dict:
+    out = build(repo_id, version_id, parsed, sent)
     get_storage().put(key(repo_id, version_id), zlib.compress(json.dumps(out, separators=(",", ":")).encode(), 6))
     return out
 

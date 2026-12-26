@@ -136,6 +136,43 @@ def manifest(path: str, raw: str) -> dict:
             "needs": [[n[:200], at[n], _given(given.get(n, ""))] for n in list(at)[:2000]], "slugs": [s for s in slugs if s]}
 
 
+def php_folders(raw: str) -> list[list[str]]:
+    """``[["Acme\\Shared\\", "src/"]]``: which namespaces of a Composer package lie in which folder."""
+    d, out = _json(raw), []
+    for how in ("psr-4", "psr-0"):
+        load = d.get("autoload") if isinstance(d.get("autoload"), dict) else {}
+        for space, places in (load.get(how) or {}).items() if isinstance(load.get(how), dict) else ():
+            for place in places if isinstance(places, list) else [places]:
+                if isinstance(place, str) and space:
+                    out.append([str(space), posixpath.join(place, *space.strip("\\").split("\\")) if how == "psr-0" else place])
+    return out[:50]
+
+
+# ---- gRPC ---------------------------------------------------------------------------------------------
+_MADE_BY_PROTOC = re.compile(r"(_pb2(_grpc)?\.pyi?|\.pb\.go|_grpc\.pb\.go|_pb\.(js|d\.ts|ts)|Grpc\.(java|cs)|_pb\.rb|OuterClass\.java|GrpcKt\.kt)$")
+_SERVES = {
+    "python": r"\badd_(\w+?)Servicer_to_server\(|class\s+\w+\([\w.]*?(\w+)Servicer\b", "go": r"\bRegister(\w+?)Server\(", "java": r"\bextends\s+(?:\w+\.)*(\w+?)Grpc\.\w+ImplBase\b", "kotlin": r":\s*(?:\w+\.)*(\w+?)GrpcKt\.\w+CoroutineImplBase\b",
+    "csharp": r":\s*(?:\w+\.)*(\w+)\.\1Base\b", "typescript": r"\baddService\(\s*(?:[\w.]*?\b(\w+)\.service\b|(\w+?)Service\b)", "ruby": r"<\s*(?:\w+::)*(\w+)::Service\b", "rust": r"\b(\w+?)Server::(?:new|with_interceptor)\(", "php": r"\bimplements\s+(?:\\?\w+\\)*(\w+)Interface\b"}
+_ASKS = {
+    "python": r"\b(\w+?)Stub\(", "go": r"\bNew(\w+?)Client\(", "java": r"\b(\w+?)Grpc\.new\w*Stub\(", "kotlin": r"\b(\w+?)GrpcKt\.\w+CoroutineStub\(", "csharp": r"\bnew\s+(?:\w+\.)*(\w+)\.\1Client\(",
+    "typescript": r"\bnew\s+(?:[\w.]+\.)?(\w+?)(?:Service)?Client\(|\bnew\s+(?:[\w]+\.)+(\w+)\(", "ruby": r"\b(\w+)::Stub\.new\b", "rust": r"\b(\w+?)Client::(?:connect|new|with_interceptor)\(", "php": r"\bnew\s+(?:\\?\w+\\)*(\w+)Client\("}
+_LIKE = {"javascript": "typescript", "tsx": "typescript", "jsx": "typescript"}
+
+
+def rpc(path: str, language: str, text: str) -> list[tuple[str, str, int]]:
+    """``(serves or asks, possible name of the service, line)``. Whether such a service exists is decided by its .proto file."""
+    language = _LIKE.get(language, language)
+    if language not in _SERVES or _MADE_BY_PROTOC.search(path) or not re.search(r"(?i)grpc|_pb2|connectrpc|tonic|/pb\b|proto", text):
+        return []
+    out = []
+    for role, rx in (("serves", _SERVES[language]), ("asks", _ASKS[language])):
+        for m in re.finditer(rx, text):
+            line = text.count("\n", 0, m.start()) + 1
+            if not re.match(r"\s*(//|#|\*)", text.splitlines()[line - 1]):
+                out.append((role, next(g for g in m.groups() if g), line))
+    return list(dict.fromkeys(out))[:100]
+
+
 def _given(spec: str) -> str:
     """The part of a version that names a place: a folder or a repository. Plain versions say nothing about it."""
     return _SECRET.sub(r"\1", spec) if re.match(r"(?:file:|link:|portal:|git|github:|https?:|[\w.\-]+/[\w.\-]+$)", spec) else ""

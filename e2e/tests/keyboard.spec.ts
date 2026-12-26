@@ -3,7 +3,7 @@ import { expect, indexed, openFile, shared, test } from "../support/app";
 
 /** Presses Tab until the control has the focus. Fails when Tab never gets there. */
 async function tabTo(page: Page, target: Locator, most = 80) {
-  await expect(target).toBeVisible();
+  await expect(target).toBeAttached(); // the text field of the editor has no size of its own in Firefox
   for (let i = 0; i < most; i++) {
     if (await target.evaluate((n) => n === document.activeElement)) return;
     await page.keyboard.press("Tab");
@@ -53,12 +53,12 @@ test("create a project, import the sample and delete it without a mouse", async 
   expect((await page.request.get(`/api/repositories/${repo}`)).status(), "Escape deletes nothing").toBe(200);
 });
 
-test("select code, explain it and leave the editor without a mouse", async ({ page }) => {
+test("select code, explain it and leave the editor without a mouse", async ({ page, browserName }) => {
   await openFile(page, shared().repo, "backend/app/services/checkout.py");
   await tabTo(page, page.getByTestId("editor").locator("textarea, [role=textbox]").first());
   for (let i = 0; i < 23; i++) await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Shift+ArrowDown");
-  await page.keyboard.press("Control+Enter");
+  await page.keyboard.press(browserName === "webkit" ? "Meta+Enter" : "Control+Enter"); // WebKit says that it is a Mac
   const panel = page.getByTestId("explain-panel");
   await expect(panel).toHaveAttribute("data-start", "24");
   for (let i = 0; i < 12 && (await page.getByTestId("editor").evaluate((n) => n.contains(document.activeElement))); i++) await page.keyboard.press("Tab");

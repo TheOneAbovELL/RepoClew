@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from functools import lru_cache
 
-from . import config_links, configuring, events, frameworks_more, rust_routes, stages, wiring
+from . import config_links, configuring, events, frameworks_more, requesters, rust_routes, stages, wiring
 from .model import FUNCTION_KINDS, CallRef, EndpointRef, HttpCall, ParsedFile, Symbol
 
 MAX_LINE, MAX_BODY = 400, 1500  # characters of a line and lines of a type that patterns look at
@@ -232,6 +232,7 @@ def on_call(out: ParsedFile, ref: CallRef, args, text, lang: str) -> None:  # no
             out.bindings[m[1]] = last.removesuffix(".class")
     if not done:
         _http_client(out, ref, args, text)
+        requesters.note(out, ref, args, text)
 
 
 def _short(node, text, limit: int = 200) -> str:  # noqa: ANN001
@@ -669,6 +670,7 @@ def finish(out: ParsedFile, src: bytes, root) -> None:  # noqa: ANN001
     wiring.finish(out, decoded, root)
     wiring.after_routes(out, lines)
     configuring.finish(out, src, decoded)
+    requesters.finish(out, lines)
     stages.finish(out, root)
     if out.language == "rust":
         rust_routes.find(out, src, root)
