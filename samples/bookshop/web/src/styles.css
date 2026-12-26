@@ -1,0 +1,13 @@
+:root {
+  --ink: #1d2b2a;
+}
+
+body {
+  color: var(--ink);
+  font-family: Georgia, serif;
+}
+
+.cart {
+  border-left: 1px solid;
+  padding: 1rem;
+}

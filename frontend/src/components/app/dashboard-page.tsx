@@ -1,0 +1,132 @@
+"use client";
+import { useQueryClient } from "@tanstack/react-query";
+import { BookOpenText, FileArchive, FolderOpen, FolderPlus, GitBranch, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Button, ButtonLink, Empty, ErrorState, Field, IconButton, IconLink, Input, Skeleton } from "@/components/ui/basic";
+import { IconTile, PAGE_ICON } from "@/components/ui/glyph";
+import { Confirm, Dialog, Menu, toast, toastError } from "@/components/ui/overlay";
+import { api, message } from "@/lib/api";
+import { ago, num, sourceName, wasCancelled } from "@/lib/format";
+import { busy, useProjects } from "@/lib/hooks";
+import { repoHref } from "@/lib/links";
+import type { Project, Repo } from "@/lib/types";
+import { LanguageBar } from "./language-bar";
+import { Page } from "./shell";
+
+export function DashboardPage() {
+  const projects = useProjects(), router = useRouter(), client = useQueryClient();
+  const [form, setForm] = useState<{ open: boolean; project?: Project }>({ open: false });
+  const [removing, setRemoving] = useState<Project | null>(null), [trying, setTrying] = useState(false);
+  const refresh = () => client.invalidateQueries({ queryKey: ["projects"] });
+  const all = projects.data ?? [];
+  const recent = all.flatMap((p) => p.repositories.map((r) => ({ r, p }))).filter((x) => x.r.last_opened_at && x.r.version).sort((a, b) => b.r.last_opened_at!.localeCompare(a.r.last_opened_at!)).slice(0, 4);
+
+  const trySample = async (into?: Project) => {
+    setTrying(true);
+    try {
+      const p = into ?? all[0] ?? (await api.post<Project>("/projects", { name: "My first project" }));
+      const r = await api.post<Repo>(`/projects/${p.id}/repositories/sample`);
+      await refresh();
+      router.push(repoHref("repo", r.id));
+    } catch (e) { toastError(e); setTrying(false); }
+  };
+
+  return (
+    <Page title="Projects" about={all.length ? undefined : "A project groups the repositories that belong together."}
+      actions={all.length > 0 && <><Button onClick={() => setForm({ open: true })} data-testid="new-project"><FolderPlus className="size-4" />New project</Button><ButtonLink variant="primary" href="/app/import/" data-testid="add-repository"><Plus className="size-4" />Add a repository</ButtonLink></>}>
+      {projects.isPending ? <div className="grid gap-3" role="status" aria-label="Loading projects"><Skeleton className="h-6 w-40" /><Skeleton className="h-18 rounded-xl" /><Skeleton className="h-18 rounded-xl" /></div>
+        : projects.isError ? <ErrorState error={projects.error} onRetry={() => void projects.refetch()} />
+        : all.length === 0 ? (
+          <div className="sheet grid divide-line max-md:divide-y md:grid-cols-2 md:divide-x">
+            <div className="p-7 sm:p-9">
+              <IconTile icon={FolderOpen} className="mb-5 size-11 [&_svg]:size-5" />
+              <h2 className="text-lg font-semibold tracking-[-0.012em]">Start with your own code</h2>
+              <p className="mt-1 max-w-prose text-muted">Import a ZIP, a GitHub repository or a folder on this computer. Indexing usually starts right away.</p>
+              <div className="mt-6 flex flex-wrap gap-2"><ButtonLink href="/app/import/" variant="primary" data-testid="add-repository"><Plus className="size-4" />Add a repository</ButtonLink><Button onClick={() => setForm({ open: true })} data-testid="new-project">Create an empty project</Button></div>
+            </div>
+            <div className="bg-panel p-7 sm:p-9">
+              <IconTile icon={BookOpenText} className="mb-5 size-11 [&_svg]:size-5" />
+              <h2 className="text-lg font-semibold tracking-[-0.012em]">Or look around first</h2>
+              <p className="mt-1 max-w-prose text-muted">Bookshop is a small example with a React interface, a FastAPI backend and a database. It goes through the same import as your own code.</p>
+              <Button className="mt-6" busy={trying} onClick={() => void trySample()} data-testid="import-sample">Open the sample</Button>
+            </div>
+          </div>
+        ) : (
+          <>
+            {recent.length > 1 && (
+              <section className="mb-10">
+                <h2 className="mb-3 text-[0.8125rem] font-medium text-muted">Recently opened</h2>
+                <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">{recent.map(({ r, p }) => <li key={r.id}><Link href={repoHref("workspace", r.id)} className="flex items-center gap-3 rounded-lg border border-line bg-bg px-3 py-2.5 transition-colors duration-150 hover:border-line-strong/70 hover:bg-hover/60"><PAGE_ICON.workspace aria-hidden className="size-4 shrink-0 text-faint" /><span className="min-w-0"><span className="block truncate text-[0.8125rem] font-medium">{r.name}</span><span className="block truncate text-xs text-faint">{p.name}, {ago(r.last_opened_at)}</span></span></Link></li>)}</ul>
+              </section>
+            )}
+            <div className="grid gap-9">
+              {all.map((p) => (
+                <section key={p.id} data-testid="project" data-project-id={p.id}>
+                  <div className="mb-2.5 flex items-center gap-3">
+                    <h2 className="min-w-0 truncate text-[1.0625rem] font-semibold tracking-[-0.01em]">{p.name}</h2>
+                    {p.description && <p className="hidden min-w-0 truncate text-[0.8125rem] text-muted sm:block">{p.description}</p>}
+                    <div className="ml-auto flex items-center gap-1">
+                      <ButtonLink size="sm" variant="ghost" href={`/app/import/?project=${p.id}`} data-testid="project-import"><Plus className="size-3.5" />Add</ButtonLink>
+                      <Menu trigger={<IconButton label={`Options for ${p.name}`} data-testid="project-menu"><MoreHorizontal className="size-4" /></IconButton>} items={[
+                        { label: "Rename or describe", icon: <Pencil />, testid: "project-rename", onSelect: () => setForm({ open: true, project: p }) }, "line",
+                        { label: "Delete project", icon: <Trash2 />, danger: true, testid: "project-delete", onSelect: () => setRemoving(p) },
+                      ]} />
+                    </div>
+                  </div>
+                  {p.repositories.length === 0 ? <Empty className="sheet px-5" title="No repositories yet">Add one to start reading it. <Link className="text-text underline underline-offset-3" href={`/app/import/?project=${p.id}`}>Choose a source</Link>{!all.some((x) => x.repositories.length) && <>, or <button type="button" disabled={trying} data-testid="import-sample" onClick={() => void trySample(p)} className="rounded-sm text-text underline underline-offset-3">open the sample</button> to look around first</>}.</Empty>
+                    : <ul className="sheet divide-y divide-line">{p.repositories.map((r) => <RepoRow key={r.id} repo={r} />)}</ul>}
+                </section>
+              ))}
+            </div>
+          </>
+        )}
+      <ProjectForm key={`${form.project?.id}-${form.open}`} open={form.open} project={form.project} onClose={() => setForm({ open: false })} onSaved={() => void refresh()} />
+      <Confirm open={!!removing} onOpenChange={(o) => !o && setRemoving(null)} title={`Delete ${removing?.name ?? "project"}?`} action="Delete project" type={removing?.repositories.length ? removing.name : undefined}
+        onConfirm={async () => { await api.del(`/projects/${removing!.id}`); await refresh(); toast("Project deleted", "success"); }}>
+        {removing?.repositories.length ? `This removes ${removing.repositories.length === 1 ? "its repository" : `its ${removing.repositories.length} repositories`} from this server with the stored source, conversations, notes and progress. It cannot be undone.` : "The project is empty. This cannot be undone."}
+      </Confirm>
+    </Page>
+  );
+}
+
+const SOURCE = { github: GitBranch, zip: FileArchive, local: FolderOpen, sample: BookOpenText } as const;
+
+/** The whole row opens the overview. The two icons at its end lead straight to the code and the map. */
+function RepoRow({ repo: r }: { repo: Repo }) {
+  const working = busy(r.job?.status), failed = r.job?.status === "failed";
+  return (
+    <li className="group relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-4 py-4 transition-colors duration-150 hover:bg-hover/60 sm:grid-cols-[auto_minmax(0,1.3fr)_minmax(0,1fr)_5.5rem_4.5rem] sm:gap-x-5 sm:px-5" data-testid="repo-row" data-repo-id={r.id}>
+        <IconTile icon={SOURCE[r.source as keyof typeof SOURCE] ?? FolderOpen} className="size-10" />
+        <Link href={repoHref("repo", r.id)} className="min-w-0 outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-marker-text"><span className="block truncate text-[0.9375rem] font-medium">{r.name}</span><span className="block truncate text-xs text-muted">{sourceName(r)}</span></Link>
+        <div className="col-span-3 row-start-2 min-w-0 sm:col-span-1 sm:row-start-auto">
+          {working ? <div><div className="h-1 overflow-hidden rounded-full bg-hover"><div className="h-full rounded-full bg-text transition-[width]" style={{ width: `${Math.max(4, r.job!.progress * 100)}%` }} /></div><div className="mt-1 truncate text-xs text-muted">{r.job!.message}</div></div>
+            : wasCancelled(r.job) ? <span className="text-xs text-muted">Import cancelled. Open to start again.</span>
+            : failed ? <span className="text-xs text-danger">Import failed. Open to see why.</span>
+            : <><LanguageBar languages={r.languages} /><div className="mt-2 truncate text-xs text-muted">{r.languages.slice(0, 3).map((l) => l.name).join(", ") || "No code found"}</div></>}
+        </div>
+        <div className="text-right text-xs text-muted tabular-nums max-sm:col-start-3 max-sm:row-start-1">{r.version ? <>{num(r.counts.files)} files<br />{num(r.counts.lines)} lines</> : null}</div>
+        <div className="relative z-1 flex justify-end gap-0.5 max-sm:hidden">{r.version && <><IconLink label="Read the code" href={repoHref("workspace", r.id)}><PAGE_ICON.workspace className="size-4" /></IconLink><IconLink label="See the map" href={repoHref("architecture", r.id)}><PAGE_ICON.architecture className="size-4" /></IconLink></>}</div>
+    </li>
+  );
+}
+
+export function ProjectForm({ open, project, onClose, onSaved }: { open: boolean; project?: Project; onClose: () => void; onSaved: (p: Project) => void }) {
+  const [error, setError] = useState(""), [saving, setSaving] = useState(false);
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()} title={project ? "Edit project" : "New project"}>
+      <form className="grid gap-4" onSubmit={async (e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget), body = { name: String(f.get("name")).trim(), description: String(f.get("description")).trim() };
+        if (!body.name) return setError("Give the project a name.");
+        setSaving(true);
+        try { onSaved(await (project ? api.patch<Project>(`/projects/${project.id}`, body) : api.post<Project>("/projects", body))); onClose(); } catch (err) { setError(message(err)); setSaving(false); }
+      }}>
+        <Field label="Name" htmlFor="p-name" error={error || undefined}><Input id="p-name" name="name" defaultValue={project?.name} maxLength={120} data-testid="project-name" /></Field>
+        <Field label="Description" htmlFor="p-about" hint="Optional"><Input id="p-about" name="description" defaultValue={project?.description} maxLength={600} data-testid="project-description" /></Field>
+        <div className="flex justify-end gap-2"><Button onClick={onClose}>Cancel</Button><Button type="submit" variant="primary" busy={saving} data-testid="project-save">{project ? "Save" : "Create project"}</Button></div>
+      </form>
+    </Dialog>
+  );
+}

@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 852" width="1200" height="852" class="diagram" role="img" aria-label="Browser, API process, worker, engine, database, object storage and the optional GitHub, model provider and MCP connections"><style>
+svg{font-family:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;font-size:12.5px;fill:#1a1e1d}
+text{stroke:none}
+.ground{fill:#f4f4f0}
+.bracket{fill:none;stroke:#8b8f88;stroke-width:2}
+.zone.off .bracket{stroke-dasharray:5 4}
+.zt{font-size:14px;font-weight:640}
+.zn{font-size:12.5px;font-weight:400;fill:#4c5552}
+.s{fill:#ffffff;stroke:#8b8f88;stroke-width:1.2}
+.s.n{fill:none}
+.box text{text-anchor:middle}
+.box.left text{text-anchor:start}
+.box.left text.right{text-anchor:end}
+.t{font-size:13.5px;font-weight:620}
+.d{font-size:12.5px;fill:#4c5552}
+.m{font-family:"JetBrains Mono",Consolas,ui-monospace,monospace;font-size:11px;fill:#4c5552}
+.strong{fill:#1a1e1d}
+.out .s{fill:#ebebe5;stroke:none}
+.stop .s{fill:#fbfbf9;stroke:#ad3019}
+.stop .t{fill:#ad3019}
+.ask .s{fill:#fbfbf9}
+.ask .t{font-weight:560;font-size:13px}
+.hl .s{fill:#f3d75b;stroke:#f3d75b}
+.hl .s.n{stroke:#1a1e1d;fill:none;stroke-width:1}
+.hl text{fill:#1a1e1d}
+.dash .s{stroke-dasharray:5 4}
+.rule{stroke:#dddcd4;fill:none}
+.hl .rule{stroke:#1a1e1d;opacity:.35}
+.line{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.line.dash{stroke-dasharray:5 4}
+.line.stop{stroke:#ad3019}
+.head path{fill:#8b8f88}
+.head.stop path{fill:#ad3019}
+.crow path{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.lt{font-size:12.5px;fill:#1a1e1d;paint-order:stroke;stroke:#fbfbf9!important;stroke-width:7px;stroke-linejoin:round}
+.lt.on{stroke:#f4f4f0!important}
+.lt.stop{fill:#ad3019}
+.big{font-size:14px;font-weight:640}
+</style><rect width="1200" height="852" fill="#fbfbf9"/><defs><marker id="system-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="system-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="system-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<g class="zone "><rect class="ground" x="16" y="16" width="290" height="470"/><path class="bracket" d="M30 16H16V486H30M292 16H306V486H292"/><text class="zt" x="36" y="40">Browser</text></g>
+<g class="zone "><rect class="ground" x="400" y="16" width="420" height="470"/><path class="bracket" d="M414 16H400V486H414M806 16H820V486H806"/><text class="zt" x="420" y="40">API process<tspan class="zn" dx="8">FastAPI, keeps no state of its own</tspan></text></g>
+<g class="zone "><rect class="ground" x="400" y="594" width="420" height="242"/><path class="bracket" d="M414 594H400V836H414M806 594H820V836H806"/><text class="zt" x="420" y="618">Worker</text></g>
+<g class="zone "><rect class="ground" x="900" y="130" width="284" height="390"/><path class="bracket" d="M914 130H900V520H914M1170 130H1184V520H1170"/><text class="zt" x="920" y="154">Kept data</text></g>
+<g class="zone off"><rect class="ground" x="16" y="512" width="290" height="324"/><path class="bracket" d="M30 512H16V836H30M292 512H306V836H292"/><text class="zt" x="36" y="536">Same computer, on request</text></g>
+<path class="line " d="M306 77L420 77" marker-end="url(#system-arrow)" data-ends="|guard"/>
+<path class="line " d="M511 100L511 118" marker-end="url(#system-arrow)" data-ends="guard|static"/>
+<path class="line " d="M709 100L709 118" marker-end="url(#system-arrow)" data-ends="guard|routes"/>
+<path class="line " d="M709 176L709 194" marker-end="url(#system-arrow)" data-ends="routes|access"/>
+<path class="line " d="M610 240L610 258" marker-end="url(#system-arrow)" data-ends="access|ai"/>
+<path class="line " d="M610 304L610 322" marker-end="url(#system-arrow)" data-ends="ai|services"/>
+<path class="line " d="M605 368L605 408" marker-end="url(#system-arrow)" data-ends="services|iso"/>
+<path class="line  dash" d="M800 281L839 281Q846 281 846 274L846 76Q846 69 853 69L930 69" marker-end="url(#system-arrow)" data-ends="ai|model"/>
+<path class="line " d="M800 337L859 337Q866 337 866 330L866 258Q866 251 873 251L930 251" marker-end="url(#system-arrow)" data-ends="services|db"/>
+<path class="line " d="M800 353L930 353" marker-end="url(#system-arrow)" data-ends="services|st"/>
+<path class="line " d="M610 470L610 512" marker-end="url(#system-arrow)" data-ends="iso|engine"/>
+<path class="line " d="M524 634L524 568" marker-end="url(#system-arrow)" data-ends="parse|engine"/>
+<path class="line " d="M709 634L709 568" marker-end="url(#system-arrow)" data-ends="job|engine"/>
+<path class="line " d="M618 676L598 676" marker-end="url(#system-arrow)" data-ends="job|parse"/>
+<path class="line " d="M800 775L881 775Q888 775 888 768L888 290Q888 283 895 283L930 283" marker-end="url(#system-arrow)" data-ends="sup|db"/>
+<path class="line " d="M709 754L709 718" marker-end="url(#system-arrow)" data-ends="sup|job"/>
+<path class="line " d="M800 650L881 650Q888 650 888 643L888 290Q888 283 895 283L930 283" marker-end="url(#system-arrow)" data-ends="job|db"/>
+<path class="line " d="M800 650L881 650Q888 650 888 643L888 455Q888 448 895 448L930 448" marker-end="url(#system-arrow)" data-ends="job|st"/>
+<path class="line  dash" d="M800 702L859 702Q866 702 866 709L866 722Q866 729 873 729L930 729" marker-end="url(#system-arrow)" data-ends="job|github"/>
+<path class="line " d="M161 598L161 672" marker-end="url(#system-arrow)" marker-start="url(#system-arrow)" data-ends="assistant|mcp"/>
+<path class="line " d="M286 735L346 735Q353 735 353 728L353 352Q353 345 360 345L420 345" marker-end="url(#system-arrow)" data-ends="mcp|services"/>
+<g class="box step left" data-id="pages"><rect class="s" x="36" y="54" width="250" height="64" rx="4"/><text class="t" x="50" y="74.5">Pages</text><text class="d" x="50" y="91.5">Projects, import, overview, learn,</text><text class="d" x="50" y="107.5">docs, compare, settings</text></g>
+<g class="box step left" data-id="work"><rect class="s" x="36" y="132" width="250" height="64" rx="4"/><text class="t" x="50" y="152.5">Workspace</text><text class="d" x="50" y="169.5">Monaco editor with explain, context,</text><text class="d" x="50" y="185.5">execution flow, learn and ask</text></g>
+<g class="box step left" data-id="arch"><rect class="s" x="36" y="210" width="250" height="64" rx="4"/><text class="t" x="50" y="230.5">Architecture</text><text class="d" x="50" y="247.5">Map, flows and change impact, drawn</text><text class="d" x="50" y="263.5">with React Flow and dagre</text></g>
+<g class="box step left" data-id="folder"><rect class="s" x="36" y="288" width="250" height="64" rx="4"/><text class="t" x="50" y="308.5">Folder import</text><text class="d" x="50" y="325.5">Packs a folder into a ZIP before</text><text class="d" x="50" y="341.5">it is sent</text></g>
+<g class="box step left" data-id="cache"><rect class="s" x="36" y="392" width="250" height="74" rx="4"/><text class="t" x="50" y="417.5">Query cache</text><text class="d" x="50" y="434.5">TanStack Query, by repository.</text><text class="d" x="50" y="450.5">Dropped when a new version is ready</text></g>
+<g class="box step" data-id="guard"><rect class="s" x="420" y="54" width="380" height="46" rx="4"/><text class="t" x="610" y="73.5">Guard</text><text class="d" x="610" y="90.5">Request id, origin and size checks, security headers</text></g>
+<g class="box step" data-id="static"><rect class="s" x="420" y="118" width="182" height="58" rx="4"/><text class="t" x="511" y="143.5">Static interface</text><text class="d" x="511" y="160.5">Built pages, no Node here</text></g>
+<g class="box step" data-id="routes"><rect class="s" x="618" y="118" width="182" height="58" rx="4"/><text class="t" x="709" y="143.5">Routes</text><text class="d" x="709" y="160.5">79 addresses under /api</text></g>
+<g class="box step" data-id="access"><rect class="s" x="420" y="194" width="380" height="46" rx="4"/><text class="t" x="610" y="213.5">Access</text><text class="d" x="610" y="230.5">Session, ownership, rate limits, slots per person</text></g>
+<g class="box step" data-id="ai"><rect class="s" x="420" y="258" width="380" height="46" rx="4"/><text class="t" x="610" y="277.5">Answers (ai)</text><text class="d" x="610" y="294.5">Questions, evidence, checks, choice of provider</text></g>
+<g class="box step" data-id="services"><rect class="s" x="420" y="322" width="380" height="46" rx="4"/><text class="t" x="610" y="341.5">Graph readers (services)</text><text class="d" x="610" y="358.5">RepoGraph and everything that reads through it</text></g>
+<g class="box many" data-id="iso"><rect class="s" x="430" y="418" width="370" height="52" rx="4"/><rect class="s" x="425" y="413" width="370" height="52" rx="4"/><rect class="s" x="420" y="408" width="370" height="52" rx="4"/><text class="t" x="605" y="430.5">Analysis processes, up to 3</text><text class="d" x="605" y="447.5">Parse source for one request, killed when too slow</text></g>
+<g class="box step hl" data-id="engine"><rect class="s" x="400" y="512" width="420" height="56" rx="4"/><text class="t" x="610" y="536.5">Engine: codescope.intel</text><text class="d" x="610" y="553.5">Languages, parsing, linking, explanations, flow. Pure functions.</text></g>
+<g class="box many" data-id="parse"><rect class="s" x="430" y="644" width="168" height="74" rx="4"/><rect class="s" x="425" y="639" width="168" height="74" rx="4"/><rect class="s" x="420" y="634" width="168" height="74" rx="4"/><text class="t" x="504" y="659">Parsing processes</text><text class="t" x="504" y="676">1 to 6</text><text class="d" x="504" y="693">One file at a time</text></g>
+<g class="box step" data-id="job"><rect class="s" x="618" y="634" width="182" height="84" rx="4"/><text class="t" x="709" y="664.5">Job process</text><text class="d" x="709" y="681.5">Read, parse, link,</text><text class="d" x="709" y="697.5">store, publish</text></g>
+<g class="box step" data-id="sup"><rect class="s" x="420" y="754" width="380" height="62" rx="4"/><text class="t" x="610" y="773.5">Supervisor</text><text class="d" x="610" y="790.5">Claims jobs, reports every 10 s, ends a job after 60 min.</text><text class="d" x="610" y="806.5">A second lane takes small archives meanwhile</text></g>
+<g class="box store" data-id="db"><path class="s" d="M930 177a112 9 0 0 1 224 0V305a112 9 0 0 1 -224 0Z"/><path class="s n" d="M930 177a112 9 0 0 0 224 0"/><text class="t" x="1042" y="220.5">Database</text><text class="d" x="1042" y="237.5">SQLite or PostgreSQL</text><text class="d" x="1042" y="253.5">Accounts, sessions, queue</text><text class="d" x="1042" y="269.5">Files, symbols, relationships</text><text class="d" x="1042" y="285.5">Conversations, notes, usage</text></g>
+<g class="box store" data-id="st"><path class="s" d="M930 345a112 9 0 0 1 224 0V491a112 9 0 0 1 -224 0Z"/><path class="s n" d="M930 345a112 9 0 0 0 224 0"/><text class="t" x="1042" y="397.5">Object storage</text><text class="d" x="1042" y="414.5">Local folder or S3</text><text class="d" x="1042" y="430.5">Source and parse results in packs</text><text class="d" x="1042" y="446.5">Word index, state of the links</text><text class="d" x="1042" y="462.5">Uploads until they are read</text></g>
+<g class="box out" data-id="model"><rect class="s" x="930" y="32" width="224" height="74" rx="4"/><text class="t" x="1042" y="57.5">Model provider</text><text class="d" x="1042" y="74.5">Optional. Gets selected code only,</text><text class="d" x="1042" y="90.5">if the owner switched AI on</text></g>
+<g class="box out" data-id="github"><rect class="s" x="930" y="700" width="224" height="58" rx="4"/><text class="t" x="1042" y="725.5">GitHub</text><text class="d" x="1042" y="742.5">Optional. Fixed hosts only</text></g>
+<g class="box out" data-id="assistant"><rect class="s" x="36" y="552" width="250" height="46" rx="4"/><text class="t" x="161" y="579.5">Coding assistant</text></g>
+<g class="box step" data-id="mcp"><rect class="s" x="36" y="672" width="250" height="126" rx="4"/><text class="t" x="161" y="707.5">MCP server</text><text class="d" x="161" y="724.5">python -m repoweave mcp</text><text class="d" x="161" y="756.5">Read-only, 10 tools, and only the</text><text class="d" x="161" y="772.5">repositories named at the start</text></g>
+<text class="lt " text-anchor="middle" x="353" y="73.5">HTTPS,</text>
+<text class="lt " text-anchor="middle" x="353" y="88.5">cookie</text>
+<text class="lt " text-anchor="middle" x="610" y="498">runs</text>
+<text class="lt " text-anchor="middle" x="524" y="586">runs</text>
+<text class="lt " text-anchor="middle" x="709" y="586">links with</text>
+<text class="lt " text-anchor="middle" x="161" y="639">standard input and output</text>
+<text class="lt " text-anchor="middle" x="353" y="436.5">same graph</text>
+<text class="lt " text-anchor="middle" x="353" y="451.5">readers</text>
+</svg>

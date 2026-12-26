@@ -1,0 +1,275 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css" layer(base);
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Three depths: the canvas is the frame of the tool, sheets and the editor lie in it, and what is raised can be pressed. Depth comes from the surface and its edge, not from shadows.
+   Yellow is kept for one meaning: this is what you are looking at. Petrol says: this can be done, or this is where you are.
+   The hues name relationships and layers, see lib/relations.ts. They were computed so that every two of them stay apart, also for colour-blind readers. */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #e8ebea;
+  --bg: #ffffff;
+  --panel: #f4f6f5;
+  --raised: #ffffff;
+  --hover: #e3e8e6;
+  --border: #d3dad7;
+  --border-strong: #72807c;
+  --text: #141f1e;
+  --muted: #3f4d4a;
+  --faint: #525f5c;
+  --marker: #f6cf3c;
+  --marker-text: #6f5200;
+  --marker-wash: #f6cf3c42;
+  --marker-soft: #f6cf3c26;
+  --primary: #0b5049;
+  --primary-hover: #0f665d;
+  --accent: #0a6a60;
+  --accent-wash: #0a6a6014;
+  --on-primary: #f3fbf9;
+  --danger: #ab2d1b;
+  --danger-wash: #ab2d1b0f;
+  --ok: #1f6b43;
+  --shadow: 0 0 0 1px #141f1e1a, 0 12px 32px -8px #141f1e33;
+  --lift-sheet: none;
+  --lift-key: 0 1px 0 #141f1e14;
+  --lift-primary: 0 1px 2px #141f1e33;
+  --code-keyword: #1c5d86;
+  --code-string: #446620;
+  --code-number: #96461a;
+  --code-comment: #50605c;
+  --code-type: #136654;
+  --code-name: #0f1f1e;
+  --scrim: #141f1e66;
+  --tile: 15%;
+  --hue-blue: #056bb7;
+  --hue-teal: #019174;
+  --hue-green: #365d0a;
+  --hue-violet: #4c328d;
+  --hue-rose: #984489;
+  --hue-orange: #af642b;
+  --hue-slate: #566865;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #14181a;
+  --bg: #1a1f21;
+  --panel: #1f2527;
+  --raised: #293134;
+  --hover: #2c3538;
+  --border: #313b3e;
+  --border-strong: #7a8a8e;
+  --text: #e9eeef;
+  --muted: #bac5c7;
+  --faint: #adb9bc;
+  --marker: #f5d25a;
+  --marker-text: #f5d25a;
+  --marker-wash: #f5d25a21;
+  --marker-soft: #f5d25a12;
+  --primary: #7fd1c3;
+  --primary-hover: #9be0d4;
+  --accent: #7fd1c3;
+  --accent-wash: #7fd1c31a;
+  --on-primary: #06211d;
+  --danger: #f7a594;
+  --danger-wash: #f7a59414;
+  --ok: #86cfa1;
+  --shadow: 0 0 0 1px #3b474b, 0 16px 40px -8px #000000a6;
+  --lift-sheet: none;
+  --lift-key: 0 1px 0 #00000040;
+  --lift-primary: 0 1px 2px #00000059;
+  --code-keyword: #86bfe0;
+  --code-string: #b0cb8d;
+  --code-number: #ebae86;
+  --code-comment: #adbab7;
+  --code-type: #7dcbb6;
+  --code-name: #e7efec;
+  --scrim: #0a0d0e99;
+  --tile: 22%;
+  --hue-blue: #5896d4;
+  --hue-teal: #44c6b6;
+  --hue-green: #c3dd88;
+  --hue-violet: #bfadf7;
+  --hue-rose: #c373a0;
+  --hue-orange: #e79967;
+  --hue-slate: #a1b3af;
+}
+
+@theme inline {
+  --color-scrim: var(--scrim);
+  --color-canvas: var(--canvas);
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-hover: var(--hover);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-marker: var(--marker);
+  --color-marker-text: var(--marker-text);
+  --color-marker-wash: var(--marker-wash);
+  --color-marker-soft: var(--marker-soft);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-accent-wash: var(--accent-wash);
+  --color-danger: var(--danger);
+  --color-danger-wash: var(--danger-wash);
+  --color-ok: var(--ok);
+  --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, Consolas, monospace;
+  --shadow-pop: var(--shadow);
+  --shadow-sheet: var(--lift-sheet);
+  --shadow-key: var(--lift-key);
+  --shadow-primary: var(--lift-primary);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-pop: pop 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-dialog: dialog 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-fade: fade 140ms ease-out;
+  --animate-pulse-soft: pulse-soft 1.6s ease-in-out infinite;
+}
+
+@keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+/* Centred dialogs use the translate property, so scale and transform stay free for this. */
+@keyframes dialog { from { opacity: 0; transform: translateY(8px) scale(0.985); } }
+/* What runs along a cable that is looked at, from where it starts to where it leads. */
+@keyframes along { to { stroke-dashoffset: -22; } }
+@keyframes sweep { from { background-size: 0% 100%; } }
+@keyframes bracket { from { opacity: 0; transform: scaleY(0.4); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pulse-soft { 50% { opacity: 0.45; } }
+
+@layer base {
+  html { scroll-padding-top: 5rem; }
+  body { background: var(--canvas); color: var(--text); font-family: var(--font-sans); font-size: 0.875rem; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  *, ::before, ::after { border-color: var(--border); }
+  :focus-visible { outline: 2px solid var(--marker-text); outline-offset: 2px; }
+  ::selection { background: var(--marker-wash); }
+  button, [role="button"], select, summary { cursor: pointer; }
+  button:disabled { cursor: default; }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
+  /* One arrow for everything that folds open, instead of the browser's black triangle. */
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary:not(.list-none)::before { content: ""; display: inline-block; width: 0.38em; height: 0.38em; margin: 0 0.65em 0 0.15em; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-0.12em) rotate(-45deg); transition: transform 160ms ease-out; }
+  details[open] > summary:not(.list-none)::before { transform: translateY(-0.2em) rotate(45deg); }
+  /* Icons are drawn a little lighter than the text beside them. The small ticks bring a weight of their own. */
+  .lucide:not([stroke-width="3"]) { stroke-width: 1.75; }
+  code, kbd, pre { font-family: var(--font-mono); font-variant-ligatures: none; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  * { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+}
+
+@utility ic {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background: color-mix(in srgb, var(--hover) 75%, transparent);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border-strong) 22%, transparent);
+  padding: 0.05em 0.32em;
+  overflow-wrap: anywhere;
+}
+
+/* The mark of RepoWeave: a highlighted passage held between brackets. */
+@utility bracketed {
+  position: relative;
+  background: var(--marker-wash);
+  &::before, &::after { content: ""; position: absolute; top: 0; bottom: 0; width: 5px; border: 1.5px solid var(--marker-text); pointer-events: none; }
+  &::before { left: 0; border-right: 0; }
+  &::after { right: 0; border-left: 0; }
+}
+
+/* The same mark on the first screen, where it is drawn once: the highlighter sweeps, then the brackets close. */
+@utility bracketed-in {
+  position: relative;
+  background: linear-gradient(var(--marker-wash), var(--marker-wash)) no-repeat 0 0 / 100% 100%;
+  animation: sweep 700ms 250ms cubic-bezier(0.6, 0, 0.2, 1) backwards;
+  &::before, &::after { content: ""; position: absolute; top: -0.02em; bottom: -0.02em; width: 0.16em; border: 0.05em solid var(--marker-text); pointer-events: none; animation: bracket 260ms 850ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  &::before { left: 0; border-right: 0; }
+  &::after { right: 0; border-left: 0; }
+}
+
+/* A sheet lies on the canvas and holds one list, table or drawing. Its rows run to its edges. */
+@utility sheet {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--lift-sheet);
+  overflow: hidden;
+}
+
+/* The first screen and the one beside the sign-in: deep petrol in both themes, ruled like a code listing. */
+@utility stage {
+  background: repeating-linear-gradient(transparent 0 31px, #ffffff08 31px 32px), #0a2423;
+}
+
+/* A select with an arrow of our own. */
+@utility picker {
+  appearance: none;
+  text-overflow: ellipsis;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: right 17px top 52%, right 12px top 52%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.tok-k { color: var(--code-keyword); }
+.tok-s { color: var(--code-string); }
+.tok-n { color: var(--code-number); }
+.tok-c { color: var(--code-comment); font-style: italic; }
+.tok-t { color: var(--code-type); }
+
+/* Monaco: the explained passage, its bracket in the margin, and the line that a row points at. */
+.monaco-editor, .monaco-editor .overflow-guard { outline: 0 !important; }
+.cs-explained { background: var(--marker-soft); }
+.cs-pointed { background: var(--marker-wash); }
+.cs-margin { border-left: 2px solid var(--marker-text); margin-left: 7px; width: 6px !important; }
+.cs-margin-top { border-top: 2px solid var(--marker-text); }
+.cs-margin-bottom { border-bottom: 2px solid var(--marker-text); }
+.cs-note { background: var(--muted); border-radius: 1px; width: 5px !important; height: 5px !important; margin-top: 7px; margin-left: 5px; }
+.monaco-editor .margin-view-overlays .line-numbers { cursor: pointer !important; }
+
+.react-flow { --xy-background-color: transparent; --xy-edge-stroke: var(--border-strong); --xy-attribution-background-color: transparent; }
+.react-flow__attribution a { color: var(--faint); }
+.react-flow__controls { box-shadow: var(--lift-key); border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
+.react-flow__controls-button { background: var(--raised); color: var(--text); border-color: var(--border); }
+.react-flow__controls-button:hover { background: var(--hover); }
+.react-flow__controls-button svg { fill: currentColor; }
+.react-flow__panel { margin: 12px; }
+.react-flow__attribution { margin: 6px 12px; }
+.react-flow__handle { opacity: 0; pointer-events: none; }
+
+.prose-doc { font-size: 0.9375rem; line-height: 1.65; overflow-wrap: anywhere; }
+.prose-doc > * + * { margin-top: 0.85em; }
+.prose-doc h1 { font-size: 1.875rem; line-height: 1.2; font-weight: 640; letter-spacing: -0.022em; }
+.prose-doc h2 { font-size: 1.1875rem; font-weight: 620; margin-top: 2em; padding-bottom: 0.3em; border-bottom: 1px solid var(--border); }
+.prose-doc h3 { font-size: 1rem; font-weight: 620; margin-top: 1.6em; }
+.prose-doc ul { list-style: disc; padding-left: 1.3em; }
+.prose-doc ol { list-style: decimal; padding-left: 1.6em; }
+.prose-doc li + li { margin-top: 0.25em; }
+.prose-doc li::marker { color: var(--faint); }
+.prose-doc a { color: var(--text); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+.prose-doc a:hover { text-decoration-color: var(--marker-text); }
+.prose-doc table { font-size: 0.8125rem; border-collapse: collapse; }
+.prose-doc th { text-align: left; font-weight: 600; color: var(--muted); }
+.prose-doc th, .prose-doc td { padding: 0.45em 1em 0.45em 0; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: normal; }
+.prose-doc pre { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 0.85em 1.1em; overflow-x: auto; font-size: 0.8125rem; line-height: 1.6; }
+.prose-doc blockquote { border-left: 2px solid var(--border-strong); padding-left: 1em; color: var(--muted); }
+.prose-small { font-size: 0.875rem; line-height: 1.6; }
+.prose-small h1, .prose-small h2, .prose-small h3 { font-size: 0.9375rem; border: 0; margin-top: 1.2em; padding: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

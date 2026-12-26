@@ -1,0 +1,3607 @@
+{
+ "about": "Random samples per reason, judged by reading the source at the pinned commit AFTER seeing the output. Reasons that were restricted in 2026.12.5, and small ones not judged before, were drawn again from that version; the rest were drawn from 2026.12.4. All getPet calls that choose between overloads were read. For \"may run instead\", right means that the override can really run at that call.",
+ "edges": [
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "context_test.go:1347 TestContextRenderSecureJSON -> context.go:1254 SecureJSON",
+   "reason": "only definition with this name (0.6)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/printer/src/summary.rs:712 begin -> crates/printer/src/counter.rs:36 reset_count",
+   "reason": "only definition with this name (0.6)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/ignore/src/incremental.rs:1086 multiple_roots_keep_their_own_context -> crates/ignore/src/incremental.rs:198 normalize",
+   "reason": "only definition with this name (0.6)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/globset/src/glob.rs:1259 tests -> crates/globset/src/glob.rs:657 backslash_escape",
+   "reason": "only definition with this name (0.6)",
+   "right": true
+  },
+  {
+   "repo": "express",
+   "kind": "calls",
+   "edge": "test/req.hostname.js:77 (file) -> lib/application.js:451 enable",
+   "reason": "only definition with this name (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_testing.py:357 test_cli_invoke -> src/flask/app.py:824 test_cli_runner",
+   "reason": "only definition with this name (0.6)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/printer/src/standard.rs:1876 reports_stats -> crates/printer/src/stats.rs:32 elapsed",
+   "reason": "only definition with this name (0.6)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/printer/src/standard.rs:1536 start_line_highlight -> crates/printer/src/color.rs:258 highlight",
+   "reason": "only definition with this name (0.6)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/searcher/src/searcher/glue.rs:851 context_sherlock1 -> crates/searcher/src/testutil.rs:331 expected_with_line_number",
+   "reason": "only definition with this name (0.6)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "context_test.go:2227 TestContextClientIP -> gin.go:499 prepareTrustedCIDRs",
+   "reason": "only definition with this name (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_signals.py:152 test_flash_signal -> src/flask/app.py:766 test_client",
+   "reason": "only definition with this name (0.6)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/cli/src/pattern.rs:72 pattern_from_bytes -> crates/cli/src/pattern.rs:20 valid_up_to",
+   "reason": "only definition with this name (0.6)",
+   "right": false,
+   "why": "err is Rust's own Utf8Error, not this type"
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/printer/src/standard.rs:1155 sink_slow_multi_per_match -> crates/matcher/src/lib.rs:111 with_start",
+   "reason": "only definition with this name (0.6)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/core/search.rs:280 should_decompress -> crates/cli/src/decompress.rs:334 get_matcher",
+   "reason": "only definition with this name (0.6)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/ignore/src/walk.rs:306 metadata_internal -> crates/ignore/src/lib.rs:263 with_depth",
+   "reason": "only definition with this name (0.6)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/printer/src/standard.rs:1125 sink_slow_multi_per_match -> crates/matcher/src/lib.rs:236 as_byte",
+   "reason": "only definition with this name (0.6)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "tests/regression.rs:6 (file) -> tests/util.rs:147 create_dir",
+   "reason": "only definition with this name (0.6)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "examples/aliases/aliases.py:141 alias -> examples/aliases/aliases.py:14 add_alias",
+   "reason": "only definition with this name (0.6)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "context_test.go:1167 TestContextGetCookie -> context.go:1204 Cookie",
+   "reason": "only definition with this name (0.6)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/ignore/src/dir.rs:1477 absolute_parent_anchored -> crates/ignore/src/dir.rs:284 add_child",
+   "reason": "only definition with this name (0.6)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "examples/aliases/aliases.py:142 alias -> examples/aliases/aliases.py:25 write_config",
+   "reason": "only definition with this name (0.6)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "context_test.go:3834 TestContextSetCookieData -> context.go:1190 SetCookieData",
+   "reason": "only definition with this name (0.6)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/printer/src/standard.rs:1415 write_binary_message -> crates/searcher/src/searcher/mod.rs:112 convert_byte",
+   "reason": "only definition with this name (0.6)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "tests/regression.rs:277 (file) -> tests/util.rs:109 try_create",
+   "reason": "only definition with this name (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "src/flask/ctx.py:204 wrapper -> src/flask/app.py:1108 ensure_sync",
+   "reason": "only definition with this name (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "examples/tutorial/flaskr/auth.py:32 (file) -> src/flask/sansio/blueprints.py:614 before_app_request",
+   "reason": "decorator, runs when the function is defined (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_json.py:91 test_jsonify_dicts -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_basic.py:842 test_teardown_request_handler_error -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_basic.py:905 test_error_handling -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.6)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "tests/test_context.py:227 cli -> src/click/core.py:587 call_on_close",
+   "reason": "decorator, runs when the function is defined (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_cli.py:332 test_appgroup_app_context -> src/flask/cli.py:413 command",
+   "reason": "decorator, runs when the function is defined (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_logging.py:87 test_log_view_exception -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_basic.py:1944 test_max_cookie_size -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_templating.py:337 test_template_test_with_name_and_template -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_testing.py:385 test_client_pop_all_preserved -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_appctx.py:12 test_basic_url_generation -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_basic.py:1032 test_errorhandler_precedence -> src/flask/sansio/scaffold.py:606 errorhandler",
+   "reason": "decorator, runs when the function is defined (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_basic.py:45 test_options_on_multiple_rules -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_basic.py:1119 test_error_handler_after_processor_error -> src/flask/sansio/scaffold.py:606 errorhandler",
+   "reason": "decorator, runs when the function is defined (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_user_error_handler.py:225 app -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_apps/helloworld/hello.py:6 (file) -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_blueprints.py:604 test_template_test_after_route_with_template -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_templating.py:206 test_add_template_filter_with_template -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_basic.py:125 test_provide_automatic_options_method_disable -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.6)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "tests/test_chain.py:141 test_pipeline -> src/click/core.py:1575 result_callback",
+   "reason": "decorator, runs when the function is defined (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_testing.py:254 test_full_url_request -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_reqctx.py:107 test_context_binding -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_testing.py:374 test_cli_custom_obj -> src/flask/cli.py:413 command",
+   "reason": "decorator, runs when the function is defined (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_basic.py:978 test_user_error_handling -> src/flask/sansio/scaffold.py:606 errorhandler",
+   "reason": "decorator, runs when the function is defined (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_blueprints.py:817 test_app_request_processing -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_basic.py:1808 test_subdomain_matching -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_blueprints.py:286 test_route_decorator_custom_endpoint -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_signals.py:65 test_request_signals -> src/flask/sansio/scaffold.py:495 after_request",
+   "reason": "decorator, runs when the function is defined (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_blueprints.py:1098 test_blueprint_renaming -> src/flask/sansio/scaffold.py:606 errorhandler",
+   "reason": "decorator, runs when the function is defined (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_blueprints.py:65 test_blueprint_specific_user_error_handling -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_blueprints.py:133 test_blueprint_url_defaults -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_user_error_handler.py:177 test_default_error_handler -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_blueprints.py:955 test_nested_callback_order -> src/flask/sansio/scaffold.py:468 before_request",
+   "reason": "decorator, runs when the function is defined (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_blueprints.py:589 test_template_test_with_template -> src/flask/sansio/blueprints.py:504 app_template_test",
+   "reason": "decorator, runs when the function is defined (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_blueprints.py:971 test_nested_callback_order -> src/flask/sansio/scaffold.py:550 context_processor",
+   "reason": "decorator, runs when the function is defined (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_async.py:44 _async_app -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_blueprints.py:82 test_blueprint_app_error_handling -> src/flask/sansio/blueprints.py:656 app_errorhandler",
+   "reason": "decorator, runs when the function is defined (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_user_error_handler.py:166 test_default_error_handler -> src/flask/sansio/scaffold.py:606 errorhandler",
+   "reason": "decorator, runs when the function is defined (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_testing.py:309 test_subdomain -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_signals.py:61 test_request_signals -> src/flask/sansio/scaffold.py:468 before_request",
+   "reason": "decorator, runs when the function is defined (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_blueprints.py:1011 test_nesting_url_prefixes -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_blueprints.py:450 test_template_filter_after_route_with_template -> src/flask/sansio/blueprints.py:450 app_template_filter",
+   "reason": "decorator, runs when the function is defined (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_basic.py:1821 test_subdomain_matching_with_ports -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_blueprints.py:690 test_context_processing -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_basic.py:1788 test_subdomain_basic_support -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_blueprints.py:153 test_blueprint_url_processors -> src/flask/sansio/scaffold.py:592 url_defaults",
+   "reason": "decorator, runs when the function is defined (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_blueprints.py:1090 test_blueprint_renaming -> src/flask/sansio/scaffold.py:296 get",
+   "reason": "decorator, runs when the function is defined (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_blueprints.py:161 test_blueprint_url_processors -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator, runs when the function is defined (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_blueprints.py:353 test_template_filter -> src/flask/sansio/blueprints.py:450 app_template_filter",
+   "reason": "decorator, runs when the function is defined (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_async.py:114 test_async_before_after_request -> src/flask/sansio/scaffold.py:495 after_request",
+   "reason": "decorator, runs when the function is defined (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_blueprints.py:604 index -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_basic.py:644 test -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_basic.py:544 set_session -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_basic.py:35 index -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_templating.py:233 index -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_helpers.py:243 index -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_appctx.py:95 cleanup -> src/flask/sansio/app.py:828 teardown_appcontext",
+   "reason": "decorator (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_templating.py:34 index -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_user_error_handler.py:229 do_error -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_apps/blueprintapp/apps/frontend/__init__.py:7 index -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_signals.py:124 index -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_user_error_handler.py:237 do_raise -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_user_error_handler.py:125 unregistered_test -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_basic.py:665 test_filter -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_basic.py:475 dump_session_contents -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_basic.py:305 index -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_appctx.py:78 cleanup -> src/flask/sansio/app.py:828 teardown_appcontext",
+   "reason": "decorator (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_appctx.py:177 teardown_app -> src/flask/sansio/app.py:828 teardown_appcontext",
+   "reason": "decorator (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/type_check/typing_route.py:26 hello_json -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_basic.py:1753 for_bar_foo -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_user_error_handler.py:172 bp_forbidden_handler -> src/flask/sansio/scaffold.py:606 errorhandler",
+   "reason": "decorator (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_blueprints.py:685 answer_context_processor -> src/flask/sansio/scaffold.py:550 context_processor",
+   "reason": "decorator (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_blueprints.py:1049 index -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_cli.py:389 show -> src/flask/cli.py:413 command",
+   "reason": "decorator (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_blueprints.py:959 child_teardown1 -> src/flask/sansio/scaffold.py:516 teardown_request",
+   "reason": "decorator (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_blueprints.py:963 child_before2 -> src/flask/sansio/scaffold.py:468 before_request",
+   "reason": "decorator (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_blueprints.py:365 my_reverse_4 -> src/flask/sansio/blueprints.py:450 app_template_filter",
+   "reason": "decorator (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_blueprints.py:165 about -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_async.py:69 bp_error -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_async.py:109 before -> src/flask/sansio/scaffold.py:468 before_request",
+   "reason": "decorator (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_blueprints.py:589 boolean -> src/flask/sansio/blueprints.py:504 app_template_test",
+   "reason": "decorator (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_async.py:114 after -> src/flask/sansio/scaffold.py:495 after_request",
+   "reason": "decorator (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_basic.py:1677 bp_defaults -> src/flask/sansio/scaffold.py:592 url_defaults",
+   "reason": "decorator (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_testing.py:124 index -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_blueprints.py:20 backend_forbidden -> src/flask/sansio/scaffold.py:606 errorhandler",
+   "reason": "decorator (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_blueprints.py:353 my_reverse -> src/flask/sansio/blueprints.py:450 app_template_filter",
+   "reason": "decorator (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_blueprints.py:563 is_boolean -> src/flask/sansio/blueprints.py:504 app_template_test",
+   "reason": "decorator (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_async.py:126 bp_before -> src/flask/sansio/scaffold.py:468 before_request",
+   "reason": "decorator (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_blueprints.py:24 backend_no -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "tests/test_blueprints.py:1030 index -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "decorator (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_templating.py:181 test_add_template_filter_with_name -> tests/test_templating.py:178 my_reverse",
+   "reason": "passed as a value (0.8)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "tests/test_testing.py:229 test_with_color_but_pause_not_blocking -> tests/test_testing.py:225 cli",
+   "reason": "passed as a value (0.8)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "src/requests/models.py:955 json -> src/requests/models.py:891 content",
+   "reason": "passed as a value (0.8)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "tests/test_command_decorators.py:51 test_group_no_parens -> tests/test_command_decorators.py:36 grp",
+   "reason": "passed as a value (0.8)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_blueprints.py:579 test_add_template_test_with_name -> tests/test_blueprints.py:576 is_boolean",
+   "reason": "passed as a value (0.8)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/printer/src/standard.rs:1192 write_prelude -> crates/printer/src/standard.rs:2350 line_number",
+   "reason": "passed as a value (0.8)",
+   "right": false,
+   "why": "line_number is a parameter that hides a test function of the same name"
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "tests/test_context.py:284 test_make_pass_decorator_args -> tests/test_context.py:269 cli",
+   "reason": "passed as a value (0.8)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "tests/test_normalization.py:37 test_command_normalization -> tests/test_normalization.py:30 cli",
+   "reason": "passed as a value (0.8)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "src/flask/cli.py:489 (file) -> src/flask/cli.py:468 _set_debug",
+   "reason": "passed as a value (0.8)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "tests/test_commands.py:196 test_base_command -> tests/test_commands.py:191 test_callback",
+   "reason": "passed as a value (0.8)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/_compat.py:291 _force_correct_text_reader -> src/click/_compat.py:169 _find_binary_reader",
+   "reason": "passed as a value (0.8)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "tests/test_custom_classes.py:42 first -> tests/test_custom_classes.py:34 second",
+   "reason": "passed as a value (0.8)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_cli.py:351 test_flaskgroup_app_context -> tests/test_cli.py:348 create_app",
+   "reason": "passed as a value (0.8)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "tests/test_context.py:94 test_get_context_objects_missing -> tests/test_context.py:86 cli",
+   "reason": "passed as a value (0.8)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "tests/test_options.py:589 test_option_help_preserve_paragraphs -> tests/test_options.py:586 cmd",
+   "reason": "passed as a value (0.8)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "tests/test_options.py:52 test_nargs_tup_composite_mult -> tests/test_options.py:48 copy",
+   "reason": "passed as a value (0.8)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/_compat.py:608 (file) -> src/click/_compat.py:351 get_text_stderr",
+   "reason": "passed as a value (0.8)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_json.py:242 loads -> tests/test_json.py:235 object_hook",
+   "reason": "passed as a value (0.8)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:1275 format_usage -> src/click/core.py:609 command_path",
+   "reason": "passed as a value (0.8)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_testing.py:362 test_cli_invoke -> tests/test_testing.py:354 hello_command",
+   "reason": "passed as a value (0.8)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "src/flask/app.py:909 handle_user_exception -> src/flask/sansio/app.py:869 _find_error_handler",
+   "reason": "inherited method (0.9)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/types.py:990 convert -> src/click/types.py:130 fail",
+   "reason": "inherited method (0.9)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/types.py:297 convert -> src/click/types.py:130 fail",
+   "reason": "inherited method (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "src/flask/sessions.py:346 save_session -> src/flask/sessions.py:195 get_cookie_httponly",
+   "reason": "inherited method (0.9)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/types.py:880 convert -> src/click/types.py:130 fail",
+   "reason": "inherited method (0.9)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "src/requests/models.py:558 prepare_body -> src/requests/models.py:107 _encode_params",
+   "reason": "inherited method (0.9)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/types.py:745 convert -> src/click/types.py:130 fail",
+   "reason": "inherited method (0.9)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/types.py:414 convert -> src/click/types.py:130 fail",
+   "reason": "inherited method (0.9)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/types.py:635 convert -> src/click/types.py:130 fail",
+   "reason": "inherited method (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "src/flask/sessions.py:369 save_session -> src/flask/sessions.py:233 should_set_cookie",
+   "reason": "inherited method (0.9)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:2898 prompt_for_value -> src/click/core.py:2358 process_value",
+   "reason": "inherited method (0.9)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "examples/aliases/aliases.py:62 get_command -> src/click/core.py:1958 list_commands",
+   "reason": "inherited method (0.9)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "tests/typing/typing_aliased_group.py:15 get_command -> src/click/core.py:1958 list_commands",
+   "reason": "inherited method (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "src/flask/json/provider.py:205 response -> src/flask/json/provider.py:75 _prepare_response_obj",
+   "reason": "inherited method (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "src/flask/sessions.py:342 save_session -> src/flask/sessions.py:187 get_cookie_path",
+   "reason": "inherited method (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "src/flask/sessions.py:327 open_session -> src/flask/sessions.py:171 get_cookie_name",
+   "reason": "inherited method (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "src/flask/sansio/app.py:877 _find_error_handler -> src/flask/sansio/scaffold.py:665 _get_exc_class_and_code",
+   "reason": "inherited method (0.9)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "src/requests/models.py:280 __init__ -> src/requests/models.py:207 register_hook",
+   "reason": "inherited method (0.9)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/types.py:611 convert -> src/click/types.py:130 fail",
+   "reason": "inherited method (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "src/flask/sessions.py:345 save_session -> src/flask/sessions.py:208 get_cookie_samesite",
+   "reason": "inherited method (0.9)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:2289 consume_value -> src/click/core.py:665 lookup_default",
+   "reason": "declared type X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/shell_completion.py:460 _is_incomplete_argument -> src/click/core.py:818 get_parameter_source",
+   "reason": "declared type X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "src/flask/templating.py:44 __init__ -> src/flask/sansio/app.py:521 create_global_jinja_loader",
+   "reason": "declared type X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:1396 format_options -> src/click/formatting.py:255 section",
+   "reason": "declared type X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:1406 format_epilog -> src/click/formatting.py:194 write_text",
+   "reason": "declared type X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "examples/celery/src/task_app/__init__.py:32 __call__ -> src/flask/app.py:1542 app_context",
+   "reason": "declared type X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "src/flask/ctx.py:496 pop -> src/flask/app.py:1509 do_teardown_appcontext",
+   "reason": "declared type X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "src/flask/templating.py:167 _stream -> src/flask/app.py:594 update_template_context",
+   "reason": "declared type X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:1558 to_info_dict -> src/click/core.py:713 _make_sub_context",
+   "reason": "declared type X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "calls",
+   "edge": "src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java:167 shouldInsertPetIntoDatabaseAndGenerateId -> src/main/java/org/springframework/samples/petclinic/model/NamedEntity.java:41 setName",
+   "reason": "declared type X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:1410 parse_args -> src/click/core.py:707 get_help",
+   "reason": "declared type X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "render/render_test.go:483 TestRenderPDF -> render/pdf.go:17 Render",
+   "reason": "declared type X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/decorators.py:550 show_help -> src/click/core.py:707 get_help",
+   "reason": "declared type X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:1382 format_help_text -> src/click/formatting.py:189 write_paragraph",
+   "reason": "declared type X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "calls",
+   "edge": "src/test/java/org/springframework/samples/petclinic/system/CrashControllerTests.java:37 triggerException -> src/main/java/org/springframework/samples/petclinic/system/CrashController.java:32 triggerException",
+   "reason": "declared type X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:1403 format_epilog -> src/click/formatting.py:189 write_paragraph",
+   "reason": "declared type X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "context_test.go:3757 TestInterceptedHeader -> context.go:1137 Header",
+   "reason": "declared type X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "src/flask/json/tag.py:128 to_json -> src/flask/json/tag.py:289 tag",
+   "reason": "declared type X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "calls",
+   "edge": "src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java:171 shouldInsertPetIntoDatabaseAndGenerateId -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:100 addPet",
+   "reason": "declared type X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:1646 format_commands -> src/click/formatting.py:210 write_dl",
+   "reason": "declared type X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "tests/test_lowlevel.py:249 test_digestauth_only_on_4xx -> src/requests/auth.py:107 HTTPDigestAuth",
+   "reason": "module member (0.85)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_json.py:63 test_json_dump_to_file -> src/flask/json/__init__.py:108 load",
+   "reason": "module member (0.85)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_json.py:102 test_jsonify_dicts -> src/flask/json/__init__.py:77 loads",
+   "reason": "module member (0.85)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "tests/test_requests.py:1277 test_cookie_as_dict_keeps_items -> src/requests/cookies.py:176 RequestsCookieJar",
+   "reason": "module member (0.85)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "tests/test_requests.py:1544 test_http_error -> src/requests/exceptions.py:55 HTTPError",
+   "reason": "module member (0.85)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_json.py:61 test_json_dump_to_file -> src/flask/json/__init__.py:47 dump",
+   "reason": "module member (0.85)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "tests/test_requests.py:1239 test_cookie_parameters -> src/requests/cookies.py:176 RequestsCookieJar",
+   "reason": "module member (0.85)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_helpers.py:345 test_make_response -> src/flask/helpers.py:151 make_response",
+   "reason": "module member (0.85)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_json.py:130 test_jsonify_arrays -> src/flask/json/__init__.py:77 loads",
+   "reason": "module member (0.85)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_json.py:185 test_jsonify_uuid_types -> src/flask/json/__init__.py:77 loads",
+   "reason": "module member (0.85)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "tests/test_lowlevel.py:206 test_digestauth_401_only_sent_once -> src/requests/auth.py:107 HTTPDigestAuth",
+   "reason": "module member (0.85)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "tests/test_adapters.py:6 test_request_url_trims_leading_path_separators -> src/requests/adapters.py:167 HTTPAdapter",
+   "reason": "module member (0.85)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "tests/test_utils.py:509 test_make_default_short_help -> src/click/utils.py:56 make_default_short_help",
+   "reason": "module member (0.85)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "tests/test_utils.py:438 test_iter_lazyfile -> src/click/utils.py:106 LazyFile",
+   "reason": "module member (0.85)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "tests/test_requests.py:2970 test_json_decode_errors_are_serializable_deserializable -> src/requests/exceptions.py:31 JSONDecodeError",
+   "reason": "module member (0.85)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "tests/test_requests.py:1328 test_cookie_as_dict_items -> src/requests/cookies.py:176 RequestsCookieJar",
+   "reason": "module member (0.85)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "tests/test_requests.py:1296 test_cookie_as_dict_keys -> src/requests/cookies.py:176 RequestsCookieJar",
+   "reason": "module member (0.85)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "tests/test_commands.py:366 test_iter_params_for_processing -> src/click/core.py:116 iter_params_for_processing",
+   "reason": "module member (0.85)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "tests/test_requests.py:1373 test_cookie_policy_copy -> src/requests/cookies.py:176 RequestsCookieJar",
+   "reason": "module member (0.85)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_json.py:75 test_jsonify_basic_types -> src/flask/json/__init__.py:77 loads",
+   "reason": "module member (0.85)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/printer/src/standard.rs:1741 write_byte_offset -> crates/printer/src/color.rs:247 column",
+   "reason": "declared type X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/binding_test.go:1347 testBodyBindingUseNumber2 -> binding/binding.go:34 Bind",
+   "reason": "declared type X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/binding_test.go:1302 testBodyBindingStringMap -> binding/binding.go:34 Bind",
+   "reason": "declared type X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/printer/src/standard.rs:589 needs_match_granularity -> crates/printer/src/color.rs:252 matched",
+   "reason": "declared type X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/binding_test.go:1383 testBodyBindingFail -> binding/binding.go:33 Name",
+   "reason": "declared type X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/binding_test.go:1461 testProtoBodyBindingFail -> binding/binding.go:33 Name",
+   "reason": "declared type X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/binding_test.go:1398 testProtoBodyBinding -> binding/binding.go:33 Name",
+   "reason": "declared type X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/binding_test.go:1342 testBodyBindingUseNumber2 -> binding/binding.go:33 Name",
+   "reason": "declared type X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/binding_test.go:1323 testBodyBindingUseNumber -> binding/binding.go:33 Name",
+   "reason": "declared type X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/binding_test.go:1387 testBodyBindingFail -> binding/binding.go:34 Bind",
+   "reason": "declared type X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/regex/src/strip.rs:43 strip_from_match -> crates/matcher/src/lib.rs:226 is_crlf",
+   "reason": "declared type X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/regex/src/strip.rs:47 strip_from_match -> crates/matcher/src/lib.rs:236 as_byte",
+   "reason": "declared type X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/binding_test.go:1287 testBodyBindingSlice -> binding/binding.go:34 Bind",
+   "reason": "declared type X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/binding_test.go:1283 testBodyBindingSlice -> binding/binding.go:33 Name",
+   "reason": "declared type X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/binding_msgpack_test.go:40 testMsgPackBodyBinding -> binding/binding.go:33 Name",
+   "reason": "declared type X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/binding_msgpack_test.go:45 testMsgPackBodyBinding -> binding/binding.go:34 Bind",
+   "reason": "declared type X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/binding_test.go:1268 testBodyBinding -> binding/binding.go:33 Name",
+   "reason": "declared type X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/binding_test.go:1328 testBodyBindingUseNumber -> binding/binding.go:34 Bind",
+   "reason": "declared type X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/binding_test.go:1403 testProtoBodyBinding -> binding/binding.go:34 Bind",
+   "reason": "declared type X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/binding_test.go:1299 testBodyBindingStringMap -> binding/binding.go:33 Name",
+   "reason": "declared type X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/toml.go:34 decodeToml -> binding/binding.go:122 validate",
+   "reason": "defined in several files of this package (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/validate_test.go:248 TestValidatorEngine -> binding/binding.go:122 validate",
+   "reason": "defined in several files of this package (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/json.go:55 decodeJSON -> binding/binding.go:122 validate",
+   "reason": "defined in several files of this package (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/form.go:66 Bind -> binding/binding.go:122 validate",
+   "reason": "defined in several files of this package (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/validate_test.go:178 TestValidatePrimitives -> binding/binding.go:122 validate",
+   "reason": "defined in several files of this package (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/form.go:51 Bind -> binding/binding.go:122 validate",
+   "reason": "defined in several files of this package (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/xml.go:33 decodeXML -> binding/binding.go:122 validate",
+   "reason": "defined in several files of this package (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/form.go:37 Bind -> binding/binding.go:122 validate",
+   "reason": "defined in several files of this package (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/validate_test.go:118 TestValidateNoValidationValues -> binding/binding.go:122 validate",
+   "reason": "defined in several files of this package (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/uri.go:17 BindUri -> binding/binding.go:122 validate",
+   "reason": "defined in several files of this package (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/query.go:20 Bind -> binding/binding.go:122 validate",
+   "reason": "defined in several files of this package (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/binding_msgpack_test.go:57 TestBindingDefaultMsgPack -> binding/binding.go:95 Default",
+   "reason": "defined in several files of this package (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/header.go:24 Bind -> binding/binding.go:122 validate",
+   "reason": "defined in several files of this package (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/binding_test.go:151 TestBindingDefault -> binding/binding.go:95 Default",
+   "reason": "defined in several files of this package (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/yaml.go:34 decodeYAML -> binding/binding.go:122 validate",
+   "reason": "defined in several files of this package (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/msgpack.go:36 decodeMsgPack -> binding/binding.go:122 validate",
+   "reason": "defined in several files of this package (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/validate_test.go:168 TestValidateNoValidationPointers -> binding/binding.go:122 validate",
+   "reason": "defined in several files of this package (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/validate_test.go:215 TestValidateAndModifyStruct -> binding/binding.go:122 validate",
+   "reason": "defined in several files of this package (0.7)",
+   "right": true
+  },
+  {
+   "repo": "express",
+   "kind": "calls",
+   "edge": "test/app.js:11 (file) -> test/app.js:0 ",
+   "reason": "same event or queue name (0.7)",
+   "right": true
+  },
+  {
+   "repo": "express",
+   "kind": "calls",
+   "edge": "lib/application.js:240 use -> lib/application.js:0 ",
+   "reason": "same event or queue name (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "overrides",
+   "edge": "crates/core/flags/defs.rs:3013 name_long -> crates/core/flags/mod.rs:90 name_long",
+   "reason": "same method on a derived type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "overrides",
+   "edge": "crates/core/flags/defs.rs:7479 doc_short -> crates/core/flags/mod.rs:140 doc_short",
+   "reason": "same method on a derived type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "overrides",
+   "edge": "crates/core/flags/defs.rs:7792 doc_category -> crates/core/flags/mod.rs:133 doc_category",
+   "reason": "same method on a derived type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "overrides",
+   "edge": "crates/core/flags/defs.rs:7408 doc_variable -> crates/core/flags/mod.rs:125 doc_variable",
+   "reason": "same method on a derived type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "overrides",
+   "edge": "crates/core/flags/defs.rs:7727 is_switch -> crates/core/flags/mod.rs:75 is_switch",
+   "reason": "same method on a derived type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "overrides",
+   "edge": "crates/core/flags/defs.rs:5784 doc_category -> crates/core/flags/mod.rs:133 doc_category",
+   "reason": "same method on a derived type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "overrides",
+   "edge": "crates/core/flags/defs.rs:3811 update -> crates/core/flags/mod.rs:178 update",
+   "reason": "same method on a derived type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "overrides",
+   "edge": "crates/core/flags/defs.rs:7906 doc_short -> crates/core/flags/mod.rs:140 doc_short",
+   "reason": "same method on a derived type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "overrides",
+   "edge": "crates/core/flags/defs.rs:1332 name_long -> crates/core/flags/mod.rs:90 name_long",
+   "reason": "same method on a derived type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "overrides",
+   "edge": "src/click/shell_completion.py:363 get_completion_args -> src/click/shell_completion.py:256 get_completion_args",
+   "reason": "same method on a derived type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "overrides",
+   "edge": "crates/core/flags/defs.rs:5565 doc_short -> crates/core/flags/mod.rs:140 doc_short",
+   "reason": "same method on a derived type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "overrides",
+   "edge": "crates/core/flags/defs.rs:4908 name_negated -> crates/core/flags/mod.rs:112 name_negated",
+   "reason": "same method on a derived type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "overrides",
+   "edge": "crates/core/flags/defs.rs:2360 doc_category -> crates/core/flags/mod.rs:133 doc_category",
+   "reason": "same method on a derived type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "overrides",
+   "edge": "crates/core/flags/defs.rs:7101 doc_long -> crates/core/flags/mod.rs:144 doc_long",
+   "reason": "same method on a derived type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "overrides",
+   "edge": "crates/core/flags/defs.rs:6434 is_switch -> crates/core/flags/mod.rs:75 is_switch",
+   "reason": "same method on a derived type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "overrides",
+   "edge": "src/click/exceptions.py:226 format_message -> src/click/exceptions.py:38 format_message",
+   "reason": "same method on a derived type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "overrides",
+   "edge": "crates/core/flags/defs.rs:2212 update -> crates/core/flags/mod.rs:178 update",
+   "reason": "same method on a derived type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "overrides",
+   "edge": "crates/core/flags/defs.rs:4340 update -> crates/core/flags/mod.rs:178 update",
+   "reason": "same method on a derived type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "overrides",
+   "edge": "crates/core/flags/defs.rs:3649 doc_category -> crates/core/flags/mod.rs:133 doc_category",
+   "reason": "same method on a derived type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "overrides",
+   "edge": "crates/core/flags/defs.rs:3025 doc_long -> crates/core/flags/mod.rs:144 doc_long",
+   "reason": "same method on a derived type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "overrides",
+   "edge": "routergroup.go:96 Group -> routergroup.go:34 Group",
+   "reason": "same method on a derived type (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "overrides",
+   "edge": "response_writer.go:95 WriteString -> response_writer.go:37 WriteString",
+   "reason": "same method on a derived type (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "overrides",
+   "edge": "binding/default_validator.go:47 ValidateStruct -> binding/binding.go:62 ValidateStruct",
+   "reason": "same method on a derived type (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "overrides",
+   "edge": "binding/json_test.go:98 Unmarshal -> codec/json/api.go:15 Unmarshal",
+   "reason": "same method on a derived type (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "overrides",
+   "edge": "codec/json/go_json.go:24 Marshal -> codec/json/api.go:14 Marshal",
+   "reason": "same method on a derived type (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "overrides",
+   "edge": "binding/form_mapping_test.go:621 UnmarshalParam -> binding/form_mapping.go:205 UnmarshalParam",
+   "reason": "same method on a derived type (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "overrides",
+   "edge": "codec/json/jsoniter.go:34 MarshalIndent -> codec/json/api.go:16 MarshalIndent",
+   "reason": "same method on a derived type (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "overrides",
+   "edge": "binding/json_test.go:102 MarshalIndent -> codec/json/api.go:16 MarshalIndent",
+   "reason": "same method on a derived type (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "overrides",
+   "edge": "routergroup.go:176 QUERY -> routergroup.go:71 QUERY",
+   "reason": "same method on a derived type (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "overrides",
+   "edge": "binding/json.go:40 BindBody -> binding/binding.go:41 BindBody",
+   "reason": "same method on a derived type (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "overrides",
+   "edge": "codec/json/sonic.go:38 NewEncoder -> codec/json/api.go:17 NewEncoder",
+   "reason": "same method on a derived type (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "overrides",
+   "edge": "binding/json_test.go:106 NewEncoder -> codec/json/api.go:17 NewEncoder",
+   "reason": "same method on a derived type (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "overrides",
+   "edge": "binding/form_mapping_test.go:515 UnmarshalParam -> binding/form_mapping.go:205 UnmarshalParam",
+   "reason": "same method on a derived type (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "overrides",
+   "edge": "gin_test.go:1113 UnmarshalParam -> binding/form_mapping.go:205 UnmarshalParam",
+   "reason": "same method on a derived type (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "overrides",
+   "edge": "render/html.go:66 Instance -> render/html.go:26 Instance",
+   "reason": "same method on a derived type (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "overrides",
+   "edge": "binding/toml.go:25 BindBody -> binding/binding.go:41 BindBody",
+   "reason": "same method on a derived type (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "overrides",
+   "edge": "binding/yaml.go:25 BindBody -> binding/binding.go:41 BindBody",
+   "reason": "same method on a derived type (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "overrides",
+   "edge": "binding/uri.go:13 BindUri -> binding/binding.go:48 BindUri",
+   "reason": "same method on a derived type (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "overrides",
+   "edge": "binding/default_validator.go:88 Engine -> binding/binding_nomsgpack.go:63 Engine",
+   "reason": "same method on a derived type (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "overrides",
+   "edge": "binding/protobuf.go:29 BindBody -> binding/binding.go:41 BindBody",
+   "reason": "same method on a derived type (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "inherits",
+   "edge": "render/html.go:36 HTMLDebug -> render/html.go:24 HTMLRender",
+   "reason": "has every method of the interface (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "inherits",
+   "edge": "binding/form_mapping.go:75 formSource -> binding/form_mapping.go:66 setter",
+   "reason": "has every method of the interface (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "inherits",
+   "edge": "routergroup.go:76 RouterGroup -> routergroup.go:70 IQueryRoutes",
+   "reason": "has every method of the interface (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "inherits",
+   "edge": "binding/bson.go:14 bsonBinding -> binding/binding_nomsgpack.go:37 BindingBody",
+   "reason": "has every method of the interface (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "inherits",
+   "edge": "testdata/protoexample/test.pb.go:76 Test -> binding/validate_test.go:18 testInterface",
+   "reason": "has every method of the interface (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "inherits",
+   "edge": "binding/json.go:27 jsonBinding -> binding/binding_nomsgpack.go:37 BindingBody",
+   "reason": "has every method of the interface (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "inherits",
+   "edge": "binding/bson.go:14 bsonBinding -> binding/binding.go:39 BindingBody",
+   "reason": "has every method of the interface (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "inherits",
+   "edge": "binding/protobuf.go:15 protobufBinding -> binding/binding.go:39 BindingBody",
+   "reason": "has every method of the interface (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "inherits",
+   "edge": "binding/default_validator.go:16 defaultValidator -> binding/binding.go:55 StructValidator",
+   "reason": "has every method of the interface (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "inherits",
+   "edge": "errors.go:38 errorMsgs -> binding/validate_test.go:18 testInterface",
+   "reason": "has every method of the interface (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "inherits",
+   "edge": "testdata/protoexample/test.pb.go:23 FOO -> binding/validate_test.go:18 testInterface",
+   "reason": "has every method of the interface (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "inherits",
+   "edge": "codec/json/sonic.go:24 sonicApi -> codec/json/api.go:13 Core",
+   "reason": "has every method of the interface (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "inherits",
+   "edge": "testdata/protoexample/test.pb.go:152 Test_OptionalGroup -> binding/validate_test.go:18 testInterface",
+   "reason": "has every method of the interface (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "inherits",
+   "edge": "binding/form_mapping_test.go:554 customUnmarshalParamType -> binding/form_mapping.go:203 BindUnmarshaler",
+   "reason": "has every method of the interface (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "inherits",
+   "edge": "binding/form_mapping_test.go:1077 customHexUnmarshalParamAndUnmarshalText -> binding/form_mapping.go:203 BindUnmarshaler",
+   "reason": "has every method of the interface (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "inherits",
+   "edge": "binding/form_mapping_test.go:681 objectID -> binding/form_mapping.go:203 BindUnmarshaler",
+   "reason": "has every method of the interface (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "inherits",
+   "edge": "codec/json/json.go:21 jsonApi -> codec/json/api.go:13 Core",
+   "reason": "has every method of the interface (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "inherits",
+   "edge": "binding/uri.go:7 uriBinding -> binding/binding.go:46 BindingUri",
+   "reason": "has every method of the interface (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "inherits",
+   "edge": "codec/json/jsoniter.go:24 jsoniterApi -> codec/json/api.go:13 Core",
+   "reason": "has every method of the interface (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "inherits",
+   "edge": "response_writer.go:49 responseWriter -> response_writer.go:23 ResponseWriter",
+   "reason": "has every method of the interface (0.8)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_json.py:202 test_json_attr -> tests/test_json.py:198 add",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_appctx.py:189 test_context_refcounts -> tests/test_appctx.py:182 index",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_templating.py:223 test_template_filter_with_name_and_template -> tests/test_templating.py:220 index",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_basic.py:707 test_extended_flashing -> tests/test_basic.py:638 index",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "examples/tutorial/tests/test_blog.py:77 test_delete -> examples/tutorial/flaskr/blog.py:115 delete",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_blueprints.py:180 test_templates_and_static -> tests/test_apps/blueprintapp/apps/frontend/__init__.py:8 index",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_blueprints.py:1037 test_nesting_subdomains -> tests/test_blueprints.py:1031 index",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_json.py:24 test_bad_request_debug_message -> tests/test_json.py:20 post_json",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "examples/tutorial/tests/test_factory.py:11 test_hello -> examples/tutorial/flaskr/__init__.py:27 hello",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_json.py:35 test_json_bad_requests -> tests/test_json.py:32 return_json",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_basic.py:1086 test_trap_bad_request_key_error -> tests/test_basic.py:1068 allow_abort",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_user_error_handler.py:266 test_handle_class_or_code -> tests/test_user_error_handler.py:234 do_abort",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_basic.py:438 test_session_expiration -> tests/test_basic.py:429 index",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_user_error_handler.py:294 test_handle_generic -> tests/test_user_error_handler.py:234 do_abort",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_basic.py:1812 test_subdomain_matching -> tests/test_basic.py:1809 index",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_basic.py:758 test_request_preprocessing_early_return -> tests/test_basic.py:754 index",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_blueprints.py:146 test_blueprint_url_defaults -> tests/test_blueprints.py:138 bar",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_basic.py:234 test_endpoint_decorator -> tests/test_basic.py:0 ",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_basic.py:346 test_session_using_session_settings -> tests/test_basic.py:332 clear",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_basic.py:731 test_request_processing -> tests/test_basic.py:725 index",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "examples/tutorial/tests/test_blog.py:34 test_author_required -> examples/tutorial/flaskr/blog.py:88 update",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_basic.py:1082 test_trap_bad_request_key_error -> tests/test_basic.py:1068 allow_abort",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_basic.py:188 test_url_mapping -> tests/test_basic.py:167 more",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_basic.py:288 test_session_path -> tests/test_basic.py:284 index",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "bookshop",
+   "kind": "requests",
+   "edge": "web/src/api.ts:17 fetchBooks -> backend/app/routes/books.py:13 list_books",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_templating.py:80 test_escaping -> tests/test_templating.py:75 index",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_basic.py:488 test_session_special_types -> tests/test_basic.py:476 dump_session_contents",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_testing.py:26 test_environ_defaults_from_config -> tests/test_testing.py:20 index",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_basic.py:987 test_user_error_handling -> tests/test_basic.py:984 index",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_basic.py:369 test_session_using_samesite_attribute -> tests/test_basic.py:359 index",
+   "reason": "method and path match (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_blueprints.py:791 test_request_processing -> tests/test_blueprints.py:785 bp_endpoint",
+   "reason": "path ending matches (0.7)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_blueprints.py:1110 test_blueprint_renaming -> tests/test_blueprints.py:1103 index2",
+   "reason": "path ending matches (0.7)",
+   "right": false,
+   "why": "/a/ is answered by index; index2 answers /a/a/"
+  },
+  {
+   "repo": "flask",
+   "kind": "requests",
+   "edge": "tests/test_blueprints.py:280 test_empty_url_defaults -> tests/test_blueprints.py:274 something",
+   "reason": "path ending matches (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/matcher/src/lib.rs:408 is_empty -> crates/pcre2/src/matcher.rs:397 len",
+   "reason": "may run instead, depending on the object (0.6)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/ignore/src/walk.rs:1500 visit -> crates/ignore/src/walk.rs:1428 build",
+   "reason": "may run instead, depending on the object (0.6)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:1367 format_help -> src/click/core.py:1571 format_options",
+   "reason": "may run instead, depending on the object (0.6)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/exceptions.py:88 show -> src/click/exceptions.py:226 format_message",
+   "reason": "may run instead, depending on the object (0.6)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:1625 format_commands -> src/click/core.py:1998 list_commands",
+   "reason": "may run instead, depending on the object (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "src/flask/testing.py:177 session_transaction -> src/flask/sessions.py:337 save_session",
+   "reason": "may run instead, depending on the object (0.6)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:1274 format_usage -> src/click/core.py:1566 collect_usage_pieces",
+   "reason": "may run instead, depending on the object (0.6)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/matcher/src/lib.rs:398 as_match -> crates/regex/src/matcher.rs:536 get",
+   "reason": "may run instead, depending on the object (0.6)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:1738 resolve_command -> src/click/core.py:1986 get_command",
+   "reason": "may run instead, depending on the object (0.6)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/ignore/src/walk.rs:1517 visit -> crates/ignore/src/walk.rs:1442 visit",
+   "reason": "may run instead, depending on the object (0.6)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/matcher/src/lib.rs:453 interpolate -> crates/matcher/src/lib.rs:485 get",
+   "reason": "may run instead, depending on the object (0.6)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/ignore/src/walk.rs:1517 visit -> crates/ignore/benches/workloads.rs:128 visit",
+   "reason": "may run instead, depending on the object (0.6)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/matcher/src/lib.rs:408 is_empty -> crates/regex/src/matcher.rs:531 len",
+   "reason": "may run instead, depending on the object (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "src/flask/testing.py:165 session_transaction -> src/flask/sessions.py:323 open_session",
+   "reason": "may run instead, depending on the object (0.6)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/form_mapping.go:199 tryToSetValue -> binding/form_mapping.go:80 TrySet",
+   "reason": "may run instead, depending on the object (0.6)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:2285 consume_value -> src/click/core.py:2920 value_from_envvar",
+   "reason": "may run instead, depending on the object (0.6)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/matcher/src/lib.rs:745 captures -> crates/pcre2/src/matcher.rs:362 captures_at",
+   "reason": "may run instead, depending on the object (0.6)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/types.py:464 convert -> src/click/types.py:584 _clamp",
+   "reason": "may run instead, depending on the object (0.6)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:2116 __init__ -> src/click/core.py:2645 _parse_decls",
+   "reason": "may run instead, depending on the object (0.6)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "binding/form_mapping.go:199 tryToSetValue -> binding/header.go:35 TrySet",
+   "reason": "may run instead, depending on the object (0.6)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:2293 consume_value -> src/click/core.py:2859 get_default",
+   "reason": "may run instead, depending on the object (0.6)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:1626 format_commands -> src/click/core.py:1986 get_command",
+   "reason": "may run instead, depending on the object (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "src/flask/app.py:1467 process_response -> src/flask/sessions.py:337 save_session",
+   "reason": "may run instead, depending on the object (0.6)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "src/flask/json/provider.py:57 dump -> src/flask/json/provider.py:166 dumps",
+   "reason": "may run instead, depending on the object (0.6)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "tests/testserver/server.py:69 run -> tests/testserver/server.py:171 _create_socket_and_bind",
+   "reason": "may run instead, depending on the object (0.6)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "context.go:1219 Render -> response_writer.go:81 WriteHeaderNow",
+   "reason": "only implementation in this repository (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "routergroup_test.go:199 testRoutesInterface -> routergroup.go:236 Static",
+   "reason": "only implementation in this repository (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "response_writer_test.go:204 TestResponseWriterHijackAfterWrite -> response_writer.go:110 Written",
+   "reason": "only implementation in this repository (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "response_writer_test.go:121 TestResponseWriterWrite -> response_writer.go:102 Status",
+   "reason": "only implementation in this repository (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "routergroup_test.go:195 testRoutesInterface -> routergroup.go:191 Match",
+   "reason": "only implementation in this repository (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "response_writer_test.go:86 TestResponseWriterWriteHeader -> response_writer.go:110 Written",
+   "reason": "only implementation in this repository (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "response_writer_test.go:336 TestResponseWriterStatusCode -> response_writer.go:81 WriteHeaderNow",
+   "reason": "only implementation in this repository (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "routergroup_test.go:184 testRoutesInterface -> routergroup.go:89 Use",
+   "reason": "only implementation in this repository (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "routergroup_test.go:198 testRoutesInterface -> routergroup.go:214 StaticFileFS",
+   "reason": "only implementation in this repository (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "routergroup_test.go:190 testRoutesInterface -> routergroup.go:147 DELETE",
+   "reason": "only implementation in this repository (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "routergroup_test.go:186 testRoutesInterface -> routergroup.go:129 Handle",
+   "reason": "only implementation in this repository (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "routergroup_test.go:197 testRoutesInterface -> routergroup.go:205 StaticFile",
+   "reason": "only implementation in this repository (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "routergroup_test.go:189 testRoutesInterface -> routergroup.go:137 POST",
+   "reason": "only implementation in this repository (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "logger.go:304 LoggerWithConfig -> response_writer.go:106 Size",
+   "reason": "only implementation in this repository (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "response_writer_test.go:75 TestResponseWriterReset -> response_writer.go:102 Status",
+   "reason": "only implementation in this repository (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "response_writer_test.go:87 TestResponseWriterWriteHeader -> response_writer.go:102 Status",
+   "reason": "only implementation in this repository (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "gin_integration_test.go:200 TestPusher -> response_writer.go:147 Pusher",
+   "reason": "only implementation in this repository (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "response_writer_test.go:120 TestResponseWriterWrite -> response_writer.go:106 Size",
+   "reason": "only implementation in this repository (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "response_writer_test.go:252 TestResponseWriterHijackAfterWriteHeaderNow -> response_writer.go:81 WriteHeaderNow",
+   "reason": "only implementation in this repository (0.8)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "logger_test.go:463 TestLoggerWithConfigSkipper -> response_writer.go:102 Status",
+   "reason": "only implementation in this repository (0.8)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/_compat.py:234 _force_correct_text_stream -> src/click/_compat.py:156 _is_binary_writer",
+   "reason": "received as the parameter X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/_compat.py:234 _force_correct_text_stream -> src/click/_compat.py:147 _is_binary_reader",
+   "reason": "received as the parameter X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "gin",
+   "kind": "calls",
+   "edge": "recovery.go:53 CustomRecoveryWithWriter -> recovery.go:118 defaultHandleRecovery",
+   "reason": "received as the parameter X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/_compat.py:234 _force_correct_text_stream -> src/click/_compat.py:187 _find_binary_writer",
+   "reason": "received as the parameter X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/_compat.py:234 _force_correct_text_stream -> src/click/_compat.py:169 _find_binary_reader",
+   "reason": "received as the parameter X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/searcher/src/searcher/glue.rs:1536 regression_3593_invert_max_count_after_context -> crates/searcher/src/searcher/mod.rs:313 new",
+   "reason": "member of X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/printer/src/standard.rs:3933 regression_search_empty_with_crlf -> crates/printer/src/color.rs:232 default_with_color",
+   "reason": "member of X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/searcher/src/searcher/glue.rs:690 big_error_multi_line -> crates/searcher/src/searcher/mod.rs:313 new",
+   "reason": "member of X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/searcher/src/searcher/glue.rs:670 big_error_one_line -> crates/searcher/src/searcher/mod.rs:313 new",
+   "reason": "member of X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/regex/src/strip.rs:129 roundtrip -> crates/matcher/src/lib.rs:211 byte",
+   "reason": "member of X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/searcher/src/searcher/glue.rs:1510 scratch -> crates/searcher/src/searcher/mod.rs:313 new",
+   "reason": "member of X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/searcher/src/searcher/glue.rs:1599 regression_3593_invert_max_count_after_context_chunks -> crates/searcher/src/searcher/mod.rs:313 new",
+   "reason": "member of X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/regex/src/strip.rs:137 roundtrip_err -> crates/matcher/src/lib.rs:211 byte",
+   "reason": "member of X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/regex/src/strip.rs:133 roundtrip_crlf -> crates/matcher/src/lib.rs:220 crlf",
+   "reason": "member of X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "src/flask/cli.py:232 locate_app -> src/flask/app.py:108 Flask",
+   "reason": "imported in more than one place (0.7)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "src/flask/cli.py:566 __init__ -> src/flask/app.py:108 Flask",
+   "reason": "imported in more than one place (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "references",
+   "edge": "crates/printer/src/standard.rs:166 color_specs -> crates/printer/src/color.rs:88 ColorSpecs",
+   "reason": "imported in more than one place (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "references",
+   "edge": "crates/printer/src/standard.rs:37 Config -> crates/printer/src/color.rs:88 ColorSpecs",
+   "reason": "imported in more than one place (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "references",
+   "edge": "crates/searcher/src/searcher/glue.rs:1536 regression_3593_invert_max_count_after_context -> crates/searcher/src/searcher/mod.rs:301 SearcherBuilder",
+   "reason": "imported in more than one place (0.7)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "src/flask/cli.py:243 locate_app -> src/flask/app.py:108 Flask",
+   "reason": "imported in more than one place (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "references",
+   "edge": "crates/printer/src/standard.rs:63 default -> crates/printer/src/color.rs:88 ColorSpecs",
+   "reason": "imported in more than one place (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "references",
+   "edge": "crates/searcher/src/searcher/glue.rs:670 big_error_one_line -> crates/searcher/src/searcher/mod.rs:301 SearcherBuilder",
+   "reason": "imported in more than one place (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "references",
+   "edge": "crates/regex/src/strip.rs:41 strip_from_match -> crates/matcher/src/lib.rs:195 LineTerminator",
+   "reason": "imported in more than one place (0.7)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "src/flask/cli.py:308 __init__ -> src/flask/app.py:108 Flask",
+   "reason": "imported in more than one place (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "references",
+   "edge": "crates/regex/src/strip.rs:137 roundtrip_err -> crates/matcher/src/lib.rs:195 LineTerminator",
+   "reason": "imported in more than one place (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "references",
+   "edge": "crates/regex/src/strip.rs:142 roundtrip_line_term -> crates/matcher/src/lib.rs:195 LineTerminator",
+   "reason": "imported in more than one place (0.7)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "src/flask/app.py:305 __init_subclass__ -> src/flask/testing.py:109 FlaskClient",
+   "reason": "imported in more than one place (0.7)",
+   "right": false,
+   "why": "cls is the class itself here; another function imports FlaskClient under the name cls"
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "references",
+   "edge": "crates/printer/src/standard.rs:3933 regression_search_empty_with_crlf -> crates/printer/src/color.rs:88 ColorSpecs",
+   "reason": "imported in more than one place (0.7)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "src/flask/cli.py:238 locate_app -> src/flask/app.py:108 Flask",
+   "reason": "imported in more than one place (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "references",
+   "edge": "crates/regex/src/strip.rs:133 roundtrip_crlf -> crates/matcher/src/lib.rs:195 LineTerminator",
+   "reason": "imported in more than one place (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "references",
+   "edge": "crates/searcher/src/searcher/glue.rs:690 big_error_multi_line -> crates/searcher/src/searcher/mod.rs:301 SearcherBuilder",
+   "reason": "imported in more than one place (0.7)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "src/flask/cli.py:333 load_app -> src/flask/app.py:108 Flask",
+   "reason": "imported in more than one place (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "references",
+   "edge": "crates/searcher/src/searcher/glue.rs:1510 scratch -> crates/searcher/src/searcher/mod.rs:301 SearcherBuilder",
+   "reason": "imported in more than one place (0.7)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "references",
+   "edge": "src/flask/cli.py:94 _called_with_wrong_args -> src/flask/app.py:108 Flask",
+   "reason": "imported in more than one place (0.7)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/termui.py:416 progressbar -> src/click/_termui_impl.py:39 ProgressBar",
+   "reason": "imported in this function (1)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "src/flask/app.py:1618 test_request_context -> src/flask/testing.py:27 EnvironBuilder",
+   "reason": "imported in this function (1)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/termui.py:750 raw_terminal -> src/click/_termui_impl.py:699 raw_terminal",
+   "reason": "imported in this function (1)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/utils.py:162 open -> src/click/exceptions.py:265 FileError",
+   "reason": "imported in this function (1)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "src/flask/wrappers.py:210 _load_form_data -> src/flask/debughelpers.py:81 attach_enctype_error_multidict",
+   "reason": "imported in this function (1)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/formatting.py:57 wrap_text -> src/click/_textwrap.py:6 TextWrapper",
+   "reason": "imported in this function (1)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:1783 shell_complete -> src/click/shell_completion.py:55 CompletionItem",
+   "reason": "imported in this function (1)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "src/flask/app.py:592 raise_routing_exception -> src/flask/debughelpers.py:50 FormDataRoutingRedirect",
+   "reason": "imported in this function (1)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:1894 decorator -> src/click/decorators.py:167 command",
+   "reason": "imported in this function (1)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:2445 shell_complete -> src/click/shell_completion.py:55 CompletionItem",
+   "reason": "imported in this function (1)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:987 shell_complete -> src/click/shell_completion.py:55 CompletionItem",
+   "reason": "imported in this function (1)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:1946 decorator -> src/click/decorators.py:284 group",
+   "reason": "imported in this function (1)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/termui.py:709 launch -> src/click/_termui_impl.py:611 open_url",
+   "reason": "imported in this function (1)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/termui.py:280 echo_via_pager -> src/click/_termui_impl.py:362 pager",
+   "reason": "imported in this function (1)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/types.py:761 shell_complete -> src/click/shell_completion.py:55 CompletionItem",
+   "reason": "imported in this function (1)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/termui.py:674 edit -> src/click/_termui_impl.py:514 Editor",
+   "reason": "imported in this function (1)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/types.py:950 shell_complete -> src/click/shell_completion.py:55 CompletionItem",
+   "reason": "imported in this function (1)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "src/flask/templating.py:82 _get_source_explained -> src/flask/debughelpers.py:124 explain_template_loading_attempts",
+   "reason": "imported in this function (1)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:1156 _main_shell_completion -> src/click/shell_completion.py:17 shell_complete",
+   "reason": "imported in this function (1)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:1472 shell_complete -> src/click/shell_completion.py:55 CompletionItem",
+   "reason": "imported in this function (1)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "queries",
+   "edge": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:67 findOwner -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:50 Owner",
+   "reason": "stored through OwnerRepository (0.85)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "queries",
+   "edge": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:169 processUpdateOwnerForm -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:50 Owner",
+   "reason": "stored through OwnerRepository (0.85)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "queries",
+   "edge": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java:126 processCreationForm -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:50 Owner",
+   "reason": "stored through OwnerRepository (0.85)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "queries",
+   "edge": "src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java:216 processFindFormByLastName -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:50 Owner",
+   "reason": "stored through OwnerRepository (0.85)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "queries",
+   "edge": "src/test/java/org/springframework/samples/petclinic/PetClinicConcurrencyTests.java:38 testDuplicatePetNameRaceConditionIsBlocked -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:50 Owner",
+   "reason": "stored through OwnerRepository (0.85)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "queries",
+   "edge": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:182 showOwner -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:50 Owner",
+   "reason": "stored through OwnerRepository (0.85)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "queries",
+   "edge": "src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java:225 processFindFormIgnoresSurroundingWhitespace -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:50 Owner",
+   "reason": "stored through OwnerRepository (0.85)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "queries",
+   "edge": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java:69 findOwner -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:50 Owner",
+   "reason": "stored through OwnerRepository (0.85)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "queries",
+   "edge": "src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java:189 paginationLinksPreserveLastName -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:50 Owner",
+   "reason": "stored through OwnerRepository (0.85)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "queries",
+   "edge": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:84 processCreationForm -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:50 Owner",
+   "reason": "stored through OwnerRepository (0.85)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "queries",
+   "edge": "src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java:333 processUpdateOwnerFormWithIdMismatch -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:50 Owner",
+   "reason": "stored through OwnerRepository (0.85)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "queries",
+   "edge": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:109 processNewVisitForm -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:50 Owner",
+   "reason": "stored through OwnerRepository (0.85)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "queries",
+   "edge": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java:77 showResourcesVetList -> src/main/java/org/springframework/samples/petclinic/vet/Vet.java:45 Vet",
+   "reason": "stored through VetRepository (0.85)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "queries",
+   "edge": "src/test/java/org/springframework/samples/petclinic/PostgresIntegrationTests.java:78 findAll -> src/main/java/org/springframework/samples/petclinic/vet/Vet.java:45 Vet",
+   "reason": "stored through VetRepository (0.85)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "queries",
+   "edge": "src/test/java/org/springframework/samples/petclinic/vet/VetControllerTests.java:78 setup -> src/main/java/org/springframework/samples/petclinic/vet/Vet.java:45 Vet",
+   "reason": "stored through VetRepository (0.85)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "queries",
+   "edge": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java:69 findPaginated -> src/main/java/org/springframework/samples/petclinic/vet/Vet.java:45 Vet",
+   "reason": "stored through VetRepository (0.85)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "queries",
+   "edge": "src/test/java/org/springframework/samples/petclinic/PetClinicIntegrationTests.java:43 findAll -> src/main/java/org/springframework/samples/petclinic/vet/Vet.java:45 Vet",
+   "reason": "stored through VetRepository (0.85)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "queries",
+   "edge": "src/test/java/org/springframework/samples/petclinic/MySqlIntegrationTests.java:58 findAll -> src/main/java/org/springframework/samples/petclinic/vet/Vet.java:45 Vet",
+   "reason": "stored through VetRepository (0.85)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "queries",
+   "edge": "src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java:166 shouldInsertPetIntoDatabaseAndGenerateId -> src/main/java/org/springframework/samples/petclinic/owner/Pet.java:46 Pet",
+   "reason": "model used in code (0.9)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "queries",
+   "edge": "src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java:115 shouldInsertOwner -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:50 Owner",
+   "reason": "model used in code (0.9)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "queries",
+   "edge": "src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java:226 shouldAddNewVisitForPet -> src/main/java/org/springframework/samples/petclinic/owner/Visit.java:37 Visit",
+   "reason": "model used in code (0.9)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "queries",
+   "edge": "src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java:104 setup -> src/main/java/org/springframework/samples/petclinic/owner/Visit.java:37 Visit",
+   "reason": "model used in code (0.9)",
+   "right": true
+  },
+  {
+   "repo": "bookshop",
+   "kind": "queries",
+   "edge": "backend/app/routes/accounts.py:22 register -> backend/app/models.py:21 Customer",
+   "reason": "model used in code (0.9)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "queries",
+   "edge": "src/test/java/org/springframework/samples/petclinic/owner/PetTypeFormatterTests.java:84 makePetTypes -> src/main/java/org/springframework/samples/petclinic/owner/PetType.java:28 PetType",
+   "reason": "model used in code (0.9)",
+   "right": true
+  },
+  {
+   "repo": "bookshop",
+   "kind": "queries",
+   "edge": "backend/app/services/checkout.py:30 place_order -> backend/app/models.py:45 OrderItem",
+   "reason": "model used in code (0.9)",
+   "right": true
+  },
+  {
+   "repo": "bookshop",
+   "kind": "queries",
+   "edge": "backend/app/services/checkout.py:29 place_order -> backend/app/models.py:32 Order",
+   "reason": "model used in code (0.9)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:1560 to_info_dict -> src/click/core.py:479 scope",
+   "reason": "f() returns X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_basic.py:1460 test_static_url_empty_path -> src/flask/testing.py:204 open",
+   "reason": "f() returns X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_basic.py:1476 test_static_folder_with_pathlib_path -> src/flask/testing.py:204 open",
+   "reason": "f() returns X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:1258 get_usage -> src/click/formatting.py:278 getvalue",
+   "reason": "f() returns X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "src/flask/sansio/blueprints.py:324 register -> src/flask/sansio/blueprints.py:87 add_url_rule",
+   "reason": "f() returns X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_basic.py:1467 test_static_url_empty_path_default -> src/flask/testing.py:204 open",
+   "reason": "f() returns X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:1414 parse_args -> src/click/parser.py:328 parse_args",
+   "reason": "f() returns X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "src/flask/app.py:1677 wsgi_app -> src/flask/ctx.py:446 pop",
+   "reason": "f() returns X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "src/flask/app.py:1657 wsgi_app -> src/flask/ctx.py:416 push",
+   "reason": "f() returns X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/core.py:1335 get_help -> src/click/formatting.py:278 getvalue",
+   "reason": "f() returns X (0.8)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/searcher/src/searcher/glue.rs:1537 regression_3593_invert_max_count_after_context -> crates/searcher/src/searcher/mod.rs:371 line_number",
+   "reason": "f() returns X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/searcher/src/searcher/glue.rs:671 big_error_one_line -> crates/searcher/src/searcher/mod.rs:460 heap_limit",
+   "reason": "f() returns X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/searcher/src/searcher/glue.rs:691 big_error_multi_line -> crates/searcher/src/searcher/mod.rs:391 multi_line",
+   "reason": "f() returns X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/searcher/src/searcher/glue.rs:1510 scratch -> crates/searcher/src/searcher/mod.rs:371 line_number",
+   "reason": "f() returns X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/searcher/src/searcher/glue.rs:1600 regression_3593_invert_max_count_after_context_chunks -> crates/searcher/src/searcher/mod.rs:371 line_number",
+   "reason": "f() returns X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/searcher/src/searcher/glue.rs:1510 scratch -> crates/searcher/src/searcher/mod.rs:318 build",
+   "reason": "f() returns X (0.7)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "tests/test_requests.py:386 test_cookie_removed_on_expire -> src/requests/sessions.py:593 get",
+   "reason": "session() creates Session (0.8)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "tests/test_requests.py:254 test_HTTP_302_TOO_MANY_REDIRECTS_WITH_PARAMS -> src/requests/sessions.py:593 get",
+   "reason": "session() creates Session (0.8)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "tests/test_requests.py:415 test_request_cookies_not_persisted -> src/requests/sessions.py:593 get",
+   "reason": "session() creates Session (0.8)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "tests/test_requests.py:424 test_generic_cookiejar_works -> src/requests/sessions.py:593 get",
+   "reason": "session() creates Session (0.8)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "tests/test_requests.py:434 test_param_cookiejar_works -> src/requests/sessions.py:593 get",
+   "reason": "session() creates Session (0.8)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "tests/test_requests.py:408 test_request_cookie_overrides_session_cookie -> src/requests/sessions.py:593 get",
+   "reason": "session() creates Session (0.8)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "tests/test_requests.py:765 test_DIGESTAUTH_WRONG_HTTP_401_GET -> src/requests/sessions.py:593 get",
+   "reason": "session() creates Session (0.8)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "tests/test_requests.py:539 test_BASICAUTH_TUPLE_HTTP_200_OK_GET -> src/requests/sessions.py:593 get",
+   "reason": "session() creates Session (0.8)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "tests/test_requests.py:696 test_basicauth_with_netrc -> src/requests/sessions.py:593 get",
+   "reason": "session() creates Session (0.8)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "tests/test_requests.py:396 test_cookie_quote_wrapped -> src/requests/sessions.py:593 get",
+   "reason": "session() creates Session (0.8)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "tests/test_requests.py:380 test_cookie_sent_on_redirect -> src/requests/sessions.py:593 get",
+   "reason": "session() creates Session (0.8)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "tests/test_requests.py:401 test_cookie_persists_via_api -> src/requests/sessions.py:593 get",
+   "reason": "session() creates Session (0.8)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_blueprints.py:1106 test_blueprint_renaming -> src/flask/sansio/blueprints.py:256 register_blueprint",
+   "reason": "declared type X (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_blueprints.py:319 test_route_decorator_custom_endpoint_with_dots -> src/flask/sansio/scaffold.py:344 route",
+   "reason": "declared type X (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_blueprints.py:579 test_add_template_test_with_name -> src/flask/sansio/blueprints.py:532 add_app_template_test",
+   "reason": "declared type X (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_async.py:75 _async_app -> src/flask/sansio/app.py:606 add_url_rule",
+   "reason": "declared type X (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_cli.py:513 test_host -> src/flask/sansio/app.py:606 add_url_rule",
+   "reason": "declared type X (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_blueprints.py:553 test_add_template_test -> src/flask/sansio/blueprints.py:532 add_app_template_test",
+   "reason": "declared type X (0.9)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "tests/test_requests.py:2592 test_proxy_env_vars_override_default -> src/requests/sessions.py:302 rebuild_proxies",
+   "reason": "declared type X (0.9)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "tests/test_options.py:256 test_multiple_default_composite_type -> src/click/core.py:2298 type_cast_value",
+   "reason": "declared type X (0.9)",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "kind": "calls",
+   "edge": "tests/test_requests.py:667 test_proxy_authorization_not_appended_to_https_request -> src/requests/sessions.py:302 rebuild_proxies",
+   "reason": "declared type X (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_blueprints.py:393 test_add_template_filter -> src/flask/sansio/blueprints.py:476 add_app_template_filter",
+   "reason": "declared type X (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "tests/test_async.py:73 _async_app -> src/flask/sansio/app.py:571 register_blueprint",
+   "reason": "declared type X (0.9)",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "kind": "calls",
+   "edge": "examples/tutorial/flaskr/__init__.py:39 create_app -> src/flask/sansio/app.py:571 register_blueprint",
+   "reason": "declared type X (0.9)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/ignore/src/walk.rs:2235 is_same_file_system -> crates/ignore/src/walk.rs:2240 device_num",
+   "reason": "defined more than once in this file (0.8)",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "kind": "calls",
+   "edge": "src/click/_termui_impl.py:781 getchar -> src/click/_termui_impl.py:699 raw_terminal",
+   "reason": "defined more than once in this file (0.8)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/ignore/src/walk.rs:2813 same_file_system -> crates/ignore/src/walk.rs:2240 device_num",
+   "reason": "defined more than once in this file (0.8)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/ignore/src/walk.rs:1513 visit -> crates/ignore/src/walk.rs:2240 device_num",
+   "reason": "defined more than once in this file (0.8)",
+   "right": true
+  },
+  {
+   "repo": "ripgrep",
+   "kind": "calls",
+   "edge": "crates/globset/src/pathutil.rs:125 tests -> crates/globset/src/pathutil.rs:59 normalize_path",
+   "reason": "defined more than once in this file (0.8)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "calls",
+   "edge": "mvnw:154 (file) -> mvnw:92 verbose",
+   "reason": "defined more than once in this file (0.8)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "calls",
+   "edge": "mvnw:220 (file) -> mvnw:36 native_path",
+   "reason": "defined more than once in this file (0.8)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "calls",
+   "edge": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java:121 getPet -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:147 getPet",
+   "reason": "same class, chosen by argument count (1)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "calls",
+   "edge": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java:181 addVisit -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:129 getPet",
+   "reason": "same class, chosen by argument type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "calls",
+   "edge": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java:86 findPet -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:129 getPet",
+   "reason": "declared type X, chosen by argument type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "calls",
+   "edge": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java:111 processCreationForm -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:147 getPet",
+   "reason": "declared type X, chosen by argument count (0.95)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "calls",
+   "edge": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java:152 processUpdateForm -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:147 getPet",
+   "reason": "declared type X, chosen by argument count (0.95)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "calls",
+   "edge": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java:189 updatePetDetails -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:129 getPet",
+   "reason": "declared type X, chosen by argument type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "calls",
+   "edge": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:70 loadPetWithVisit -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:129 getPet",
+   "reason": "declared type X, chosen by argument type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "calls",
+   "edge": "src/test/java/org/springframework/samples/petclinic/PetClinicConcurrencyTests.java:46 testDuplicatePetNameRaceConditionIsBlocked -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:120 getPet",
+   "reason": "declared type X, chosen by argument type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "calls",
+   "edge": "src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java:106 setup -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:120 getPet",
+   "reason": "declared type X, chosen by argument type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "calls",
+   "edge": "src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java:181 shouldInsertPetIntoDatabaseAndGenerateId -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:120 getPet",
+   "reason": "declared type X, chosen by argument type (0.8)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "calls",
+   "edge": "src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java:192 shouldUpdatePetName -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:129 getPet",
+   "reason": "declared type X, chosen by argument type (0.8)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "calls",
+   "edge": "src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java:224 shouldAddNewVisitForPet -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:129 getPet",
+   "reason": "declared type X, chosen by argument type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "calls",
+   "edge": "src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java:243 shouldFindVisitsByPetId -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:129 getPet",
+   "reason": "declared type X, chosen by argument type (0.95)",
+   "right": true
+  },
+  {
+   "repo": "spring-petclinic",
+   "kind": "calls",
+   "edge": "src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java:311 shouldAllowSamePetNameForDifferentOwners -> src/main/java/org/springframework/samples/petclinic/owner/Owner.java:120 getPet",
+   "reason": "declared type X, chosen by argument type (0.95)",
+   "right": true
+  }
+ ]
+}

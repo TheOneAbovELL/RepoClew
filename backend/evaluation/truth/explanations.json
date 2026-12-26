@@ -1,0 +1,1012 @@
+{
+ "about": "Each case is a selection with facts that must appear in the explanation and statements that would be false. Patterns are regular expressions, matched without regard to case against all text of the explanation. Written from the code alone, before any RepoWeave output was seen.",
+ "cases": [
+  {
+   "language": "python",
+   "level": "beginner",
+   "code": "def bulk_discount(quantity):\n    if quantity >= 10:\n        return 0.15\n    return 0.0\n",
+   "must": [
+    "quantity",
+    "0\\.15|15",
+    "10",
+    "\\bif\\b|only when|\\bwhen\\b|\\bcheck|decide|\\bunless\\b|condition|\\bcase",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs",
+    "\\bwait|async|await"
+   ]
+  },
+  {
+   "language": "python",
+   "level": "beginner",
+   "code": "def total(prices):\n    result = 0\n    for p in prices:\n        result += p\n    return result\n",
+   "must": [
+    "prices",
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one|\\bevery\\b|\\beach\\b",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult",
+    "\\badd|\\bincrease|\\bsum|\\+"
+   ],
+   "must_not": [
+    "calls itself|recurs",
+    "\\bwait|async|await",
+    "\\bsubtract"
+   ]
+  },
+  {
+   "language": "python",
+   "level": "intermediate",
+   "code": "def fact(n):\n    if n <= 1:\n        return 1\n    return n * fact(n - 1)\n",
+   "must": [
+    "calls itself|recurs",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult",
+    "\\bif\\b|only when|\\bwhen\\b|\\bcheck|decide|\\bunless\\b|condition|\\bcase"
+   ],
+   "must_not": [
+    "\\bwait|async|await"
+   ]
+  },
+  {
+   "language": "python",
+   "level": "advanced",
+   "code": "async def load(url):\n    async with session.get(url) as r:\n        return await r.json()\n",
+   "must": [
+    "\\bwait|async|await",
+    "url",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "python",
+   "level": "intermediate",
+   "code": "def read(path):\n    try:\n        return open(path).read()\n    except FileNotFoundError:\n        return ''\n",
+   "must": [
+    "path",
+    "FileNotFoundError",
+    "\\btry|\\bcatch|\\bhandle|goes wrong|error",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "python",
+   "level": "beginner",
+   "code": "x = [n * 2 for n in numbers if n > 0]\n",
+   "must": [
+    "numbers",
+    "\\blist\\b",
+    "> ?0|greater|more than|larger|above|positive"
+   ],
+   "must_not": [
+    "calls itself|recurs",
+    "\\bwait|async|await"
+   ]
+  },
+  {
+   "language": "python",
+   "level": "advanced",
+   "code": "def count(n):\n    while n > 0:\n        n -= 1\n    return n\n",
+   "must": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one|\\bwhile\\b|as long as",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult"
+   ],
+   "must_not": [
+    "calls itself|recurs",
+    "\\bwait|async|await"
+   ]
+  },
+  {
+   "language": "python",
+   "level": "deep",
+   "code": "class Square(Shape):\n    def __init__(self, side):\n        self.side = side\n",
+   "must": [
+    "Square",
+    "Shape",
+    "side"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "python",
+   "level": "beginner",
+   "code": "if user is None:\n    raise ValueError('no user')\n",
+   "must": [
+    "user",
+    "\\bthrow|\\brais|\\berror|\\bfail|\\bstop|\\bpanic",
+    "\\bif\\b|only when|\\bwhen\\b|\\bcheck|decide|\\bunless\\b|condition|\\bcase"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back"
+   ]
+  },
+  {
+   "language": "python",
+   "level": "intermediate",
+   "code": "def gen(items):\n    for x in items:\n        yield x\n",
+   "must": [
+    "yield|one at a time|generator|hands? out|produces?",
+    "items"
+   ],
+   "must_not": [
+    "calls itself|recurs",
+    "\\bwait|async|await"
+   ]
+  },
+  {
+   "language": "python",
+   "level": "advanced",
+   "code": "def f(a, cache={}):\n    cache[a] = 1\n    return cache\n",
+   "must": [
+    "mutable|shared|same (dict|object|one)|kept between|default",
+    "cache"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "python",
+   "level": "beginner",
+   "code": "with open('a.txt') as f:\n    data = f.read()\n",
+   "must": [
+    "a\\.txt|open",
+    "\\bclose|clean|afterwards|with"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs",
+    "\\bwait|async|await"
+   ]
+  },
+  {
+   "language": "javascript",
+   "level": "beginner",
+   "code": "function greet(name) {\n  return 'Hello ' + name;\n}\n",
+   "must": [
+    "greet",
+    "name",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs",
+    "\\bif\\b|only when|\\bcheck|decide|\\bunless\\b|condition|\\bcase"
+   ]
+  },
+  {
+   "language": "javascript",
+   "level": "intermediate",
+   "code": "const evens = list.filter((n) => n % 2 === 0);\n",
+   "must": [
+    "evens",
+    "filter|keep",
+    "list"
+   ],
+   "must_not": [
+    "calls itself|recurs",
+    "\\bwait|async|await",
+    "\\bremoves? .*from .*list"
+   ]
+  },
+  {
+   "language": "javascript",
+   "level": "advanced",
+   "code": "async function save(o) {\n  const r = await fetch('/api/orders', { method: 'POST' });\n  if (!r.ok) throw new Error('bad');\n  return r.json();\n}\n",
+   "must": [
+    "\\bwait|async|await",
+    "/api/orders",
+    "\\bthrow|\\brais|\\berror|\\bfail|\\bstop|\\bpanic",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "javascript",
+   "level": "beginner",
+   "code": "for (let i = 0; i < 3; i++) {\n  console.log(i);\n}\n",
+   "must": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one|\\bloop|\\bcount|\\btimes",
+    "print|console|show|write|log"
+   ],
+   "must_not": [
+    "calls itself|recurs",
+    "\\bwait|async|await",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back"
+   ]
+  },
+  {
+   "language": "javascript",
+   "level": "intermediate",
+   "code": "switch (kind) {\n  case 'a':\n    run();\n    break;\n  default:\n    stop();\n}\n",
+   "must": [
+    "kind",
+    "\\bif\\b|only when|\\bwhen\\b|\\bcheck|decide|\\bunless\\b|condition|\\bcase|choose|match",
+    "\\brun\\b"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "javascript",
+   "level": "beginner",
+   "code": "const port = process.env.PORT || 3000;\n",
+   "must": [
+    "port",
+    "3000"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs",
+    "\\bwait|async|await"
+   ]
+  },
+  {
+   "language": "javascript",
+   "level": "advanced",
+   "code": "el.innerHTML = userInput;\n",
+   "must": [
+    "innerHTML|HTML",
+    "userInput"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "typescript",
+   "level": "beginner",
+   "code": "export interface User {\n  id: number;\n  email?: string;\n}\n",
+   "must": [
+    "User",
+    "id",
+    "email"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs",
+    "\\bwait|async|await"
+   ]
+  },
+  {
+   "language": "typescript",
+   "level": "intermediate",
+   "code": "export function first<T>(xs: T[]): T | undefined {\n  return xs[0];\n}\n",
+   "must": [
+    "first",
+    "xs",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "tsx",
+   "level": "beginner",
+   "code": "export function Counter() {\n  const [n, setN] = useState(0);\n  return <button onClick={() => setN(n + 1)}>{n}</button>;\n}\n",
+   "must": [
+    "Counter",
+    "\\bstate\\b|remember|useState|keeps",
+    "button|screen|shown?|display|render"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs",
+    "database"
+   ]
+  },
+  {
+   "language": "typescript",
+   "level": "advanced",
+   "code": "useEffect(() => {\n  load(id);\n}, [id]);\n",
+   "must": [
+    "useEffect|effect",
+    "\\bid\\b"
+   ],
+   "must_not": [
+    "calls itself|recurs",
+    "database"
+   ]
+  },
+  {
+   "language": "java",
+   "level": "beginner",
+   "code": "class A {\n  int max(int a, int b) {\n    if (a > b) {\n      return a;\n    }\n    return b;\n  }\n}\n",
+   "start": 2,
+   "end": 7,
+   "must": [
+    "max",
+    "\\bif\\b|only when|\\bwhen\\b|\\bcheck|decide|\\bunless\\b|condition|\\bcase",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs",
+    "\\bwait|async|await"
+   ]
+  },
+  {
+   "language": "java",
+   "level": "intermediate",
+   "code": "class A {\n  Pet getPet(String name) {\n    for (Pet pet : getPets()) {\n      if (name.equals(pet.getName())) {\n        return pet;\n      }\n    }\n    return null;\n  }\n}\n",
+   "start": 2,
+   "end": 9,
+   "must": [
+    "getPet",
+    "name",
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one|\\beach\\b|\\bevery\\b|\\bloop",
+    "null",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult"
+   ],
+   "must_not": [
+    "calls itself|recurs",
+    "\\bwait|async|await"
+   ]
+  },
+  {
+   "language": "java",
+   "level": "advanced",
+   "code": "class A {\n  void go() throws IOException {\n    try (Reader r = open()) {\n      r.read();\n    }\n  }\n}\n",
+   "start": 2,
+   "end": 6,
+   "must": [
+    "\\btry|\\bclose|resource",
+    "open|r\\b"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "java",
+   "level": "beginner",
+   "code": "class A {\n  A(int x) {\n    this.x = x;\n  }\n}\n",
+   "start": 2,
+   "end": 4,
+   "must": [
+    "new|set-?up|construct|creat",
+    "x"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs",
+    "\\bwait|async|await"
+   ]
+  },
+  {
+   "language": "go",
+   "level": "beginner",
+   "code": "package a\n\nfunc add(a int, b int) int {\n\treturn a + b\n}\n",
+   "start": 3,
+   "end": 5,
+   "must": [
+    "add",
+    "\\ba\\b",
+    "\\bb\\b",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult",
+    "\\+|\\badd|\\bsum|plus"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "go",
+   "level": "intermediate",
+   "code": "package a\n\nfunc load(p string) error {\n\tf, err := os.Open(p)\n\tif err != nil {\n\t\treturn err\n\t}\n\tdefer f.Close()\n\treturn nil\n}\n",
+   "start": 3,
+   "end": 10,
+   "must": [
+    "err",
+    "defer|when .*(ends|finish|leaves|returns)|\\bend\\b|afterwards|later",
+    "\\bif\\b|only when|\\bwhen\\b|\\bcheck|decide|\\bunless\\b|condition|\\bcase",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "go",
+   "level": "advanced",
+   "code": "package a\n\nfunc run(ch chan int) {\n\tgo func() {\n\t\tch <- 1\n\t}()\n}\n",
+   "start": 3,
+   "end": 7,
+   "must": [
+    "goroutine|at the same time|concurrent|background|parallel",
+    "ch"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "go",
+   "level": "beginner",
+   "code": "package a\n\nfunc each(xs []int) {\n\tfor _, x := range xs {\n\t\tfmt.Println(x)\n\t}\n}\n",
+   "start": 3,
+   "end": 7,
+   "must": [
+    "xs",
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one|\\beach\\b|\\bevery\\b"
+   ],
+   "must_not": [
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "rust",
+   "level": "beginner",
+   "code": "fn double(n: i32) -> i32 {\n    n * 2\n}\n",
+   "must": [
+    "double",
+    "\\bn\\b",
+    "\\* ?2|times|multipl|double",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult|value"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs",
+    "\\bwait|async|await"
+   ]
+  },
+  {
+   "language": "rust",
+   "level": "intermediate",
+   "code": "fn name(k: Kind) -> &'static str {\n    match k {\n        Kind::A => \"a\",\n        Kind::B => \"b\",\n    }\n}\n",
+   "must": [
+    "Kind",
+    "\\bif\\b|only when|\\bwhen\\b|\\bcheck|decide|\\bunless\\b|condition|\\bcase|choose|match|compare|depending"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "rust",
+   "level": "advanced",
+   "code": "fn read(p: &Path) -> io::Result<String> {\n    let s = fs::read_to_string(p)?;\n    Ok(s)\n}\n",
+   "must": [
+    "\\?|error|fail",
+    "read_to_string|read"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "rust",
+   "level": "beginner",
+   "code": "let first = xs.unwrap();\n",
+   "must": [
+    "first",
+    "unwrap|crash|panic|stop"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "c",
+   "level": "beginner",
+   "code": "int sum(int *a, int n) {\n    int s = 0;\n    for (int i = 0; i < n; i++) {\n        s += a[i];\n    }\n    return s;\n}\n",
+   "must": [
+    "sum",
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one|\\bloop|\\bcount",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult",
+    "\\badd|\\bincrease|\\+"
+   ],
+   "must_not": [
+    "calls itself|recurs",
+    "\\bwait|async|await"
+   ]
+  },
+  {
+   "language": "c",
+   "level": "advanced",
+   "code": "char *copy(const char *s) {\n    char *p = malloc(strlen(s));\n    strcpy(p, s);\n    return p;\n}\n",
+   "must": [
+    "malloc|memory",
+    "strcpy|copy",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "cpp",
+   "level": "intermediate",
+   "code": "int clamp(int v) {\n    if (v < 0) return 0;\n    return v;\n}\n",
+   "must": [
+    "clamp",
+    "\\bif\\b|only when|\\bwhen\\b|\\bcheck|decide|\\bunless\\b|condition|\\bcase",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult",
+    "0"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "csharp",
+   "level": "beginner",
+   "code": "class A {\n    public int Twice(int n) {\n        return n * 2;\n    }\n}\n",
+   "start": 2,
+   "end": 4,
+   "must": [
+    "Twice",
+    "n",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult",
+    "\\* ?2|times|multipl|twice"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs",
+    "\\bwait|async|await"
+   ]
+  },
+  {
+   "language": "csharp",
+   "level": "intermediate",
+   "code": "class A {\n    public async Task<string> Load(string u) {\n        return await client.GetStringAsync(u);\n    }\n}\n",
+   "start": 2,
+   "end": 4,
+   "must": [
+    "\\bwait|async|await",
+    "GetStringAsync|client",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "csharp",
+   "level": "beginner",
+   "code": "class A {\n    void All(List<int> xs) {\n        foreach (var x in xs) {\n            Use(x);\n        }\n    }\n}\n",
+   "start": 2,
+   "end": 6,
+   "must": [
+    "xs",
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one|\\beach\\b|\\bevery\\b",
+    "Use"
+   ],
+   "must_not": [
+    "calls itself|recurs",
+    "\\bwait|async|await"
+   ]
+  },
+  {
+   "language": "php",
+   "level": "beginner",
+   "code": "<?php\nfunction hello($name) {\n    return \"Hi \" . $name;\n}\n",
+   "start": 2,
+   "end": 4,
+   "must": [
+    "hello",
+    "name",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "php",
+   "level": "intermediate",
+   "code": "<?php\nforeach ($users as $user) {\n    echo $user;\n}\n",
+   "start": 2,
+   "end": 4,
+   "must": [
+    "users",
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one|\\beach\\b|\\bevery\\b",
+    "echo|print|show|write|output"
+   ],
+   "must_not": [
+    "calls itself|recurs",
+    "\\bwait|async|await"
+   ]
+  },
+  {
+   "language": "php",
+   "level": "advanced",
+   "code": "<?php\n$q = \"SELECT * FROM users WHERE id = \" . $_GET['id'];\n",
+   "start": 2,
+   "end": 2,
+   "must": [
+    "users|SELECT|SQL|quer",
+    "\\$q"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "ruby",
+   "level": "beginner",
+   "code": "def area(w, h)\n  w * h\nend\n",
+   "must": [
+    "area",
+    "\\bw\\b",
+    "\\bh\\b",
+    "\\*|times|multipl"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "ruby",
+   "level": "intermediate",
+   "code": "def sign(n)\n  return -1 if n < 0\n  1\nend\n",
+   "must": [
+    "sign",
+    "\\bif\\b|only when|\\bwhen\\b|\\bcheck|decide|\\bunless\\b|condition|\\bcase",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult",
+    "-1"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "ruby",
+   "level": "beginner",
+   "code": "names.each do |n|\n  puts n\nend\n",
+   "must": [
+    "names",
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one|\\beach\\b|\\bevery\\b"
+   ],
+   "must_not": [
+    "calls itself|recurs",
+    "\\bwait|async|await"
+   ]
+  },
+  {
+   "language": "kotlin",
+   "level": "beginner",
+   "code": "fun half(n: Int): Int {\n    return n / 2\n}\n",
+   "must": [
+    "half",
+    "\\bn\\b",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult",
+    "/ ?2|divid"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "kotlin",
+   "level": "intermediate",
+   "code": "fun kind(x: Int): String = when {\n    x > 0 -> \"plus\"\n    else -> \"other\"\n}\n",
+   "must": [
+    "kind",
+    "\\bif\\b|only when|\\bwhen\\b|\\bcheck|decide|\\bunless\\b|condition|\\bcase|choose"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "swift",
+   "level": "beginner",
+   "code": "func check(_ v: Int?) -> Int {\n    guard let x = v else { return 0 }\n    return x\n}\n",
+   "must": [
+    "check",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult",
+    "\\bif\\b|only when|\\bwhen\\b|\\bcheck|decide|\\bunless\\b|condition|\\bcase|guard|otherwise"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "scala",
+   "level": "beginner",
+   "code": "def inc(n: Int): Int = {\n  n + 1\n}\n",
+   "must": [
+    "inc",
+    "\\bn\\b",
+    "\\+|\\badd|plus|increase"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "dart",
+   "level": "beginner",
+   "code": "int twice(int n) {\n  return n * 2;\n}\n",
+   "must": [
+    "twice",
+    "\\bn\\b",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "bash",
+   "level": "beginner",
+   "code": "for f in *.txt; do\n  echo \"$f\"\ndone\n",
+   "must": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one|\\beach\\b|\\bevery\\b",
+    "\\btxt\\b",
+    "echo|print|show|write"
+   ],
+   "must_not": [
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "bash",
+   "level": "advanced",
+   "code": "rm -rf \"$dir\"\n",
+   "must": [
+    "\\brm\\b|delet|remov",
+    "dir"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "powershell",
+   "level": "beginner",
+   "code": "function Get-Double($n) {\n    return $n * 2\n}\n",
+   "must": [
+    "Get-Double",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "lua",
+   "level": "beginner",
+   "code": "local function add(a, b)\n  return a + b\nend\n",
+   "must": [
+    "add",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult",
+    "\\ba\\b"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "r",
+   "level": "beginner",
+   "code": "area <- function(w, h) {\n  w * h\n}\n",
+   "must": [
+    "area",
+    "\\bw\\b",
+    "\\*|times|multipl"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "sql",
+   "level": "beginner",
+   "code": "SELECT name FROM users WHERE age > 18;\n",
+   "must": [
+    "users",
+    "name",
+    "age",
+    "18"
+   ],
+   "must_not": [
+    "\\bdelet|\\bupdates?\\b|\\binsert|\\bremov",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "sql",
+   "level": "intermediate",
+   "code": "DELETE FROM sessions WHERE expired = 1;\n",
+   "must": [
+    "sessions",
+    "\\bdelet|\\bremov"
+   ],
+   "must_not": [
+    "\\bcreates? a|\\badds? "
+   ]
+  },
+  {
+   "language": "sql",
+   "level": "beginner",
+   "code": "UPDATE accounts SET balance = 0;\n",
+   "must": [
+    "accounts",
+    "balance",
+    "\\bupdat|\\bchang|\\bset"
+   ],
+   "must_not": [
+    "\\bdelet"
+   ]
+  },
+  {
+   "language": "css",
+   "level": "beginner",
+   "code": ".card {\n  color: red;\n}\n",
+   "must": [
+    "card",
+    "color",
+    "red"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "html",
+   "level": "beginner",
+   "code": "<a href=\"/help\">Help</a>\n",
+   "must": [
+    "help",
+    "\\blink|\\ba\\b"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "yaml",
+   "level": "beginner",
+   "code": "services:\n  web:\n    image: nginx\n",
+   "must": [
+    "services|web|image"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult"
+   ]
+  },
+  {
+   "language": "dockerfile",
+   "level": "beginner",
+   "code": "FROM python:3.13\nCOPY . /app\nCMD [\"python\", \"main.py\"]\n",
+   "must": [
+    "python",
+    "\\bcop",
+    "\\bstart|\\brun|CMD"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "json",
+   "level": "beginner",
+   "code": "{\n  \"name\": \"shop\"\n}\n",
+   "must": [
+    "name",
+    "shop"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs"
+   ]
+  },
+  {
+   "language": "python",
+   "level": "beginner",
+   "code": "def loop_forever():\n    return 1\n",
+   "must": [
+    "loop_forever",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult",
+    "1"
+   ],
+   "must_not": [
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one",
+    "calls itself|recurs",
+    "never (ends|stops)"
+   ]
+  },
+  {
+   "language": "python",
+   "level": "intermediate",
+   "code": "def delete_user(user):\n    print(user)\n",
+   "must": [
+    "delete_user",
+    "print|show|write|display"
+   ],
+   "must_not": [
+    "\\b(removes|deletes) (the|a) user"
+   ]
+  },
+  {
+   "language": "javascript",
+   "level": "intermediate",
+   "code": "function encryptPassword(p) {\n  return p;\n}\n",
+   "must": [
+    "encryptPassword",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult"
+   ],
+   "must_not": [
+    "\\bencrypts\\b|\\bsecure"
+   ]
+  },
+  {
+   "language": "python",
+   "level": "beginner",
+   "code": "# deletes every record\nx = 1\n",
+   "must": [
+    "\\bx\\b",
+    "1"
+   ],
+   "must_not": [
+    "\\bthis (code|line) deletes"
+   ]
+  },
+  {
+   "language": "java",
+   "level": "beginner",
+   "code": "class A {\n  boolean isValid(String s) {\n    return true;\n  }\n}\n",
+   "start": 2,
+   "end": 4,
+   "must": [
+    "isValid",
+    "\\breturn(s|ed|ing)?\\b|gives? back|hands? back|sends? back|\\bresult",
+    "true"
+   ],
+   "must_not": [
+    "\\bchecks whether|\\bvalidates\\b",
+    "\\brepeat(s|ed|ing)?\\b|\\bloops? (over|through|around|again)|once for (each|every)|one by one"
+   ]
+  }
+ ]
+}

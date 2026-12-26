@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" class="diagram" role="img" aria-label="Entity diagram: users, projects, repositories, versions, files and symbols, with the tables that belong to them"><style>
+svg{font-family:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;font-size:12.5px;fill:#1a1e1d}
+text{stroke:none}
+.ground{fill:#f4f4f0}
+.bracket{fill:none;stroke:#8b8f88;stroke-width:2}
+.zone.off .bracket{stroke-dasharray:5 4}
+.zt{font-size:14px;font-weight:640}
+.zn{font-size:12.5px;font-weight:400;fill:#4c5552}
+.s{fill:#ffffff;stroke:#8b8f88;stroke-width:1.2}
+.s.n{fill:none}
+.box text{text-anchor:middle}
+.box.left text{text-anchor:start}
+.box.left text.right{text-anchor:end}
+.t{font-size:13.5px;font-weight:620}
+.d{font-size:12.5px;fill:#4c5552}
+.m{font-family:"JetBrains Mono",Consolas,ui-monospace,monospace;font-size:11px;fill:#4c5552}
+.strong{fill:#1a1e1d}
+.out .s{fill:#ebebe5;stroke:none}
+.stop .s{fill:#fbfbf9;stroke:#ad3019}
+.stop .t{fill:#ad3019}
+.ask .s{fill:#fbfbf9}
+.ask .t{font-weight:560;font-size:13px}
+.hl .s{fill:#f3d75b;stroke:#f3d75b}
+.hl .s.n{stroke:#1a1e1d;fill:none;stroke-width:1}
+.hl text{fill:#1a1e1d}
+.dash .s{stroke-dasharray:5 4}
+.rule{stroke:#dddcd4;fill:none}
+.hl .rule{stroke:#1a1e1d;opacity:.35}
+.line{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.line.dash{stroke-dasharray:5 4}
+.line.stop{stroke:#ad3019}
+.head path{fill:#8b8f88}
+.head.stop path{fill:#ad3019}
+.crow path{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.lt{font-size:12.5px;fill:#1a1e1d;paint-order:stroke;stroke:#fbfbf9!important;stroke-width:7px;stroke-linejoin:round}
+.lt.on{stroke:#f4f4f0!important}
+.lt.stop{fill:#ad3019}
+.big{font-size:14px;font-weight:640}
+</style><rect width="1200" height="900" fill="#fbfbf9"/><defs><marker id="data-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="data-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="data-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<g class="zone "><rect class="ground" x="616" y="660" width="568" height="216"/><path class="bracket" d="M630 660H616V876H630M1170 660H1184V876H1170"/><text class="zt" x="636" y="684">Not tied to a repository or a person</text></g>
+<path class="line " d="M184 58L216 58" marker-end="url(#data-crow)" data-ends="users|projects"/>
+<path class="line " d="M384 58L416 58" marker-end="url(#data-crow)" data-ends="projects|repositories"/>
+<path class="line " d="M584 58L616 58" marker-end="url(#data-crow)" data-ends="repositories|repository_versions"/>
+<path class="line " d="M784 58L816 58" marker-end="url(#data-crow)" data-ends="repository_versions|files"/>
+<path class="line " d="M984 58L1016 58" marker-end="url(#data-crow)" data-ends="files|symbols"/>
+<path class="line " d="M184 102L193 102Q200 102 200 109L200 245Q200 252 193 252L184 252" marker-end="url(#data-crow)" data-ends="users|auth_sessions"/>
+<path class="line " d="M184 102L193 102Q200 102 200 109L200 361Q200 368 193 368L184 368" data-ends="users|github_credentials"/>
+<path class="line " d="M184 102L193 102Q200 102 200 109L200 493Q200 500 193 500L184 500" marker-end="url(#data-crow)" data-ends="users|ai_providers"/>
+<path class="line " d="M184 102L193 102Q200 102 200 109L200 625Q200 632 193 632L184 632" marker-end="url(#data-crow)" data-ends="users|audit_log"/>
+<path class="line " d="M184 102L193 102Q200 102 200 109L200 253Q200 260 207 260L216 260" marker-end="url(#data-crow)" data-ends="users|notes"/>
+<path class="line " d="M184 102L193 102Q200 102 200 109L200 385Q200 392 207 392L216 392" marker-end="url(#data-crow)" data-ends="users|lesson_progress"/>
+<path class="line " d="M184 102L193 102Q200 102 200 109L200 517Q200 524 207 524L216 524" marker-end="url(#data-crow)" data-ends="users|usage_records"/>
+<path class="line " d="M184 102L193 102Q200 102 200 109L200 649Q200 656 207 656L216 656" marker-end="url(#data-crow)" data-ends="users|conversations"/>
+<path class="line " d="M416 114L407 114Q400 114 400 121L400 253Q400 260 393 260L384 260" marker-end="url(#data-crow)" data-ends="repositories|notes"/>
+<path class="line " d="M416 114L407 114Q400 114 400 121L400 385Q400 392 393 392L384 392" marker-end="url(#data-crow)" data-ends="repositories|lesson_progress"/>
+<path class="line " d="M416 114L407 114Q400 114 400 121L400 517Q400 524 393 524L384 524" marker-end="url(#data-crow)" data-ends="repositories|usage_records"/>
+<path class="line " d="M416 114L407 114Q400 114 400 121L400 649Q400 656 393 656L384 656" marker-end="url(#data-crow)" data-ends="repositories|conversations"/>
+<path class="line " d="M416 114L407 114Q400 114 400 121L400 261Q400 268 407 268L416 268" marker-end="url(#data-crow)" data-ends="repositories|jobs"/>
+<path class="line " d="M416 114L407 114Q400 114 400 121L400 393Q400 400 407 400L416 400" marker-end="url(#data-crow)" data-ends="repositories|explanations"/>
+<path class="line " d="M416 114L407 114Q400 114 400 121L400 509Q400 516 407 516L416 516" marker-end="url(#data-crow)" data-ends="repositories|documents"/>
+<path class="line " d="M300 710L300 799Q300 806 307 806L416 806" marker-end="url(#data-crow)" data-ends="conversations|messages"/>
+<path class="line " d="M900 148L900 250" marker-end="url(#data-crow)" data-ends="files|relationships"/>
+<path class="line " d="M1100 148L1100 250" marker-end="url(#data-crow)" data-ends="symbols|relationships"/>
+<path class="line " d="M784 114L793 114Q800 114 800 121L800 346Q800 353 807 353L816 353" marker-end="url(#data-crow)" data-ends="repository_versions|relationships"/>
+<path class="line " d="M784 114L793 114Q800 114 800 121L800 552Q800 559 807 559L816 559" marker-end="url(#data-crow)" data-ends="repository_versions|endpoints"/>
+<g class="box step left" data-id="users"><rect class="s" x="16" y="24" width="168" height="108" rx="4"/><path class="rule" d="M16 56H184"/><text class="t" x="30" y="45">users</text><text class="m strong" x="30" y="74">id</text><text class="m strong" x="30" y="90">email</text><text class="m strong" x="30" y="106">password_hash</text><text class="m strong" x="30" y="122">preferences</text></g>
+<g class="box step left" data-id="projects"><rect class="s" x="216" y="24" width="168" height="108" rx="4"/><path class="rule" d="M216 56H384"/><text class="t" x="230" y="45">projects</text><text class="m strong" x="230" y="74">id</text><text class="m strong" x="230" y="90">owner_id</text><text class="m strong" x="230" y="106">name</text><text class="m strong" x="230" y="122">description</text></g>
+<g class="box step left" data-id="repositories"><rect class="s" x="416" y="24" width="168" height="124" rx="4"/><path class="rule" d="M416 56H584"/><text class="t" x="430" y="45">repositories</text><text class="m strong" x="430" y="74">id</text><text class="m strong" x="430" y="90">project_id</text><text class="m strong" x="430" y="106">source, branch</text><text class="m strong" x="430" y="122">ai_enabled</text><text class="m strong" x="430" y="138">current_version_id</text></g>
+<g class="box step left" data-id="repository_versions"><rect class="s" x="616" y="24" width="168" height="124" rx="4"/><path class="rule" d="M616 56H784"/><text class="t" x="630" y="45">repository_versions</text><text class="m strong" x="630" y="74">id</text><text class="m strong" x="630" y="90">repository_id</text><text class="m strong" x="630" y="106">number, status</text><text class="m strong" x="630" y="122">engine_version</text><text class="m strong" x="630" y="138">overview, stats</text></g>
+<g class="box step left" data-id="files"><rect class="s" x="816" y="24" width="168" height="124" rx="4"/><path class="rule" d="M816 56H984"/><text class="t" x="830" y="45">files</text><text class="m strong" x="830" y="74">id</text><text class="m strong" x="830" y="90">version_id</text><text class="m strong" x="830" y="106">path, language, sha</text><text class="m strong" x="830" y="122">pack, parse_pack</text><text class="m strong" x="830" y="138">importance, note</text></g>
+<g class="box step left" data-id="symbols"><rect class="s" x="1016" y="24" width="168" height="124" rx="4"/><path class="rule" d="M1016 56H1184"/><text class="t" x="1030" y="45">symbols</text><text class="m strong" x="1030" y="74">id</text><text class="m strong" x="1030" y="90">version_id, file_id</text><text class="m strong" x="1030" y="106">parent_id</text><text class="m strong" x="1030" y="122">name, kind, lines</text><text class="m strong" x="1030" y="138">signature, summary</text></g>
+<g class="box step left" data-id="auth_sessions"><rect class="s" x="16" y="206" width="168" height="92" rx="4"/><path class="rule" d="M16 238H184"/><text class="t" x="30" y="227">auth_sessions</text><text class="m strong" x="30" y="256">user_id</text><text class="m strong" x="30" y="272">token_hash</text><text class="m strong" x="30" y="288">expires_at</text></g>
+<g class="box step left" data-id="github_credentials"><rect class="s" x="16" y="322" width="168" height="92" rx="4"/><path class="rule" d="M16 354H184"/><text class="t" x="30" y="343">github_credentials</text><text class="m strong" x="30" y="372">user_id</text><text class="m strong" x="30" y="388">login, kind</text><text class="m strong" x="30" y="404">token_encrypted</text></g>
+<g class="box step left" data-id="ai_providers"><rect class="s" x="16" y="438" width="168" height="124" rx="4"/><path class="rule" d="M16 470H184"/><text class="t" x="30" y="459">ai_providers</text><text class="m strong" x="30" y="488">user_id</text><text class="m strong" x="30" y="504">vendor, model</text><text class="m strong" x="30" y="520">key_encrypted</text><text class="m strong" x="30" y="536">position, fallback</text><text class="m strong" x="30" y="552">daily_tokens</text></g>
+<g class="box step left" data-id="audit_log"><rect class="s" x="16" y="586" width="168" height="92" rx="4"/><path class="rule" d="M16 618H184"/><text class="t" x="30" y="607">audit_log</text><text class="m strong" x="30" y="636">user_id</text><text class="m strong" x="30" y="652">action, target</text><text class="m strong" x="30" y="668">ip</text></g>
+<g class="box step left" data-id="notes"><rect class="s" x="216" y="206" width="168" height="108" rx="4"/><path class="rule" d="M216 238H384"/><text class="t" x="230" y="227">notes</text><text class="m strong" x="230" y="256">user_id</text><text class="m strong" x="230" y="272">repository_id</text><text class="m strong" x="230" y="288">path, lines</text><text class="m strong" x="230" y="304">text</text></g>
+<g class="box step left" data-id="lesson_progress"><rect class="s" x="216" y="338" width="168" height="108" rx="4"/><path class="rule" d="M216 370H384"/><text class="t" x="230" y="359">lesson_progress</text><text class="m strong" x="230" y="388">user_id</text><text class="m strong" x="230" y="404">repository_id</text><text class="m strong" x="230" y="420">lesson, done</text><text class="m strong" x="230" y="436">answers</text></g>
+<g class="box step left" data-id="usage_records"><rect class="s" x="216" y="470" width="168" height="108" rx="4"/><path class="rule" d="M216 502H384"/><text class="t" x="230" y="491">usage_records</text><text class="m strong" x="230" y="520">user_id</text><text class="m strong" x="230" y="536">repository_id</text><text class="m strong" x="230" y="552">provider_id</text><text class="m strong" x="230" y="568">tokens, cached</text></g>
+<g class="box step left" data-id="conversations"><rect class="s" x="216" y="602" width="168" height="108" rx="4"/><path class="rule" d="M216 634H384"/><text class="t" x="230" y="623">conversations</text><text class="m strong" x="230" y="652">id</text><text class="m strong" x="230" y="668">user_id</text><text class="m strong" x="230" y="684">repository_id</text><text class="m strong" x="230" y="700">title</text></g>
+<g class="box step left" data-id="jobs"><rect class="s" x="416" y="206" width="168" height="124" rx="4"/><path class="rule" d="M416 238H584"/><text class="t" x="430" y="227">jobs</text><text class="m strong" x="430" y="256">repository_id</text><text class="m strong" x="430" y="272">version_id, user_id</text><text class="m strong" x="430" y="288">status, stage</text><text class="m strong" x="430" y="304">worker, attempts</text><text class="m strong" x="430" y="320">heartbeat_at</text></g>
+<g class="box step left" data-id="explanations"><rect class="s" x="416" y="354" width="168" height="92" rx="4"/><path class="rule" d="M416 386H584"/><text class="t" x="430" y="375">explanations</text><text class="m strong" x="430" y="404">repository_id</text><text class="m strong" x="430" y="420">key: what it rests on</text><text class="m strong" x="430" y="436">payload</text></g>
+<g class="box step left" data-id="documents"><rect class="s" x="416" y="470" width="168" height="92" rx="4"/><path class="rule" d="M416 502H584"/><text class="t" x="430" y="491">documents</text><text class="m strong" x="430" y="520">repository_id</text><text class="m strong" x="430" y="536">version_id</text><text class="m strong" x="430" y="552">kind, content</text></g>
+<g class="box step left" data-id="messages"><rect class="s" x="416" y="760" width="168" height="92" rx="4"/><path class="rule" d="M416 792H584"/><text class="t" x="430" y="781">messages</text><text class="m strong" x="430" y="810">conversation_id</text><text class="m strong" x="430" y="826">role, content</text><text class="m strong" x="430" y="842">citations</text></g>
+<g class="box step left hl" data-id="relationships"><rect class="s" x="816" y="250" width="368" height="206" rx="4"/><path class="rule" d="M816 282H1184"/><text class="t" x="830" y="271">relationships</text><text class="m strong" x="830" y="300">version_id</text><text class="m strong" x="830" y="320">kind</text><text class="m right" x="1172" y="320">calls, imports, requests, tests …</text><text class="m strong" x="830" y="340">src_file_id, src_symbol_id</text><text class="m right" x="1172" y="340">from</text><text class="m strong" x="830" y="360">dst_file_id, dst_symbol_id</text><text class="m right" x="1172" y="360">to</text><text class="m strong" x="830" y="380">line</text><text class="m right" x="1172" y="380">where the source shows it</text><text class="m strong" x="830" y="400">confidence</text><text class="m right" x="1172" y="400">0 to 1</text><text class="m strong" x="830" y="420">provenance</text><text class="m right" x="1172" y="420">how it was found</text><text class="m strong" x="830" y="440">label</text><text class="m right" x="1172" y="440">what kind of use</text></g>
+<g class="box step left" data-id="endpoints"><rect class="s" x="816" y="496" width="368" height="126" rx="4"/><path class="rule" d="M816 528H1184"/><text class="t" x="830" y="517">endpoints</text><text class="m strong" x="830" y="546">version_id, file_id, line</text><text class="m strong" x="830" y="566">method, path</text><text class="m right" x="1172" y="566">GET /api/orders</text><text class="m strong" x="830" y="586">symbol_id, handler</text><text class="m right" x="1172" y="586">what answers</text><text class="m strong" x="830" y="606">confidence, note</text><text class="m right" x="1172" y="606">why it is uncertain</text></g>
+<g class="box step left" data-id="id_blocks"><rect class="s" x="636" y="704" width="168" height="76" rx="4"/><path class="rule" d="M636 736H804"/><text class="t" x="650" y="725">id_blocks</text><text class="m strong" x="650" y="754">name</text><text class="m strong" x="650" y="770">next</text></g>
+<g class="box step left" data-id="rate_counters"><rect class="s" x="820" y="704" width="168" height="76" rx="4"/><path class="rule" d="M820 736H988"/><text class="t" x="834" y="725">rate_counters</text><text class="m strong" x="834" y="754">key, window</text><text class="m strong" x="834" y="770">count</text></g>
+<text class="lt " text-anchor="middle" x="900" y="204">from and to</text>
+<text class="lt " text-anchor="middle" x="1100" y="204">from and to</text>
+<text class="d" text-anchor="start" x="636" y="812">id_blocks hands out numbers in blocks, so that an import can write rows of several</text>
+<text class="d" text-anchor="start" x="636" y="829">tables at once. rate_counters are the limits that all processes share.</text>
+</svg>

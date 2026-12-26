@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" class="diagram" role="img" aria-label="From the landing page over sign-in, projects and import to the overview and the pages of a repository"><style>
+svg{font-family:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;font-size:12.5px;fill:#1a1e1d}
+text{stroke:none}
+.ground{fill:#f4f4f0}
+.bracket{fill:none;stroke:#8b8f88;stroke-width:2}
+.zone.off .bracket{stroke-dasharray:5 4}
+.zt{font-size:14px;font-weight:640}
+.zn{font-size:12.5px;font-weight:400;fill:#4c5552}
+.s{fill:#ffffff;stroke:#8b8f88;stroke-width:1.2}
+.s.n{fill:none}
+.box text{text-anchor:middle}
+.box.left text{text-anchor:start}
+.box.left text.right{text-anchor:end}
+.t{font-size:13.5px;font-weight:620}
+.d{font-size:12.5px;fill:#4c5552}
+.m{font-family:"JetBrains Mono",Consolas,ui-monospace,monospace;font-size:11px;fill:#4c5552}
+.strong{fill:#1a1e1d}
+.out .s{fill:#ebebe5;stroke:none}
+.stop .s{fill:#fbfbf9;stroke:#ad3019}
+.stop .t{fill:#ad3019}
+.ask .s{fill:#fbfbf9}
+.ask .t{font-weight:560;font-size:13px}
+.hl .s{fill:#f3d75b;stroke:#f3d75b}
+.hl .s.n{stroke:#1a1e1d;fill:none;stroke-width:1}
+.hl text{fill:#1a1e1d}
+.dash .s{stroke-dasharray:5 4}
+.rule{stroke:#dddcd4;fill:none}
+.hl .rule{stroke:#1a1e1d;opacity:.35}
+.line{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.line.dash{stroke-dasharray:5 4}
+.line.stop{stroke:#ad3019}
+.head path{fill:#8b8f88}
+.head.stop path{fill:#ad3019}
+.crow path{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.lt{font-size:12.5px;fill:#1a1e1d;paint-order:stroke;stroke:#fbfbf9!important;stroke-width:7px;stroke-linejoin:round}
+.lt.on{stroke:#f4f4f0!important}
+.lt.stop{fill:#ad3019}
+.big{font-size:14px;font-weight:640}
+</style><rect width="1200" height="560" fill="#fbfbf9"/><defs><marker id="journey-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="journey-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="journey-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<g class="zone "><rect class="ground" x="16" y="286" width="984" height="258"/><path class="bracket" d="M30 286H16V544H30M986 286H1000V544H986"/><text class="zt" x="36" y="310">Pages of a repository<tspan class="zn" dx="8">addresses under /app</tspan></text></g>
+<path class="line " d="M116 66L146 66" marker-end="url(#journey-arrow)" data-ends="a|b"/>
+<path class="line " d="M296 66L326 66" marker-end="url(#journey-arrow)" data-ends="b|c"/>
+<path class="line " d="M476 66L506 66" marker-end="url(#journey-arrow)" data-ends="c|d"/>
+<path class="line " d="M682 66L712 66" marker-end="url(#journey-arrow)" data-ends="d|p"/>
+<path class="line " d="M882 66L930 66" marker-end="url(#journey-arrow)" data-ends="p|e"/>
+<path class="line " d="M1010 118L1010 160" marker-end="url(#journey-arrow)" data-ends="e|g"/>
+<path class="line " d="M1090 66L1113 66Q1120 66 1120 59L1120 15Q1120 8 1113 8L804 8Q797 8 797 15L797 30" marker-end="url(#journey-arrow)" data-ends="e|p"/>
+<path class="line " d="M900 196L682 196" marker-end="url(#journey-arrow)" data-ends="g|o"/>
+<path class="line " d="M797 102L797 189Q797 196 790 196L682 196" marker-end="url(#journey-arrow)" data-ends="p|o"/>
+<path class="line " d="M401 102L401 189Q401 196 408 196L506 196" marker-end="url(#journey-arrow)" data-ends="c|o"/>
+<path class="line " d="M594 232L594 286" marker-end="url(#journey-arrow)" data-ends="o|"/>
+<g class="box end" data-id="a"><rect class="s" x="16" y="40" width="100" height="52" rx="26"/><text class="t" x="66" y="63">Landing</text><text class="m" x="66" y="80">/</text></g>
+<g class="box step" data-id="b"><rect class="s" x="146" y="30" width="150" height="72" rx="4"/><text class="t" x="221" y="63">Sign in</text><text class="m" x="221" y="80">/login  /register</text></g>
+<g class="box step" data-id="c"><rect class="s" x="326" y="30" width="150" height="72" rx="4"/><text class="t" x="401" y="63">Projects</text><text class="m" x="401" y="80">/app</text></g>
+<g class="box step" data-id="d"><rect class="s" x="506" y="30" width="176" height="72" rx="4"/><text class="t" x="594" y="54.5">Import</text><text class="d" x="594" y="71.5">ZIP, folder, GitHub</text><text class="d" x="594" y="87.5">or the sample</text></g>
+<g class="box step" data-id="p"><rect class="s" x="712" y="30" width="170" height="72" rx="4"/><text class="t" x="797" y="54.5">Progress</text><text class="d" x="797" y="71.5">On the overview page,</text><text class="d" x="797" y="87.5">asked for every 0.7 s</text></g>
+<g class="box ask" data-id="e"><path class="s" d="M1010 14L1090 66L1010 118L930 66Z"/><text class="t" x="1010" y="62">Can files</text><text class="t" x="1010" y="79">be read yet?</text></g>
+<g class="box step dash" data-id="g"><rect class="s" x="900" y="160" width="220" height="72" rx="4"/><text class="t" x="1010" y="184.5">Workspace, early</text><text class="d" x="1010" y="201.5">Read and search while the</text><text class="d" x="1010" y="217.5">analysis goes on</text></g>
+<g class="box step hl" data-id="o"><rect class="s" x="506" y="160" width="176" height="72" rx="4"/><text class="t" x="594" y="193">Overview</text><text class="m" x="594" y="210">/app/repo</text></g>
+<g class="box step left" data-id="Workspace"><rect class="s" x="34" y="328" width="172" height="196" rx="4"/><path class="rule" d="M34 360H206"/><text class="t" x="48" y="349">Workspace</text><text class="d strong" x="48" y="378">/workspace</text><text class="d strong" x="48" y="401">Files, search, outline</text><text class="d strong" x="48" y="424">Explain, behaviour</text><text class="d strong" x="48" y="447">Repository context</text><text class="d strong" x="48" y="470">Execution flow, values</text><text class="d strong" x="48" y="493">Learn, ask, notes</text></g>
+<g class="box step left" data-id="Architecture"><rect class="s" x="228" y="328" width="172" height="196" rx="4"/><path class="rule" d="M228 360H400"/><text class="t" x="242" y="349">Architecture</text><text class="d strong" x="242" y="378">/architecture</text><text class="d strong" x="242" y="401">Map</text><text class="d strong" x="242" y="424">Calls, API, data</text><text class="d strong" x="242" y="447">Execution flow</text><text class="d strong" x="242" y="470">Change impact</text><text class="d strong" x="242" y="493">Pasted changes</text></g>
+<g class="box step left" data-id="Learn"><rect class="s" x="422" y="328" width="172" height="196" rx="4"/><path class="rule" d="M422 360H594"/><text class="t" x="436" y="349">Learn</text><text class="d strong" x="436" y="378">/learn</text><text class="d strong" x="436" y="401">Lessons from the code</text><text class="d strong" x="436" y="424">Quizzes</text><text class="d strong" x="436" y="447">Progress</text></g>
+<g class="box step left" data-id="Docs"><rect class="s" x="616" y="328" width="172" height="196" rx="4"/><path class="rule" d="M616 360H788"/><text class="t" x="630" y="349">Docs</text><text class="d strong" x="630" y="378">/docs</text><text class="d strong" x="630" y="401">Written from the graph</text><text class="d strong" x="630" y="424">Overview, onboarding</text><text class="d strong" x="630" y="447">API and more</text></g>
+<g class="box step left" data-id="Compare"><rect class="s" x="810" y="328" width="172" height="196" rx="4"/><path class="rule" d="M810 360H982"/><text class="t" x="824" y="349">Compare</text><text class="d strong" x="824" y="378">/compare</text><text class="d strong" x="824" y="401">Two versions</text><text class="d strong" x="824" y="424">Changed symbols</text><text class="d strong" x="824" y="447">Risks, tests</text></g>
+<g class="box step left" data-id="Settings"><rect class="s" x="1020" y="328" width="164" height="196" rx="4"/><path class="rule" d="M1020 360H1184"/><text class="t" x="1034" y="349">Settings</text><text class="d strong" x="1034" y="378">/settings</text><text class="d strong" x="1034" y="401">Level, theme</text><text class="d strong" x="1034" y="424">AI providers, GitHub</text><text class="d strong" x="1034" y="447">Sessions, usage</text><text class="d strong" x="1034" y="470">Delete the account</text></g>
+<text class="lt " text-anchor="middle" x="1010" y="143">yes</text>
+<text class="lt " text-anchor="middle" x="900" y="12">not yet</text>
+<text class="lt " text-anchor="middle" x="850" y="200">ready</text>
+<text class="lt " text-anchor="middle" x="440" y="200">open one</text>
+</svg>

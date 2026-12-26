@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" class="diagram" role="img" aria-label="Twelve linking steps from imports to differences, and the parts of a relationship row"><style>
+svg{font-family:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;font-size:12.5px;fill:#1a1e1d}
+text{stroke:none}
+.ground{fill:#f4f4f0}
+.bracket{fill:none;stroke:#8b8f88;stroke-width:2}
+.zone.off .bracket{stroke-dasharray:5 4}
+.zt{font-size:14px;font-weight:640}
+.zn{font-size:12.5px;font-weight:400;fill:#4c5552}
+.s{fill:#ffffff;stroke:#8b8f88;stroke-width:1.2}
+.s.n{fill:none}
+.box text{text-anchor:middle}
+.box.left text{text-anchor:start}
+.box.left text.right{text-anchor:end}
+.t{font-size:13.5px;font-weight:620}
+.d{font-size:12.5px;fill:#4c5552}
+.m{font-family:"JetBrains Mono",Consolas,ui-monospace,monospace;font-size:11px;fill:#4c5552}
+.strong{fill:#1a1e1d}
+.out .s{fill:#ebebe5;stroke:none}
+.stop .s{fill:#fbfbf9;stroke:#ad3019}
+.stop .t{fill:#ad3019}
+.ask .s{fill:#fbfbf9}
+.ask .t{font-weight:560;font-size:13px}
+.hl .s{fill:#f3d75b;stroke:#f3d75b}
+.hl .s.n{stroke:#1a1e1d;fill:none;stroke-width:1}
+.hl text{fill:#1a1e1d}
+.dash .s{stroke-dasharray:5 4}
+.rule{stroke:#dddcd4;fill:none}
+.hl .rule{stroke:#1a1e1d;opacity:.35}
+.line{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.line.dash{stroke-dasharray:5 4}
+.line.stop{stroke:#ad3019}
+.head path{fill:#8b8f88}
+.head.stop path{fill:#ad3019}
+.crow path{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.lt{font-size:12.5px;fill:#1a1e1d;paint-order:stroke;stroke:#fbfbf9!important;stroke-width:7px;stroke-linejoin:round}
+.lt.on{stroke:#f4f4f0!important}
+.lt.stop{fill:#ad3019}
+.big{font-size:14px;font-weight:640}
+</style><rect width="1200" height="400" fill="#fbfbf9"/><defs><marker id="linking-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="linking-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="linking-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<g class="zone "><rect class="ground" x="16" y="312" width="1168" height="72"/><path class="bracket" d="M30 312H16V384H30M1170 312H1184V384H1170"/></g>
+<path class="line " d="M184 76L216 76" marker-end="url(#linking-arrow)" data-ends="i|h"/>
+<path class="line " d="M384 76L416 76" marker-end="url(#linking-arrow)" data-ends="h|c"/>
+<path class="line " d="M584 76L616 76" marker-end="url(#linking-arrow)" data-ends="c|x"/>
+<path class="line " d="M784 76L816 76" marker-end="url(#linking-arrow)" data-ends="x|e"/>
+<path class="line " d="M984 76L1016 76" marker-end="url(#linking-arrow)" data-ends="e|p"/>
+<path class="line " d="M1100 128L1100 180" marker-end="url(#linking-arrow)" data-ends="p|g"/>
+<path class="line " d="M1016 232L984 232" marker-end="url(#linking-arrow)" data-ends="g|s"/>
+<path class="line " d="M816 232L784 232" marker-end="url(#linking-arrow)" data-ends="s|t"/>
+<path class="line " d="M616 232L584 232" marker-end="url(#linking-arrow)" data-ends="t|n"/>
+<path class="line " d="M416 232L384 232" marker-end="url(#linking-arrow)" data-ends="n|w"/>
+<path class="line " d="M216 232L184 232" marker-end="url(#linking-arrow)" data-ends="w|d"/>
+<g class="box step left" data-id="i"><rect class="s" x="16" y="24" width="168" height="104" rx="4"/><text class="t" x="30" y="45">Imports</text></g>
+<g class="box left"><text class="m strong" x="30" y="64">imports</text><text class="d" x="30" y="80.5">By the rules of each</text><text class="d" x="30" y="97">language</text></g>
+<g class="box step left" data-id="h"><rect class="s" x="216" y="24" width="168" height="104" rx="4"/><text class="t" x="230" y="45">Inheritance</text></g>
+<g class="box left"><text class="m strong" x="230" y="64">inherits, implements</text><text class="m strong" x="230" y="80.5">overrides</text></g>
+<g class="box step hl left" data-id="c"><rect class="s" x="416" y="24" width="168" height="104" rx="4"/><text class="t" x="430" y="45">Calls</text></g>
+<g class="box left hl"><text class="m strong" x="430" y="64">calls, renders</text><text class="m strong" x="430" y="80.5">queries, references</text><text class="d" x="430" y="97">How: next diagram</text></g>
+<g class="box step dash left" data-id="x"><rect class="s" x="616" y="24" width="168" height="104" rx="4"/><text class="t" x="630" y="45">Compiler index</text></g>
+<g class="box left"><text class="d" x="630" y="64">Only with a SCIP file.</text><text class="d" x="630" y="80.5">Where both speak about</text><text class="d" x="630" y="97">a name, it wins</text></g>
+<g class="box step left" data-id="e"><rect class="s" x="816" y="24" width="168" height="104" rx="4"/><text class="t" x="830" y="45">Events and queues</text></g>
+<g class="box left"><text class="m strong" x="830" y="64">publishes, handles</text></g>
+<g class="box step left" data-id="p"><rect class="s" x="1016" y="24" width="168" height="104" rx="4"/><text class="t" x="1030" y="45">Web addresses</text></g>
+<g class="box left"><text class="m strong" x="1030" y="64">requests</text><text class="d" x="1030" y="80.5">Routes to handlers, the</text><text class="d" x="1030" y="97">browser's requests to</text><text class="d" x="1030" y="113.5">routes</text></g>
+<g class="box step left" data-id="g"><rect class="s" x="1016" y="180" width="168" height="104" rx="4"/><text class="t" x="1030" y="201">Guards</text></g>
+<g class="box left"><text class="m strong" x="1030" y="220">guards</text><text class="d" x="1030" y="236.5">Checks before a handler,</text><text class="d" x="1030" y="253">in their order</text></g>
+<g class="box step left" data-id="s"><rect class="s" x="816" y="180" width="168" height="104" rx="4"/><text class="t" x="830" y="201">Settings</text></g>
+<g class="box left"><text class="m strong" x="830" y="220">configures</text><text class="d" x="830" y="236.5">From a file or key to the</text><text class="d" x="830" y="253">code that reads it</text></g>
+<g class="box step left" data-id="t"><rect class="s" x="616" y="180" width="168" height="104" rx="4"/><text class="t" x="630" y="201">Tests</text></g>
+<g class="box left"><text class="m strong" x="630" y="220">tests</text><text class="d" x="630" y="236.5">Direct, by a request</text><text class="d" x="630" y="253">or indirect</text></g>
+<g class="box step left" data-id="n"><rect class="s" x="416" y="180" width="168" height="104" rx="4"/><text class="t" x="430" y="201">Starts</text></g>
+<g class="box left"><text class="d" x="430" y="220">Where the program</text><text class="d" x="430" y="236.5">begins</text></g>
+<g class="box step left" data-id="w"><rect class="s" x="216" y="180" width="168" height="104" rx="4"/><text class="t" x="230" y="201">Importance</text></g>
+<g class="box left"><text class="d" x="230" y="220">From the number and kind</text><text class="d" x="230" y="236.5">of links that arrive</text></g>
+<g class="box step left" data-id="d"><rect class="s" x="16" y="180" width="168" height="104" rx="4"/><text class="t" x="30" y="201">Differences</text></g>
+<g class="box left"><text class="d" x="30" y="220">Files whose links are not</text><text class="d" x="30" y="236.5">those of the last version</text></g>
+<text class="big" text-anchor="start" x="36" y="344">Every link is one row:</text>
+<text class="m strong" text-anchor="start" x="214" y="344">kind</text>
+<text class="m strong" text-anchor="start" x="296" y="344">from → to</text>
+<text class="m strong" text-anchor="start" x="402" y="344">file and line</text>
+<text class="m strong" text-anchor="start" x="524" y="344">confidence, 0 to 1</text>
+<text class="m strong" text-anchor="start" x="690" y="344">how it was found</text>
+<text class="d" text-anchor="start" x="36" y="368">0.95 and above is shown as verified, everything below as inferred. The reader can always open the line and look.</text>
+</svg>

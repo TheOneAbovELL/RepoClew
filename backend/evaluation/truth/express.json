@@ -1,0 +1,600 @@
+{
+ "repository": "express",
+ "commit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+ "method": "Read by hand from the source at this commit, before looking at any RepoWeave output. Each function lists every call it makes to code defined in this repository; 'unclear' names are dynamic or cross an external type and count neither for nor against.",
+ "notes": "Prototype-style JavaScript: most methods are assigned to properties.",
+ "functions": [
+  {
+   "path": "lib/application.js",
+   "function": "init",
+   "start": 59,
+   "end": 83,
+   "calls": [
+    {"name": "defaultConfiguration", "path": "lib/application.js", "line": 90},
+    {"name": "enabled", "path": "lib/application.js", "line": 420}
+   ]
+  },
+  {
+   "path": "lib/application.js",
+   "function": "defaultConfiguration",
+   "start": 90,
+   "end": 141,
+   "calls": [
+    {"name": "enable", "path": "lib/application.js", "line": 451},
+    {"name": "set", "path": "lib/application.js", "line": 351},
+    {"name": "View", "path": "lib/view.js", "line": 52, "how": "passed as a value"}
+   ]
+  },
+  {
+   "path": "lib/application.js",
+   "function": "handle",
+   "start": 152,
+   "end": 178,
+   "calls": [
+    {"name": "enabled", "path": "lib/application.js", "line": 420},
+    {"name": "logerror", "path": "lib/application.js", "line": 615, "how": "passed as a value"}
+   ],
+   "unclear": [
+    "get",
+    "handle"
+   ],
+   "note": "app.get is generated in a loop over HTTP methods, so there is no definition to point at"
+  },
+  {
+   "path": "lib/application.js",
+   "function": "use",
+   "start": 190,
+   "end": 244,
+   "calls": [],
+   "unclear": [
+    "handle",
+    "use"
+   ],
+   "note": "fn.handle and router.use have unknown receivers"
+  },
+  {
+   "path": "lib/application.js",
+   "function": "route",
+   "start": 256,
+   "end": 258,
+   "calls": [],
+   "unclear": [
+    "route"
+   ],
+   "note": "this.router.route belongs to the external router package"
+  },
+  {
+   "path": "lib/application.js",
+   "function": "set",
+   "start": 351,
+   "end": 383,
+   "calls": [
+    {"name": "compileETag", "path": "lib/utils.js", "line": 130, "exact_line": true},
+    {"name": "compileQueryParser", "path": "lib/utils.js", "line": 162},
+    {"name": "compileTrust", "path": "lib/utils.js", "line": 194}
+   ],
+   "unclear": [
+    "set"
+   ]
+  },
+  {
+   "path": "lib/application.js",
+   "function": "enabled",
+   "start": 420,
+   "end": 422,
+   "calls": [
+    {"name": "set", "path": "lib/application.js", "line": 351}
+   ]
+  },
+  {
+   "path": "lib/application.js",
+   "function": "disabled",
+   "start": 439,
+   "end": 441,
+   "calls": [
+    {"name": "set", "path": "lib/application.js", "line": 351}
+   ]
+  },
+  {
+   "path": "lib/application.js",
+   "function": "enable",
+   "start": 451,
+   "end": 453,
+   "calls": [
+    {"name": "set", "path": "lib/application.js", "line": 351}
+   ]
+  },
+  {
+   "path": "lib/application.js",
+   "function": "disable",
+   "start": 463,
+   "end": 465,
+   "calls": [
+    {"name": "set", "path": "lib/application.js", "line": 351}
+   ]
+  },
+  {
+   "path": "lib/application.js",
+   "function": "all",
+   "start": 494,
+   "end": 503,
+   "calls": [
+    {"name": "route", "path": "lib/application.js", "line": 256}
+   ]
+  },
+  {
+   "path": "lib/application.js",
+   "function": "render",
+   "start": 522,
+   "end": 575,
+   "calls": [
+    {"name": "enabled", "path": "lib/application.js", "line": 420},
+    {"name": "tryRender", "path": "lib/application.js", "line": 625}
+   ],
+   "unclear": [
+    "View",
+    "get"
+   ]
+  },
+  {
+   "path": "lib/application.js",
+   "function": "listen",
+   "start": 598,
+   "end": 606,
+   "calls": [],
+   "unclear": [
+    "listen"
+   ]
+  },
+  {
+   "path": "lib/application.js",
+   "function": "logerror",
+   "start": 615,
+   "end": 618,
+   "calls": [],
+   "unclear": [
+    "get"
+   ]
+  },
+  {
+   "path": "lib/view.js",
+   "function": "View",
+   "start": 52,
+   "end": 95,
+   "calls": [
+    {"name": "lookup", "path": "lib/view.js", "line": 104}
+   ]
+  },
+  {
+   "path": "lib/view.js",
+   "function": "lookup",
+   "start": 104,
+   "end": 123,
+   "calls": [
+    {"name": "resolve", "path": "lib/view.js", "line": 169}
+   ],
+   "note": "the bare resolve() on line 114 is path.resolve, not this one"
+  },
+  {
+   "path": "lib/view.js",
+   "function": "render",
+   "start": 133,
+   "end": 159,
+   "calls": []
+  },
+  {
+   "path": "lib/view.js",
+   "function": "resolve",
+   "start": 169,
+   "end": 187,
+   "calls": [
+    {"name": "tryStat", "path": "lib/view.js", "line": 197}
+   ]
+  },
+  {
+   "path": "lib/view.js",
+   "function": "tryStat",
+   "start": 197,
+   "end": 205,
+   "calls": []
+  },
+  {
+   "path": "lib/utils.js",
+   "function": "normalizeType",
+   "start": 61,
+   "end": 65,
+   "calls": [
+    {"name": "acceptParams", "path": "lib/utils.js", "line": 89}
+   ]
+  },
+  {
+   "path": "lib/utils.js",
+   "function": "normalizeTypes",
+   "start": 75,
+   "end": 77,
+   "calls": [
+    {"name": "normalizeType", "path": "lib/utils.js", "line": 61, "exact_line": true, "how": "passed as a value"}
+   ]
+  },
+  {
+   "path": "lib/utils.js",
+   "function": "compileTrust",
+   "start": 194,
+   "end": 214,
+   "calls": []
+  },
+  {
+   "path": "lib/utils.js",
+   "function": "setCharset",
+   "start": 225,
+   "end": 238,
+   "calls": []
+  },
+  {
+   "path": "lib/utils.js",
+   "function": "createETagGenerator",
+   "start": 249,
+   "end": 257,
+   "calls": []
+  },
+  {
+   "path": "lib/response.js",
+   "function": "links",
+   "start": 98,
+   "end": 111,
+   "calls": [
+    {"name": "get", "path": "lib/response.js", "line": 702, "exact_line": true},
+    {"name": "header", "path": "lib/response.js", "line": 671, "exact_line": true}
+   ]
+  },
+  {
+   "path": "lib/response.js",
+   "function": "send",
+   "start": 126,
+   "end": 222,
+   "calls": [
+    {"name": "get", "path": "lib/response.js", "line": 702, "exact_line": true},
+    {"name": "header", "path": "lib/response.js", "line": 671, "exact_line": true},
+    {"name": "contentType", "path": "lib/response.js", "line": 508},
+    {"name": "setCharset", "path": "lib/utils.js", "line": 225},
+    {"name": "json", "path": "lib/response.js", "line": 236},
+    {"name": "status", "path": "lib/response.js", "line": 65}
+   ],
+   "unclear": [
+    "end"
+   ]
+  },
+  {
+   "path": "lib/response.js",
+   "function": "json",
+   "start": 236,
+   "end": 250,
+   "calls": [
+    {"name": "stringify", "path": "lib/response.js", "line": 1026},
+    {"name": "get", "path": "lib/response.js", "line": 702, "exact_line": true},
+    {"name": "header", "path": "lib/response.js", "line": 671, "exact_line": true},
+    {"name": "send", "path": "lib/response.js", "line": 126}
+   ]
+  },
+  {
+   "path": "lib/response.js",
+   "function": "jsonp",
+   "start": 264,
+   "end": 308,
+   "calls": [
+    {"name": "stringify", "path": "lib/response.js", "line": 1026},
+    {"name": "get", "path": "lib/response.js", "line": 702, "exact_line": true},
+    {"name": "header", "path": "lib/response.js", "line": 671, "exact_line": true},
+    {"name": "send", "path": "lib/response.js", "line": 126}
+   ]
+  },
+  {
+   "path": "lib/response.js",
+   "function": "sendStatus",
+   "start": 325,
+   "end": 332,
+   "calls": [
+    {"name": "status", "path": "lib/response.js", "line": 65},
+    {"name": "contentType", "path": "lib/response.js", "line": 508},
+    {"name": "send", "path": "lib/response.js", "line": 126}
+   ]
+  },
+  {
+   "path": "lib/response.js",
+   "function": "sendFile",
+   "start": 375,
+   "end": 417,
+   "calls": [
+    {"name": "sendfile", "path": "lib/response.js", "line": 924}
+   ],
+   "unclear": [
+    "enabled",
+    "send"
+   ]
+  },
+  {
+   "path": "lib/response.js",
+   "function": "download",
+   "start": 437,
+   "end": 486,
+   "calls": [
+    {"name": "sendFile", "path": "lib/response.js", "line": 375}
+   ]
+  },
+  {
+   "path": "lib/response.js",
+   "function": "contentType",
+   "start": 508,
+   "end": 514,
+   "calls": [
+    {"name": "header", "path": "lib/response.js", "line": 671, "exact_line": true}
+   ]
+  },
+  {
+   "path": "lib/response.js",
+   "function": "format",
+   "start": 574,
+   "end": 599,
+   "calls": [
+    {"name": "vary", "path": "lib/response.js", "line": 878, "exact_line": true},
+    {"name": "header", "path": "lib/response.js", "line": 671, "exact_line": true},
+    {"name": "normalizeType", "path": "lib/utils.js", "line": 61, "exact_line": true},
+    {"name": "normalizeTypes", "path": "lib/utils.js", "line": 75, "exact_line": true}
+   ],
+   "unclear": [
+    "accepts"
+   ]
+  },
+  {
+   "path": "lib/response.js",
+   "function": "attachment",
+   "start": 609,
+   "end": 618,
+   "calls": [
+    {"name": "contentType", "path": "lib/response.js", "line": 508},
+    {"name": "header", "path": "lib/response.js", "line": 671, "exact_line": true}
+   ]
+  },
+  {
+   "path": "lib/response.js",
+   "function": "clearCookie",
+   "start": 715,
+   "end": 722,
+   "calls": [
+    {"name": "cookie", "path": "lib/response.js", "line": 748, "exact_line": true}
+   ]
+  },
+  {
+   "path": "lib/response.js",
+   "function": "cookie",
+   "start": 748,
+   "end": 781,
+   "calls": [
+    {"name": "append", "path": "lib/response.js", "line": 635}
+   ]
+  },
+  {
+   "path": "lib/response.js",
+   "function": "location",
+   "start": 797,
+   "end": 799,
+   "calls": [
+    {"name": "header", "path": "lib/response.js", "line": 671, "exact_line": true}
+   ]
+  },
+  {
+   "path": "lib/response.js",
+   "function": "redirect",
+   "start": 815,
+   "end": 867,
+   "calls": [
+    {"name": "location", "path": "lib/response.js", "line": 797},
+    {"name": "format", "path": "lib/response.js", "line": 574, "exact_line": true},
+    {"name": "status", "path": "lib/response.js", "line": 65},
+    {"name": "header", "path": "lib/response.js", "line": 671, "exact_line": true}
+   ],
+   "unclear": [
+    "get",
+    "header"
+   ]
+  },
+  {
+   "path": "lib/response.js",
+   "function": "vary",
+   "start": 878,
+   "end": 882,
+   "calls": [],
+   "note": "calls the external vary package, not itself"
+  },
+  {
+   "path": "lib/response.js",
+   "function": "render",
+   "start": 897,
+   "end": 921,
+   "calls": [],
+   "unclear": [
+    "send",
+    "render"
+   ]
+  },
+  {
+   "path": "lib/response.js",
+   "function": "sendfile",
+   "start": 924,
+   "end": 1012,
+   "calls": [
+    {"name": "onaborted", "path": "lib/response.js", "line": 929},
+    {"name": "onerror", "path": "lib/response.js", "line": 949},
+    {"name": "ondirectory", "path": "lib/response.js", "line": 939, "how": "passed as a value"},
+    {"name": "onend", "path": "lib/response.js", "line": 956, "how": "passed as a value"},
+    {"name": "onfile", "path": "lib/response.js", "line": 963, "how": "passed as a value"},
+    {"name": "onstream", "path": "lib/response.js", "line": 986, "how": "passed as a value"},
+    {"name": "onfinish", "path": "lib/response.js", "line": 968, "how": "passed as a value"}
+   ]
+  },
+  {
+   "path": "lib/response.js",
+   "function": "stringify",
+   "start": 1026,
+   "end": 1050,
+   "calls": []
+  },
+  {
+   "path": "lib/request.js",
+   "function": "range",
+   "start": 214,
+   "end": 218,
+   "calls": [
+    {"name": "header", "path": "lib/request.js", "line": 64}
+   ]
+  },
+  {
+   "path": "lib/request.js",
+   "function": "accepts",
+   "start": 127,
+   "end": 130,
+   "calls": [],
+   "note": "accepts(this) is the external package"
+  },
+  {
+   "path": "examples/auth/index.js",
+   "function": "(top level)",
+   "start": 88,
+   "end": 128,
+   "calls": [
+    {"name": "restrict", "path": "examples/auth/index.js", "line": 75, "how": "passed as a value"},
+    {"name": "authenticate", "path": "examples/auth/index.js", "line": 60},
+    {"name": "send", "path": "lib/response.js", "line": 126},
+    {"name": "redirect", "path": "lib/response.js", "line": 815},
+    {"name": "render", "path": "lib/response.js", "line": 897},
+    {"name": "sendStatus", "path": "lib/response.js", "line": 325},
+    {"name": "header", "path": "lib/request.js", "line": 64}
+   ],
+   "unclear": ["get", "post"]
+  },
+  {
+   "path": "examples/auth/index.js",
+   "function": "authenticate",
+   "start": 60,
+   "end": 73,
+   "calls": []
+  }
+ ],
+ "imports": [
+  {
+   "path": "lib/express.js",
+   "targets": [
+    "lib/application.js",
+    "lib/request.js",
+    "lib/response.js"
+   ]
+  },
+  {
+   "path": "lib/application.js",
+   "targets": [
+    "lib/view.js",
+    "lib/utils.js"
+   ]
+  },
+  {
+   "path": "lib/response.js",
+   "targets": [
+    "lib/utils.js"
+   ]
+  },
+  {
+   "path": "lib/request.js",
+   "targets": []
+  },
+  {
+   "path": "lib/view.js",
+   "targets": []
+  },
+  {
+   "path": "lib/utils.js",
+   "targets": []
+  },
+  {
+   "path": "index.js",
+   "targets": [
+    "lib/express.js"
+   ]
+  },
+  {
+   "path": "examples/auth/index.js",
+   "targets": [
+    "index.js"
+   ]
+  },
+  {
+   "path": "examples/route-separation/index.js",
+   "targets": [
+    "index.js",
+    "examples/route-separation/site.js",
+    "examples/route-separation/post.js",
+    "examples/route-separation/user.js"
+   ]
+  },
+  {
+   "path": "examples/mvc/index.js",
+   "targets": [
+    "index.js",
+    "examples/mvc/lib/boot.js"
+   ]
+  },
+  {
+   "path": "examples/mvc/controllers/pet/index.js",
+   "targets": [
+    "examples/mvc/db.js"
+   ]
+  },
+  {
+   "path": "examples/multi-router/index.js",
+   "targets": [
+    "index.js",
+    "examples/multi-router/controllers/api_v1.js",
+    "examples/multi-router/controllers/api_v2.js"
+   ]
+  },
+  {
+   "path": "examples/content-negotiation/index.js",
+   "targets": [
+    "index.js",
+    "examples/content-negotiation/db.js"
+   ]
+  }
+ ],
+ "inherits": [],
+ "endpoints": [
+  {"method": "GET", "path": "/", "file": "examples/route-separation/index.js", "handler": "index"},
+  {"method": "GET", "path": "/users", "file": "examples/route-separation/index.js", "handler": "list"},
+  {
+   "method": "GET",
+   "path": "/user/{id}",
+   "file": "examples/route-separation/index.js",
+   "handler": "view"
+  },
+  {
+   "method": "GET",
+   "path": "/user/{id}/view",
+   "file": "examples/route-separation/index.js",
+   "handler": "view"
+  },
+  {
+   "method": "GET",
+   "path": "/user/{id}/edit",
+   "file": "examples/route-separation/index.js",
+   "handler": "edit"
+  },
+  {
+   "method": "PUT",
+   "path": "/user/{id}/edit",
+   "file": "examples/route-separation/index.js",
+   "handler": "update"
+  },
+  {"method": "GET", "path": "/posts", "file": "examples/route-separation/index.js", "handler": "list"},
+  {"method": "POST", "path": "/login", "file": "examples/auth/index.js", "handler": null},
+  {"method": "GET", "path": "/restricted", "file": "examples/auth/index.js", "handler": null},
+  {"method": "GET", "path": "/logout", "file": "examples/auth/index.js", "handler": null}
+ ]
+}

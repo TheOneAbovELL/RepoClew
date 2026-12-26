@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" class="diagram" role="img" aria-label="Flowchart of the import: read, parse, link, store, publish, with what each step leaves in the database and the storage"><style>
+svg{font-family:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;font-size:12.5px;fill:#1a1e1d}
+text{stroke:none}
+.ground{fill:#f4f4f0}
+.bracket{fill:none;stroke:#8b8f88;stroke-width:2}
+.zone.off .bracket{stroke-dasharray:5 4}
+.zt{font-size:14px;font-weight:640}
+.zn{font-size:12.5px;font-weight:400;fill:#4c5552}
+.s{fill:#ffffff;stroke:#8b8f88;stroke-width:1.2}
+.s.n{fill:none}
+.box text{text-anchor:middle}
+.box.left text{text-anchor:start}
+.box.left text.right{text-anchor:end}
+.t{font-size:13.5px;font-weight:620}
+.d{font-size:12.5px;fill:#4c5552}
+.m{font-family:"JetBrains Mono",Consolas,ui-monospace,monospace;font-size:11px;fill:#4c5552}
+.strong{fill:#1a1e1d}
+.out .s{fill:#ebebe5;stroke:none}
+.stop .s{fill:#fbfbf9;stroke:#ad3019}
+.stop .t{fill:#ad3019}
+.ask .s{fill:#fbfbf9}
+.ask .t{font-weight:560;font-size:13px}
+.hl .s{fill:#f3d75b;stroke:#f3d75b}
+.hl .s.n{stroke:#1a1e1d;fill:none;stroke-width:1}
+.hl text{fill:#1a1e1d}
+.dash .s{stroke-dasharray:5 4}
+.rule{stroke:#dddcd4;fill:none}
+.hl .rule{stroke:#1a1e1d;opacity:.35}
+.line{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.line.dash{stroke-dasharray:5 4}
+.line.stop{stroke:#ad3019}
+.head path{fill:#8b8f88}
+.head.stop path{fill:#ad3019}
+.crow path{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.lt{font-size:12.5px;fill:#1a1e1d;paint-order:stroke;stroke:#fbfbf9!important;stroke-width:7px;stroke-linejoin:round}
+.lt.on{stroke:#f4f4f0!important}
+.lt.stop{fill:#ad3019}
+.big{font-size:14px;font-weight:640}
+</style><rect width="1200" height="760" fill="#fbfbf9"/><defs><marker id="import-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="import-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="import-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<g class="zone "><rect class="ground" x="10" y="16" width="272" height="560"/><path class="bracket" d="M24 16H10V576H24M268 16H282V576H268"/><text class="zt" x="30" y="40">Read</text></g>
+<g class="zone "><rect class="ground" x="292" y="16" width="236" height="560"/><path class="bracket" d="M306 16H292V576H306M514 16H528V576H514"/><text class="zt" x="312" y="40">Parse</text></g>
+<g class="zone "><rect class="ground" x="538" y="16" width="272" height="560"/><path class="bracket" d="M552 16H538V576H552M796 16H810V576H796"/><text class="zt" x="558" y="40">Link</text></g>
+<g class="zone "><rect class="ground" x="820" y="16" width="196" height="560"/><path class="bracket" d="M834 16H820V576H834M1002 16H1016V576H1002"/><text class="zt" x="840" y="40">Store</text></g>
+<g class="zone "><rect class="ground" x="1026" y="16" width="164" height="560"/><path class="bracket" d="M1040 16H1026V576H1040M1176 16H1190V576H1176"/><text class="zt" x="1046" y="40">Publish</text></g>
+<path class="line " d="M146 102L146 126" marker-end="url(#import-arrow)" data-ends="a1|a2"/>
+<path class="line " d="M146 204L146 228" marker-end="url(#import-arrow)" data-ends="a2|a3"/>
+<path class="line " d="M146 316L146 327Q146 334 139 334L89 334Q82 334 82 341L82 352" marker-end="url(#import-arrow)" data-ends="a3|a4"/>
+<path class="line " d="M146 316L146 327Q146 334 153 334L203 334Q210 334 210 341L210 352" marker-end="url(#import-arrow)" data-ends="a3|a5"/>
+<path class="line " d="M82 414L82 456" marker-end="url(#import-arrow)" data-ends="a4|a6"/>
+<path class="line " d="M210 414L210 456" marker-end="url(#import-arrow)" data-ends="a5|a6"/>
+<path class="line " d="M266 487L280 487Q287 487 287 480L287 94Q287 87 294 87L310 87" marker-end="url(#import-arrow)" data-ends="a6|b1"/>
+<path class="line " d="M411 118L411 152" marker-end="url(#import-arrow)" data-ends="b1|b2"/>
+<path class="line " d="M411 224L411 250" marker-end="url(#import-arrow)" data-ends="b2|b3"/>
+<path class="line " d="M411 334L411 372" marker-end="url(#import-arrow)" data-ends="b3|b4"/>
+<path class="line stop" d="M330 292L311 292Q304 292 304 299L304 509Q304 515 310 515L316 515" marker-end="url(#import-arrow-stop)" data-ends="b3|b5"/>
+<path class="line " d="M506 403L526 403Q533 403 533 396L533 84Q533 77 540 77L562 77" marker-end="url(#import-arrow)" data-ends="b4|c1"/>
+<path class="line " d="M678 118L678 146" marker-end="url(#import-arrow)" data-ends="c1|c2"/>
+<path class="line " d="M678 208L678 236" marker-end="url(#import-arrow)" data-ends="c2|c3"/>
+<path class="line " d="M678 314L678 342" marker-end="url(#import-arrow)" data-ends="c3|c4"/>
+<path class="line " d="M562 101L556 101Q550 101 550 107L550 507Q550 513 556 513L562 513" marker-end="url(#import-arrow)" data-ends="c1|c5"/>
+<path class="line " d="M794 373L808 373Q815 373 815 366L815 110Q815 103 822 103L834 103" marker-end="url(#import-arrow)" data-ends="c4|d1"/>
+<path class="line " d="M794 513L808 513Q815 513 815 506L815 110Q815 103 822 103L834 103" marker-end="url(#import-arrow)" data-ends="c5|d1"/>
+<path class="line " d="M918 150L918 186" marker-end="url(#import-arrow)" data-ends="d1|d2"/>
+<path class="line " d="M918 248L918 284" marker-end="url(#import-arrow)" data-ends="d2|d3"/>
+<path class="line " d="M1002 315L1014 315Q1021 315 1021 308L1021 118Q1021 111 1028 111L1040 111" marker-end="url(#import-arrow)" data-ends="d3|e1"/>
+<path class="line " d="M1108 166L1108 206" marker-end="url(#import-arrow)" data-ends="e1|e2"/>
+<path class="line " d="M146 576L146 602" marker-end="url(#import-arrow)" data-ends="|s0"/>
+<path class="line " d="M410 576L410 602" marker-end="url(#import-arrow)" data-ends="|s1"/>
+<path class="line " d="M674 576L674 602" marker-end="url(#import-arrow)" data-ends="|s2"/>
+<path class="line " d="M918 576L918 602" marker-end="url(#import-arrow)" data-ends="|s3"/>
+<path class="line " d="M1108 576L1108 602" marker-end="url(#import-arrow)" data-ends="|s4"/>
+<g class="box end" data-id="a1"><rect class="s" x="26" y="56" width="240" height="46" rx="23"/><text class="t" x="146" y="75.5">Get the archive</text><text class="d" x="146" y="92.5">Upload, sample or GitHub</text></g>
+<g class="box step" data-id="a2"><rect class="s" x="26" y="126" width="240" height="78" rx="4"/><text class="t" x="146" y="153.5">Check every entry</text><text class="d" x="146" y="170.5">Names, links, size, ratio. Secrets,</text><text class="d" x="146" y="186.5">dependencies and binaries stay out</text></g>
+<g class="box ask" data-id="a3"><path class="s" d="M146 228L236 272L146 316L56 272Z"/><text class="t" x="146" y="268">Same contents</text><text class="t" x="146" y="285">as before?</text></g>
+<g class="box step" data-id="a4"><rect class="s" x="26" y="352" width="112" height="62" rx="4"/><text class="t" x="82" y="379.5">Use the old</text><text class="d" x="82" y="396.5">pack and result</text></g>
+<g class="box step" data-id="a5"><rect class="s" x="154" y="352" width="112" height="62" rx="4"/><text class="t" x="210" y="379.5">Write to a</text><text class="d" x="210" y="396.5">new pack</text></g>
+<g class="box step" data-id="a6"><rect class="s" x="26" y="456" width="240" height="62" rx="4"/><text class="t" x="146" y="475.5">One row for each file</text><text class="d" x="146" y="492.5">Language, hash, kind: source,</text><text class="d" x="146" y="508.5">test, generated, vendored, data</text></g>
+<g class="box step" data-id="b1"><rect class="s" x="310" y="56" width="202" height="62" rx="4"/><text class="t" x="411" y="83.5">Files without a result</text><text class="d" x="411" y="100.5">Largest first</text></g>
+<g class="box many" data-id="b2"><rect class="s" x="320" y="162" width="194" height="62" rx="4"/><rect class="s" x="315" y="157" width="194" height="62" rx="4"/><rect class="s" x="310" y="152" width="194" height="62" rx="4"/><text class="t" x="407" y="179.5">Parsing processes</text><text class="d" x="407" y="196.5">Tree-sitter, one file each</text></g>
+<g class="box ask" data-id="b3"><path class="s" d="M411 250L492 292L411 334L330 292Z"/><text class="t" x="411" y="288">Finished</text><text class="t" x="411" y="305">in 10 s?</text></g>
+<g class="box step" data-id="b4"><rect class="s" x="316" y="372" width="190" height="62" rx="4"/><text class="t" x="411" y="399.5">Save the results</text><text class="d" x="411" y="416.5">Every 2,000 files or 20 s</text></g>
+<g class="box stop" data-id="b5"><rect class="s" x="316" y="476" width="190" height="78" rx="4"/><text class="t" x="411" y="503.5">Once more, alone</text><text class="d" x="411" y="520.5">Then marked as not</text><text class="d" x="411" y="536.5">analysed, still readable</text></g>
+<g class="box step" data-id="c1"><rect class="s" x="562" y="56" width="232" height="62" rx="4"/><text class="t" x="678" y="75.5">Load all results</text><text class="d" x="678" y="92.5">Needs every definition</text><text class="d" x="678" y="108.5">of the repository at once</text></g>
+<g class="box step" data-id="c2"><rect class="s" x="562" y="146" width="232" height="62" rx="4"/><text class="t" x="678" y="165.5">Take over earlier links</text><text class="d" x="678" y="182.5">Only files whose facts have</text><text class="d" x="678" y="198.5">changed are resolved again</text></g>
+<g class="box part hl" data-id="c3"><rect class="s" x="562" y="236" width="232" height="78" rx="4"/><path class="s n" d="M569 236V314M787 236V314"/><text class="t" x="678" y="263.5">Linker</text><text class="d" x="678" y="280.5">Its own diagram:</text><text class="d" x="678" y="296.5">order of linking</text></g>
+<g class="box step" data-id="c4"><rect class="s" x="562" y="342" width="232" height="62" rx="4"/><text class="t" x="678" y="369.5">Overview and coverage</text><text class="d" x="678" y="386.5">Modules, layers, starts, services</text></g>
+<g class="box step" data-id="c5"><rect class="s" x="562" y="474" width="232" height="78" rx="4"/><text class="t" x="678" y="501.5">Copy unchanged rows</text><text class="d" x="678" y="518.5">Inside the database, at the</text><text class="d" x="678" y="534.5">same time as the linker works</text></g>
+<g class="box step" data-id="d1"><rect class="s" x="834" y="56" width="168" height="94" rx="4"/><text class="t" x="918" y="83.5">Write what is new</text><text class="d" x="918" y="100.5">Symbols, links,</text><text class="d" x="918" y="116.5">addresses, in short</text><text class="d" x="918" y="132.5">transactions</text></g>
+<g class="box step dash" data-id="d2"><rect class="s" x="834" y="186" width="168" height="62" rx="4"/><text class="t" x="918" y="213.5">Embeddings</text><text class="d" x="918" y="230.5">Only if switched on</text></g>
+<g class="box step" data-id="d3"><rect class="s" x="834" y="284" width="168" height="62" rx="4"/><text class="t" x="918" y="311.5">Word index</text><text class="d" x="918" y="328.5">For search and questions</text></g>
+<g class="box step hl" data-id="e1"><rect class="s" x="1040" y="56" width="136" height="110" rx="4"/><text class="t" x="1108" y="91.5">Make it current</text><text class="d" x="1108" y="108.5">One transaction:</text><text class="d" x="1108" y="124.5">job done, version</text><text class="d" x="1108" y="140.5">ready and in use</text></g>
+<g class="box step" data-id="e2"><rect class="s" x="1040" y="206" width="136" height="94" rx="4"/><text class="t" x="1108" y="233.5">Clean up</text><text class="d" x="1108" y="250.5">The upload, and</text><text class="d" x="1108" y="266.5">all but the last</text><text class="d" x="1108" y="282.5">3 versions</text></g>
+<g class="box store" data-id="s0"><path class="s" d="M26 611a120 9 0 0 1 240 0V667a120 9 0 0 1 -240 0Z"/><path class="s n" d="M26 611a120 9 0 0 0 240 0"/><text class="t" x="146" y="642.5">Source packs</text><text class="d" x="146" y="659.5">Rows of the files</text></g>
+<g class="box store" data-id="s1"><path class="s" d="M308 611a102 9 0 0 1 204 0V667a102 9 0 0 1 -204 0Z"/><path class="s n" d="M308 611a102 9 0 0 0 204 0"/><text class="t" x="410" y="642.5">Parse packs</text><text class="d" x="410" y="659.5">One result for each file</text></g>
+<g class="box store" data-id="s2"><path class="s" d="M554 611a120 9 0 0 1 240 0V667a120 9 0 0 1 -240 0Z"/><path class="s n" d="M554 611a120 9 0 0 0 240 0"/><text class="t" x="674" y="642.5">State of the links</text><text class="d" x="674" y="659.5">Calls that stay open</text></g>
+<g class="box store" data-id="s3"><path class="s" d="M836 611a82 9 0 0 1 164 0V667a82 9 0 0 1 -164 0Z"/><path class="s n" d="M836 611a82 9 0 0 0 164 0"/><text class="t" x="918" y="642.5">Rows of the index</text><text class="d" x="918" y="659.5">words.npz</text></g>
+<g class="box store" data-id="s4"><path class="s" d="M1042 611a66 9 0 0 1 132 0V667a66 9 0 0 1 -132 0Z"/><path class="s n" d="M1042 611a66 9 0 0 0 132 0"/><text class="t" x="1108" y="650.5">Current version</text></g>
+<g class="box end" data-id="v1"><rect class="s" x="10" y="706" width="272" height="34" rx="17"/><text class="t" x="146" y="727.5">indexing</text></g>
+<g class="box end" data-id="v2"><rect class="s" x="292" y="706" width="724" height="34" rx="17"/><text class="t" x="654" y="727.5">readable: the tree, files and text search already answer</text></g>
+<g class="box end hl" data-id="v3"><rect class="s" x="1026" y="706" width="164" height="34" rx="17"/><text class="t" x="1108" y="727.5">ready</text></g>
+<text class="lt  on" text-anchor="middle" x="106" y="338">yes</text>
+<text class="lt  on" text-anchor="middle" x="186" y="338">no</text>
+<text class="lt  on" text-anchor="middle" x="411" y="357">yes</text>
+<text class="lt stop on" text-anchor="middle" x="304" y="349">no</text>
+</svg>

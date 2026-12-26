@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" width="1200" height="650" class="diagram" role="img" aria-label="Flowchart from a question over the graph to a checked answer, with an optional second lane through a model"><style>
+svg{font-family:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;font-size:12.5px;fill:#1a1e1d}
+text{stroke:none}
+.ground{fill:#f4f4f0}
+.bracket{fill:none;stroke:#8b8f88;stroke-width:2}
+.zone.off .bracket{stroke-dasharray:5 4}
+.zt{font-size:14px;font-weight:640}
+.zn{font-size:12.5px;font-weight:400;fill:#4c5552}
+.s{fill:#ffffff;stroke:#8b8f88;stroke-width:1.2}
+.s.n{fill:none}
+.box text{text-anchor:middle}
+.box.left text{text-anchor:start}
+.box.left text.right{text-anchor:end}
+.t{font-size:13.5px;font-weight:620}
+.d{font-size:12.5px;fill:#4c5552}
+.m{font-family:"JetBrains Mono",Consolas,ui-monospace,monospace;font-size:11px;fill:#4c5552}
+.strong{fill:#1a1e1d}
+.out .s{fill:#ebebe5;stroke:none}
+.stop .s{fill:#fbfbf9;stroke:#ad3019}
+.stop .t{fill:#ad3019}
+.ask .s{fill:#fbfbf9}
+.ask .t{font-weight:560;font-size:13px}
+.hl .s{fill:#f3d75b;stroke:#f3d75b}
+.hl .s.n{stroke:#1a1e1d;fill:none;stroke-width:1}
+.hl text{fill:#1a1e1d}
+.dash .s{stroke-dasharray:5 4}
+.rule{stroke:#dddcd4;fill:none}
+.hl .rule{stroke:#1a1e1d;opacity:.35}
+.line{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.line.dash{stroke-dasharray:5 4}
+.line.stop{stroke:#ad3019}
+.head path{fill:#8b8f88}
+.head.stop path{fill:#ad3019}
+.crow path{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.lt{font-size:12.5px;fill:#1a1e1d;paint-order:stroke;stroke:#fbfbf9!important;stroke-width:7px;stroke-linejoin:round}
+.lt.on{stroke:#f4f4f0!important}
+.lt.stop{fill:#ad3019}
+.big{font-size:14px;font-weight:640}
+</style><rect width="1200" height="650" fill="#fbfbf9"/><defs><marker id="ask-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="ask-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="ask-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<g class="zone "><rect class="ground" x="16" y="16" width="1168" height="316"/><path class="bracket" d="M30 16H16V332H30M1170 16H1184V332H1170"/><text class="zt" x="36" y="40">Always<tspan class="zn" dx="8">answered from the graph</tspan></text></g>
+<g class="zone off"><rect class="ground" x="16" y="354" width="836" height="280"/><path class="bracket" d="M30 354H16V634H30M838 354H852V634H838"/><text class="zt" x="36" y="378">Only if allowed<tspan class="zn" dx="8">a model words the same facts</tspan></text></g>
+<path class="line " d="M144 104L176 104" marker-end="url(#ask-arrow)" data-ends="q|u"/>
+<path class="line " d="M326 104L358 104" marker-end="url(#ask-arrow)" data-ends="u|s"/>
+<path class="line " d="M508 104L540 104" marker-end="url(#ask-arrow)" data-ends="s|n"/>
+<path class="line " d="M690 104L730 104" marker-end="url(#ask-arrow)" data-ends="n|w"/>
+<path class="line " d="M870 104L902 104" marker-end="url(#ask-arrow)" data-ends="w|c"/>
+<path class="line " d="M1026 104L1058 104" marker-end="url(#ask-arrow)" data-ends="c|k"/>
+<path class="line " d="M615 154L615 214" marker-end="url(#ask-arrow)" data-ends="n|r"/>
+<path class="line " d="M690 260L725 260" marker-end="url(#ask-arrow)" data-ends="r|m"/>
+<path class="line " d="M800 210L800 142" marker-end="url(#ask-arrow)" data-ends="m|w"/>
+<path class="line " d="M875 260L902 260" marker-end="url(#ask-arrow)" data-ends="m|x"/>
+<path class="line " d="M964 229L964 142" marker-end="url(#ask-arrow)" data-ends="x|c"/>
+<path class="line " d="M1113 142L1113 380" marker-end="url(#ask-arrow)" data-ends="k|al"/>
+<path class="line " d="M1038 430L834 430" marker-end="url(#ask-arrow)" data-ends="al|ev"/>
+<path class="line " d="M686 430L654 430" marker-end="url(#ask-arrow)" data-ends="ev|md"/>
+<path class="line " d="M506 430L474 430" marker-end="url(#ask-arrow)" data-ends="md|ok"/>
+<path class="line " d="M330 430L298 430" marker-end="url(#ask-arrow)" data-ends="ok|ve"/>
+<path class="line " d="M186 430L154 430" marker-end="url(#ask-arrow)" data-ends="ve|a1"/>
+<path class="line " d="M1113 480L1113 547" marker-end="url(#ask-arrow)" data-ends="al|a2"/>
+<path class="line " d="M402 480L402 544" marker-end="url(#ask-arrow)" data-ends="ok|no"/>
+<path class="line " d="M487 575L886 575" marker-end="url(#ask-arrow)" data-ends="no|a2"/>
+<g class="box end" data-id="q"><rect class="s" x="34" y="80" width="110" height="48" rx="24"/><text class="t" x="89" y="108.5">Question</text></g>
+<g class="box step" data-id="u"><rect class="s" x="176" y="66" width="150" height="76" rx="4"/><text class="t" x="251" y="92.5">Understand</text><text class="d" x="251" y="109.5">Up to 3 parts, one of</text><text class="d" x="251" y="125.5">33 intents for each</text></g>
+<g class="box step" data-id="s"><rect class="s" x="358" y="66" width="150" height="76" rx="4"/><text class="t" x="433" y="92.5">Resolve</text><text class="d" x="433" y="109.5">Names, files, settings,</text><text class="d" x="433" y="125.5">“it” from before</text></g>
+<g class="box ask" data-id="n"><path class="s" d="M615 54L690 104L615 154L540 104Z"/><text class="t" x="615" y="100">Does it name</text><text class="t" x="615" y="117">any code?</text></g>
+<g class="box step" data-id="w"><rect class="s" x="730" y="66" width="140" height="76" rx="4"/><text class="t" x="800" y="92.5">Walk the graph</text><text class="d" x="800" y="109.5">Every walk has a</text><text class="d" x="800" y="125.5">limit and says so</text></g>
+<g class="box step" data-id="c"><rect class="s" x="902" y="66" width="124" height="76" rx="4"/><text class="t" x="964" y="92.5">Compose</text><text class="d" x="964" y="109.5">Answer first,</text><text class="d" x="964" y="125.5">then the steps</text></g>
+<g class="box step hl" data-id="k"><rect class="s" x="1058" y="66" width="110" height="76" rx="4"/><text class="t" x="1113" y="92.5">Check</text><text class="d" x="1113" y="109.5">Cited lines</text><text class="d" x="1113" y="125.5">contain it</text></g>
+<g class="box step" data-id="r"><rect class="s" x="540" y="214" width="150" height="92" rx="4"/><text class="t" x="615" y="240.5">Search</text><text class="d" x="615" y="257.5">Names, then BM25</text><text class="d" x="615" y="273.5">over words, then</text><text class="d" x="615" y="289.5">neighbours; ranked</text></g>
+<g class="box ask" data-id="m"><path class="s" d="M800 210L875 260L800 310L725 260Z"/><text class="t" x="800" y="256">Does anything</text><text class="t" x="800" y="273">deal with it?</text></g>
+<g class="box stop" data-id="x"><rect class="s" x="902" y="229" width="124" height="62" rx="4"/><text class="t" x="964" y="256.5">Say what</text><text class="d" x="964" y="273.5">is missing</text></g>
+<g class="box ask" data-id="al"><path class="s" d="M1113 380L1188 430L1113 480L1038 430Z"/><text class="t" x="1113" y="426">Is a model</text><text class="t" x="1113" y="443">allowed here?</text></g>
+<g class="box step" data-id="ev"><rect class="s" x="686" y="392" width="148" height="76" rx="4"/><text class="t" x="760" y="418.5">Collect evidence</text><text class="d" x="760" y="435.5">The answer above, its</text><text class="d" x="760" y="451.5">source, then more</text></g>
+<g class="box out" data-id="md"><rect class="s" x="506" y="392" width="148" height="76" rx="4"/><text class="t" x="580" y="418.5">Model provider</text><text class="d" x="580" y="435.5">Streams text, has</text><text class="d" x="580" y="451.5">no tools</text></g>
+<g class="box ask" data-id="ok"><path class="s" d="M402 380L474 430L402 480L330 430Z"/><text class="t" x="402" y="426">Complete</text><text class="t" x="402" y="443">answer?</text></g>
+<g class="box step" data-id="ve"><rect class="s" x="186" y="392" width="112" height="76" rx="4"/><text class="t" x="242" y="418.5">Verify</text><text class="d" x="242" y="435.5">Unknown marks</text><text class="d" x="242" y="451.5">are removed</text></g>
+<g class="box end" data-id="a1"><rect class="s" x="34" y="404" width="120" height="52" rx="26"/><text class="t" x="94" y="426.5">Answer</text><text class="d" x="94" y="443.5">a model's wording</text></g>
+<g class="box end hl" data-id="a2"><rect class="s" x="886" y="547" width="298" height="56" rx="28"/><text class="t" x="1035" y="571.5">Answer from static analysis</text><text class="d" x="1035" y="588.5">with citations and the plan</text></g>
+<g class="box step" data-id="no"><rect class="s" x="317" y="544" width="170" height="62" rx="4"/><text class="t" x="402" y="571.5">Keep the first answer</text><text class="d" x="402" y="588.5">and say why</text></g>
+<text class="lt  on" text-anchor="middle" x="710" y="108">yes</text>
+<text class="lt  on" text-anchor="middle" x="615" y="188">no</text>
+<text class="lt  on" text-anchor="middle" x="800" y="180">yes</text>
+<text class="d" text-anchor="start" x="878" y="253">no</text>
+<text class="lt " text-anchor="middle" x="936" y="434">yes</text>
+<text class="d" text-anchor="end" x="326" y="422">yes</text>
+<text class="lt " text-anchor="middle" x="1113" y="517.5">no</text>
+<text class="lt  on" text-anchor="middle" x="402" y="516">no</text>
+</svg>

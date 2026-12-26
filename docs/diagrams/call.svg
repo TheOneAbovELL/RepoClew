@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" width="1200" height="650" class="diagram" role="img" aria-label="Decision tree for resolving one call, with the confidence of each result between 0.6 and 1.0"><style>
+svg{font-family:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;font-size:12.5px;fill:#1a1e1d}
+text{stroke:none}
+.ground{fill:#f4f4f0}
+.bracket{fill:none;stroke:#8b8f88;stroke-width:2}
+.zone.off .bracket{stroke-dasharray:5 4}
+.zt{font-size:14px;font-weight:640}
+.zn{font-size:12.5px;font-weight:400;fill:#4c5552}
+.s{fill:#ffffff;stroke:#8b8f88;stroke-width:1.2}
+.s.n{fill:none}
+.box text{text-anchor:middle}
+.box.left text{text-anchor:start}
+.box.left text.right{text-anchor:end}
+.t{font-size:13.5px;font-weight:620}
+.d{font-size:12.5px;fill:#4c5552}
+.m{font-family:"JetBrains Mono",Consolas,ui-monospace,monospace;font-size:11px;fill:#4c5552}
+.strong{fill:#1a1e1d}
+.out .s{fill:#ebebe5;stroke:none}
+.stop .s{fill:#fbfbf9;stroke:#ad3019}
+.stop .t{fill:#ad3019}
+.ask .s{fill:#fbfbf9}
+.ask .t{font-weight:560;font-size:13px}
+.hl .s{fill:#f3d75b;stroke:#f3d75b}
+.hl .s.n{stroke:#1a1e1d;fill:none;stroke-width:1}
+.hl text{fill:#1a1e1d}
+.dash .s{stroke-dasharray:5 4}
+.rule{stroke:#dddcd4;fill:none}
+.hl .rule{stroke:#1a1e1d;opacity:.35}
+.line{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.line.dash{stroke-dasharray:5 4}
+.line.stop{stroke:#ad3019}
+.head path{fill:#8b8f88}
+.head.stop path{fill:#ad3019}
+.crow path{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.lt{font-size:12.5px;fill:#1a1e1d;paint-order:stroke;stroke:#fbfbf9!important;stroke-width:7px;stroke-linejoin:round}
+.lt.on{stroke:#f4f4f0!important}
+.lt.stop{fill:#ad3019}
+.big{font-size:14px;font-weight:640}
+</style><rect width="1200" height="650" fill="#fbfbf9"/><defs><marker id="call-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="call-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="call-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<path class="line " d="M156 324L196 324" marker-end="url(#call-arrow)" data-ends="start|q1"/>
+<path class="line " d="M281 272L281 99Q281 92 288 92L416 92" marker-end="url(#call-arrow)" data-ends="q1|q2"/>
+<path class="line " d="M586 92L646 92" marker-end="url(#call-arrow)" data-ends="q2|q3"/>
+<path class="line " d="M816 92L876 92" marker-end="url(#call-arrow)" data-ends="q3|q4"/>
+<path class="line " d="M501 144L501 196" marker-end="url(#call-arrow)" data-ends="q2|r2"/>
+<path class="line " d="M1046 92L1127 92Q1134 92 1134 99L1134 196" marker-end="url(#call-arrow)" data-ends="q4|r4"/>
+<path class="line " d="M961 144L961 163Q961 170 954 170L914 170Q907 170 907 177L907 196" marker-end="url(#call-arrow)" data-ends="q4|n4"/>
+<path class="line " d="M731 144L731 290" marker-end="url(#call-arrow)" data-ends="q3|q5"/>
+<path class="line " d="M846 354L854 354Q861 354 861 347L861 326Q861 319 868 319L876 319" marker-end="url(#call-arrow)" data-ends="q5|r5"/>
+<path class="line " d="M846 354L854 354Q861 354 861 361L861 382Q861 389 868 389L876 389" marker-end="url(#call-arrow)" data-ends="q5|n5"/>
+<path class="line " d="M281 376L281 525Q281 532 288 532L416 532" marker-end="url(#call-arrow)" data-ends="q1|q6"/>
+<path class="line " d="M586 532L646 532" marker-end="url(#call-arrow)" data-ends="q6|q7"/>
+<path class="line " d="M816 532L876 532" marker-end="url(#call-arrow)" data-ends="q7|q8"/>
+<path class="line " d="M501 584L501 604" marker-end="url(#call-arrow)" data-ends="q6|r6"/>
+<path class="line " d="M731 584L731 604" marker-end="url(#call-arrow)" data-ends="q7|r7"/>
+<path class="line " d="M961 584L961 604" marker-end="url(#call-arrow)" data-ends="q8|r8"/>
+<path class="line " d="M1046 532L1070 532" marker-end="url(#call-arrow)" data-ends="q8|r9"/>
+<g class="box end" data-id="start"><rect class="s" x="16" y="296" width="140" height="56" rx="28"/><text class="t" x="86" y="321">A call</text><text class="m" x="86" y="338">object.name()</text></g>
+<g class="box ask" data-id="q1"><path class="s" d="M281 272L366 324L281 376L196 324Z"/><text class="t" x="281" y="320">Is there an</text><text class="t" x="281" y="337">object in front?</text></g>
+<g class="box ask" data-id="q2"><path class="s" d="M501 40L586 92L501 144L416 92Z"/><text class="t" x="501" y="88">Is it the</text><text class="t" x="501" y="105">parent class?</text></g>
+<g class="box ask" data-id="q3"><path class="s" d="M731 40L816 92L731 144L646 92Z"/><text class="t" x="731" y="88">Is its type or</text><text class="t" x="731" y="105">module known?</text></g>
+<g class="box ask" data-id="q4"><path class="s" d="M961 40L1046 92L961 144L876 92Z"/><text class="t" x="961" y="88">Defined in this</text><text class="t" x="961" y="105">repository?</text></g>
+<g class="box step" data-id="r2"><rect class="s" x="416" y="196" width="170" height="62" rx="4"/><text class="t" x="501" y="223.5">Method of the parent</text><text class="d" x="501" y="240.5">0.95, 0.8 with several</text></g>
+<g class="box step hl" data-id="r4"><rect class="s" x="1010" y="196" width="174" height="62" rx="4"/><text class="t" x="1097" y="223.5">Its method</text><text class="d" x="1097" y="240.5">up to 1.0, inherited 0.95</text></g>
+<g class="box stop" data-id="n4"><rect class="s" x="820" y="196" width="174" height="62" rx="4"/><text class="t" x="907" y="223.5">No link</text><text class="d" x="907" y="240.5">It belongs to a library</text></g>
+<g class="box ask" data-id="q5"><path class="s" d="M731 290L846 354L731 418L616 354Z"/><text class="t" x="731" y="341.5">Only one method</text><text class="t" x="731" y="358.5">with this name, and</text><text class="t" x="731" y="375.5">not a common one?</text></g>
+<g class="box step" data-id="r5"><rect class="s" x="876" y="296" width="174" height="46" rx="4"/><text class="t" x="963" y="315.5">That one, as a guess</text><text class="d" x="963" y="332.5">0.6</text></g>
+<g class="box stop" data-id="n5"><rect class="s" x="876" y="366" width="308" height="46" rx="4"/><text class="t" x="1030" y="385.5">Not linked, but counted as open</text><text class="d" x="1030" y="402.5">so that numbers of callers say “at least”</text></g>
+<g class="box ask" data-id="q6"><path class="s" d="M501 480L586 532L501 584L416 532Z"/><text class="t" x="501" y="528">Hidden by a</text><text class="t" x="501" y="545">local variable?</text></g>
+<g class="box ask" data-id="q7"><path class="s" d="M731 480L816 532L731 584L646 532Z"/><text class="t" x="731" y="528">In this file, or</text><text class="t" x="731" y="545">imported?</text></g>
+<g class="box ask" data-id="q8"><path class="s" d="M961 480L1046 532L961 584L876 532Z"/><text class="t" x="961" y="528">Same package,</text><text class="t" x="961" y="545">or a wildcard?</text></g>
+<g class="box step" data-id="r6"><rect class="s" x="416" y="604" width="170" height="40" rx="4"/><text class="t" x="501" y="628.5">What it stands for, 0.8</text></g>
+<g class="box step hl" data-id="r7"><rect class="s" x="646" y="604" width="170" height="40" rx="4"/><text class="t" x="731" y="628.5">That function, 1.0</text></g>
+<g class="box step" data-id="r8"><rect class="s" x="876" y="604" width="170" height="40" rx="4"/><text class="t" x="961" y="628.5">0.95, or 0.7 if several</text></g>
+<g class="box step" data-id="r9"><rect class="s" x="1070" y="502" width="114" height="60" rx="4"/><text class="t" x="1127" y="520.5">Only one</text><text class="d" x="1127" y="537.5">of its name: 0.7</text><text class="d" x="1127" y="553.5">or no link</text></g>
+<text class="lt " text-anchor="middle" x="281" y="204">yes</text>
+<text class="lt " text-anchor="middle" x="616" y="96">no</text>
+<text class="lt " text-anchor="middle" x="846" y="96">yes</text>
+<text class="lt " text-anchor="middle" x="501" y="172">yes</text>
+<text class="lt " text-anchor="middle" x="1134" y="154">yes</text>
+<text class="lt " text-anchor="middle" x="935" y="164">no</text>
+<text class="lt " text-anchor="middle" x="731" y="224">no</text>
+<text class="lt " text-anchor="middle" x="852" y="322">yes</text>
+<text class="lt " text-anchor="middle" x="852" y="396">no</text>
+<text class="lt " text-anchor="middle" x="281" y="454">no</text>
+<text class="lt " text-anchor="middle" x="616" y="536">no</text>
+<text class="lt " text-anchor="middle" x="846" y="536">no</text>
+<text class="d" text-anchor="start" x="511" y="598">yes</text>
+<text class="d" text-anchor="start" x="741" y="598">yes</text>
+<text class="d" text-anchor="start" x="971" y="598">yes</text>
+<text class="d" text-anchor="start" x="1050" y="524">no</text>
+</svg>

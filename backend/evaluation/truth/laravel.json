@@ -1,0 +1,169 @@
+{
+ "repository": "laravel",
+ "commit": "a61022aaf79c999f26d5e3054ec5cd59d7cce6a2",
+ "method": "Read by hand from the source at this commit, before looking at any RepoWeave output. Each function lists every call it makes to code defined in this repository; 'unclear' names are dynamic or cross an external type and count neither for nor against.",
+ "notes": "The Laravel skeleton contains little application code. Most labels here say that something is NOT defined in the repository, which tests restraint rather than reach.",
+ "functions": [
+  {
+   "path": "app/Models/User.php",
+   "function": "casts",
+   "start": 25,
+   "end": 31,
+   "calls": []
+  },
+  {
+   "path": "app/Providers/AppServiceProvider.php",
+   "function": "register",
+   "start": 12,
+   "end": 15,
+   "calls": []
+  },
+  {
+   "path": "app/Providers/AppServiceProvider.php",
+   "function": "boot",
+   "start": 20,
+   "end": 23,
+   "calls": []
+  },
+  {
+   "path": "database/seeders/DatabaseSeeder.php",
+   "function": "run",
+   "start": 16,
+   "end": 24,
+   "calls": [],
+   "unclear": [
+    "factory",
+    "create"
+   ],
+   "note": "User::factory comes from a framework trait"
+  },
+  {
+   "path": "database/factories/UserFactory.php",
+   "function": "definition",
+   "start": 25,
+   "end": 34,
+   "calls": []
+  },
+  {
+   "path": "database/factories/UserFactory.php",
+   "function": "unverified",
+   "start": 39,
+   "end": 44,
+   "calls": []
+  },
+  {
+   "path": "tests/Feature/ExampleTest.php",
+   "function": "test_the_application_returns_a_successful_response",
+   "start": 13,
+   "end": 18,
+   "calls": []
+  },
+  {
+   "path": "tests/Unit/ExampleTest.php",
+   "function": "test_that_true_is_true",
+   "start": 12,
+   "end": 15,
+   "calls": []
+  },
+  {
+   "path": "database/migrations/0001_01_01_000000_create_users_table.php",
+   "function": "up",
+   "start": 12,
+   "end": 38,
+   "calls": []
+  },
+  {
+   "path": "database/migrations/0001_01_01_000000_create_users_table.php",
+   "function": "down",
+   "start": 43,
+   "end": 48,
+   "calls": []
+  }
+ ],
+ "imports": [
+  {
+   "path": "app/Models/User.php",
+   "targets": [
+    "database/factories/UserFactory.php"
+   ]
+  },
+  {
+   "path": "database/factories/UserFactory.php",
+   "targets": [
+    "app/Models/User.php"
+   ]
+  },
+  {
+   "path": "database/seeders/DatabaseSeeder.php",
+   "targets": [
+    "app/Models/User.php"
+   ]
+  },
+  {
+   "path": "config/auth.php",
+   "targets": [
+    "app/Models/User.php"
+   ]
+  },
+  {
+   "path": "bootstrap/providers.php",
+   "targets": [
+    "app/Providers/AppServiceProvider.php"
+   ]
+  },
+  {
+   "path": "tests/Feature/ExampleTest.php",
+   "targets": [
+    "tests/TestCase.php"
+   ]
+  },
+  {
+   "path": "public/index.php",
+   "targets": [
+    "bootstrap/app.php"
+   ]
+  },
+  {
+   "path": "artisan",
+   "targets": [
+    "bootstrap/app.php"
+   ]
+  },
+  {
+   "path": "tests/Unit/ExampleTest.php",
+   "targets": []
+  },
+  {
+   "path": "tests/TestCase.php",
+   "targets": []
+  },
+  {
+   "path": "app/Http/Controllers/Controller.php",
+   "targets": []
+  },
+  {
+   "path": "routes/web.php",
+   "targets": []
+  },
+  {
+   "path": "routes/console.php",
+   "targets": []
+  },
+  {
+   "path": "app/Providers/AppServiceProvider.php",
+   "targets": []
+  }
+ ],
+ "inherits": [
+  {"path": "tests/Feature/ExampleTest.php", "type": "ExampleTest", "base": "TestCase", "base_path": "tests/TestCase.php"},
+  {"path": "tests/Unit/ExampleTest.php", "type": "ExampleTest", "base": "TestCase", "base_path": null},
+  {"path": "app/Models/User.php", "type": "User", "base": "Authenticatable", "base_path": null},
+  {"path": "tests/TestCase.php", "type": "TestCase", "base": "BaseTestCase", "base_path": null},
+  {"path": "app/Providers/AppServiceProvider.php", "type": "AppServiceProvider", "base": "ServiceProvider", "base_path": null},
+  {"path": "database/factories/UserFactory.php", "type": "UserFactory", "base": "Factory", "base_path": null},
+  {"path": "database/seeders/DatabaseSeeder.php", "type": "DatabaseSeeder", "base": "Seeder", "base_path": null}
+ ],
+ "endpoints": [
+  {"method": "GET", "path": "/", "file": "routes/web.php", "handler": null}
+ ]
+}

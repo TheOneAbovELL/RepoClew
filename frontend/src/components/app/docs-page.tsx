@@ -1,0 +1,71 @@
+"use client";
+import { useQueryClient } from "@tanstack/react-query";
+import { Download } from "lucide-react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useMemo, useState } from "react";
+import { Button, buttonClass, ButtonLink, Empty, ErrorState, SkeletonText } from "@/components/ui/basic";
+import { CopyButton } from "@/components/ui/code";
+import { Markdown } from "@/components/ui/markdown";
+import { toastError } from "@/components/ui/overlay";
+import { api, isMissing, url } from "@/lib/api";
+import { cx } from "@/lib/cx";
+import { dateTime, versionName } from "@/lib/format";
+import { useAi, useRepo, useRepoData, useRepoId } from "@/lib/hooks";
+import { codeHref, repoHref } from "@/lib/links";
+import type { Doc, DocHead } from "@/lib/types";
+import { NoRepo, RepoGone } from "./overview-page";
+
+export function DocsPage() {
+  const id = useRepoId(), repo = useRepo(id), params = useSearchParams(), list = useRepoData<DocHead[]>(id, "documents"), chosen = params.get("doc"), kind = chosen ?? "overview";
+  if (!id) return <NoRepo />;
+  if (repo.isError) return <RepoGone error={repo.error} retry={() => void repo.refetch()} />;
+  const head = list.data?.find((d) => d.kind === kind);
+  return (
+    <div className="mx-auto flex w-full max-w-6xl flex-1 gap-10 px-4 pt-10 pb-24 sm:px-6">
+      <nav aria-label="Documents" className={cx("w-full shrink-0 md:block md:w-64", chosen && "hidden")}>
+        <h1 className="text-xl font-semibold tracking-[-0.018em]">Documents</h1>
+        <p className="mt-1 text-[0.8125rem] text-muted">Written from the index of {repo.data?.version ? versionName(repo.data.version).toLowerCase() : "this repository"}.</p>
+        {list.isError ? <ErrorState className="mt-4" error={list.error} onRetry={() => void list.refetch()} /> : !list.data ? <div className="mt-5"><SkeletonText lines={8} /></div> : (
+          <ul className="mt-5 grid gap-0.5">{list.data.map((d) => <li key={d.kind}><Link data-testid="doc-link" data-kind={d.kind} aria-current={d.kind === kind ? "page" : undefined} href={repoHref("docs", id, { doc: d.kind })} className={cx("block rounded-md px-2.5 py-2 transition-colors", d.kind === kind ? "md:bracketed" : "hover:bg-hover")}><span className="flex items-baseline justify-between gap-2"><span className="text-[0.8125rem] font-medium">{d.title}</span>{d.created_at && <span className="text-2xs text-faint">written</span>}</span><span className="block text-xs text-muted">{d.about}</span></Link></li>)}</ul>
+        )}
+      </nav>
+      <div className={cx("sheet h-fit min-w-0 flex-1 p-6 sm:p-10 [&>*]:max-w-3xl", !chosen && "max-md:hidden")}>{head ? <DocView key={kind} repo={id} head={head} /> : list.isError ? <ErrorState className="md:hidden" error={list.error} onRetry={() => void list.refetch()} /> : !list.data ? <SkeletonText lines={10} /> : <Empty title="There is no such document" action={<ButtonLink href={repoHref("docs", id)}>All documents</ButtonLink>}>The address names a document that RepoWeave does not write.</Empty>}</div>
+    </div>
+  );
+}
+
+function DocView({ repo, head }: { repo: string; head: DocHead }) {
+  const router = useRouter(), client = useQueryClient(), ai = useAi(), info = useRepo(repo), [busy, setBusy] = useState(false), [notice, setNotice] = useState("");
+  const q = useRepoData<Doc>(repo, `documents/${head.kind}`, undefined, { enabled: !!head.created_at }), d = q.data;
+  const open = useCallback((path: string, start?: number, end?: number) => router.push(codeHref(repo, path, start, end)), [router, repo]);
+  const usesAi = info.data?.ai_enabled && ai.configured && (head.kind === "overview" || head.kind === "onboarding");
+  const write = async () => {
+    setBusy(true);
+    try {
+      const made = await api.post<Doc>(`/repositories/${repo}/documents`, { kind: head.kind });
+      setNotice(made.notice ?? "");
+      client.setQueryData(["repo", repo, `documents/${head.kind}`, {}], made);
+      await client.invalidateQueries({ queryKey: ["repo", repo, "documents"], exact: false });
+    } catch (e) { toastError(e); } finally { setBusy(false); }
+  };
+  const body = useMemo(() => d?.content ?? "", [d]);
+  const back = <Link href={repoHref("docs", repo)} className="mb-4 inline-block rounded-sm text-[0.8125rem] text-muted hover:text-text md:hidden">All documents</Link>;
+  if (q.isError && !isMissing(q.error)) return <>{back}<ErrorState error={q.error} onRetry={() => void q.refetch()} /></>;
+  if (!head.created_at || q.isError) return (
+    <>{back}<h2 className="text-2xl font-semibold tracking-[-0.02em]">{head.title}</h2><p className="mt-1 max-w-prose text-muted">{head.about}. It has not been written for the current version yet.</p>
+      <Button variant="primary" className="mt-5" busy={busy} onClick={() => void write()} data-testid="doc-generate">Write this document</Button>
+      <p className="mt-3 max-w-prose text-xs text-muted">{usesAi ? `${ai.label} writes the introduction from selected passages. The rest comes from the index.` : "It is put together from the index. No code leaves this server."}</p></>
+  );
+  if (!d) return <SkeletonText lines={10} />;
+  return (
+    <>{back}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+        <p className="text-xs text-muted" data-testid="doc-version">Describes version {d.version}. Written {dateTime(d.created_at)} by {d.engine}.</p>
+        <div className="flex items-center gap-1.5"><CopyButton text={d.content} label="Copy as Markdown" /><Button size="sm" busy={busy} onClick={() => void write()} data-testid="doc-generate">Write again</Button><a className={buttonClass("secondary", "sm")} download={`${head.kind}.md`} href={url(`/repositories/${repo}/documents/${head.kind}`, { download: true })} data-testid="doc-download"><Download className="size-3.5" />Download</a></div>
+      </div>
+      {notice && <p className="mb-4 text-[0.8125rem] text-muted">{notice}</p>}
+      <div data-testid="doc-content"><Markdown text={body} onOpen={open} /></div>
+    </>
+  );
+}

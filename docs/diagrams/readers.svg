@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 472" width="1200" height="472" class="diagram" role="img" aria-label="RepoGraph reads the index and the packs, and six groups of features read through it"><style>
+svg{font-family:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;font-size:12.5px;fill:#1a1e1d}
+text{stroke:none}
+.ground{fill:#f4f4f0}
+.bracket{fill:none;stroke:#8b8f88;stroke-width:2}
+.zone.off .bracket{stroke-dasharray:5 4}
+.zt{font-size:14px;font-weight:640}
+.zn{font-size:12.5px;font-weight:400;fill:#4c5552}
+.s{fill:#ffffff;stroke:#8b8f88;stroke-width:1.2}
+.s.n{fill:none}
+.box text{text-anchor:middle}
+.box.left text{text-anchor:start}
+.box.left text.right{text-anchor:end}
+.t{font-size:13.5px;font-weight:620}
+.d{font-size:12.5px;fill:#4c5552}
+.m{font-family:"JetBrains Mono",Consolas,ui-monospace,monospace;font-size:11px;fill:#4c5552}
+.strong{fill:#1a1e1d}
+.out .s{fill:#ebebe5;stroke:none}
+.stop .s{fill:#fbfbf9;stroke:#ad3019}
+.stop .t{fill:#ad3019}
+.ask .s{fill:#fbfbf9}
+.ask .t{font-weight:560;font-size:13px}
+.hl .s{fill:#f3d75b;stroke:#f3d75b}
+.hl .s.n{stroke:#1a1e1d;fill:none;stroke-width:1}
+.hl text{fill:#1a1e1d}
+.dash .s{stroke-dasharray:5 4}
+.rule{stroke:#dddcd4;fill:none}
+.hl .rule{stroke:#1a1e1d;opacity:.35}
+.line{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.line.dash{stroke-dasharray:5 4}
+.line.stop{stroke:#ad3019}
+.head path{fill:#8b8f88}
+.head.stop path{fill:#ad3019}
+.crow path{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.lt{font-size:12.5px;fill:#1a1e1d;paint-order:stroke;stroke:#fbfbf9!important;stroke-width:7px;stroke-linejoin:round}
+.lt.on{stroke:#f4f4f0!important}
+.lt.stop{fill:#ad3019}
+.big{font-size:14px;font-weight:640}
+</style><rect width="1200" height="472" fill="#fbfbf9"/><defs><marker id="readers-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="readers-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="readers-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<g class="zone "><rect class="ground" x="486" y="16" width="698" height="440"/><path class="bracket" d="M500 16H486V456H500M1170 16H1184V456H1170"/><text class="zt" x="506" y="40">What reads through it<tspan class="zn" dx="8">with the address under /api/repositories/{id}</tspan></text></g>
+<path class="line " d="M196 122L262 122" marker-end="url(#readers-arrow)" data-ends="rows|graph"/>
+<path class="line " d="M196 284L262 284" marker-end="url(#readers-arrow)" data-ends="packs|graph"/>
+<path class="line " d="M347 338L347 372" marker-end="url(#readers-arrow)" marker-start="url(#readers-arrow)" data-ends="graph|iso"/>
+<path class="line " d="M432 199L486 199" marker-end="url(#readers-arrow)" data-ends="graph|"/>
+<g class="box store" data-id="rows"><path class="s" d="M16 69a90 9 0 0 1 180 0V175a90 9 0 0 1 -180 0Z"/><path class="s n" d="M16 69a90 9 0 0 0 180 0"/><text class="t" x="106" y="109.5">Index</text><text class="d" x="106" y="126.5">Files, symbols,</text><text class="d" x="106" y="142.5">relationships, addresses</text><text class="d" x="106" y="158.5">of one version</text></g>
+<g class="box store" data-id="packs"><path class="s" d="M16 239a90 9 0 0 1 180 0V329a90 9 0 0 1 -180 0Z"/><path class="s n" d="M16 239a90 9 0 0 0 180 0"/><text class="t" x="106" y="279.5">Packs</text><text class="d" x="106" y="296.5">Source text and</text><text class="d" x="106" y="312.5">parse results</text></g>
+<g class="box step hl" data-id="graph"><rect class="s" x="262" y="60" width="170" height="278" rx="4"/><text class="t" x="347" y="155.5">RepoGraph</text><text class="d" x="347" y="172.5">The door to the index:</text><text class="d" x="347" y="188.5">all readers start here.</text><text class="d" x="347" y="220.5">Made for one request,</text><text class="d" x="347" y="236.5">one owner and</text><text class="d" x="347" y="252.5">one version</text></g>
+<g class="box many" data-id="iso"><rect class="s" x="272" y="382" width="160" height="72" rx="4"/><rect class="s" x="267" y="377" width="160" height="72" rx="4"/><rect class="s" x="262" y="372" width="160" height="72" rx="4"/><text class="t" x="342" y="396.5">Analysis processes</text><text class="d" x="342" y="413.5">Facts that need the</text><text class="d" x="342" y="429.5">source parsed again</text></g>
+<g class="box step left" data-id="g1"><rect class="s" x="504" y="56" width="210" height="204" rx="4"/><path class="rule" d="M504 88H714"/><text class="t" x="518" y="77">Find</text><text class="d strong" x="518" y="106">Search</text><text class="m right" x="702" y="106">/search</text><text class="d strong" x="518" y="132">Tree, files</text><text class="m right" x="702" y="132">/tree /file</text><text class="d strong" x="518" y="158">Definition</text><text class="m right" x="702" y="158">/definition</text><text class="d strong" x="518" y="184">All uses</text><text class="m right" x="702" y="184">/references</text></g>
+<g class="box step left" data-id="g2"><rect class="s" x="730" y="56" width="210" height="204" rx="4"/><path class="rule" d="M730 88H940"/><text class="t" x="744" y="77">Understand</text><text class="d strong" x="744" y="106">Explanation</text><text class="m right" x="928" y="106">/explain</text><text class="d strong" x="744" y="132">Context</text><text class="m right" x="928" y="132">/context</text><text class="d strong" x="744" y="158">Behaviour</text><text class="m right" x="928" y="158">/behaviour</text><text class="d strong" x="744" y="184">Summary</text><text class="m right" x="928" y="184">/summary</text><text class="d strong" x="744" y="210">Control flow</text><text class="m right" x="928" y="210">/control-flow</text><text class="d strong" x="744" y="236">Data flow</text><text class="m right" x="928" y="236">/data-flow</text></g>
+<g class="box step left" data-id="g3"><rect class="s" x="956" y="56" width="210" height="204" rx="4"/><path class="rule" d="M956 88H1166"/><text class="t" x="970" y="77">Follow</text><text class="d strong" x="970" y="106">Execution</text><text class="m right" x="1154" y="106">/flow</text><text class="d strong" x="970" y="132">Main flows</text><text class="m right" x="1154" y="132">/catalogue</text><text class="d strong" x="970" y="158">A value</text><text class="m right" x="1154" y="158">/trace</text><text class="d strong" x="970" y="184">From outside</text><text class="m right" x="1154" y="184">/reach</text><text class="d strong" x="970" y="210">Start-up</text><text class="m right" x="1154" y="210">/lifecycle</text></g>
+<g class="box step left" data-id="g4"><rect class="s" x="504" y="276" width="210" height="160" rx="4"/><path class="rule" d="M504 308H714"/><text class="t" x="518" y="297">Change</text><text class="d strong" x="518" y="326">Impact</text><text class="m right" x="702" y="326">/impact</text><text class="d strong" x="518" y="352">Pasted diff</text><text class="m right" x="702" y="352">/impact/diff</text><text class="d strong" x="518" y="378">Two versions</text><text class="m right" x="702" y="378">/compare</text></g>
+<g class="box step left" data-id="g5"><rect class="s" x="730" y="276" width="210" height="160" rx="4"/><path class="rule" d="M730 308H940"/><text class="t" x="744" y="297">See</text><text class="d strong" x="744" y="326">Map</text><text class="m right" x="928" y="326">/map</text><text class="d strong" x="744" y="352">How A reaches B</text><text class="m right" x="928" y="352">/connection</text><text class="d strong" x="744" y="378">Views</text><text class="m right" x="928" y="378">/architecture</text></g>
+<g class="box step left" data-id="g6"><rect class="s" x="956" y="276" width="210" height="160" rx="4"/><path class="rule" d="M956 308H1166"/><text class="t" x="970" y="297">Ask and learn</text><text class="d strong" x="970" y="326">Questions</text><text class="m right" x="1154" y="326">/ask</text><text class="d strong" x="970" y="352">Lessons, quizzes</text><text class="m right" x="1154" y="352">/lessons</text><text class="d strong" x="970" y="378">Documents</text><text class="m right" x="1154" y="378">/documents</text><text class="d strong" x="970" y="404">Notes</text><text class="m right" x="1154" y="404">/notes</text></g>
+<text class="lt " text-anchor="middle" x="347" y="359">on demand</text>
+</svg>

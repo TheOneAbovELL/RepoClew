@@ -1,0 +1,8 @@
+type Shape {
+  id: ID!
+  area: Float!
+}
+
+type Query {
+  shapes: [Shape!]!
+}

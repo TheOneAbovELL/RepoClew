@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" class="diagram" role="img" aria-label="Flowchart from a selection to a static explanation or one that a model worded"><style>
+svg{font-family:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;font-size:12.5px;fill:#1a1e1d}
+text{stroke:none}
+.ground{fill:#f4f4f0}
+.bracket{fill:none;stroke:#8b8f88;stroke-width:2}
+.zone.off .bracket{stroke-dasharray:5 4}
+.zt{font-size:14px;font-weight:640}
+.zn{font-size:12.5px;font-weight:400;fill:#4c5552}
+.s{fill:#ffffff;stroke:#8b8f88;stroke-width:1.2}
+.s.n{fill:none}
+.box text{text-anchor:middle}
+.box.left text{text-anchor:start}
+.box.left text.right{text-anchor:end}
+.t{font-size:13.5px;font-weight:620}
+.d{font-size:12.5px;fill:#4c5552}
+.m{font-family:"JetBrains Mono",Consolas,ui-monospace,monospace;font-size:11px;fill:#4c5552}
+.strong{fill:#1a1e1d}
+.out .s{fill:#ebebe5;stroke:none}
+.stop .s{fill:#fbfbf9;stroke:#ad3019}
+.stop .t{fill:#ad3019}
+.ask .s{fill:#fbfbf9}
+.ask .t{font-weight:560;font-size:13px}
+.hl .s{fill:#f3d75b;stroke:#f3d75b}
+.hl .s.n{stroke:#1a1e1d;fill:none;stroke-width:1}
+.hl text{fill:#1a1e1d}
+.dash .s{stroke-dasharray:5 4}
+.rule{stroke:#dddcd4;fill:none}
+.hl .rule{stroke:#1a1e1d;opacity:.35}
+.line{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.line.dash{stroke-dasharray:5 4}
+.line.stop{stroke:#ad3019}
+.head path{fill:#8b8f88}
+.head.stop path{fill:#ad3019}
+.crow path{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.lt{font-size:12.5px;fill:#1a1e1d;paint-order:stroke;stroke:#fbfbf9!important;stroke-width:7px;stroke-linejoin:round}
+.lt.on{stroke:#f4f4f0!important}
+.lt.stop{fill:#ad3019}
+.big{font-size:14px;font-weight:640}
+</style><rect width="1200" height="420" fill="#fbfbf9"/><defs><marker id="explain-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="explain-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="explain-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<path class="line " d="M136 104L168 104" marker-end="url(#explain-arrow)" data-ends="s|a"/>
+<path class="line " d="M328 104L360 104" marker-end="url(#explain-arrow)" data-ends="a|c"/>
+<path class="line " d="M520 104L552 104" marker-end="url(#explain-arrow)" data-ends="c|q1"/>
+<path class="line " d="M702 104L744 104" marker-end="url(#explain-arrow)" data-ends="q1|q2"/>
+<path class="line " d="M894 104L936 104" marker-end="url(#explain-arrow)" data-ends="q2|m"/>
+<path class="line " d="M1052 104L1080 104" marker-end="url(#explain-arrow)" data-ends="m|v"/>
+<path class="line " d="M627 156L627 300" marker-end="url(#explain-arrow)" data-ends="q1|o1"/>
+<path class="line " d="M819 156L819 229Q819 236 826 236L1027 236Q1034 236 1034 243L1034 300" marker-end="url(#explain-arrow)" data-ends="q2|o3"/>
+<path class="line stop" d="M954 150L954 257Q954 264 947 264L909 264Q902 264 902 271L902 300" marker-end="url(#explain-arrow-stop)" data-ends="m|o2"/>
+<path class="line " d="M1132 150L1132 300" marker-end="url(#explain-arrow)" data-ends="v|o3"/>
+<g class="box end" data-id="s"><rect class="s" x="16" y="78" width="120" height="52" rx="26"/><text class="t" x="76" y="100.5">Selection</text><text class="d" x="76" y="117.5">lines or a file</text></g>
+<g class="box part hl" data-id="a"><rect class="s" x="168" y="58" width="160" height="92" rx="4"/><path class="s n" d="M175 58V150M321 58V150"/><text class="t" x="248" y="84.5">Explain</text><text class="d" x="248" y="101.5">From the syntax tree,</text><text class="d" x="248" y="117.5">in one of four levels:</text><text class="d" x="248" y="133.5">beginner to deep</text></g>
+<g class="box step" data-id="c"><rect class="s" x="360" y="58" width="160" height="92" rx="4"/><text class="t" x="440" y="84.5">Add the context</text><text class="d" x="440" y="101.5">Role, callers, what</text><text class="d" x="440" y="117.5">it uses, from</text><text class="d" x="440" y="133.5">the graph</text></g>
+<g class="box ask" data-id="q1"><path class="s" d="M627 52L702 104L627 156L552 104Z"/><text class="t" x="627" y="100">Is a model</text><text class="t" x="627" y="117">allowed here?</text></g>
+<g class="box ask" data-id="q2"><path class="s" d="M819 52L894 104L819 156L744 104Z"/><text class="t" x="819" y="100">Same code and</text><text class="t" x="819" y="117">evidence before?</text></g>
+<g class="box out" data-id="m"><rect class="s" x="936" y="58" width="116" height="92" rx="4"/><text class="t" x="994" y="84.5">Model</text><text class="d" x="994" y="101.5">Fills a fixed</text><text class="d" x="994" y="117.5">form, within</text><text class="d" x="994" y="133.5">the budget</text></g>
+<g class="box step" data-id="v"><rect class="s" x="1080" y="58" width="104" height="92" rx="4"/><text class="t" x="1132" y="84.5">Validate</text><text class="d" x="1132" y="101.5">Lines and</text><text class="d" x="1132" y="117.5">marks must</text><text class="d" x="1132" y="133.5">exist</text></g>
+<g class="box end hl" data-id="o1"><rect class="s" x="517" y="300" width="220" height="62" rx="31"/><text class="t" x="627" y="327.5">Static explanation</text><text class="d" x="627" y="344.5">RepoWeave static analysis</text></g>
+<g class="box end" data-id="o2"><rect class="s" x="772" y="300" width="180" height="62" rx="31"/><text class="t" x="862" y="327.5">The same, with a line</text><text class="d" x="862" y="344.5">that says what failed</text></g>
+<g class="box end" data-id="o3"><rect class="s" x="1004" y="300" width="180" height="62" rx="31"/><text class="t" x="1094" y="327.5">Worded by a model</text><text class="d" x="1094" y="344.5">over the static one</text></g>
+<text class="lt " text-anchor="middle" x="723" y="108">yes</text>
+<text class="lt " text-anchor="middle" x="915" y="108">no</text>
+<text class="lt " text-anchor="middle" x="627" y="232">no</text>
+<text class="lt " text-anchor="middle" x="880" y="240">yes, from the cache</text>
+<text class="lt stop" text-anchor="start" x="964" y="182.5">fails, or the</text>
+<text class="lt stop" text-anchor="start" x="964" y="197.5">allowance is used up</text>
+<text class="lt " text-anchor="middle" x="1132" y="266">kept in the cache</text>
+<text class="big" text-anchor="start" x="16" y="316">What the cache looks at</text>
+<text class="d" text-anchor="start" x="16" y="340">The hash of the file, the lines, the level, the evidence,</text>
+<text class="d" text-anchor="start" x="16" y="358">the callers, the prompt, the engine and the model.</text>
+<text class="d" text-anchor="start" x="16" y="376">A change in an unrelated file keeps an explanation.</text>
+</svg>

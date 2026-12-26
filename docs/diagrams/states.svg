@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" class="diagram" role="img" aria-label="A job goes from queued to running to done or failed; a version from queued over indexing and readable to ready"><style>
+svg{font-family:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;font-size:12.5px;fill:#1a1e1d}
+text{stroke:none}
+.ground{fill:#f4f4f0}
+.bracket{fill:none;stroke:#8b8f88;stroke-width:2}
+.zone.off .bracket{stroke-dasharray:5 4}
+.zt{font-size:14px;font-weight:640}
+.zn{font-size:12.5px;font-weight:400;fill:#4c5552}
+.s{fill:#ffffff;stroke:#8b8f88;stroke-width:1.2}
+.s.n{fill:none}
+.box text{text-anchor:middle}
+.box.left text{text-anchor:start}
+.box.left text.right{text-anchor:end}
+.t{font-size:13.5px;font-weight:620}
+.d{font-size:12.5px;fill:#4c5552}
+.m{font-family:"JetBrains Mono",Consolas,ui-monospace,monospace;font-size:11px;fill:#4c5552}
+.strong{fill:#1a1e1d}
+.out .s{fill:#ebebe5;stroke:none}
+.stop .s{fill:#fbfbf9;stroke:#ad3019}
+.stop .t{fill:#ad3019}
+.ask .s{fill:#fbfbf9}
+.ask .t{font-weight:560;font-size:13px}
+.hl .s{fill:#f3d75b;stroke:#f3d75b}
+.hl .s.n{stroke:#1a1e1d;fill:none;stroke-width:1}
+.hl text{fill:#1a1e1d}
+.dash .s{stroke-dasharray:5 4}
+.rule{stroke:#dddcd4;fill:none}
+.hl .rule{stroke:#1a1e1d;opacity:.35}
+.line{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.line.dash{stroke-dasharray:5 4}
+.line.stop{stroke:#ad3019}
+.head path{fill:#8b8f88}
+.head.stop path{fill:#ad3019}
+.crow path{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.lt{font-size:12.5px;fill:#1a1e1d;paint-order:stroke;stroke:#fbfbf9!important;stroke-width:7px;stroke-linejoin:round}
+.lt.on{stroke:#f4f4f0!important}
+.lt.stop{fill:#ad3019}
+.big{font-size:14px;font-weight:640}
+</style><rect width="1200" height="520" fill="#fbfbf9"/><defs><marker id="states-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="states-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="states-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<g class="zone "><rect class="ground" x="16" y="16" width="1168" height="286"/><path class="bracket" d="M30 16H16V302H30M1170 16H1184V302H1170"/><text class="zt" x="36" y="40">Job<tspan class="zn" dx="8">jobs.status</tspan></text></g>
+<g class="zone "><rect class="ground" x="16" y="324" width="1168" height="180"/><path class="bracket" d="M30 324H16V504H30M1170 324H1184V504H1170"/><text class="zt" x="36" y="348">Version<tspan class="zn" dx="8">repository_versions.status</tspan></text></g>
+<path class="line " d="M230 129L470 129" marker-end="url(#states-arrow)" data-ends="q|run"/>
+<path class="line " d="M640 129L960 129" marker-end="url(#states-arrow)" data-ends="run|done"/>
+<path class="line " d="M555 104L555 73Q555 66 548 66L152 66Q145 66 145 73L145 104" marker-end="url(#states-arrow)" data-ends="run|q"/>
+<path class="line stop" d="M555 154L555 230" marker-end="url(#states-arrow-stop)" data-ends="run|fail"/>
+<path class="line stop" d="M165 154L165 238Q165 245 172 245L470 245" marker-end="url(#states-arrow-stop)" data-ends="q|fail"/>
+<path class="line " d="M470 267L132 267Q125 267 125 260L125 154" marker-end="url(#states-arrow)" data-ends="fail|q"/>
+<path class="line " d="M210 401L300 401" marker-end="url(#states-arrow)" data-ends="vq|vi"/>
+<path class="line " d="M450 401L540 401" marker-end="url(#states-arrow)" data-ends="vi|vr"/>
+<path class="line " d="M690 401L780 401" marker-end="url(#states-arrow)" data-ends="vr|vy"/>
+<path class="line stop" d="M615 376L615 359Q615 352 622 352L1068 352Q1075 352 1075 359L1075 376" marker-end="url(#states-arrow-stop)" data-ends="vr|vf"/>
+<g class="box end" data-id="q"><rect class="s" x="60" y="104" width="170" height="50" rx="25"/><text class="t" x="145" y="133.5">queued</text></g>
+<g class="box end" data-id="run"><rect class="s" x="470" y="104" width="170" height="50" rx="25"/><text class="t" x="555" y="133.5">running</text></g>
+<g class="box end hl" data-id="done"><rect class="s" x="960" y="104" width="170" height="50" rx="25"/><text class="t" x="1045" y="133.5">done</text></g>
+<g class="box stop" data-id="fail"><rect class="s" x="470" y="230" width="170" height="50" rx="4"/><text class="t" x="555" y="259.5">failed</text></g>
+<g class="box end" data-id="vq"><rect class="s" x="60" y="376" width="150" height="50" rx="25"/><text class="t" x="135" y="405.5">queued</text></g>
+<g class="box end" data-id="vi"><rect class="s" x="300" y="376" width="150" height="50" rx="25"/><text class="t" x="375" y="405.5">indexing</text></g>
+<g class="box end" data-id="vr"><rect class="s" x="540" y="376" width="150" height="50" rx="25"/><text class="t" x="615" y="405.5">readable</text></g>
+<g class="box end hl" data-id="vy"><rect class="s" x="780" y="376" width="150" height="50" rx="25"/><text class="t" x="855" y="405.5">ready</text></g>
+<g class="box stop" data-id="vf"><rect class="s" x="1000" y="376" width="150" height="50" rx="4"/><text class="t" x="1075" y="405.5">failed</text></g>
+<text class="lt  on" text-anchor="middle" x="350" y="133">claimed by a worker, attempt + 1</text>
+<text class="lt  on" text-anchor="middle" x="800" y="133">published in one transaction</text>
+<text class="lt  on" text-anchor="middle" x="350" y="70">no sign of life for 90 s, or the worker was stopped</text>
+<text class="lt stop on" text-anchor="start" x="572" y="196">cancelled, refused, over 60 min, or an error</text>
+<text class="lt stop on" text-anchor="middle" x="320" y="249">cancelled, or three attempts used up</text>
+<text class="lt  on" text-anchor="middle" x="320" y="271">try again</text>
+<text class="lt stop on" text-anchor="middle" x="845" y="356">the job failed, here or earlier</text>
+<text class="d" text-anchor="middle" x="375" y="448">The archive is being read</text>
+<text class="d" text-anchor="middle" x="615" y="448">Tree, files and text</text>
+<text class="d" text-anchor="middle" x="615" y="464">search already answer</text>
+<text class="d" text-anchor="middle" x="855" y="448">Current. Its rows</text>
+<text class="d" text-anchor="middle" x="855" y="464">never change again</text>
+<text class="d" text-anchor="middle" x="1075" y="448">The version before</text>
+<text class="d" text-anchor="middle" x="1075" y="464">stays in use</text>
+<text class="d" text-anchor="middle" x="135" y="448">Waiting</text>
+</svg>

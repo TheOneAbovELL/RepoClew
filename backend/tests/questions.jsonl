@@ -1,0 +1,176 @@
+{"repo":"bookshop","type":"beginner","q":"What does this project do? I am new to programming.","must":["bookshop"],"cite":["README.md"]}
+{"repo":"bookshop","type":"architecture","q":"What is the architecture of this app?","must":["web/src","backend/app"]}
+{"repo":"bookshop","type":"flow","q":"What happens when someone clicks the check out button?","must":["handleCheckout","submitOrder","create_order","place_order","charge_card"],"cite":["Cart.tsx","orders.py","checkout.py"]}
+{"repo":"bookshop","type":"flow","q":"What happens when a customer signs in?","must":["login","verify_password","issue_token"],"cite":["accounts.py"]}
+{"repo":"bookshop","type":"auth","q":"How does authentication work?","must":["verify_password","issue_token","customer_for_token"],"must_not":["bulk_discount"],"cite":["security.py"]}
+{"repo":"bookshop","type":"auth","q":"Which endpoints need a signed-in user?","must":["/api/orders"],"must_not":["`/api/books` needs"],"cite":["orders.py"]}
+{"repo":"bookshop","type":"data","q":"Where is the stock of a book changed?","must":["reserve_stock"],"lead":"reserve_stock","cite":["checkout.py"]}
+{"repo":"bookshop","type":"data","q":"What data is stored?","must":["Book","Customer","Order","OrderItem"],"cite":["models.py"]}
+{"repo":"bookshop","type":"data","q":"Which code writes to the orders table?","must":["place_order"],"must_not":["list_books"],"cite":["checkout.py"]}
+{"repo":"bookshop","type":"config","q":"Where is STRIPE_API_KEY used?","must":["STRIPE_API_KEY","payments.py"],"cite":["payments.py"]}
+{"repo":"bookshop","type":"config","q":"Which environment variables does it need?","must":["STRIPE_API_KEY"],"cite":["payments.py"]}
+{"repo":"bookshop","type":"how","q":"How is the shipping cost worked out?","must":["order_total","SHIPPING_CENTS"],"lead":"order_total","cite":["pricing.py"]}
+{"repo":"bookshop","type":"how","q":"How is a discount given for buying many copies?","must":["bulk_discount"],"lead":"bulk_discount","cite":["pricing.py"]}
+{"repo":"bookshop","type":"how","q":"How are passwords kept safe?","must":["hash_password","salt"],"cite":["security.py"]}
+{"repo":"bookshop","type":"impact","q":"What breaks if I change order_total?","must":["place_order","test_pricing.py"],"cite":["pricing.py"]}
+{"repo":"bookshop","type":"impact","q":"Can I remove bulk_discount?","must":["order_total"],"cite":["pricing.py"]}
+{"repo":"bookshop","type":"callers","q":"Who calls charge_card?","must":["place_order"],"cite":["checkout.py"]}
+{"repo":"bookshop","type":"path","q":"How does the Cart component reach charge_card?","must":["handleCheckout","submitOrder","create_order","place_order","charge_card"],"cite":["Cart.tsx","payments.py"]}
+{"repo":"bookshop","type":"path","q":"Is there a connection between login and bulk_discount?","must":["[Nn]o (path|connection|chain)"],"must_not":["submitOrder.*bulk_discount"]}
+{"repo":"bookshop","type":"why","q":"Why does create_order return a 409?","must":["OutOfStock","409"],"cite":["orders.py"]}
+{"repo":"bookshop","type":"why","q":"Why are there 200000 iterations?","must":["ITERATIONS"],"cite":["security.py"]}
+{"repo":"bookshop","type":"lifecycle","q":"What happens when the server starts?","must":["prepare_database","create_tables"],"cite":["main.py"]}
+{"repo":"bookshop","type":"list","q":"List all API endpoints","must":["/api/books","/api/orders","/api/accounts/login","/health"]}
+{"repo":"bookshop","type":"follow","after":"What does place_order do?","q":"Who calls it?","must":["create_order"],"cite":["orders.py"]}
+{"repo":"bookshop","type":"follow","after":"What does charge_card do?","q":"What if the card is declined?","must":["PaymentFailed"],"cite":["payments.py"]}
+{"repo":"bookshop","type":"multi","q":"What does verify_password do and who calls it?","must":["hash","login"],"cite":["security.py","accounts.py"]}
+{"repo":"bookshop","type":"multi","q":"Where is Book defined and where is it used?","must":["models.py","read_book"],"cite":["models.py"]}
+{"repo":"bookshop","type":"absent","q":"How do loyalty points work?","declined":true,"must":["loyalty"]}
+{"repo":"bookshop","type":"absent","q":"How are refunds processed?","declined":true,"must":["refund"]}
+{"repo":"bookshop","type":"absent","q":"Which emails are sent after an order?","declined":true,"must":["[Ee]?-?mail"]}
+{"repo":"bookshop","type":"absent","q":"Where is the admin dashboard?","declined":true,"must":["admin"]}
+{"repo":"bookshop","type":"vague","q":"payments","must":["charge_card"],"cite":["payments.py"]}
+{"repo":"bookshop","type":"vague","q":"how does search work","must":["list_books"],"cite":["books.py"]}
+{"repo":"bookshop","type":"vague","q":"what if something goes wrong at checkout?","must":["OutOfStock"],"cite":["checkout.py"]}
+{"repo":"flask","type":"how","q":"How does it load configuration from a Python file?","must":["from_pyfile"],"lead":"from_pyfile","cite":["src/flask/config.py"]}
+{"repo":"flask","type":"how","q":"How are environment variables read into the settings?","must":["from_prefixed_env"],"cite":["src/flask/config.py"]}
+{"repo":"flask","type":"how","q":"How does routing work?","must":["add_url_rule"],"cite":["sansio/(scaffold|app).py"]}
+{"repo":"flask","type":"how","q":"How are sessions stored between requests?","must":["SecureCookieSession","save_session"],"cite":["src/flask/sessions.py"]}
+{"repo":"flask","type":"how","q":"How is the session cookie signed?","must":["get_signing_serializer"],"cite":["src/flask/sessions.py"]}
+{"repo":"flask","type":"how","q":"How does Flask turn the return value of a view into a response?","must":["make_response"],"lead":"make_response","cite":["src/flask/app.py"]}
+{"repo":"flask","type":"how","q":"How are templates found and loaded?","must":["DispatchingJinjaLoader"],"cite":["templating.py"]}
+{"repo":"flask","type":"how","q":"How does error handling work?","must":["handle_user_exception","handle_exception"],"cite":["src/flask/app.py"]}
+{"repo":"flask","type":"how","q":"How are blueprints registered?","must":["register_blueprint"],"cite":["sansio/(app|blueprints).py"]}
+{"repo":"flask","type":"how","q":"How does the flask command find my application?","must":["load_app|locate_app|find_best_app"],"cite":["cli.py"]}
+{"repo":"flask","type":"how","q":"How are messages shown once to the user after a redirect?","must":["flash"],"cite":["helpers.py"]}
+{"repo":"flask","type":"how","q":"How can a function run before every request?","must":["before_request"],"cite":["sansio/scaffold.py"]}
+{"repo":"flask","type":"how","q":"How is a file sent to the browser?","must":["send_file"],"cite":["helpers.py"]}
+{"repo":"flask","type":"how","q":"How is JSON produced from a dict?","must":["jsonify|dumps"],"cite":["json/"]}
+{"repo":"flask","type":"flow","q":"What happens when a request arrives?","must":["wsgi_app","full_dispatch_request","dispatch_request"],"cite":["src/flask/app.py"]}
+{"repo":"flask","type":"path","q":"How does wsgi_app reach preprocess_request?","must":["full_dispatch_request"],"cite":["src/flask/app.py"]}
+{"repo":"flask","type":"path","q":"What connects handle_exception with finalize_request?","must":["handle_exception","finalize_request"],"cite":["src/flask/app.py"]}
+{"repo":"flask","type":"what","q":"What is a blueprint?","must":["Blueprint"],"lead":"Blueprint","cite":["blueprints.py"]}
+{"repo":"flask","type":"what","q":"What does url_for do?","must":["URL"],"cite":["helpers.py|app.py"]}
+{"repo":"flask","type":"what","q":"Explain the class SecureCookieSessionInterface","must":["cookie"],"cite":["sessions.py"]}
+{"repo":"flask","type":"where","q":"Where is the secret key used?","must":["get_signing_serializer"],"cite":["sessions.py"]}
+{"repo":"flask","type":"where","q":"Where is the static folder served?","must":["send_static_file"],"cite":["src/flask/"]}
+{"repo":"flask","type":"config","q":"Where is SESSION_COOKIE_SECURE used?","must":["get_cookie_secure"],"cite":["sessions.py"]}
+{"repo":"flask","type":"config","q":"What does the setting MAX_CONTENT_LENGTH control?","must":["max_content_length"],"cite":["wrappers.py"]}
+{"repo":"flask","type":"config","q":"What reads FLASK_DEBUG?","must":["get_debug_flag"],"cite":["helpers.py|cli.py"]}
+{"repo":"flask","type":"callers","q":"Who calls full_dispatch_request?","must":["wsgi_app"],"cite":["src/flask/app.py"]}
+{"repo":"flask","type":"impact","q":"What could break if I modify make_response?","must":["finalize_request"],"cite":["src/flask/app.py"]}
+{"repo":"flask","type":"why","q":"Why does save_session add a Vary header?","must":["Vary|vary|cach"],"cite":["sessions.py"]}
+{"repo":"flask","type":"why","q":"Why is there a sansio folder?","must":["sansio"],"cite":["sansio"]}
+{"repo":"flask","type":"lifecycle","q":"What happens when I run `flask run`?","must":["run_command"],"cite":["cli.py"]}
+{"repo":"flask","type":"list","q":"Which signals does it define?","must":["request_started","got_request_exception"],"cite":["signals.py"]}
+{"repo":"flask","type":"list","q":"Which command line commands are there?","must":["run_command","routes_command","shell_command"],"cite":["cli.py"]}
+{"repo":"flask","type":"list","q":"Which classes inherit from Scaffold?","must":["App","Blueprint"],"cite":["sansio"]}
+{"repo":"flask","type":"compare","q":"What is the difference between make_response in helpers and in app?","must":["helpers.py","app.py"],"cite":["helpers.py","app.py"]}
+{"repo":"flask","type":"compare","q":"What is the difference between before_request and before_app_request?","must":["before_request","before_app_request"],"cite":["scaffold.py","blueprints.py"]}
+{"repo":"flask","type":"follow","after":"What does from_pyfile do?","q":"And from_object?","must":["from_object","uppercase|upper"],"cite":["config.py"]}
+{"repo":"flask","type":"follow","after":"What does dispatch_request do?","q":"What does it call?","must":["ensure_sync|make_default_options_response|raise_routing_exception"],"cite":["app.py"]}
+{"repo":"flask","type":"vague","q":"cookies","must":["ession"],"cite":["sessions.py"]}
+{"repo":"flask","type":"beginner","q":"Explain in simple words how Flask handles a web request","must":["wsgi_app|full_dispatch_request"],"cite":["app.py"]}
+{"repo":"flask","type":"absent","q":"Where is the GraphQL schema defined?","declined":true,"must":["GraphQL"]}
+{"repo":"flask","type":"absent","q":"How does it connect to a Postgres database?","declined":true,"must":["Postgres"]}
+{"repo":"flask","type":"absent","q":"How are WebSocket connections handled?","declined":true,"must":["WebSocket"]}
+{"repo":"flask","type":"absent","q":"Where are uploaded images resized?","declined":true,"must":["resiz"]}
+{"repo":"flask","type":"absent","q":"How does two-factor authentication work?","declined":true,"must":["two-factor|two factor"]}
+{"repo":"express","type":"how","q":"How does JSON with a callback get produced?","must":["jsonp"],"lead":"jsonp","cite":["lib/response.js"]}
+{"repo":"express","type":"how","q":"How does middleware get registered?","must":["`use`"],"lead":"`use`","cite":["lib/application.js"]}
+{"repo":"express","type":"how","q":"How does it send a file to the client?","must":["sendFile"],"cite":["lib/response.js"]}
+{"repo":"express","type":"how","q":"How are views found on disk?","must":["View|lookup"],"cite":["lib/view.js"]}
+{"repo":"express","type":"how","q":"How is the client's IP address determined behind a proxy?","must":["trust"],"cite":["lib/(request|utils).js"]}
+{"repo":"express","type":"how","q":"How is a response redirected?","must":["redirect"],"lead":"redirect","cite":["lib/response.js"]}
+{"repo":"express","type":"how","q":"How are ETags generated?","must":["createETagGenerator"],"cite":["lib/utils.js"]}
+{"repo":"express","type":"how","q":"How does content negotiation work?","must":["format|accepts"],"cite":["lib/re(quest|sponse).js"]}
+{"repo":"express","type":"how","q":"How do you set a cookie?","must":["cookie"],"lead":"cookie","cite":["lib/response.js"]}
+{"repo":"express","type":"flow","q":"What happens when a request comes in?","must":["handle"],"cite":["lib/application.js"]}
+{"repo":"express","type":"what","q":"What does res.send do?","must":["send"],"lead":"send","cite":["lib/response.js"]}
+{"repo":"express","type":"what","q":"What does app.param do?","must":["param"],"cite":["lib/application.js"]}
+{"repo":"express","type":"where","q":"Where is the default configuration set?","must":["defaultConfiguration"],"lead":"defaultConfiguration","cite":["lib/application.js"]}
+{"repo":"express","type":"config","q":"Where is the setting \"trust proxy\" used?","must":["trust proxy"],"cite":["lib/(application|request).js"]}
+{"repo":"express","type":"config","q":"Where is the \"view engine\" setting read?","must":["view engine"],"cite":["lib/application.js"]}
+{"repo":"express","type":"callers","q":"Where is tryRender called?","must":["render"],"cite":["lib/application.js"]}
+{"repo":"express","type":"impact","q":"What is affected if I change compileETag?","must":["set"],"cite":["lib/(application|utils).js"]}
+{"repo":"express","type":"lifecycle","q":"What happens when express() is called?","must":["createApplication"],"lead":"createApplication","cite":["lib/express.js"]}
+{"repo":"express","type":"path","q":"How does res.render get to tryRender?","must":["reaches `tryRender`"],"cite":["lib/response.js","lib/application.js"]}
+{"repo":"express","type":"compare","q":"What is the difference between res.send and res.json?","must":["send","json"],"cite":["lib/response.js"]}
+{"repo":"express","type":"list","q":"Which dependencies does it have?","must":["router|body-parser"],"cite":["package.json"]}
+{"repo":"express","type":"beginner","q":"I'm a beginner. What is this library for?","must":["web framework"]}
+{"repo":"express","type":"absent","q":"Where is the database schema?","declined":true,"must":["database|table|model"]}
+{"repo":"express","type":"absent","q":"How does it schedule background jobs?","declined":true,"must":["job|schedul"]}
+{"repo":"express","type":"absent","q":"How does it translate the interface into other languages?","declined":true,"must":["translat"]}
+{"repo":"gin","type":"how","q":"How does it recover from a panic?","must":["Recovery"],"cite":["^recovery.go"]}
+{"repo":"gin","type":"how","q":"How are routes matched to handlers?","must":["getValue|addRoute"],"cite":["^(tree|gin).go"]}
+{"repo":"gin","type":"how","q":"How does basic authentication work?","must":["BasicAuth"],"cite":["^auth.go"]}
+{"repo":"gin","type":"how","q":"How is the request body bound to a struct?","must":["Bind"],"cite":["context.go|binding/"]}
+{"repo":"gin","type":"how","q":"How are requests logged?","must":["Logger"],"cite":["^logger.go"]}
+{"repo":"gin","type":"how","q":"How do I stop the remaining handlers from running?","must":["Abort"],"lead":"Abort","cite":["^context.go"]}
+{"repo":"gin","type":"how","q":"How does it find out the client IP?","must":["ClientIP"],"cite":["^context.go"]}
+{"repo":"gin","type":"how","q":"How are route groups created?","must":["Group"],"cite":["^routergroup.go"]}
+{"repo":"gin","type":"how","q":"How are uploaded files saved?","must":["SaveUploadedFile"],"lead":"SaveUploadedFile","cite":["^context.go"]}
+{"repo":"gin","type":"flow","q":"What happens when an HTTP request arrives?","must":["ServeHTTP","handleHTTPRequest"],"cite":["^gin.go"]}
+{"repo":"gin","type":"path","q":"How does ServeHTTP reach getValue?","must":["handleHTTPRequest","getValue"],"cite":["^gin.go","^tree.go"]}
+{"repo":"gin","type":"what","q":"What is the Engine struct?","must":["Engine"],"lead":"Engine","cite":["^gin.go"]}
+{"repo":"gin","type":"compare","q":"What is the difference between gin.New and gin.Default?","must":["New","Default","Recovery|Logger"],"cite":["^gin.go"]}
+{"repo":"gin","type":"callers","q":"Who calls redirectTrailingSlash?","must":["handleHTTPRequest"],"cite":["^gin.go"]}
+{"repo":"gin","type":"impact","q":"What if I delete allocateContext?","must":["New"],"cite":["^gin.go"]}
+{"repo":"gin","type":"config","q":"Where is GIN_MODE read?","must":["GIN_MODE|EnvGinMode"],"cite":["^mode.go"]}
+{"repo":"gin","type":"list","q":"Which output formats can it render?","must":["JSON","XML","YAML"],"cite":["render/"]}
+{"repo":"gin","type":"why","q":"Why does Copy exist on the context?","must":["goroutine"],"cite":["^context.go"]}
+{"repo":"gin","type":"absent","q":"How are push notifications sent?","declined":true,"must":["push notification|notification"]}
+{"repo":"gin","type":"absent","q":"Where are database migrations?","declined":true,"must":["migration"]}
+{"repo":"gin","type":"absent","q":"How does the OAuth login flow work?","declined":true,"must":["OAuth"]}
+{"repo":"ripgrep","type":"beginner","q":"What does this program do?","must":["search"],"cite":["README.md"]}
+{"repo":"ripgrep","type":"lifecycle","q":"Where does the program start?","must":["crates/core/main.rs"],"cite":["crates/core/main.rs"]}
+{"repo":"ripgrep","type":"how","q":"How does it decide which files to ignore?","must":["Gitignore|Ignore|ignore"],"cite":["crates/ignore/src"]}
+{"repo":"ripgrep","type":"how","q":"How are command line flags parsed?","must":["parse"],"cite":["crates/core/flags/"]}
+{"repo":"ripgrep","type":"how","q":"How does it search in parallel?","must":["search_parallel|WalkParallel"],"cite":["crates/"]}
+{"repo":"ripgrep","type":"how","q":"How are compressed files searched?","must":["[Dd]ecompress"],"cite":["decompress.rs"]}
+{"repo":"ripgrep","type":"how","q":"When does it use memory maps?","must":["[Mm]map"],"cite":["mmap.rs"]}
+{"repo":"ripgrep","type":"how","q":"How are matches printed with colors?","must":["[Cc]olor"],"cite":["crates/printer/src"]}
+{"repo":"ripgrep","type":"path","q":"How does main reach search_parallel?","must":["run","search_parallel"],"cite":["crates/core/main.rs"]}
+{"repo":"ripgrep","type":"config","q":"What reads RIPGREP_CONFIG_PATH?","must":["RIPGREP_CONFIG_PATH"],"cite":["flags/config.rs"]}
+{"repo":"ripgrep","type":"list","q":"Which types implement the Matcher trait?","must":["RegexMatcher"],"cite":["matcher.rs"]}
+{"repo":"ripgrep","type":"architecture","q":"How is the code organised?","must":["crates/"],"cite":["crates/"]}
+{"repo":"ripgrep","type":"absent","q":"Where is the REST API?","declined":true,"must":["endpoint|API"]}
+{"repo":"spring-petclinic","type":"flow","q":"What happens when a new owner is submitted?","must":["processCreationForm","OwnerRepository|save"],"cite":["OwnerController.java"]}
+{"repo":"spring-petclinic","type":"how","q":"How is a pet validated?","must":["PetValidator"],"lead":"PetValidator|validate","cite":["PetValidator.java"]}
+{"repo":"spring-petclinic","type":"how","q":"How are owners searched by last name?","must":["processFindForm|findByLastName"],"cite":["Owner(Controller|Repository).java"]}
+{"repo":"spring-petclinic","type":"how","q":"How does caching work?","must":["CacheConfiguration"],"cite":["CacheConfiguration.java"]}
+{"repo":"spring-petclinic","type":"how","q":"How is the language of the interface chosen?","must":["localeResolver|localeChangeInterceptor"],"cite":["WebConfiguration.java"]}
+{"repo":"spring-petclinic","type":"data","q":"What is stored in the database?","must":["Owner","Pet","Vet","Visit"],"cite":["Owner.java"]}
+{"repo":"spring-petclinic","type":"data","q":"Where are visits saved?","must":["processNewVisitForm"],"cite":["VisitController.java"]}
+{"repo":"spring-petclinic","type":"list","q":"Which routes exist for owners?","must":["/owners"],"must_not":["/vets.html"],"cite":["OwnerController.java"]}
+{"repo":"spring-petclinic","type":"what","q":"What does the VetController do?","must":["vets"],"lead":"VetController","cite":["VetController.java"]}
+{"repo":"spring-petclinic","type":"list","q":"Which classes extend BaseEntity?","must":["NamedEntity","Person","Visit"],"cite":["\\.java"]}
+{"repo":"spring-petclinic","type":"why","q":"Why is there a CrashController?","must":["exception"],"cite":["CrashController.java"]}
+{"repo":"spring-petclinic","type":"config","q":"Which database is configured?","must":["h2|H2|spring.datasource|database"],"cite":["application.*properties"]}
+{"repo":"spring-petclinic","type":"absent","q":"How are invoices created?","declined":true,"must":["invoice"]}
+{"repo":"spring-petclinic","type":"absent","q":"Who is allowed to log in?","declined":true,"must":["sign|log.?in|authentic"]}
+{"repo":"laravel","type":"list","q":"Which routes are there?","must":["/"],"cite":["routes/web.php"]}
+{"repo":"laravel","type":"data","q":"Which tables does the database have?","must":["users","jobs|sessions"],"cite":["migrations"]}
+{"repo":"laravel","type":"config","q":"Where is SESSION_DRIVER used?","must":["SESSION_DRIVER"],"cite":["config/session.php"]}
+{"repo":"laravel","type":"lifecycle","q":"What happens when a page is opened?","must":["public/index.php|routes/web.php"],"cite":["public/index.php|routes/web.php"]}
+{"repo":"laravel","type":"what","q":"What does the User model hold?","must":["User"],"cite":["app/Models/User.php"]}
+{"repo":"laravel","type":"absent","q":"How are payments taken?","declined":true,"must":["pay"]}
+{"repo":"django","type":"how","q":"How does the CSRF protection work?","must":["CsrfViewMiddleware"],"cite":["middleware/csrf.py"]}
+{"repo":"django","type":"how","q":"How are migrations applied?","must":["MigrationExecutor|apply_migration|migrate"],"cite":["migrations/|commands/migrate.py"]}
+{"repo":"django","type":"how","q":"How does a queryset become SQL?","must":["SQLCompiler|as_sql"],"cite":["db/models"]}
+{"repo":"django","type":"how","q":"How are passwords hashed?","must":["make_password|PasswordHasher"],"cite":["contrib/auth/hashers.py"]}
+{"repo":"django","type":"flow","q":"What happens when a request arrives?","must":["get_response|WSGIHandler|BaseHandler"],"cite":["core/handlers"]}
+{"repo":"django","type":"config","q":"Where is SESSION_COOKIE_AGE used?","must":["SESSION_COOKIE_AGE"],"cite":["django/(contrib/sessions|conf)"]}
+{"repo":"django","type":"path","q":"How does authenticate reach check_password?","must":["authenticate","check_password"],"cite":["contrib/auth"]}
+{"repo":"django","type":"callers","q":"Who calls url_has_allowed_host_and_scheme?","must":["set_language","get_redirect_url"],"cite":["views/i18n.py","contrib/auth/views.py"]}
+{"repo":"django","type":"architecture","q":"What are the main parts of this project?","must":["django/(db|contrib|core)"],"cite":["django/"]}
+{"repo":"django","type":"what","q":"What does the class Paginator do?","must":["page"],"lead":"Paginator","cite":["core/paginator.py"]}
+{"repo":"django","type":"list","q":"Which cache backends are there?","must":["LocMemCache|FileBasedCache","RedisCache|DatabaseCache"],"cite":["core/cache/backends"]}
+{"repo":"django","type":"vague","q":"how do forms get validated","must":["full_clean|is_valid|_clean_fields"],"cite":["forms/forms.py"]}
+{"repo":"django","type":"follow","after":"What does make_password do?","q":"Where is it used?","must":["set_password|BaseUserManager|create_user|hashers|management"],"cite":["contrib/auth"]}
+{"repo":"django","type":"absent","q":"How does the Kafka consumer work?","declined":true,"must":["Kafka"]}
+{"repo":"django","type":"absent","q":"Where is the React frontend?","declined":true,"must":["React"]}
+{"repo":"bookshop","type":"auth","q":"What runs before create_order?","must":["current_customer","get_session"],"cite":["orders.py"]}
+{"repo":"bookshop","type":"auth","q":"Is read_order protected?","must":["current_customer","401"],"cite":["orders.py"]}
+{"repo":"bookshop","type":"auth","q":"Who is allowed to call list_books?","must":["[Nn]o check"],"must_not":["unprotected","is open"],"cite":["books.py"]}
+{"repo":"flask","type":"auth","q":"Who may open /create?","must":["login_required"],"cite":["blog.py"]}

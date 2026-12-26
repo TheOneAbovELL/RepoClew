@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" width="1200" height="480" class="diagram" role="img" aria-label="Deployment on one computer with SQLite, and with containers and PostgreSQL"><style>
+svg{font-family:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;font-size:12.5px;fill:#1a1e1d}
+text{stroke:none}
+.ground{fill:#f4f4f0}
+.bracket{fill:none;stroke:#8b8f88;stroke-width:2}
+.zone.off .bracket{stroke-dasharray:5 4}
+.zt{font-size:14px;font-weight:640}
+.zn{font-size:12.5px;font-weight:400;fill:#4c5552}
+.s{fill:#ffffff;stroke:#8b8f88;stroke-width:1.2}
+.s.n{fill:none}
+.box text{text-anchor:middle}
+.box.left text{text-anchor:start}
+.box.left text.right{text-anchor:end}
+.t{font-size:13.5px;font-weight:620}
+.d{font-size:12.5px;fill:#4c5552}
+.m{font-family:"JetBrains Mono",Consolas,ui-monospace,monospace;font-size:11px;fill:#4c5552}
+.strong{fill:#1a1e1d}
+.out .s{fill:#ebebe5;stroke:none}
+.stop .s{fill:#fbfbf9;stroke:#ad3019}
+.stop .t{fill:#ad3019}
+.ask .s{fill:#fbfbf9}
+.ask .t{font-weight:560;font-size:13px}
+.hl .s{fill:#f3d75b;stroke:#f3d75b}
+.hl .s.n{stroke:#1a1e1d;fill:none;stroke-width:1}
+.hl text{fill:#1a1e1d}
+.dash .s{stroke-dasharray:5 4}
+.rule{stroke:#dddcd4;fill:none}
+.hl .rule{stroke:#1a1e1d;opacity:.35}
+.line{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.line.dash{stroke-dasharray:5 4}
+.line.stop{stroke:#ad3019}
+.head path{fill:#8b8f88}
+.head.stop path{fill:#ad3019}
+.crow path{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.lt{font-size:12.5px;fill:#1a1e1d;paint-order:stroke;stroke:#fbfbf9!important;stroke-width:7px;stroke-linejoin:round}
+.lt.on{stroke:#f4f4f0!important}
+.lt.stop{fill:#ad3019}
+.big{font-size:14px;font-weight:640}
+</style><rect width="1200" height="480" fill="#fbfbf9"/><defs><marker id="deploy-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="deploy-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="deploy-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<g class="zone "><rect class="ground" x="16" y="16" width="500" height="448"/><path class="bracket" d="M30 16H16V464H30M502 16H516V464H502"/><text class="zt" x="36" y="40">One computer<tspan class="zn" dx="8">python -m repoweave serve</tspan></text></g>
+<g class="zone off"><rect class="ground" x="540" y="16" width="644" height="448"/><path class="bracket" d="M554 16H540V464H554M1170 16H1184V464H1170"/><text class="zt" x="560" y="40">Containers<tspan class="zn" dx="8">docker compose, written and reviewed, never run</tspan></text></g>
+<path class="line " d="M246 106L246 133Q246 140 239 140L147 140Q140 140 140 147L140 176" marker-end="url(#deploy-arrow)" data-ends="m|api"/>
+<path class="line " d="M286 106L286 133Q286 140 293 140L385 140Q392 140 392 147L392 176" marker-end="url(#deploy-arrow)" data-ends="m|wk"/>
+<path class="line " d="M240 207L292 207" marker-end="url(#deploy-arrow)" data-ends="api|wk"/>
+<path class="line " d="M140 238L140 316" marker-end="url(#deploy-arrow)" data-ends="api|sq"/>
+<path class="line " d="M392 238L392 316" marker-end="url(#deploy-arrow)" data-ends="wk|lf"/>
+<path class="line " d="M180 238L180 269Q180 276 187 276L325 276Q332 276 332 283L332 316" marker-end="url(#deploy-arrow)" data-ends="api|lf"/>
+<path class="line " d="M362 238L362 285Q362 292 355 292L197 292Q190 292 190 299L190 316" marker-end="url(#deploy-arrow)" data-ends="wk|sq"/>
+<path class="line " d="M688 207L740 207" marker-end="url(#deploy-arrow)" data-ends="px|ap"/>
+<path class="line " d="M825 106L825 176" marker-end="url(#deploy-arrow)" data-ends="mg|ap"/>
+<path class="line " d="M905 106L905 133Q905 140 912 140L1053 140Q1060 140 1060 147L1060 176" marker-end="url(#deploy-arrow)" data-ends="mg|wo"/>
+<path class="line " d="M825 238L825 316" marker-end="url(#deploy-arrow)" data-ends="ap|pg"/>
+<path class="line " d="M1065 248L1065 316" marker-end="url(#deploy-arrow)" data-ends="wo|vo"/>
+<path class="line " d="M865 238L865 269Q865 276 872 276L994 276Q1001 276 1001 283L1001 316" marker-end="url(#deploy-arrow)" data-ends="ap|vo"/>
+<path class="line " d="M1036 248L1036 285Q1036 292 1029 292L882 292Q875 292 875 299L875 316" marker-end="url(#deploy-arrow)" data-ends="wo|pg"/>
+<g class="box step" data-id="m"><rect class="s" x="176" y="60" width="180" height="46" rx="4"/><text class="t" x="266" y="79.5">Migrate</text><text class="d" x="266" y="96.5">schema, once at the start</text></g>
+<g class="box step hl" data-id="api"><rect class="s" x="40" y="176" width="200" height="62" rx="4"/><text class="t" x="140" y="203.5">API and interface</text><text class="d" x="140" y="220.5">localhost:8000</text></g>
+<g class="box step" data-id="wk"><rect class="s" x="292" y="176" width="200" height="62" rx="4"/><text class="t" x="392" y="203.5">Worker</text><text class="d" x="392" y="220.5">Started again if it ends</text></g>
+<g class="box store" data-id="sq"><path class="s" d="M50 325a90 9 0 0 1 180 0V411a90 9 0 0 1 -180 0Z"/><path class="s n" d="M50 325a90 9 0 0 0 180 0"/><text class="t" x="140" y="363.5">SQLite</text><text class="d" x="140" y="380.5">codescope.db</text><text class="d" x="140" y="396.5">in the data folder</text></g>
+<g class="box store" data-id="lf"><path class="s" d="M302 325a90 9 0 0 1 180 0V411a90 9 0 0 1 -180 0Z"/><path class="s n" d="M302 325a90 9 0 0 0 180 0"/><text class="t" x="392" y="363.5">Folder</text><text class="d" x="392" y="380.5">storage</text><text class="d" x="392" y="396.5">in the data folder</text></g>
+<g class="box out" data-id="px"><rect class="s" x="564" y="176" width="124" height="62" rx="4"/><text class="t" x="626" y="203.5">Your proxy</text><text class="d" x="626" y="220.5">HTTPS</text></g>
+<g class="box step" data-id="mg"><rect class="s" x="770" y="60" width="190" height="46" rx="4"/><text class="t" x="865" y="79.5">migrate</text><text class="d" x="865" y="96.5">runs once, then ends</text></g>
+<g class="box step hl" data-id="ap"><rect class="s" x="740" y="176" width="170" height="62" rx="4"/><text class="t" x="825" y="203.5">app</text><text class="d" x="825" y="220.5">API and interface</text></g>
+<g class="box many" data-id="wo"><rect class="s" x="980" y="186" width="180" height="62" rx="4"/><rect class="s" x="975" y="181" width="180" height="62" rx="4"/><rect class="s" x="970" y="176" width="180" height="62" rx="4"/><text class="t" x="1060" y="204">worker</text><text class="m" x="1060" y="221">--scale worker=2</text></g>
+<g class="box store" data-id="pg"><path class="s" d="M730 325a95 9 0 0 1 190 0V411a95 9 0 0 1 -190 0Z"/><path class="s n" d="M730 325a95 9 0 0 0 190 0"/><text class="t" x="825" y="371.5">db</text><text class="d" x="825" y="388.5">PostgreSQL 18</text></g>
+<g class="box store" data-id="vo"><path class="s" d="M970 325a95 9 0 0 1 190 0V411a95 9 0 0 1 -190 0Z"/><path class="s n" d="M970 325a95 9 0 0 0 190 0"/><text class="t" x="1065" y="363.5">data</text><text class="d" x="1065" y="380.5">A shared volume,</text><text class="d" x="1065" y="396.5">or S3</text></g>
+<text class="lt  on" text-anchor="middle" x="266" y="211">starts</text>
+</svg>

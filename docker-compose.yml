@@ -1,0 +1,83 @@
+# PostgreSQL, a migration step, the API with the interface, and a worker.
+#
+#   cp .env.example .env      then set REPOWEAVE_SECRET_KEY and POSTGRES_PASSWORD
+#   docker compose up --detach --build
+#
+# More workers:          docker compose up --detach --scale worker=2
+# S3-compatible storage: set the four REPOWEAVE_S3_* values and REPOWEAVE_STORAGE=s3 in .env,
+#                        then add "--profile s3" to run a local SeaweedFS, or point them at any other service.
+
+x-repoweave: &repoweave
+  image: ${APP_IMAGE:-repoweave:latest}
+  build: .
+  init: true # collects ended parsing processes
+  restart: unless-stopped
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  env_file: .env
+  environment: &environment
+    REPOWEAVE_ENV: production
+    REPOWEAVE_DATA_DIR: /data
+    REPOWEAVE_DATABASE_URL: postgresql://codescope:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/codescope
+  volumes: [data:/data]
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: codescope
+      POSTGRES_DB: codescope
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes: [db:/var/lib/postgresql] # the folder that images from version 18 on expect
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U codescope -d codescope"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *repoweave
+    command: [migrate]
+    restart: "no"
+    healthcheck: { disable: true }
+    depends_on:
+      db: { condition: service_healthy }
+
+  app:
+    <<: *repoweave
+    command: [api, --host, 0.0.0.0]
+    # Only this computer can reach it. Put a proxy with HTTPS in front before opening it to others,
+    # and then set REPOWEAVE_PUBLIC_URL and REPOWEAVE_TRUST_PROXY=true.
+    ports: ["127.0.0.1:${APP_PORT:-8000}:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  worker:
+    <<: *repoweave
+    command: [worker]
+    stop_grace_period: 30s # gives a running import back to the queue
+    healthcheck:
+      test: ["CMD", "python", "-m", "repoweave", "health", "worker"]
+      interval: 20s
+      timeout: 8s
+      start_period: 60s
+      retries: 4
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  s3:
+    profiles: [s3]
+    image: chrislusf/seaweedfs:4.59
+    command: [mini, -dir=/data]
+    restart: unless-stopped
+    environment:
+      AWS_ACCESS_KEY_ID: ${REPOWEAVE_S3_ACCESS_KEY:-}
+      AWS_SECRET_ACCESS_KEY: ${REPOWEAVE_S3_SECRET_KEY:-}
+      S3_BUCKET: ${REPOWEAVE_S3_BUCKET:-${CODESCOPE_S3_BUCKET:-codescope}}
+    volumes: [s3:/data]
+
+volumes:
+  db:
+  data:
+  s3:

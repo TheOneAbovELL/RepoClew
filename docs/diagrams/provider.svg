@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" class="diagram" role="img" aria-label="Decision tree for choosing a model provider, ending in an answer or in the static one"><style>
+svg{font-family:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;font-size:12.5px;fill:#1a1e1d}
+text{stroke:none}
+.ground{fill:#f4f4f0}
+.bracket{fill:none;stroke:#8b8f88;stroke-width:2}
+.zone.off .bracket{stroke-dasharray:5 4}
+.zt{font-size:14px;font-weight:640}
+.zn{font-size:12.5px;font-weight:400;fill:#4c5552}
+.s{fill:#ffffff;stroke:#8b8f88;stroke-width:1.2}
+.s.n{fill:none}
+.box text{text-anchor:middle}
+.box.left text{text-anchor:start}
+.box.left text.right{text-anchor:end}
+.t{font-size:13.5px;font-weight:620}
+.d{font-size:12.5px;fill:#4c5552}
+.m{font-family:"JetBrains Mono",Consolas,ui-monospace,monospace;font-size:11px;fill:#4c5552}
+.strong{fill:#1a1e1d}
+.out .s{fill:#ebebe5;stroke:none}
+.stop .s{fill:#fbfbf9;stroke:#ad3019}
+.stop .t{fill:#ad3019}
+.ask .s{fill:#fbfbf9}
+.ask .t{font-weight:560;font-size:13px}
+.hl .s{fill:#f3d75b;stroke:#f3d75b}
+.hl .s.n{stroke:#1a1e1d;fill:none;stroke-width:1}
+.hl text{fill:#1a1e1d}
+.dash .s{stroke-dasharray:5 4}
+.rule{stroke:#dddcd4;fill:none}
+.hl .rule{stroke:#1a1e1d;opacity:.35}
+.line{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.line.dash{stroke-dasharray:5 4}
+.line.stop{stroke:#ad3019}
+.head path{fill:#8b8f88}
+.head.stop path{fill:#ad3019}
+.crow path{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.lt{font-size:12.5px;fill:#1a1e1d;paint-order:stroke;stroke:#fbfbf9!important;stroke-width:7px;stroke-linejoin:round}
+.lt.on{stroke:#f4f4f0!important}
+.lt.stop{fill:#ad3019}
+.big{font-size:14px;font-weight:640}
+</style><rect width="1200" height="520" fill="#fbfbf9"/><defs><marker id="provider-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="provider-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="provider-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<path class="line " d="M126 112L158 112" marker-end="url(#provider-arrow)" data-ends="t|q1"/>
+<path class="line " d="M318 112L358 112" marker-end="url(#provider-arrow)" data-ends="q1|q2"/>
+<path class="line " d="M518 112L560 112" marker-end="url(#provider-arrow)" data-ends="q2|own"/>
+<path class="line " d="M746 112L800 112" marker-end="url(#provider-arrow)" data-ends="own|q4"/>
+<path class="line " d="M438 164L438 226" marker-end="url(#provider-arrow)" data-ends="q2|q3"/>
+<path class="line " d="M518 278L560 278" marker-end="url(#provider-arrow)" data-ends="q3|op"/>
+<path class="line " d="M746 278L766 278Q773 278 773 271L773 119Q773 112 780 112L800 112" marker-end="url(#provider-arrow)" data-ends="op|q4"/>
+<path class="line " d="M238 164L238 431Q238 438 245 438L358 438" marker-end="url(#provider-arrow)" data-ends="q1|no"/>
+<path class="line " d="M438 330L438 407" marker-end="url(#provider-arrow)" data-ends="q3|no"/>
+<path class="line " d="M970 112L1020 112" marker-end="url(#provider-arrow)" data-ends="q4|go"/>
+<path class="line " d="M1102 143L1102 226" marker-end="url(#provider-arrow)" data-ends="go|q5"/>
+<path class="line " d="M1102 330L1102 412" marker-end="url(#provider-arrow)" data-ends="q5|yes"/>
+<path class="line " d="M1017 278L970 278" marker-end="url(#provider-arrow)" data-ends="q5|q6"/>
+<path class="line " d="M885 330L885 386" marker-end="url(#provider-arrow)" data-ends="q6|q7"/>
+<path class="line " d="M800 438L518 438" marker-end="url(#provider-arrow)" data-ends="q7|no"/>
+<path class="line " d="M925 250.5L925 193Q925 186 932 186L1055 186Q1062 186 1062 179L1062 143" marker-end="url(#provider-arrow)" data-ends="q6|go"/>
+<path class="line " d="M845 139.5L845 189Q845 196 838 196L785 196Q778 196 778 203L778 409Q778 416 785 416L836 416" marker-end="url(#provider-arrow)" data-ends="q4|q7"/>
+<path class="line " d="M885 490L885 501Q885 508 892 508L1187 508Q1194 508 1194 501L1194 25Q1194 18 1187 18L660 18Q653 18 653 25L653 81" marker-end="url(#provider-arrow)" data-ends="q7|own"/>
+<g class="box end" data-id="t"><rect class="s" x="16" y="86" width="110" height="52" rx="26"/><text class="t" x="71" y="108.5">A task</text><text class="d" x="71" y="125.5">for a model</text></g>
+<g class="box ask" data-id="q1"><path class="s" d="M238 60L318 112L238 164L158 112Z"/><text class="t" x="238" y="108">AI on for this</text><text class="t" x="238" y="125">repository?</text></g>
+<g class="box ask" data-id="q2"><path class="s" d="M438 60L518 112L438 164L358 112Z"/><text class="t" x="438" y="108">Has the person</text><text class="t" x="438" y="125">a provider?</text></g>
+<g class="box step" data-id="own"><rect class="s" x="560" y="81" width="186" height="62" rx="4"/><text class="t" x="653" y="108.5">Their own, in order</text><text class="d" x="653" y="125.5">The next only where ticked</text></g>
+<g class="box ask" data-id="q3"><path class="s" d="M438 226L518 278L438 330L358 278Z"/><text class="t" x="438" y="274">Did the operator</text><text class="t" x="438" y="291">set one up?</text></g>
+<g class="box step" data-id="op"><rect class="s" x="560" y="247" width="186" height="62" rx="4"/><text class="t" x="653" y="274.5">The operator's</text><text class="d" x="653" y="291.5">With a limit for each day</text></g>
+<g class="box ask" data-id="q4"><path class="s" d="M885 60L970 112L885 164L800 112Z"/><text class="t" x="885" y="108">Free to use,</text><text class="t" x="885" y="125">and does it fit?</text></g>
+<g class="box out" data-id="go"><rect class="s" x="1020" y="81" width="164" height="62" rx="4"/><text class="t" x="1102" y="108.5">Send the request</text><text class="d" x="1102" y="125.5">Short tasks: fast model</text></g>
+<g class="box ask" data-id="q5"><path class="s" d="M1102 226L1187 278L1102 330L1017 278Z"/><text class="t" x="1102" y="274">Did it</text><text class="t" x="1102" y="291">answer?</text></g>
+<g class="box ask" data-id="q6"><path class="s" d="M885 226L970 278L885 330L800 278Z"/><text class="t" x="885" y="274">Worth a</text><text class="t" x="885" y="291">second try?</text></g>
+<g class="box ask" data-id="q7"><path class="s" d="M885 386L970 438L885 490L800 438Z"/><text class="t" x="885" y="434">Is another one</text><text class="t" x="885" y="451">allowed?</text></g>
+<g class="box end hl" data-id="yes"><rect class="s" x="1042" y="412" width="120" height="52" rx="26"/><text class="t" x="1102" y="442.5">Answer</text></g>
+<g class="box end hl" data-id="no"><rect class="s" x="358" y="407" width="160" height="62" rx="31"/><text class="t" x="438" y="434.5">Static answer</text><text class="d" x="438" y="451.5">with the reason</text></g>
+<text class="lt " text-anchor="middle" x="338" y="116">yes</text>
+<text class="lt " text-anchor="middle" x="539" y="116">yes</text>
+<text class="lt " text-anchor="middle" x="438" y="199">no</text>
+<text class="lt " text-anchor="middle" x="539" y="282">yes</text>
+<text class="lt " text-anchor="middle" x="238" y="344">no: nothing is sent</text>
+<text class="lt " text-anchor="middle" x="438" y="372.5">no</text>
+<text class="lt " text-anchor="middle" x="995" y="116">yes</text>
+<text class="lt " text-anchor="middle" x="1102" y="375">yes</text>
+<text class="lt " text-anchor="middle" x="993.5" y="282">no</text>
+<text class="lt " text-anchor="middle" x="885" y="362">no</text>
+<text class="lt " text-anchor="middle" x="650" y="442">no</text>
+<text class="lt " text-anchor="middle" x="990" y="190">once</text>
+<text class="lt " text-anchor="middle" x="778" y="354">no</text>
+<text class="lt " text-anchor="middle" x="900" y="22">yes: the next in the order</text>
+</svg>

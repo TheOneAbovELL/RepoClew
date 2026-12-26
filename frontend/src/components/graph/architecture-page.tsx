@@ -1,0 +1,205 @@
+"use client";
+import { ArrowUpRight, List, X } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useMemo, useState } from "react";
+import { NoRepo, RepoGone } from "@/components/app/overview-page";
+import { Button, ButtonLink, Empty, ErrorState, IconButton, SearchInput, Skeleton, SkeletonText, Sure } from "@/components/ui/basic";
+import { Address, doubtOf } from "@/components/workspace/shared";
+import { LayerTile, PAGE_ICON } from "@/components/ui/glyph";
+import { symbolProps } from "@/components/ui/symbol-menu";
+import { isMissing } from "@/lib/api";
+import { arrows } from "@/lib/arrows";
+import { cx } from "@/lib/cx";
+import { KINDS, num, plural } from "@/lib/format";
+import { useDebounced, useMedia, useRepo, useRepoData, useRepoId } from "@/lib/hooks";
+import { mostConnected } from "@/lib/ranking";
+import { familyOf } from "@/lib/relations";
+import { codeHref, repoHref } from "@/lib/links";
+import { baseName } from "@/lib/tree";
+import type { Architecture, ArchNode, Catalogue, Flow, Impact, PathImpact, SearchResult, SymbolRef } from "@/lib/types";
+import { mainFlow } from "@/lib/discover";
+import { FlowTree } from "./flow-tree";
+import { Across } from "./across";
+import { FlowList } from "./flows";
+import { HistoryView } from "./history";
+import { FamilyIcon } from "./cable";
+import { Graph, type GEdge, type GNode } from "./graph";
+import { MapView } from "@/components/map/map-view";
+import { ImpactView } from "./impact";
+import { Lifecycle } from "./lifecycle";
+import { Pasted } from "./pasted";
+import { ReachView } from "./reach";
+
+const VIEWS = [
+  { id: "map", label: "Map", about: "From the whole system down to a function, and how the parts are linked" }, { id: "calls", label: "Calls", about: "Functions and who calls them" },
+  { id: "api", label: "API", about: "Each endpoint, who sends requests to it and what it runs" }, { id: "data", label: "Data", about: "What is stored and how it is linked" },
+  { id: "flow", label: "Execution flow", about: "One operation from beginning to end" }, { id: "impact", label: "Change impact", about: "What a change to a function, file or folder can reach" },
+  { id: "history", label: "Size and history", about: "How large each part is, how often it changes and who knows it" },
+] as const;
+type View = (typeof VIEWS)[number]["id"];
+type Go = (v: View, s?: number, more?: { path?: string; show?: string }) => void;
+
+export function ArchitecturePage() {
+  const id = useRepoId(), repo = useRepo(id), params = useSearchParams(), router = useRouter();
+  const view = VIEWS.find((v) => v.id === params.get("view")) ?? VIEWS[0], symbol = Number(params.get("symbol")) || 0, path = params.get("path") ?? "", show = params.get("show") ?? "";
+  const go: Go = (v, s, more) => router.push(repoHref("architecture", id, { view: v, symbol: s || undefined, ...more }), { scroll: false });
+  if (!id) return <NoRepo />;
+  if (repo.isError) return <RepoGone error={repo.error} retry={() => void repo.refetch()} />;
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex shrink-0 items-center gap-4 border-b border-line px-3 md:mx-2 md:border-0">
+        <h1 className="sr-only">Architecture</h1>
+        <div role="tablist" aria-label="View" onKeyDown={arrows()} className="flex min-w-0 overflow-x-auto [scrollbar-width:none]">
+          {VIEWS.map((v) => <button key={v.id} type="button" role="tab" aria-selected={v.id === view.id} tabIndex={v.id === view.id ? 0 : -1} data-testid={`arch-view-${v.id}`} onClick={() => go(v.id, v.id === "flow" || v.id === "impact" ? symbol : undefined)} className={cx("relative h-10 shrink-0 px-2.5 text-[0.8125rem] outline-offset-[-3px] transition-colors", v.id === view.id ? "font-medium after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:rounded-full after:bg-accent" : "text-muted hover:text-text")}>{v.label}</button>)}
+        </div>
+        <p className="ml-auto hidden truncate text-xs text-muted xl:block">{view.about}</p>
+      </div>
+      {view.id === "flow" ? <FlowView key="flow" repo={id} symbol={symbol} show={show} go={go} /> : view.id === "impact" ? <ImpactPage key="impact" repo={id} symbol={symbol} path={symbol ? "" : path} pasted={show === "pasted"} go={go} />
+        : view.id === "history" ? <HistoryView repo={id} /> : view.id === "map" ? <MapView repo={id} goTo={(v, s, p) => go(v, s, p ? { path: p } : undefined)} /> : <Diagram key={`${view.id}-${symbol}`} repo={id} view={view.id} focus={view.id === "calls" ? symbol : 0} go={go} />}
+    </div>
+  );
+}
+
+/** Boxes and lines drawn at first. More than about this many are specks on a laptop. */
+const FIRST = 40, LINES = 45;
+const WIDTH = { calls: 204, api: 250, data: 236 } as const;
+type DiagramView = keyof typeof WIDTH;
+
+function Diagram({ repo, view, focus, go }: { repo: string; view: DiagramView; focus: number; go: Go }) {
+  const q = useRepoData<Architecture>(repo, "architecture", { view, ...(focus ? { focus } : {}) });
+  const phone = useMedia("(max-width: 767px)"), [chosen, setChosen] = useState<string | null>(null), [asList, setAsList] = useState<boolean | null>(null);
+  // Wide graphs shrink to specks on a phone, so these two open as a list there. The diagram is one press away.
+  const list = asList ?? (phone && (view === "calls" || view === "api")), d = q.data, node = d?.nodes.find((n) => n.id === chosen);
+  const [limit, setLimit] = useState(FIRST), [near, setNear] = useState<ReadonlySet<string>>(new Set());
+  // The best connected boxes come first. Choosing one from a list, or asking for its neighbours, adds those.
+  const ends = useMemo(() => { // The addresses are the subject of the API view, so the first of them are drawn with what answers them, however few lines they have.
+    const list = view === "api" ? (d?.nodes ?? []).filter((n) => n.type === "endpoint").slice(0, 14).map((n) => n.id) : [];
+    return new Set([...list, ...list.flatMap((id) => d!.edges.filter((e) => e.source === id).slice(0, 1).map((e) => e.target))]);
+  }, [d, view]);
+  const drawn = useMemo(() => (d ? mostConnected(d.nodes, d.edges, limit, new Set([...ends, ...near, ...(chosen && d.nodes.some((n) => n.id === chosen) ? [chosen] : [])])) : []), [d, limit, near, chosen, ends]);
+  const kept = drawn.map((n) => n.id).join("\n"); // Choosing a box that is drawn already must not lay out the graph again.
+  const { nodes, edges } = useMemo(() => {
+    const ids = new Set(kept.split("\n"));
+    const nodes: GNode[] = (d?.nodes ?? []).filter((n) => ids.has(n.id)).map((n) => ({ id: n.id, label: `${n.label}, ${n.type}${n.type === "endpoint" && doubtOf(n) ? `, address inferred, ${doubtOf(n)}` : ""}`, width: WIDTH[view], height: sizeOf(n, view), layer: layerOf(n), quiet: n.type === "external" || (n.type === "endpoint" && !!doubtOf(n)), symbol: n.symbol_id && n.path ? { id: n.symbol_id, name: n.label, kind: n.type, path: n.path, start: n.line, end: n.end } : undefined, body: <Card n={n} view={view} /> }));
+    const edges: GEdge[] = (d?.edges ?? []).filter((e) => ids.has(e.source) && ids.has(e.target)).map((e, _i, all) => ({ source: e.source, target: e.target, kind: e.kind, label: view === "calls" || view === "api" || all.length > LINES ? "" : e.label, certainty: e.certainty }));
+    return { nodes, edges };
+  }, [d, view, kept]);
+  if (q.isError) return <ErrorState className="m-4" error={q.error} onRetry={() => void q.refetch()} />;
+  if (!d) return <div className="p-4"><Skeleton className="h-[60vh] w-full" /></div>;
+  if (!d.nodes.length) return <Empty className="px-6" title={{ calls: "No calls were linked", api: "No HTTP endpoint was recognised", data: "No stored data was recognised" }[view]}>{view === "data" ? "Models from common libraries and SQL tables are supported." : view === "api" ? "Routes of common web frameworks are supported. See the language table on the start page for the limits." : "The index holds nothing to draw here."}</Empty>;
+  const layersInOrder = [...new Set(d.nodes.map((n) => n.layer || n.path?.split("/").slice(0, -1).join("/") || ""))];
+  return (
+    <div className="relative flex min-h-0 flex-1 gap-2 max-lg:flex-col md:px-2 md:pb-2">
+      <div className="relative min-h-0 min-w-0 flex-1 overflow-hidden border-line bg-bg md:rounded-xl md:border md:shadow-sheet">
+        {list ? (
+          <div data-testid="arch-list" className="absolute inset-0 overflow-y-auto p-4 pt-14">
+            {layersInOrder.map((layer) => <section key={layer} className="mb-6"><h2 className="mb-1 text-xs text-muted">{layer || "Code"}</h2><ul className="sheet divide-y divide-line">{d.nodes.filter((n) => (n.layer || n.path?.split("/").slice(0, -1).join("/") || "") === layer).map((n) => {
+              const out = d.edges.filter((e) => e.source === n.id);
+              return <li key={n.id}><button type="button" onClick={() => setChosen(n.id)} className={cx("w-full px-4 py-2.5 text-left -outline-offset-2 transition-colors", chosen === n.id ? "bg-marker-wash" : "hover:bg-hover/70")}><span className="font-medium">{n.type === "endpoint" && doubtOf(n) ? <Address path={n.label} doubt={doubtOf(n)} /> : n.label}</span> <span className="text-xs text-faint">{meta(n)}</span>{describe(n) && <span className="block text-[0.8125rem] text-muted">{describe(n)}</span>}{out.length > 0 && <span className="block text-xs text-faint">to {out.map((e) => d.nodes.find((x) => x.id === e.target)?.label).join(", ")}</span>}</button></li>;
+            })}</ul></section>)}
+          </div>
+        ) : <div data-testid="arch-graph" className="absolute inset-0"><Graph nodes={nodes} edges={edges} selected={chosen} onSelect={setChosen} label={`${view} diagram`} minZoom={0.1} /></div>}
+        <div className="absolute top-3 left-3 flex flex-wrap items-center gap-2">
+          <Button size="sm" onClick={() => setAsList(!list)} data-testid="arch-list-toggle">{list ? <PAGE_ICON.architecture className="size-3.5" /> : <List className="size-3.5" />}{list ? "Diagram" : "List"}</Button>
+          {focus > 0 && <Button size="sm" onClick={() => go("calls")}>Show the busiest functions</Button>}
+          {!list && drawn.length < d.nodes.length && <span data-testid="arch-count" className="flex items-center gap-2 rounded-md border border-line bg-bg px-2.5 py-1 text-2xs text-muted shadow-key">The {num(drawn.length)} best connected of {num(d.nodes.length)}<button type="button" data-testid="arch-more" onClick={() => setLimit((n) => n + FIRST)} className="rounded-sm text-text underline underline-offset-3">Show {num(Math.min(FIRST, d.nodes.length - drawn.length))} more</button></span>}
+        </div>
+      </div>
+      {node && <Detail repo={repo} n={node} d={d} go={go} choose={setChosen} hidden={d.edges.filter((e) => (e.source === node.id) !== (e.target === node.id)).map((e) => (e.source === node.id ? e.target : e.source)).filter((x) => !drawn.some((n) => n.id === x))} reveal={(ids) => setNear((s) => new Set([...s, ...ids, node.id]))} close={() => setChosen(null)} />}
+    </div>
+  );
+}
+const Line = ({ dashed }: { dashed?: boolean }) => <svg width="22" height="6" aria-hidden><line x2="22" y1="3" y2="3" stroke="currentColor" strokeWidth="1.5" strokeDasharray={dashed ? "4 3" : undefined} /></svg>;
+
+const meta = (n: ArchNode) => n.meta?.replace(/^1 files\b/, "1 file");
+const describe = (n: ArchNode) => n.detail || (n.type === "layer" && n.label === "Feature" ? "Folders that hold one feature each" : "");
+
+function sizeOf(n: ArchNode, view: DiagramView): number {
+  if (view === "data") return 56 + Math.min(8, n.fields?.length ?? 0) * 18 + ((n.fields?.length ?? 0) > 8 ? 18 : 0);
+  return 54;
+}
+/** The calls view tells no layer: a stored model is data there, everything else is logic. */
+const layerOf = (n: ArchNode): string => n.layer || (n.type === "model" || n.type === "entity" ? "Data" : n.type === "external" ? "External" : n.type === "type" ? "" : "Logic");
+
+function Card({ n, view }: { n: ArchNode; view: DiagramView }) {
+  if (view === "data") return (
+    <div className="text-xs"><div className="flex h-11 items-center gap-2 border-b border-line px-2"><LayerTile layer="Data" className="size-7 [&_svg]:size-3.5" /><span className="mr-auto truncate text-[0.8125rem] font-semibold">{n.label}</span><span className="truncate font-mono text-2xs text-faint">{n.meta}</span></div>
+      <ul className="bg-bg/70 px-3 pt-1.5 pb-1.5">{n.fields?.slice(0, 8).map((f) => <li key={f.name} className="flex h-[18px] justify-between gap-2 font-mono text-2xs"><span className="truncate">{f.name}</span><span className="truncate text-faint">{f.type}</span></li>)}{(n.fields?.length ?? 0) > 8 && <li className="text-2xs text-faint">{n.fields!.length - 8} more</li>}</ul></div>
+  );
+  return (
+    <div className="flex h-full items-center gap-2.5 px-2.5"><LayerTile layer={layerOf(n)} kind={n.type === "endpoint" ? undefined : n.type === "model" ? undefined : "symbol"} method={n.type === "endpoint" ? n.label.split(" ")[0] : undefined} /><div className="flex min-w-0 flex-1 flex-col">
+      <span className={cx("truncate text-[0.8125rem] font-medium", n.type === "endpoint" && "font-mono text-xs")}>{n.type === "endpoint" && doubtOf(n) ? <Address path={n.label.replace(/^[A-Z]+ /, "")} doubt={doubtOf(n)} /> : n.type === "endpoint" ? n.label.replace(/^[A-Z]+ /, "") : n.label}</span>
+      <span className="truncate text-2xs text-faint" title={meta(n)}>{view === "calls" ? (n.path ?? "").split("/").slice(-2).join("/") : meta(n)}</span>
+    </div></div>
+  );
+}
+
+function Detail({ repo, n, d, go, choose, close, hidden, reveal }: { hidden: string[]; reveal: (ids: string[]) => void; repo: string; n: ArchNode; d: Architecture; go: Go; choose: (id: string) => void; close: () => void }) {
+  const router = useRouter(), name = (id: string) => d.nodes.find((x) => x.id === id)?.label ?? id;
+  const out = d.edges.filter((e) => e.source === n.id), into = d.edges.filter((e) => e.target === n.id);
+  const links = (title: string, list: typeof out, other: "source" | "target") => list.length > 0 && (
+    <div className="mt-4"><h3 className="mb-1 text-xs text-muted">{title}</h3><ul>{list.map((e, i) => <li key={i}><button type="button" onClick={() => choose(e[other])} className="flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left hover:bg-hover"><FamilyIcon family={familyOf(e.kind)} className="size-3.5 shrink-0" /><span className="shrink-0 text-muted"><Line dashed={e.certainty === "inferred"} /></span><span className="min-w-0"><span className="block truncate text-[0.8125rem]">{name(e[other])}</span><span className="block truncate text-2xs text-faint">{e.label || KINDS[e.kind] || e.kind}{e.provenance ? `, ${e.provenance}` : ""}</span></span></button></li>)}</ul></div>
+  );
+  return (
+    <aside data-testid="arch-detail" aria-label={`About ${n.label}`} className="shrink-0 overflow-y-auto border border-line bg-panel shadow-sheet p-5 max-lg:h-[40%] md:rounded-xl lg:w-80">
+      <div className="flex items-start justify-between gap-2"><h2 className="font-semibold break-all" {...symbolProps(n.symbol_id && n.path ? { id: n.symbol_id, name: n.label, kind: n.type, path: n.path, start: n.line, end: n.end } : null)}>{n.label}</h2><IconButton label="Close" onClick={close}><X className="size-4" /></IconButton></div>
+      <p className="mt-0.5 text-xs break-all text-faint">{n.meta}</p>
+      {n.type === "endpoint" && doubtOf(n) && <p className="mt-2"><Sure certainty="inferred" provenance={`the address, ${doubtOf(n)}`} /></p>}
+      {describe(n) && <p className="mt-2 text-[0.8125rem] text-muted">{describe(n)}</p>}
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {n.path && <Button size="sm" onClick={() => router.push(codeHref(repo, n.path!, n.line, n.end))}>Open code<ArrowUpRight className="size-3" /></Button>}
+        {hidden.length > 0 && <Button size="sm" data-testid="arch-neighbours" onClick={() => reveal(hidden)}>Draw {plural(new Set(hidden).size, "hidden neighbour")}</Button>}
+        {n.symbol_id && <><Button size="sm" onClick={() => go("flow", n.symbol_id!)}>Follow execution</Button><Button size="sm" onClick={() => go("impact", n.symbol_id!)}>Change impact</Button><Button size="sm" onClick={() => go("calls", n.symbol_id!)}>Calls around it</Button></>}
+      </div>
+      {links("Relies on", out, "target")}{links("Used by", into, "source")}
+    </aside>
+  );
+}
+
+function Split({ side, children }: { side: React.ReactNode; children: React.ReactNode }) {
+  return <div className="flex min-h-0 flex-1 gap-2 max-md:flex-col max-md:overflow-y-auto md:px-2 md:pb-2"><div className="shrink-0 border-line bg-panel p-4 max-md:border-b md:w-80 md:overflow-y-auto md:rounded-xl md:border md:shadow-sheet">{side}</div><div className="min-w-0 flex-1 border-line bg-bg p-5 md:overflow-y-auto md:rounded-xl md:border md:p-8 md:shadow-sheet"><div className="max-w-2xl">{children}</div></div></div>;
+}
+
+const Choice = ({ on, onClick, testid, title, text }: { on: boolean; onClick: () => void; testid: string; title: string; text: string }) => <button type="button" data-testid={testid} aria-current={on || undefined} onClick={onClick} className={cx("block w-full rounded-md px-2.5 py-1.5 text-left transition-colors", on ? "bracketed" : "hover:bg-hover")}><span className="block text-[0.8125rem] font-medium">{title}</span><span className="block text-xs text-muted">{text}</span></button>;
+
+function FlowView({ repo, symbol, show, go }: { repo: string; symbol: number; show: string; go: Go }) {
+  const main = useRepoData<Catalogue>(repo, "catalogue", { limit: 8 }), whole = !symbol && (show === "start" || show === "outside");
+  const id = whole ? 0 : symbol || mainFlow(main.data?.flows ?? [])?.symbol.id || 0, router = useRouter();
+  const flow = useRepoData<Flow>(repo, `flow/${id}`, undefined, { enabled: id > 0, keep: true });
+  const side = <><h2 className="mb-3 font-semibold">Where to begin</h2>
+    <div className="mb-4 grid gap-0.5"><Choice on={whole && show === "start"} testid="flow-show-start" title="How it starts" text="From the command or file that runs first" onClick={() => go("flow", 0, { show: "start" })} /><Choice on={whole && show === "outside"} testid="flow-show-outside" title="Values from outside" text="Where requests, forms and settings end up" onClick={() => go("flow", 0, { show: "outside" })} /></div>
+    <SymbolSearch repo={repo} onPick={(s) => go("flow", s)} /><h3 className="mt-5 mb-1.5 text-xs text-faint">What the program does</h3><div className="max-md:max-h-64 max-md:overflow-y-auto"><FlowList repo={repo} narrow current={id} onPick={(f) => (f.symbol.id ? go("flow", f.symbol.id) : router.push(codeHref(repo, f.path, f.line)))} /></div></>;
+  if (whole) return <Split side={side}>{show === "start" ? <><h2 className="mb-4 text-base font-semibold">How this program starts</h2><Lifecycle repo={repo} /></> : <><h2 className="mb-3 text-base font-semibold">Where values from outside end up</h2><ReachView repo={repo} /></>}</Split>;
+  return <Split side={side}>{!id && main.isError ? <ErrorState title="The starting points could not be loaded" error={main.error} onRetry={() => void main.refetch()} /> : !id ? <Empty title={main.isPending ? "Looking for starting points" : "No starting point was recognised"}>Search for any function to follow it from there.</Empty> : flow.isError ? (isMissing(flow.error) ? <Gone /> : <ErrorState error={flow.error} onRetry={() => void flow.refetch()} />) : !flow.data ? <SkeletonText lines={8} /> : <><h2 className="mb-4 text-base font-semibold break-words">What happens in {flow.data.root.symbol.name}</h2><FlowTree key={id} flow={flow.data} /></>}</Split>;
+}
+
+function ImpactPage({ repo, symbol, path, pasted, go }: { repo: string; symbol: number; path: string; pasted: boolean; go: Go }) {
+  const router = useRouter(), one = useRepoData<Impact>(repo, `impact/${symbol}`, undefined, { enabled: symbol > 0, keep: true }), whole = useRepoData<PathImpact>(repo, "impact", { path }, { enabled: !!path });
+  const busiest = useRepoData<Architecture>(repo, "architecture", { view: "calls" }), info = useRepo(repo), folders = info.data?.overview.modules ?? [];
+  const uses = new Map<string, number>(); for (const e of busiest.data?.edges ?? []) uses.set(e.target, (uses.get(e.target) ?? 0) + 1);
+  const top = [...(busiest.data?.nodes ?? [])].filter((n) => uses.has(n.id)).sort((a, b) => uses.get(b.id)! - uses.get(a.id)!).slice(0, 10);
+  const row = (key: string, on: boolean, label: string, aside: string, run: () => void) => <button key={key} type="button" aria-current={on || undefined} onClick={run} className={cx("flex w-full justify-between gap-2 rounded-md px-2.5 py-1.5 text-left transition-colors text-[0.8125rem]", on ? "bracketed" : "hover:bg-hover")}><span className="truncate">{label}</span><span className="shrink-0 text-xs text-faint">{aside}</span></button>;
+  const side = <><h2 className="mb-3 font-semibold">What would you change?</h2><div className="mb-4"><Choice on={pasted} testid="impact-show-pasted" title="A change I paste" text="From git diff, before it is imported" onClick={() => go("impact", 0, { show: "pasted" })} /></div><SymbolSearch repo={repo} onPick={(s) => go("impact", s)} />
+    {top.length > 0 && <div className="mt-4"><h3 className="mb-1 text-xs text-faint">Used most</h3>{top.map((n) => row(n.id, n.symbol_id === symbol, n.label, plural(uses.get(n.id)!, "caller"), () => go("impact", n.symbol_id!)))}</div>}
+    {folders.length > 0 && <div className="mt-4"><h3 className="mb-1 text-xs text-faint">Or a whole folder</h3>{folders.filter((m) => m.path).slice(0, 10).map((m) => row(m.path, m.path === path, m.name, plural(m.files, "file"), () => go("impact", 0, { path: m.path })))}</div>}</>;
+  if (pasted) return <Split side={side}><Pasted repo={repo} /></Split>;
+  const q = path ? whole : one, d = q.data;
+  return <Split side={side}>{!symbol && !path ? <Empty title="Choose a function, a type or a folder">You will see what relies on it, directly and further away, what may rely on it, which addresses rest on it and which tests would notice.</Empty> : q.isError ? (isMissing(q.error) ? <Gone /> : <ErrorState error={q.error} onRetry={() => void q.refetch()} />) : !d ? <SkeletonText lines={8} /> : "symbol" in d ? (
+    <><div className="mb-4 flex flex-wrap items-center justify-between gap-2"><div className="min-w-0"><h2 className="text-base font-semibold break-all" {...symbolProps(d.symbol)}>If you change {d.symbol.name}</h2><p className="text-xs text-faint">{d.symbol.kind} in {d.symbol.path}</p></div><span className="flex gap-1.5"><ButtonLink size="sm" data-testid="impact-on-map" href={repoHref("architecture", repo, { view: "map", mark: `impact:${d.symbol.id}` })}>Show on the map</ButtonLink><Button size="sm" onClick={() => router.push(codeHref(repo, d.symbol.path, d.symbol.start, d.symbol.end))}>Open code</Button></span></div>
+      <ImpactView key={d.symbol.id} impact={d} name={d.symbol.name} /><Across repo={repo} symbol={symbol} /></>
+  ) : (
+    <><div className="mb-4"><ButtonLink size="sm" className="float-right" data-testid="impact-on-map" href={repoHref("architecture", repo, { view: "map", mark: `impact:${d.path}` })}>Show on the map</ButtonLink><h2 className="text-base font-semibold break-all">If you change something in {baseName(d.path)}</h2><p className="text-xs break-all text-faint">{d.kind === "folder" ? `Folder ${d.path}, ${plural(d.files_inside, "file")}` : d.path}</p></div><ImpactView key={d.path} impact={d} name={baseName(d.path)} /><Across repo={repo} path={path} /></>
+  )}</Split>;
+}
+const Gone = () => <Empty title="That symbol is not in this version">The repository was indexed again since this link was made. Search for the name instead.</Empty>;
+
+function SymbolSearch({ repo, onPick }: { repo: string; onPick: (id: number) => void }) {
+  const [text, setText] = useState(""), q = useDebounced(text.trim(), 180), r = useRepoData<SearchResult>(repo, "search", { q, mode: "symbols" }, { enabled: q.length > 1, keep: true });
+  const list: SymbolRef[] = text.trim().length > 1 ? (r.data?.symbols ?? []).slice(0, 8) : [];
+  return (
+    <div><SearchInput aria-label="Find a function or type" data-testid="symbol-search" placeholder="Find a function or type" value={text} onChange={(e) => setText(e.target.value)} />
+      {text.trim().length > 1 && !list.length && <p role="status" className="mt-1.5 text-xs text-muted">{r.isError ? <>The search did not answer. <button type="button" className="rounded-sm text-text underline underline-offset-3" onClick={() => void r.refetch()}>Try again</button></> : q !== text.trim() || r.isFetching ? "Searching" : `No function or type is called “${text.trim()}”.`}</p>}
+      {list.length > 0 && <ul className="mt-1.5 rounded-lg bg-raised p-1 shadow-pop">{list.map((s) => <li key={s.id}><button type="button" onClick={() => { onPick(s.id); setText(""); }} className="w-full rounded-sm px-2 py-1 text-left hover:bg-hover"><span className="block truncate text-[0.8125rem]">{s.name}</span><span className="block truncate text-2xs text-faint">{s.kind} in {s.path}</span></button></li>)}</ul>}
+    </div>
+  );
+}

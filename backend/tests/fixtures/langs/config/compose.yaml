@@ -1,0 +1,6 @@
+services:
+  api:
+    image: python:3.12
+    depends_on: [db]
+  db:
+    image: postgres:16

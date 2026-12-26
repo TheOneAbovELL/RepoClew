@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>RepoWeave architecture</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;560;620;640;680&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fbfbf9;--panel:#f4f4f0;--raised:#ffffff;--hover:#ebebe5;--line:#dddcd4;--strong:#8b8f88;--text:#1a1e1d;--muted:#4c5552;--marker:#f3d75b;--on-marker:#1a1e1d;--danger:#ad3019}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1213;--panel:#151919;--raised:#1b2021;--hover:#222829;--line:#262c2d;--strong:#66706e;--text:#e4e8e6;--muted:#adb7b4;--marker:#e8c547;--on-marker:#121515;--danger:#ee917f}}
+:root[data-theme=light]{color-scheme:light;--bg:#fbfbf9;--panel:#f4f4f0;--raised:#ffffff;--hover:#ebebe5;--line:#dddcd4;--strong:#8b8f88;--text:#1a1e1d;--muted:#4c5552;--marker:#f3d75b;--on-marker:#1a1e1d;--danger:#ad3019}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1213;--panel:#151919;--raised:#1b2021;--hover:#222829;--line:#262c2d;--strong:#66706e;--text:#e4e8e6;--muted:#adb7b4;--marker:#e8c547;--on-marker:#121515;--danger:#ee917f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 "Hanken Grotesk","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+header,section,footer{max-width:1240px;margin:0 auto;padding-inline:20px}
+header{padding-block:28px 4px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}
+h1{font-size:clamp(30px,4vw,40px);line-height:1.05;font-weight:680;letter-spacing:-.02em;margin:0}
+header p{grid-column:1/-1;margin:8px 0 0;max-width:68ch;color:var(--muted)}
+nav{position:sticky;top:0;z-index:1;background:var(--bg);border-bottom:1px solid var(--line);margin-top:14px}
+nav div{max-width:1240px;margin:0 auto;padding-inline:10px;display:flex;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;padding:12px 10px;font-size:14px;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent}
+nav a:hover{color:var(--text)}
+nav a[aria-current]{color:var(--text);border-color:var(--marker)}
+a:focus-visible,.scroll:focus-visible{outline:2px solid var(--strong);outline-offset:2px}
+section{padding-block:34px 30px}
+section+section{border-top:1px solid var(--line)}
+h2{font-size:27px;line-height:1.15;font-weight:660;letter-spacing:-.012em;margin:0 0 6px}
+section p{margin:0;max-width:74ch;color:var(--muted)}
+section p.claim{color:var(--text);font-size:18px;line-height:1.4;font-weight:560;margin-bottom:6px}
+figure{margin:20px 0 14px}
+.scroll{overflow-x:auto}
+.scroll svg{display:block;width:100%;min-width:980px;height:auto}
+.from{font-size:13.5px}
+section p.from{max-width:none}
+code{font:12.5px "JetBrains Mono",Consolas,monospace;overflow-wrap:anywhere;margin-right:8px}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;list-style:none;margin:0 auto;padding:16px 20px 0;max-width:1240px;font-size:14px;color:var(--muted)}
+.key li{display:flex;align-items:center;gap:8px}
+footer{padding-block:20px 48px;font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
+@media print{nav{position:static}.scroll svg{min-width:0}section{break-inside:avoid}}
+
+.diagram{font-family:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;font-size:12.5px;fill:var(--text)}
+.diagram text{stroke:none}
+.diagram .ground{fill:var(--panel)}
+.diagram .bracket{fill:none;stroke:var(--strong);stroke-width:2}
+.diagram .zone.off .bracket{stroke-dasharray:5 4}
+.diagram .zt{font-size:14px;font-weight:640}
+.diagram .zn{font-size:12.5px;font-weight:400;fill:var(--muted)}
+.diagram .s{fill:var(--raised);stroke:var(--strong);stroke-width:1.2}
+.diagram .s.n{fill:none}
+.diagram .box text{text-anchor:middle}
+.diagram .box.left text{text-anchor:start}
+.diagram .box.left text.right{text-anchor:end}
+.diagram .t{font-size:13.5px;font-weight:620}
+.diagram .d{font-size:12.5px;fill:var(--muted)}
+.diagram .m{font-family:"JetBrains Mono",Consolas,ui-monospace,monospace;font-size:11px;fill:var(--muted)}
+.diagram .strong{fill:var(--text)}
+.diagram .out .s{fill:var(--hover);stroke:none}
+.diagram .stop .s{fill:var(--bg);stroke:var(--danger)}
+.diagram .stop .t{fill:var(--danger)}
+.diagram .ask .s{fill:var(--bg)}
+.diagram .ask .t{font-weight:560;font-size:13px}
+.diagram .hl .s{fill:var(--marker);stroke:var(--marker)}
+.diagram .hl .s.n{stroke:var(--on-marker);fill:none;stroke-width:1}
+.diagram .hl text{fill:var(--on-marker)}
+.diagram .dash .s{stroke-dasharray:5 4}
+.diagram .rule{stroke:var(--line);fill:none}
+.diagram .hl .rule{stroke:var(--on-marker);opacity:.35}
+.diagram .line{fill:none;stroke:var(--strong);stroke-width:1.4}
+.diagram .line.dash{stroke-dasharray:5 4}
+.diagram .line.stop{stroke:var(--danger)}
+.diagram .head path{fill:var(--strong)}
+.diagram .head.stop path{fill:var(--danger)}
+.diagram .crow path{fill:none;stroke:var(--strong);stroke-width:1.4}
+.diagram .lt{font-size:12.5px;fill:var(--text);paint-order:stroke;stroke:var(--bg)!important;stroke-width:7px;stroke-linejoin:round}
+.diagram .lt.on{stroke:var(--panel)!important}
+.diagram .lt.stop{fill:var(--danger)}
+.diagram .big{font-size:14px;font-weight:640}
+</style>
+</head>
+<body>
+<header><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M7.5 3.5H4v17h3.5M16.5 3.5H20v17h-3.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="7" y="10" width="10" height="4" fill="var(--marker)"/></svg><h1>RepoWeave architecture</h1><p>How the parts work together, from the browser to the engine. 16 diagrams, drawn from the source and not from the plan.</p></header>
+<nav aria-label="Diagrams"><div><a href="#system">The whole system</a><a href="#layers">Layers and modules</a><a href="#worker">Inside the worker</a><a href="#states">States of a job</a><a href="#import">Importing a repository</a><a href="#linking">Order of linking</a><a href="#call">How a call finds its target</a><a href="#readers">What reads the graph</a><a href="#request">Checks before an answer</a><a href="#ask">From a question to an answer</a><a href="#explain">Explaining a selection</a><a href="#provider">Which provider answers</a><a href="#impact">What a change can reach</a><a href="#data">Data model</a><a href="#journey">A person's way through the interface</a><a href="#deploy">Where it runs</a></div></nav>
+<main>
+<section id="system">
+<h2>The whole system</h2>
+<p class="claim">Two kinds of process share one engine, one database and one store.</p>
+<p>The API answers people. The worker imports repositories. They never talk to each other directly: a job is a row in the database, and results are rows and packs. GitHub is asked by both, the API for the description of a repository and the worker for its archive. Both processes call the same engine, which knows nothing about the web or the database.</p>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="The whole system"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 852" width="1200" height="852" class="diagram" role="img" aria-label="Browser, API process, worker, engine, database, object storage and the optional GitHub, model provider and MCP connections"><defs><marker id="system-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="system-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="system-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<g class="zone "><rect class="ground" x="16" y="16" width="290" height="470"/><path class="bracket" d="M30 16H16V486H30M292 16H306V486H292"/><text class="zt" x="36" y="40">Browser</text></g>
+<g class="zone "><rect class="ground" x="400" y="16" width="420" height="470"/><path class="bracket" d="M414 16H400V486H414M806 16H820V486H806"/><text class="zt" x="420" y="40">API process<tspan class="zn" dx="8">FastAPI, keeps no state of its own</tspan></text></g>
+<g class="zone "><rect class="ground" x="400" y="594" width="420" height="242"/><path class="bracket" d="M414 594H400V836H414M806 594H820V836H806"/><text class="zt" x="420" y="618">Worker</text></g>
+<g class="zone "><rect class="ground" x="900" y="130" width="284" height="390"/><path class="bracket" d="M914 130H900V520H914M1170 130H1184V520H1170"/><text class="zt" x="920" y="154">Kept data</text></g>
+<g class="zone off"><rect class="ground" x="16" y="512" width="290" height="324"/><path class="bracket" d="M30 512H16V836H30M292 512H306V836H292"/><text class="zt" x="36" y="536">Same computer, on request</text></g>
+<path class="line " d="M306 77L420 77" marker-end="url(#system-arrow)" data-ends="|guard"/>
+<path class="line " d="M511 100L511 118" marker-end="url(#system-arrow)" data-ends="guard|static"/>
+<path class="line " d="M709 100L709 118" marker-end="url(#system-arrow)" data-ends="guard|routes"/>
+<path class="line " d="M709 176L709 194" marker-end="url(#system-arrow)" data-ends="routes|access"/>
+<path class="line " d="M610 240L610 258" marker-end="url(#system-arrow)" data-ends="access|ai"/>
+<path class="line " d="M610 304L610 322" marker-end="url(#system-arrow)" data-ends="ai|services"/>
+<path class="line " d="M605 368L605 408" marker-end="url(#system-arrow)" data-ends="services|iso"/>
+<path class="line  dash" d="M800 281L839 281Q846 281 846 274L846 76Q846 69 853 69L930 69" marker-end="url(#system-arrow)" data-ends="ai|model"/>
+<path class="line " d="M800 337L859 337Q866 337 866 330L866 258Q866 251 873 251L930 251" marker-end="url(#system-arrow)" data-ends="services|db"/>
+<path class="line " d="M800 353L930 353" marker-end="url(#system-arrow)" data-ends="services|st"/>
+<path class="line " d="M610 470L610 512" marker-end="url(#system-arrow)" data-ends="iso|engine"/>
+<path class="line " d="M524 634L524 568" marker-end="url(#system-arrow)" data-ends="parse|engine"/>
+<path class="line " d="M709 634L709 568" marker-end="url(#system-arrow)" data-ends="job|engine"/>
+<path class="line " d="M618 676L598 676" marker-end="url(#system-arrow)" data-ends="job|parse"/>
+<path class="line " d="M800 775L881 775Q888 775 888 768L888 290Q888 283 895 283L930 283" marker-end="url(#system-arrow)" data-ends="sup|db"/>
+<path class="line " d="M709 754L709 718" marker-end="url(#system-arrow)" data-ends="sup|job"/>
+<path class="line " d="M800 650L881 650Q888 650 888 643L888 290Q888 283 895 283L930 283" marker-end="url(#system-arrow)" data-ends="job|db"/>
+<path class="line " d="M800 650L881 650Q888 650 888 643L888 455Q888 448 895 448L930 448" marker-end="url(#system-arrow)" data-ends="job|st"/>
+<path class="line  dash" d="M800 702L859 702Q866 702 866 709L866 722Q866 729 873 729L930 729" marker-end="url(#system-arrow)" data-ends="job|github"/>
+<path class="line " d="M161 598L161 672" marker-end="url(#system-arrow)" marker-start="url(#system-arrow)" data-ends="assistant|mcp"/>
+<path class="line " d="M286 735L346 735Q353 735 353 728L353 352Q353 345 360 345L420 345" marker-end="url(#system-arrow)" data-ends="mcp|services"/>
+<g class="box step left" data-id="pages"><rect class="s" x="36" y="54" width="250" height="64" rx="4"/><text class="t" x="50" y="74.5">Pages</text><text class="d" x="50" y="91.5">Projects, import, overview, learn,</text><text class="d" x="50" y="107.5">docs, compare, settings</text></g>
+<g class="box step left" data-id="work"><rect class="s" x="36" y="132" width="250" height="64" rx="4"/><text class="t" x="50" y="152.5">Workspace</text><text class="d" x="50" y="169.5">Monaco editor with explain, context,</text><text class="d" x="50" y="185.5">execution flow, learn and ask</text></g>
+<g class="box step left" data-id="arch"><rect class="s" x="36" y="210" width="250" height="64" rx="4"/><text class="t" x="50" y="230.5">Architecture</text><text class="d" x="50" y="247.5">Map, flows and change impact, drawn</text><text class="d" x="50" y="263.5">with React Flow and dagre</text></g>
+<g class="box step left" data-id="folder"><rect class="s" x="36" y="288" width="250" height="64" rx="4"/><text class="t" x="50" y="308.5">Folder import</text><text class="d" x="50" y="325.5">Packs a folder into a ZIP before</text><text class="d" x="50" y="341.5">it is sent</text></g>
+<g class="box step left" data-id="cache"><rect class="s" x="36" y="392" width="250" height="74" rx="4"/><text class="t" x="50" y="417.5">Query cache</text><text class="d" x="50" y="434.5">TanStack Query, by repository.</text><text class="d" x="50" y="450.5">Dropped when a new version is ready</text></g>
+<g class="box step" data-id="guard"><rect class="s" x="420" y="54" width="380" height="46" rx="4"/><text class="t" x="610" y="73.5">Guard</text><text class="d" x="610" y="90.5">Request id, origin and size checks, security headers</text></g>
+<g class="box step" data-id="static"><rect class="s" x="420" y="118" width="182" height="58" rx="4"/><text class="t" x="511" y="143.5">Static interface</text><text class="d" x="511" y="160.5">Built pages, no Node here</text></g>
+<g class="box step" data-id="routes"><rect class="s" x="618" y="118" width="182" height="58" rx="4"/><text class="t" x="709" y="143.5">Routes</text><text class="d" x="709" y="160.5">79 addresses under /api</text></g>
+<g class="box step" data-id="access"><rect class="s" x="420" y="194" width="380" height="46" rx="4"/><text class="t" x="610" y="213.5">Access</text><text class="d" x="610" y="230.5">Session, ownership, rate limits, slots per person</text></g>
+<g class="box step" data-id="ai"><rect class="s" x="420" y="258" width="380" height="46" rx="4"/><text class="t" x="610" y="277.5">Answers (ai)</text><text class="d" x="610" y="294.5">Questions, evidence, checks, choice of provider</text></g>
+<g class="box step" data-id="services"><rect class="s" x="420" y="322" width="380" height="46" rx="4"/><text class="t" x="610" y="341.5">Graph readers (services)</text><text class="d" x="610" y="358.5">RepoGraph and everything that reads through it</text></g>
+<g class="box many" data-id="iso"><rect class="s" x="430" y="418" width="370" height="52" rx="4"/><rect class="s" x="425" y="413" width="370" height="52" rx="4"/><rect class="s" x="420" y="408" width="370" height="52" rx="4"/><text class="t" x="605" y="430.5">Analysis processes, up to 3</text><text class="d" x="605" y="447.5">Parse source for one request, killed when too slow</text></g>
+<g class="box step hl" data-id="engine"><rect class="s" x="400" y="512" width="420" height="56" rx="4"/><text class="t" x="610" y="536.5">Engine: codescope.intel</text><text class="d" x="610" y="553.5">Languages, parsing, linking, explanations, flow. Pure functions.</text></g>
+<g class="box many" data-id="parse"><rect class="s" x="430" y="644" width="168" height="74" rx="4"/><rect class="s" x="425" y="639" width="168" height="74" rx="4"/><rect class="s" x="420" y="634" width="168" height="74" rx="4"/><text class="t" x="504" y="659">Parsing processes</text><text class="t" x="504" y="676">1 to 6</text><text class="d" x="504" y="693">One file at a time</text></g>
+<g class="box step" data-id="job"><rect class="s" x="618" y="634" width="182" height="84" rx="4"/><text class="t" x="709" y="664.5">Job process</text><text class="d" x="709" y="681.5">Read, parse, link,</text><text class="d" x="709" y="697.5">store, publish</text></g>
+<g class="box step" data-id="sup"><rect class="s" x="420" y="754" width="380" height="62" rx="4"/><text class="t" x="610" y="773.5">Supervisor</text><text class="d" x="610" y="790.5">Claims jobs, reports every 10 s, ends a job after 60 min.</text><text class="d" x="610" y="806.5">A second lane takes small archives meanwhile</text></g>
+<g class="box store" data-id="db"><path class="s" d="M930 177a112 9 0 0 1 224 0V305a112 9 0 0 1 -224 0Z"/><path class="s n" d="M930 177a112 9 0 0 0 224 0"/><text class="t" x="1042" y="220.5">Database</text><text class="d" x="1042" y="237.5">SQLite or PostgreSQL</text><text class="d" x="1042" y="253.5">Accounts, sessions, queue</text><text class="d" x="1042" y="269.5">Files, symbols, relationships</text><text class="d" x="1042" y="285.5">Conversations, notes, usage</text></g>
+<g class="box store" data-id="st"><path class="s" d="M930 345a112 9 0 0 1 224 0V491a112 9 0 0 1 -224 0Z"/><path class="s n" d="M930 345a112 9 0 0 0 224 0"/><text class="t" x="1042" y="397.5">Object storage</text><text class="d" x="1042" y="414.5">Local folder or S3</text><text class="d" x="1042" y="430.5">Source and parse results in packs</text><text class="d" x="1042" y="446.5">Word index, state of the links</text><text class="d" x="1042" y="462.5">Uploads until they are read</text></g>
+<g class="box out" data-id="model"><rect class="s" x="930" y="32" width="224" height="74" rx="4"/><text class="t" x="1042" y="57.5">Model provider</text><text class="d" x="1042" y="74.5">Optional. Gets selected code only,</text><text class="d" x="1042" y="90.5">if the owner switched AI on</text></g>
+<g class="box out" data-id="github"><rect class="s" x="930" y="700" width="224" height="58" rx="4"/><text class="t" x="1042" y="725.5">GitHub</text><text class="d" x="1042" y="742.5">Optional. Fixed hosts only</text></g>
+<g class="box out" data-id="assistant"><rect class="s" x="36" y="552" width="250" height="46" rx="4"/><text class="t" x="161" y="579.5">Coding assistant</text></g>
+<g class="box step" data-id="mcp"><rect class="s" x="36" y="672" width="250" height="126" rx="4"/><text class="t" x="161" y="707.5">MCP server</text><text class="d" x="161" y="724.5">python -m repoweave mcp</text><text class="d" x="161" y="756.5">Read-only, 10 tools, and only the</text><text class="d" x="161" y="772.5">repositories named at the start</text></g>
+<text class="lt " text-anchor="middle" x="353" y="73.5">HTTPS,</text>
+<text class="lt " text-anchor="middle" x="353" y="88.5">cookie</text>
+<text class="lt " text-anchor="middle" x="610" y="498">runs</text>
+<text class="lt " text-anchor="middle" x="524" y="586">runs</text>
+<text class="lt " text-anchor="middle" x="709" y="586">links with</text>
+<text class="lt " text-anchor="middle" x="161" y="639">standard input and output</text>
+<text class="lt " text-anchor="middle" x="353" y="436.5">same graph</text>
+<text class="lt " text-anchor="middle" x="353" y="451.5">readers</text>
+</svg></div></figure>
+<p class="from">Drawn from <code>main.py</code> <code>guard.py</code> <code>worker.py</code> <code>mcp.py</code> <code>services/isolated.py</code> <code>storage.py</code> <code>db.py</code></p>
+</section>
+<ul class="key" aria-label="What the shapes mean"><li><svg viewBox="0 0 44 26" width="44" height="26" class="diagram" aria-hidden="true"><g class="box end"><rect class="s" x="2" y="2" width="40" height="22" rx="11"/></g></svg>Start or end</li><li><svg viewBox="0 0 44 26" width="44" height="26" class="diagram" aria-hidden="true"><g class="box ask"><path class="s" d="M22 1L43 13L22 25L1 13Z"/></g></svg>Decision</li><li><svg viewBox="0 0 44 26" width="44" height="26" class="diagram" aria-hidden="true"><g class="box store"><path class="s" d="M4 5a18 4 0 0 1 36 0V21a18 4 0 0 1-36 0Z"/><path class="s n" d="M4 5a18 4 0 0 0 36 0"/></g></svg>Stored data</li><li><svg viewBox="0 0 44 26" width="44" height="26" class="diagram" aria-hidden="true"><g class="box part"><rect class="s" x="2" y="2" width="40" height="22" rx="3"/><path class="s n" d="M7 2V24M37 2V24"/></g></svg>Has its own part</li><li><svg viewBox="0 0 44 26" width="44" height="26" class="diagram" aria-hidden="true"><g class="box many"><rect class="s" x="7" y="7" width="34" height="17" rx="3"/><rect class="s" x="2" y="2" width="34" height="17" rx="3"/></g></svg>Several at once</li><li><svg viewBox="0 0 44 26" width="44" height="26" class="diagram" aria-hidden="true"><g class="box out"><rect class="s" x="2" y="2" width="40" height="22" rx="3"/></g></svg>Outside RepoWeave</li><li><svg viewBox="0 0 44 26" width="44" height="26" class="diagram" aria-hidden="true"><g class="box stop"><rect class="s" x="2" y="2" width="40" height="22" rx="3"/></g></svg>Refused or failed</li><li><svg viewBox="0 0 44 26" width="44" height="26" class="diagram" aria-hidden="true"><g class="box step dash"><rect class="s" x="2" y="2" width="40" height="22" rx="3"/></g></svg>Only if switched on</li><li><svg viewBox="0 0 44 26" width="44" height="26" class="diagram" aria-hidden="true"><g class="box step hl"><rect class="s" x="2" y="2" width="40" height="22" rx="3"/></g></svg>What it is about</li></ul>
+<section id="layers">
+<h2>Layers and modules</h2>
+<p class="claim">Each layer may use the ones below it.</p>
+<p>A layer can use everything beneath it, not only its neighbour. The red arrow marks the two places that reach upwards today: services/documents.py uses the wording and routing of ai, and services/indexer.py builds the word index there.</p>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="Layers and modules"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 848" width="1200" height="848" class="diagram" role="img" aria-label="Five layers: interface, api, ai, services and intel, with their modules, and the shared modules beside them"><defs><marker id="layers-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="layers-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="layers-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<g class="zone "><rect class="ground" x="16" y="16" width="884" height="96"/><path class="bracket" d="M30 16H16V112H30M886 16H900V112H886"/><text class="zt" x="36" y="40">Interface<tspan class="zn" dx="8">frontend/src, 7,449 lines of TypeScript</tspan></text></g>
+<g class="zone "><rect class="ground" x="16" y="140" width="884" height="92"/><path class="bracket" d="M30 140H16V232H30M886 140H900V232H886"/><text class="zt" x="36" y="164">api<tspan class="zn" dx="8">6 modules, 1,406 lines</tspan></text></g>
+<g class="zone "><rect class="ground" x="16" y="260" width="884" height="170"/><path class="bracket" d="M30 260H16V430H30M886 260H900V430H886"/><text class="zt" x="36" y="284">ai<tspan class="zn" dx="8">31 modules, 6,387 lines</tspan></text></g>
+<g class="zone "><rect class="ground" x="16" y="458" width="884" height="176"/><path class="bracket" d="M30 458H16V634H30M886 458H900V634H886"/><text class="zt" x="36" y="482">services<tspan class="zn" dx="8">32 modules, 9,912 lines</tspan></text></g>
+<g class="zone "><rect class="ground" x="16" y="662" width="884" height="170"/><path class="bracket" d="M30 662H16V832H30M886 662H900V832H886"/><text class="zt" x="36" y="686">intel<tspan class="zn" dx="8">the engine, 33 modules, 17,364 lines</tspan></text></g>
+<g class="zone "><rect class="ground" x="930" y="140" width="254" height="494"/><path class="bracket" d="M944 140H930V634H944M1170 140H1184V634H1170"/><text class="zt" x="950" y="164">Beside the layers</text></g>
+<path class="line " d="M458 112L458 140" marker-end="url(#layers-arrow)" data-ends="|"/>
+<path class="line " d="M458 232L458 260" marker-end="url(#layers-arrow)" data-ends="|"/>
+<path class="line " d="M458 430L458 458" marker-end="url(#layers-arrow)" data-ends="|"/>
+<path class="line " d="M458 634L458 662" marker-end="url(#layers-arrow)" data-ends="|"/>
+<path class="line stop" d="M250 458L250 430" marker-end="url(#layers-arrow-stop)" data-ends="|"/>
+<path class="line " d="M900 186L930 186" marker-end="url(#layers-arrow)" data-ends="|"/>
+<path class="line " d="M900 345L930 345" marker-end="url(#layers-arrow)" data-ends="|"/>
+<path class="line " d="M900 546L930 546" marker-end="url(#layers-arrow)" data-ends="|"/>
+<path class="line  dash" d="M930 747L900 747" data-ends="pure|"/>
+<g class="box step left" data-id="Interface/Pages"><rect class="s" x="34" y="54" width="161.6" height="44" rx="4"/><text class="t" x="48" y="75">Pages</text></g>
+<g class="box step left" data-id="Interface/Workspace"><rect class="s" x="205.6" y="54" width="161.6" height="44" rx="4"/><text class="t" x="219.6" y="75">Workspace</text></g>
+<g class="box step left" data-id="Interface/Graphs and map"><rect class="s" x="377.2" y="54" width="161.6" height="44" rx="4"/><text class="t" x="391.2" y="75">Graphs and map</text></g>
+<g class="box step left" data-id="Interface/Shared parts"><rect class="s" x="548.8" y="54" width="161.6" height="44" rx="4"/><text class="t" x="562.8" y="75">Shared parts</text></g>
+<g class="box step left" data-id="Interface/State and API client"><rect class="s" x="720.4" y="54" width="161.6" height="44" rx="4"/><text class="t" x="734.4" y="75">State and API client</text></g>
+<g class="box step left" data-id="api/accounts"><rect class="s" x="34" y="178" width="133" height="40" rx="4"/><text class="t" x="48" y="199">accounts</text></g>
+<g class="box step left" data-id="api/repositories"><rect class="s" x="177" y="178" width="133" height="40" rx="4"/><text class="t" x="191" y="199">repositories</text></g>
+<g class="box step left" data-id="api/comprehension"><rect class="s" x="320" y="178" width="133" height="40" rx="4"/><text class="t" x="334" y="199">comprehension</text></g>
+<g class="box step left" data-id="api/analysis"><rect class="s" x="463" y="178" width="133" height="40" rx="4"/><text class="t" x="477" y="199">analysis</text></g>
+<g class="box step left" data-id="api/providers"><rect class="s" x="606" y="178" width="133" height="40" rx="4"/><text class="t" x="620" y="199">providers</text></g>
+<g class="box step left" data-id="api/schemas"><rect class="s" x="749" y="178" width="133" height="40" rx="4"/><text class="t" x="763" y="199">schemas</text></g>
+<g class="box step left" data-id="ai/Question"><rect class="s" x="34" y="298" width="133" height="118" rx="4"/><text class="t" x="48" y="319">Question</text><text class="m" x="48" y="336">pipeline</text><text class="m" x="48" y="351">question</text><text class="m" x="48" y="366">resolve</text><text class="m" x="48" y="381">task</text><text class="m" x="48" y="396">answers</text></g>
+<g class="box step left" data-id="ai/Search"><rect class="s" x="177" y="298" width="133" height="118" rx="4"/><text class="t" x="191" y="319">Search</text><text class="m" x="191" y="336">retrieval</text><text class="m" x="191" y="351">wordindex</text><text class="m" x="191" y="366">vocabulary</text><text class="m" x="191" y="381">words</text><text class="m" x="191" y="396">absence</text></g>
+<g class="box step left" data-id="ai/Answers"><rect class="s" x="320" y="298" width="133" height="118" rx="4"/><text class="t" x="334" y="319">Answers</text><text class="m" x="334" y="336">subject_answers</text><text class="m" x="334" y="351">run_answers</text><text class="m" x="334" y="366">change_answers</text><text class="m" x="334" y="381">data_answers</text><text class="m" x="334" y="396">list_answers</text><text class="m" x="334" y="411">repository</text></g>
+<g class="box step left" data-id="ai/Walks"><rect class="s" x="463" y="298" width="133" height="118" rx="4"/><text class="t" x="477" y="319">Walks</text><text class="m" x="477" y="336">traverse</text><text class="m" x="477" y="351">runs</text><text class="m" x="477" y="366">statements</text><text class="m" x="477" y="381">kinds</text><text class="m" x="477" y="396">notes</text></g>
+<g class="box step left" data-id="ai/Wording"><rect class="s" x="606" y="298" width="133" height="118" rx="4"/><text class="t" x="620" y="319">Wording</text><text class="m" x="620" y="336">compose</text><text class="m" x="620" y="351">comprehension</text><text class="m" x="620" y="366">summaries</text><text class="m" x="620" y="381">markdown</text><text class="m" x="620" y="396">addresses</text></g>
+<g class="box step left" data-id="ai/Model"><rect class="s" x="749" y="298" width="133" height="118" rx="4"/><text class="t" x="763" y="319">Model</text><text class="m" x="763" y="336">assistant</text><text class="m" x="763" y="351">prompts</text><text class="m" x="763" y="366">routing</text><text class="m" x="763" y="381">providers</text><text class="m" x="763" y="396">vendors</text></g>
+<g class="box step left" data-id="services/Import"><rect class="s" x="34" y="496" width="133" height="124" rx="4"/><text class="t" x="48" y="517">Import</text><text class="m" x="48" y="534">indexer, archive</text><text class="m" x="48" y="549">classify, parsed</text><text class="m" x="48" y="564">parse_job, rows</text><text class="m" x="48" y="579">github, scip_job</text><text class="m" x="48" y="594">compiler_index</text><text class="m" x="48" y="609">unresolved</text></g>
+<g class="box step left" data-id="services/Graph"><rect class="s" x="177" y="496" width="133" height="124" rx="4"/><text class="t" x="191" y="517">Graph</text><text class="m" x="191" y="534">graph</text><text class="m" x="191" y="549">reader</text><text class="m" x="191" y="564">navigation</text><text class="m" x="191" y="579">textsearch</text><text class="m" x="191" y="594">owners</text></g>
+<g class="box step left" data-id="services/Follow"><rect class="s" x="320" y="496" width="133" height="124" rx="4"/><text class="t" x="334" y="517">Follow</text><text class="m" x="334" y="534">flows</text><text class="m" x="334" y="549">execution</text><text class="m" x="334" y="564">trace</text><text class="m" x="334" y="579">verdict</text><text class="m" x="334" y="594">behaviour</text></g>
+<g class="box step left" data-id="services/Change"><rect class="s" x="463" y="496" width="133" height="124" rx="4"/><text class="t" x="477" y="517">Change</text><text class="m" x="477" y="534">impact</text><text class="m" x="477" y="549">contracts</text><text class="m" x="477" y="564">compare</text><text class="m" x="477" y="579">pending, patch</text><text class="m" x="477" y="594">signature</text></g>
+<g class="box step left" data-id="services/Show"><rect class="s" x="606" y="496" width="133" height="124" rx="4"/><text class="t" x="620" y="517">Show</text><text class="m" x="620" y="534">map</text><text class="m" x="620" y="549">learning</text><text class="m" x="620" y="564">documents</text><text class="m" x="620" y="579">semantic</text></g>
+<g class="box step left" data-id="services/Isolation"><rect class="s" x="749" y="496" width="133" height="124" rx="4"/><text class="t" x="763" y="517">Isolation</text><text class="m" x="763" y="534">isolated</text><text class="m" x="763" y="549">analysis_jobs</text></g>
+<g class="box step hl left" data-id="intel/Languages"><rect class="s" x="34" y="700" width="112.57142857142857" height="118" rx="4"/><text class="t" x="48" y="721">Languages</text><text class="m" x="48" y="738">languages</text><text class="m" x="48" y="753">templates</text><text class="m" x="48" y="768">markup</text></g>
+<g class="box step hl left" data-id="intel/Parsing"><rect class="s" x="156.57142857142856" y="700" width="112.57142857142857" height="118" rx="4"/><text class="t" x="170.57142857142856" y="721">Parsing</text><text class="m" x="170.57142857142856" y="738">parsing</text><text class="m" x="170.57142857142856" y="753">imports</text><text class="m" x="170.57142857142856" y="768">classes</text><text class="m" x="170.57142857142856" y="783">model</text></g>
+<g class="box step hl left" data-id="intel/Frameworks"><rect class="s" x="279.1428571428571" y="700" width="112.57142857142857" height="118" rx="4"/><text class="t" x="293.1428571428571" y="721">Frameworks</text><text class="m" x="293.1428571428571" y="738">frameworks</text><text class="m" x="293.1428571428571" y="753">wiring, events</text><text class="m" x="293.1428571428571" y="768">stages</text><text class="m" x="293.1428571428571" y="783">configuring</text><text class="m" x="293.1428571428571" y="798">rust_routes</text></g>
+<g class="box step hl left" data-id="intel/Linking"><rect class="s" x="401.7142857142857" y="700" width="112.57142857142857" height="118" rx="4"/><text class="t" x="415.7142857142857" y="721">Linking</text><text class="m" x="415.7142857142857" y="738">linking</text><text class="m" x="415.7142857142857" y="753">linkstate</text><text class="m" x="415.7142857142857" y="768">connecting</text><text class="m" x="415.7142857142857" y="783">scip</text><text class="m" x="415.7142857142857" y="798">scip_merge</text><text class="m" x="415.7142857142857" y="813">common_names</text></g>
+<g class="box step hl left" data-id="intel/Explaining"><rect class="s" x="524.2857142857142" y="700" width="112.57142857142857" height="118" rx="4"/><text class="t" x="538.2857142857142" y="721">Explaining</text><text class="m" x="538.2857142857142" y="738">explain</text><text class="m" x="538.2857142857142" y="753">concepts</text><text class="m" x="538.2857142857142" y="768">naming</text><text class="m" x="538.2857142857142" y="783">navigate</text></g>
+<g class="box step hl left" data-id="intel/Flow"><rect class="s" x="646.8571428571429" y="700" width="112.57142857142857" height="118" rx="4"/><text class="t" x="660.8571428571429" y="721">Flow</text><text class="m" x="660.8571428571429" y="738">flow</text><text class="m" x="660.8571428571429" y="753">flow_facts</text><text class="m" x="660.8571428571429" y="768">flow_effects</text><text class="m" x="660.8571428571429" y="783">fields</text><text class="m" x="660.8571428571429" y="798">library</text></g>
+<g class="box step hl left" data-id="intel/Project"><rect class="s" x="769.4285714285714" y="700" width="112.57142857142857" height="118" rx="4"/><text class="t" x="783.4285714285714" y="721">Project</text><text class="m" x="783.4285714285714" y="738">overview</text><text class="m" x="783.4285714285714" y="753">hierarchy</text><text class="m" x="783.4285714285714" y="768">units</text><text class="m" x="783.4285714285714" y="783">lifecycle</text><text class="m" x="783.4285714285714" y="798">ownership</text></g>
+<g class="box step left" data-id="core1"><rect class="s" x="948" y="178" width="218" height="84" rx="4"/><text class="t" x="962" y="209.5">Start</text><text class="m" x="962" y="226.5">__main__, main</text><text class="m" x="962" y="241.5">worker, mcp</text></g>
+<g class="box step left" data-id="core2"><rect class="s" x="948" y="276" width="218" height="84" rx="4"/><text class="t" x="962" y="307.5">Protect</text><text class="m" x="962" y="324.5">guard</text><text class="m" x="962" y="339.5">security</text></g>
+<g class="box step left" data-id="core3"><rect class="s" x="948" y="374" width="218" height="100" rx="4"/><text class="t" x="962" y="406">Keep</text><text class="m" x="962" y="423">db, models, migrations</text><text class="m" x="962" y="438">storage</text><text class="m" x="962" y="453">backup, housekeeping</text></g>
+<g class="box step left" data-id="core4"><rect class="s" x="948" y="488" width="218" height="84" rx="4"/><text class="t" x="962" y="519.5">Run</text><text class="m" x="962" y="536.5">config</text><text class="m" x="962" y="551.5">logs</text></g>
+<g class="box out" data-id="pure"><rect class="s" x="930" y="705" width="254" height="84" rx="4"/><text class="t" x="1057" y="727.5">No web, no database, no AI</text><text class="d" x="1057" y="744.5">Standard library and tree-sitter</text><text class="d" x="1057" y="760.5">only, so a desktop version</text><text class="d" x="1057" y="776.5">can reuse it</text></g>
+<text class="d" text-anchor="start" x="262" y="449">documents and indexer</text>
+<text class="d" text-anchor="start" x="470" y="131">HTTP only</text>
+<text class="d" text-anchor="start" x="470" y="251">imports</text>
+<text class="d" text-anchor="start" x="470" y="449">imports</text>
+<text class="d" text-anchor="start" x="470" y="653">imports</text>
+</svg></div></figure>
+<p class="from">Drawn from <code>AGENTS.md</code> <code>services/documents.py</code> <code>services/indexer.py</code> <code>intel/__init__.py</code></p>
+</section>
+<section id="worker">
+<h2>Inside the worker</h2>
+<p class="claim">Every process that touches imported code can be killed without losing the job.</p>
+<p>The supervisor only claims, watches and ends. If a file is too slow, its parsing process dies and that one file is marked. If the job process dies, the job goes back to the queue and continues after its last finished step.</p>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="Inside the worker"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" class="diagram" role="img" aria-label="The queue feeds two lanes of the worker, each with a job process and parsing processes"><defs><marker id="worker-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="worker-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="worker-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<g class="zone "><rect class="ground" x="326" y="16" width="858" height="388"/><path class="bracket" d="M340 16H326V404H340M1170 16H1184V404H1170"/><text class="zt" x="346" y="40">Worker<tspan class="zn" dx="8">a small tree of processes, because imported code is hostile input</tspan></text></g>
+<path class="line " d="M192 91L350 91" marker-end="url(#worker-arrow)" data-ends="queue|l1"/>
+<path class="line " d="M350 127L192 127" marker-end="url(#worker-arrow)" data-ends="l1|queue"/>
+<path class="line " d="M192 235L350 235" marker-end="url(#worker-arrow)" data-ends="queue|l2"/>
+<path class="line " d="M550 109L654 109" marker-end="url(#worker-arrow)" data-ends="l1|j1"/>
+<path class="line " d="M550 235L654 235" marker-end="url(#worker-arrow)" data-ends="l2|j2"/>
+<path class="line " d="M854 109L950 109" marker-end="url(#worker-arrow)" data-ends="j1|p1"/>
+<path class="line " d="M854 235L950 235" marker-end="url(#worker-arrow)" data-ends="j2|p2"/>
+<path class="line " d="M550 353L654 353" marker-end="url(#worker-arrow)" data-ends="clean|old"/>
+<g class="box store" data-id="queue"><path class="s" d="M24 69a84 9 0 0 1 168 0V281a84 9 0 0 1 -168 0Z"/><path class="s n" d="M24 69a84 9 0 0 0 168 0"/><text class="t" x="108" y="154.5">Queue</text><text class="d" x="108" y="171.5">The jobs table.</text><text class="d" x="108" y="187.5">Accounts with the</text><text class="d" x="108" y="203.5">fewest running jobs</text><text class="d" x="108" y="219.5">go first</text></g>
+<g class="box step hl" data-id="l1"><rect class="s" x="350" y="70" width="200" height="78" rx="4"/><text class="t" x="450" y="105.5">First lane</text><text class="d" x="450" y="122.5">Takes any job</text></g>
+<g class="box step" data-id="l2"><rect class="s" x="350" y="196" width="200" height="78" rx="4"/><text class="t" x="450" y="223.5">Second lane</text><text class="d" x="450" y="240.5">Archives up to 10 MB, only</text><text class="d" x="450" y="256.5">while the first is busy</text></g>
+<g class="box step" data-id="clean"><rect class="s" x="350" y="322" width="200" height="62" rx="4"/><text class="t" x="450" y="349.5">Housekeeping</text><text class="d" x="450" y="366.5">Every 6 hours, when idle</text></g>
+<g class="box step" data-id="j1"><rect class="s" x="654" y="70" width="200" height="78" rx="4"/><text class="t" x="754" y="97.5">Job process</text><text class="d" x="754" y="114.5">Does the import. Never</text><text class="d" x="754" y="130.5">parses source itself</text></g>
+<g class="box step" data-id="j2"><rect class="s" x="654" y="196" width="200" height="78" rx="4"/><text class="t" x="754" y="223.5">Second job process</text><text class="d" x="754" y="240.5">Exists only when needed,</text><text class="d" x="754" y="256.5">ends after 60 s without work</text></g>
+<g class="box many" data-id="p1"><rect class="s" x="960" y="80" width="206" height="78" rx="4"/><rect class="s" x="955" y="75" width="206" height="78" rx="4"/><rect class="s" x="950" y="70" width="206" height="78" rx="4"/><text class="t" x="1053" y="97.5">Parsing processes, 1 to 6</text><text class="d" x="1053" y="114.5">By processors, free memory</text><text class="d" x="1053" y="130.5">and amount of source</text></g>
+<g class="box many" data-id="p2"><rect class="s" x="960" y="206" width="206" height="78" rx="4"/><rect class="s" x="955" y="201" width="206" height="78" rx="4"/><rect class="s" x="950" y="196" width="206" height="78" rx="4"/><text class="t" x="1053" y="231.5">Parsing processes</text><text class="d" x="1053" y="248.5">The same rules</text></g>
+<g class="box step" data-id="old"><rect class="s" x="654" y="322" width="502" height="62" rx="4"/><text class="t" x="905" y="349.5">Removes</text><text class="d" x="905" y="366.5">Expired sessions and counters, old audit rows, files that nothing refers to</text></g>
+<text class="lt " text-anchor="middle" x="258" y="95">next job</text>
+<text class="lt " text-anchor="middle" x="258" y="131">alive, every 10 s</text>
+<text class="lt " text-anchor="middle" x="258" y="239">a small one</text>
+<text class="lt  on" text-anchor="middle" x="602" y="105.5">one job, killed</text>
+<text class="lt  on" text-anchor="middle" x="602" y="120.5">after 60 min</text>
+<text class="lt  on" text-anchor="middle" x="902" y="105.5">a file,</text>
+<text class="lt  on" text-anchor="middle" x="902" y="120.5">10 s</text>
+</svg></div></figure>
+<p class="from">Drawn from <code>worker.py</code> <code>services/isolated.py</code> <code>housekeeping.py</code></p>
+</section>
+<section id="states">
+<h2>States of a job</h2>
+<p class="claim">A version becomes current in one step or not at all.</p>
+<p>A lease protects each attempt: every write first checks that the job still belongs to this worker, so two workers can never mix their rows.</p>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="States of a job"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" class="diagram" role="img" aria-label="A job goes from queued to running to done or failed; a version from queued over indexing and readable to ready"><defs><marker id="states-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="states-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="states-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<g class="zone "><rect class="ground" x="16" y="16" width="1168" height="286"/><path class="bracket" d="M30 16H16V302H30M1170 16H1184V302H1170"/><text class="zt" x="36" y="40">Job<tspan class="zn" dx="8">jobs.status</tspan></text></g>
+<g class="zone "><rect class="ground" x="16" y="324" width="1168" height="180"/><path class="bracket" d="M30 324H16V504H30M1170 324H1184V504H1170"/><text class="zt" x="36" y="348">Version<tspan class="zn" dx="8">repository_versions.status</tspan></text></g>
+<path class="line " d="M230 129L470 129" marker-end="url(#states-arrow)" data-ends="q|run"/>
+<path class="line " d="M640 129L960 129" marker-end="url(#states-arrow)" data-ends="run|done"/>
+<path class="line " d="M555 104L555 73Q555 66 548 66L152 66Q145 66 145 73L145 104" marker-end="url(#states-arrow)" data-ends="run|q"/>
+<path class="line stop" d="M555 154L555 230" marker-end="url(#states-arrow-stop)" data-ends="run|fail"/>
+<path class="line stop" d="M165 154L165 238Q165 245 172 245L470 245" marker-end="url(#states-arrow-stop)" data-ends="q|fail"/>
+<path class="line " d="M470 267L132 267Q125 267 125 260L125 154" marker-end="url(#states-arrow)" data-ends="fail|q"/>
+<path class="line " d="M210 401L300 401" marker-end="url(#states-arrow)" data-ends="vq|vi"/>
+<path class="line " d="M450 401L540 401" marker-end="url(#states-arrow)" data-ends="vi|vr"/>
+<path class="line " d="M690 401L780 401" marker-end="url(#states-arrow)" data-ends="vr|vy"/>
+<path class="line stop" d="M615 376L615 359Q615 352 622 352L1068 352Q1075 352 1075 359L1075 376" marker-end="url(#states-arrow-stop)" data-ends="vr|vf"/>
+<g class="box end" data-id="q"><rect class="s" x="60" y="104" width="170" height="50" rx="25"/><text class="t" x="145" y="133.5">queued</text></g>
+<g class="box end" data-id="run"><rect class="s" x="470" y="104" width="170" height="50" rx="25"/><text class="t" x="555" y="133.5">running</text></g>
+<g class="box end hl" data-id="done"><rect class="s" x="960" y="104" width="170" height="50" rx="25"/><text class="t" x="1045" y="133.5">done</text></g>
+<g class="box stop" data-id="fail"><rect class="s" x="470" y="230" width="170" height="50" rx="4"/><text class="t" x="555" y="259.5">failed</text></g>
+<g class="box end" data-id="vq"><rect class="s" x="60" y="376" width="150" height="50" rx="25"/><text class="t" x="135" y="405.5">queued</text></g>
+<g class="box end" data-id="vi"><rect class="s" x="300" y="376" width="150" height="50" rx="25"/><text class="t" x="375" y="405.5">indexing</text></g>
+<g class="box end" data-id="vr"><rect class="s" x="540" y="376" width="150" height="50" rx="25"/><text class="t" x="615" y="405.5">readable</text></g>
+<g class="box end hl" data-id="vy"><rect class="s" x="780" y="376" width="150" height="50" rx="25"/><text class="t" x="855" y="405.5">ready</text></g>
+<g class="box stop" data-id="vf"><rect class="s" x="1000" y="376" width="150" height="50" rx="4"/><text class="t" x="1075" y="405.5">failed</text></g>
+<text class="lt  on" text-anchor="middle" x="350" y="133">claimed by a worker, attempt + 1</text>
+<text class="lt  on" text-anchor="middle" x="800" y="133">published in one transaction</text>
+<text class="lt  on" text-anchor="middle" x="350" y="70">no sign of life for 90 s, or the worker was stopped</text>
+<text class="lt stop on" text-anchor="start" x="572" y="196">cancelled, refused, over 60 min, or an error</text>
+<text class="lt stop on" text-anchor="middle" x="320" y="249">cancelled, or three attempts used up</text>
+<text class="lt  on" text-anchor="middle" x="320" y="271">try again</text>
+<text class="lt stop on" text-anchor="middle" x="845" y="356">the job failed, here or earlier</text>
+<text class="d" text-anchor="middle" x="375" y="448">The archive is being read</text>
+<text class="d" text-anchor="middle" x="615" y="448">Tree, files and text</text>
+<text class="d" text-anchor="middle" x="615" y="464">search already answer</text>
+<text class="d" text-anchor="middle" x="855" y="448">Current. Its rows</text>
+<text class="d" text-anchor="middle" x="855" y="464">never change again</text>
+<text class="d" text-anchor="middle" x="1075" y="448">The version before</text>
+<text class="d" text-anchor="middle" x="1075" y="464">stays in use</text>
+<text class="d" text-anchor="middle" x="135" y="448">Waiting</text>
+</svg></div></figure>
+<p class="from">Drawn from <code>worker.py</code> <code>models.py</code> <code>services/indexer.py</code> <code>api/repositories.py</code></p>
+</section>
+<section id="import">
+<h2>Importing a repository</h2>
+<p class="claim">Each step leaves its result behind, so an interrupted import continues.</p>
+<p>Below the five steps stands what each one leaves, and what people can already do with the version at that moment. An update runs the same way, while the version before stays in use: unchanged files keep their packs, results and rows, and only files whose facts have changed are linked again. A new engine version parses everything once more.</p>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="Importing a repository"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" class="diagram" role="img" aria-label="Flowchart of the import: read, parse, link, store, publish, with what each step leaves in the database and the storage"><defs><marker id="import-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="import-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="import-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<g class="zone "><rect class="ground" x="10" y="16" width="272" height="560"/><path class="bracket" d="M24 16H10V576H24M268 16H282V576H268"/><text class="zt" x="30" y="40">Read</text></g>
+<g class="zone "><rect class="ground" x="292" y="16" width="236" height="560"/><path class="bracket" d="M306 16H292V576H306M514 16H528V576H514"/><text class="zt" x="312" y="40">Parse</text></g>
+<g class="zone "><rect class="ground" x="538" y="16" width="272" height="560"/><path class="bracket" d="M552 16H538V576H552M796 16H810V576H796"/><text class="zt" x="558" y="40">Link</text></g>
+<g class="zone "><rect class="ground" x="820" y="16" width="196" height="560"/><path class="bracket" d="M834 16H820V576H834M1002 16H1016V576H1002"/><text class="zt" x="840" y="40">Store</text></g>
+<g class="zone "><rect class="ground" x="1026" y="16" width="164" height="560"/><path class="bracket" d="M1040 16H1026V576H1040M1176 16H1190V576H1176"/><text class="zt" x="1046" y="40">Publish</text></g>
+<path class="line " d="M146 102L146 126" marker-end="url(#import-arrow)" data-ends="a1|a2"/>
+<path class="line " d="M146 204L146 228" marker-end="url(#import-arrow)" data-ends="a2|a3"/>
+<path class="line " d="M146 316L146 327Q146 334 139 334L89 334Q82 334 82 341L82 352" marker-end="url(#import-arrow)" data-ends="a3|a4"/>
+<path class="line " d="M146 316L146 327Q146 334 153 334L203 334Q210 334 210 341L210 352" marker-end="url(#import-arrow)" data-ends="a3|a5"/>
+<path class="line " d="M82 414L82 456" marker-end="url(#import-arrow)" data-ends="a4|a6"/>
+<path class="line " d="M210 414L210 456" marker-end="url(#import-arrow)" data-ends="a5|a6"/>
+<path class="line " d="M266 487L280 487Q287 487 287 480L287 94Q287 87 294 87L310 87" marker-end="url(#import-arrow)" data-ends="a6|b1"/>
+<path class="line " d="M411 118L411 152" marker-end="url(#import-arrow)" data-ends="b1|b2"/>
+<path class="line " d="M411 224L411 250" marker-end="url(#import-arrow)" data-ends="b2|b3"/>
+<path class="line " d="M411 334L411 372" marker-end="url(#import-arrow)" data-ends="b3|b4"/>
+<path class="line stop" d="M330 292L311 292Q304 292 304 299L304 509Q304 515 310 515L316 515" marker-end="url(#import-arrow-stop)" data-ends="b3|b5"/>
+<path class="line " d="M506 403L526 403Q533 403 533 396L533 84Q533 77 540 77L562 77" marker-end="url(#import-arrow)" data-ends="b4|c1"/>
+<path class="line " d="M678 118L678 146" marker-end="url(#import-arrow)" data-ends="c1|c2"/>
+<path class="line " d="M678 208L678 236" marker-end="url(#import-arrow)" data-ends="c2|c3"/>
+<path class="line " d="M678 314L678 342" marker-end="url(#import-arrow)" data-ends="c3|c4"/>
+<path class="line " d="M562 101L556 101Q550 101 550 107L550 507Q550 513 556 513L562 513" marker-end="url(#import-arrow)" data-ends="c1|c5"/>
+<path class="line " d="M794 373L808 373Q815 373 815 366L815 110Q815 103 822 103L834 103" marker-end="url(#import-arrow)" data-ends="c4|d1"/>
+<path class="line " d="M794 513L808 513Q815 513 815 506L815 110Q815 103 822 103L834 103" marker-end="url(#import-arrow)" data-ends="c5|d1"/>
+<path class="line " d="M918 150L918 186" marker-end="url(#import-arrow)" data-ends="d1|d2"/>
+<path class="line " d="M918 248L918 284" marker-end="url(#import-arrow)" data-ends="d2|d3"/>
+<path class="line " d="M1002 315L1014 315Q1021 315 1021 308L1021 118Q1021 111 1028 111L1040 111" marker-end="url(#import-arrow)" data-ends="d3|e1"/>
+<path class="line " d="M1108 166L1108 206" marker-end="url(#import-arrow)" data-ends="e1|e2"/>
+<path class="line " d="M146 576L146 602" marker-end="url(#import-arrow)" data-ends="|s0"/>
+<path class="line " d="M410 576L410 602" marker-end="url(#import-arrow)" data-ends="|s1"/>
+<path class="line " d="M674 576L674 602" marker-end="url(#import-arrow)" data-ends="|s2"/>
+<path class="line " d="M918 576L918 602" marker-end="url(#import-arrow)" data-ends="|s3"/>
+<path class="line " d="M1108 576L1108 602" marker-end="url(#import-arrow)" data-ends="|s4"/>
+<g class="box end" data-id="a1"><rect class="s" x="26" y="56" width="240" height="46" rx="23"/><text class="t" x="146" y="75.5">Get the archive</text><text class="d" x="146" y="92.5">Upload, sample or GitHub</text></g>
+<g class="box step" data-id="a2"><rect class="s" x="26" y="126" width="240" height="78" rx="4"/><text class="t" x="146" y="153.5">Check every entry</text><text class="d" x="146" y="170.5">Names, links, size, ratio. Secrets,</text><text class="d" x="146" y="186.5">dependencies and binaries stay out</text></g>
+<g class="box ask" data-id="a3"><path class="s" d="M146 228L236 272L146 316L56 272Z"/><text class="t" x="146" y="268">Same contents</text><text class="t" x="146" y="285">as before?</text></g>
+<g class="box step" data-id="a4"><rect class="s" x="26" y="352" width="112" height="62" rx="4"/><text class="t" x="82" y="379.5">Use the old</text><text class="d" x="82" y="396.5">pack and result</text></g>
+<g class="box step" data-id="a5"><rect class="s" x="154" y="352" width="112" height="62" rx="4"/><text class="t" x="210" y="379.5">Write to a</text><text class="d" x="210" y="396.5">new pack</text></g>
+<g class="box step" data-id="a6"><rect class="s" x="26" y="456" width="240" height="62" rx="4"/><text class="t" x="146" y="475.5">One row for each file</text><text class="d" x="146" y="492.5">Language, hash, kind: source,</text><text class="d" x="146" y="508.5">test, generated, vendored, data</text></g>
+<g class="box step" data-id="b1"><rect class="s" x="310" y="56" width="202" height="62" rx="4"/><text class="t" x="411" y="83.5">Files without a result</text><text class="d" x="411" y="100.5">Largest first</text></g>
+<g class="box many" data-id="b2"><rect class="s" x="320" y="162" width="194" height="62" rx="4"/><rect class="s" x="315" y="157" width="194" height="62" rx="4"/><rect class="s" x="310" y="152" width="194" height="62" rx="4"/><text class="t" x="407" y="179.5">Parsing processes</text><text class="d" x="407" y="196.5">Tree-sitter, one file each</text></g>
+<g class="box ask" data-id="b3"><path class="s" d="M411 250L492 292L411 334L330 292Z"/><text class="t" x="411" y="288">Finished</text><text class="t" x="411" y="305">in 10 s?</text></g>
+<g class="box step" data-id="b4"><rect class="s" x="316" y="372" width="190" height="62" rx="4"/><text class="t" x="411" y="399.5">Save the results</text><text class="d" x="411" y="416.5">Every 2,000 files or 20 s</text></g>
+<g class="box stop" data-id="b5"><rect class="s" x="316" y="476" width="190" height="78" rx="4"/><text class="t" x="411" y="503.5">Once more, alone</text><text class="d" x="411" y="520.5">Then marked as not</text><text class="d" x="411" y="536.5">analysed, still readable</text></g>
+<g class="box step" data-id="c1"><rect class="s" x="562" y="56" width="232" height="62" rx="4"/><text class="t" x="678" y="75.5">Load all results</text><text class="d" x="678" y="92.5">Needs every definition</text><text class="d" x="678" y="108.5">of the repository at once</text></g>
+<g class="box step" data-id="c2"><rect class="s" x="562" y="146" width="232" height="62" rx="4"/><text class="t" x="678" y="165.5">Take over earlier links</text><text class="d" x="678" y="182.5">Only files whose facts have</text><text class="d" x="678" y="198.5">changed are resolved again</text></g>
+<g class="box part hl" data-id="c3"><rect class="s" x="562" y="236" width="232" height="78" rx="4"/><path class="s n" d="M569 236V314M787 236V314"/><text class="t" x="678" y="263.5">Linker</text><text class="d" x="678" y="280.5">Its own diagram:</text><text class="d" x="678" y="296.5">order of linking</text></g>
+<g class="box step" data-id="c4"><rect class="s" x="562" y="342" width="232" height="62" rx="4"/><text class="t" x="678" y="369.5">Overview and coverage</text><text class="d" x="678" y="386.5">Modules, layers, starts, services</text></g>
+<g class="box step" data-id="c5"><rect class="s" x="562" y="474" width="232" height="78" rx="4"/><text class="t" x="678" y="501.5">Copy unchanged rows</text><text class="d" x="678" y="518.5">Inside the database, at the</text><text class="d" x="678" y="534.5">same time as the linker works</text></g>
+<g class="box step" data-id="d1"><rect class="s" x="834" y="56" width="168" height="94" rx="4"/><text class="t" x="918" y="83.5">Write what is new</text><text class="d" x="918" y="100.5">Symbols, links,</text><text class="d" x="918" y="116.5">addresses, in short</text><text class="d" x="918" y="132.5">transactions</text></g>
+<g class="box step dash" data-id="d2"><rect class="s" x="834" y="186" width="168" height="62" rx="4"/><text class="t" x="918" y="213.5">Embeddings</text><text class="d" x="918" y="230.5">Only if switched on</text></g>
+<g class="box step" data-id="d3"><rect class="s" x="834" y="284" width="168" height="62" rx="4"/><text class="t" x="918" y="311.5">Word index</text><text class="d" x="918" y="328.5">For search and questions</text></g>
+<g class="box step hl" data-id="e1"><rect class="s" x="1040" y="56" width="136" height="110" rx="4"/><text class="t" x="1108" y="91.5">Make it current</text><text class="d" x="1108" y="108.5">One transaction:</text><text class="d" x="1108" y="124.5">job done, version</text><text class="d" x="1108" y="140.5">ready and in use</text></g>
+<g class="box step" data-id="e2"><rect class="s" x="1040" y="206" width="136" height="94" rx="4"/><text class="t" x="1108" y="233.5">Clean up</text><text class="d" x="1108" y="250.5">The upload, and</text><text class="d" x="1108" y="266.5">all but the last</text><text class="d" x="1108" y="282.5">3 versions</text></g>
+<g class="box store" data-id="s0"><path class="s" d="M26 611a120 9 0 0 1 240 0V667a120 9 0 0 1 -240 0Z"/><path class="s n" d="M26 611a120 9 0 0 0 240 0"/><text class="t" x="146" y="642.5">Source packs</text><text class="d" x="146" y="659.5">Rows of the files</text></g>
+<g class="box store" data-id="s1"><path class="s" d="M308 611a102 9 0 0 1 204 0V667a102 9 0 0 1 -204 0Z"/><path class="s n" d="M308 611a102 9 0 0 0 204 0"/><text class="t" x="410" y="642.5">Parse packs</text><text class="d" x="410" y="659.5">One result for each file</text></g>
+<g class="box store" data-id="s2"><path class="s" d="M554 611a120 9 0 0 1 240 0V667a120 9 0 0 1 -240 0Z"/><path class="s n" d="M554 611a120 9 0 0 0 240 0"/><text class="t" x="674" y="642.5">State of the links</text><text class="d" x="674" y="659.5">Calls that stay open</text></g>
+<g class="box store" data-id="s3"><path class="s" d="M836 611a82 9 0 0 1 164 0V667a82 9 0 0 1 -164 0Z"/><path class="s n" d="M836 611a82 9 0 0 0 164 0"/><text class="t" x="918" y="642.5">Rows of the index</text><text class="d" x="918" y="659.5">words.npz</text></g>
+<g class="box store" data-id="s4"><path class="s" d="M1042 611a66 9 0 0 1 132 0V667a66 9 0 0 1 -132 0Z"/><path class="s n" d="M1042 611a66 9 0 0 0 132 0"/><text class="t" x="1108" y="650.5">Current version</text></g>
+<g class="box end" data-id="v1"><rect class="s" x="10" y="706" width="272" height="34" rx="17"/><text class="t" x="146" y="727.5">indexing</text></g>
+<g class="box end" data-id="v2"><rect class="s" x="292" y="706" width="724" height="34" rx="17"/><text class="t" x="654" y="727.5">readable: the tree, files and text search already answer</text></g>
+<g class="box end hl" data-id="v3"><rect class="s" x="1026" y="706" width="164" height="34" rx="17"/><text class="t" x="1108" y="727.5">ready</text></g>
+<text class="lt  on" text-anchor="middle" x="106" y="338">yes</text>
+<text class="lt  on" text-anchor="middle" x="186" y="338">no</text>
+<text class="lt  on" text-anchor="middle" x="411" y="357">yes</text>
+<text class="lt stop on" text-anchor="middle" x="304" y="349">no</text>
+</svg></div></figure>
+<p class="from">Drawn from <code>services/indexer.py</code> <code>services/archive.py</code> <code>services/classify.py</code> <code>services/rows.py</code> <code>ai/wordindex.py</code></p>
+</section>
+<section id="linking">
+<h2>Order of linking</h2>
+<p class="claim">Links are made in a fixed order, because each step needs the one before.</p>
+<p>The names in the code font are the kinds of relationship that a step writes. A call can only be resolved once imports and base classes are known; a request from the browser can only find its route once the prefixes of all routers are.</p>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="Order of linking"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" class="diagram" role="img" aria-label="Twelve linking steps from imports to differences, and the parts of a relationship row"><defs><marker id="linking-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="linking-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="linking-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<g class="zone "><rect class="ground" x="16" y="312" width="1168" height="72"/><path class="bracket" d="M30 312H16V384H30M1170 312H1184V384H1170"/></g>
+<path class="line " d="M184 76L216 76" marker-end="url(#linking-arrow)" data-ends="i|h"/>
+<path class="line " d="M384 76L416 76" marker-end="url(#linking-arrow)" data-ends="h|c"/>
+<path class="line " d="M584 76L616 76" marker-end="url(#linking-arrow)" data-ends="c|x"/>
+<path class="line " d="M784 76L816 76" marker-end="url(#linking-arrow)" data-ends="x|e"/>
+<path class="line " d="M984 76L1016 76" marker-end="url(#linking-arrow)" data-ends="e|p"/>
+<path class="line " d="M1100 128L1100 180" marker-end="url(#linking-arrow)" data-ends="p|g"/>
+<path class="line " d="M1016 232L984 232" marker-end="url(#linking-arrow)" data-ends="g|s"/>
+<path class="line " d="M816 232L784 232" marker-end="url(#linking-arrow)" data-ends="s|t"/>
+<path class="line " d="M616 232L584 232" marker-end="url(#linking-arrow)" data-ends="t|n"/>
+<path class="line " d="M416 232L384 232" marker-end="url(#linking-arrow)" data-ends="n|w"/>
+<path class="line " d="M216 232L184 232" marker-end="url(#linking-arrow)" data-ends="w|d"/>
+<g class="box step left" data-id="i"><rect class="s" x="16" y="24" width="168" height="104" rx="4"/><text class="t" x="30" y="45">Imports</text></g>
+<g class="box left"><text class="m strong" x="30" y="64">imports</text><text class="d" x="30" y="80.5">By the rules of each</text><text class="d" x="30" y="97">language</text></g>
+<g class="box step left" data-id="h"><rect class="s" x="216" y="24" width="168" height="104" rx="4"/><text class="t" x="230" y="45">Inheritance</text></g>
+<g class="box left"><text class="m strong" x="230" y="64">inherits, implements</text><text class="m strong" x="230" y="80.5">overrides</text></g>
+<g class="box step hl left" data-id="c"><rect class="s" x="416" y="24" width="168" height="104" rx="4"/><text class="t" x="430" y="45">Calls</text></g>
+<g class="box left hl"><text class="m strong" x="430" y="64">calls, renders</text><text class="m strong" x="430" y="80.5">queries, references</text><text class="d" x="430" y="97">How: next diagram</text></g>
+<g class="box step dash left" data-id="x"><rect class="s" x="616" y="24" width="168" height="104" rx="4"/><text class="t" x="630" y="45">Compiler index</text></g>
+<g class="box left"><text class="d" x="630" y="64">Only with a SCIP file.</text><text class="d" x="630" y="80.5">Where both speak about</text><text class="d" x="630" y="97">a name, it wins</text></g>
+<g class="box step left" data-id="e"><rect class="s" x="816" y="24" width="168" height="104" rx="4"/><text class="t" x="830" y="45">Events and queues</text></g>
+<g class="box left"><text class="m strong" x="830" y="64">publishes, handles</text></g>
+<g class="box step left" data-id="p"><rect class="s" x="1016" y="24" width="168" height="104" rx="4"/><text class="t" x="1030" y="45">Web addresses</text></g>
+<g class="box left"><text class="m strong" x="1030" y="64">requests</text><text class="d" x="1030" y="80.5">Routes to handlers, the</text><text class="d" x="1030" y="97">browser's requests to</text><text class="d" x="1030" y="113.5">routes</text></g>
+<g class="box step left" data-id="g"><rect class="s" x="1016" y="180" width="168" height="104" rx="4"/><text class="t" x="1030" y="201">Guards</text></g>
+<g class="box left"><text class="m strong" x="1030" y="220">guards</text><text class="d" x="1030" y="236.5">Checks before a handler,</text><text class="d" x="1030" y="253">in their order</text></g>
+<g class="box step left" data-id="s"><rect class="s" x="816" y="180" width="168" height="104" rx="4"/><text class="t" x="830" y="201">Settings</text></g>
+<g class="box left"><text class="m strong" x="830" y="220">configures</text><text class="d" x="830" y="236.5">From a file or key to the</text><text class="d" x="830" y="253">code that reads it</text></g>
+<g class="box step left" data-id="t"><rect class="s" x="616" y="180" width="168" height="104" rx="4"/><text class="t" x="630" y="201">Tests</text></g>
+<g class="box left"><text class="m strong" x="630" y="220">tests</text><text class="d" x="630" y="236.5">Direct, by a request</text><text class="d" x="630" y="253">or indirect</text></g>
+<g class="box step left" data-id="n"><rect class="s" x="416" y="180" width="168" height="104" rx="4"/><text class="t" x="430" y="201">Starts</text></g>
+<g class="box left"><text class="d" x="430" y="220">Where the program</text><text class="d" x="430" y="236.5">begins</text></g>
+<g class="box step left" data-id="w"><rect class="s" x="216" y="180" width="168" height="104" rx="4"/><text class="t" x="230" y="201">Importance</text></g>
+<g class="box left"><text class="d" x="230" y="220">From the number and kind</text><text class="d" x="230" y="236.5">of links that arrive</text></g>
+<g class="box step left" data-id="d"><rect class="s" x="16" y="180" width="168" height="104" rx="4"/><text class="t" x="30" y="201">Differences</text></g>
+<g class="box left"><text class="d" x="30" y="220">Files whose links are not</text><text class="d" x="30" y="236.5">those of the last version</text></g>
+<text class="big" text-anchor="start" x="36" y="344">Every link is one row:</text>
+<text class="m strong" text-anchor="start" x="214" y="344">kind</text>
+<text class="m strong" text-anchor="start" x="296" y="344">from → to</text>
+<text class="m strong" text-anchor="start" x="402" y="344">file and line</text>
+<text class="m strong" text-anchor="start" x="524" y="344">confidence, 0 to 1</text>
+<text class="m strong" text-anchor="start" x="690" y="344">how it was found</text>
+<text class="d" text-anchor="start" x="36" y="368">0.95 and above is shown as verified, everything below as inferred. The reader can always open the line and look.</text>
+</svg></div></figure>
+<p class="from">Drawn from <code>intel/linking.py</code> <code>intel/connecting.py</code> <code>intel/configuring.py</code> <code>intel/scip_merge.py</code> <code>intel/linkstate.py</code></p>
+</section>
+<section id="call">
+<h2>How a call finds its target</h2>
+<p class="claim">A call gets the confidence of the weakest step that led to its target.</p>
+<p>The numbers are the confidence stored with the link. This is the main path; single languages have rules of their own, such as extension methods in C#, crates in Rust or functions that Composer loads in PHP.</p>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="How a call finds its target"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" width="1200" height="650" class="diagram" role="img" aria-label="Decision tree for resolving one call, with the confidence of each result between 0.6 and 1.0"><defs><marker id="call-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="call-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="call-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<path class="line " d="M156 324L196 324" marker-end="url(#call-arrow)" data-ends="start|q1"/>
+<path class="line " d="M281 272L281 99Q281 92 288 92L416 92" marker-end="url(#call-arrow)" data-ends="q1|q2"/>
+<path class="line " d="M586 92L646 92" marker-end="url(#call-arrow)" data-ends="q2|q3"/>
+<path class="line " d="M816 92L876 92" marker-end="url(#call-arrow)" data-ends="q3|q4"/>
+<path class="line " d="M501 144L501 196" marker-end="url(#call-arrow)" data-ends="q2|r2"/>
+<path class="line " d="M1046 92L1127 92Q1134 92 1134 99L1134 196" marker-end="url(#call-arrow)" data-ends="q4|r4"/>
+<path class="line " d="M961 144L961 163Q961 170 954 170L914 170Q907 170 907 177L907 196" marker-end="url(#call-arrow)" data-ends="q4|n4"/>
+<path class="line " d="M731 144L731 290" marker-end="url(#call-arrow)" data-ends="q3|q5"/>
+<path class="line " d="M846 354L854 354Q861 354 861 347L861 326Q861 319 868 319L876 319" marker-end="url(#call-arrow)" data-ends="q5|r5"/>
+<path class="line " d="M846 354L854 354Q861 354 861 361L861 382Q861 389 868 389L876 389" marker-end="url(#call-arrow)" data-ends="q5|n5"/>
+<path class="line " d="M281 376L281 525Q281 532 288 532L416 532" marker-end="url(#call-arrow)" data-ends="q1|q6"/>
+<path class="line " d="M586 532L646 532" marker-end="url(#call-arrow)" data-ends="q6|q7"/>
+<path class="line " d="M816 532L876 532" marker-end="url(#call-arrow)" data-ends="q7|q8"/>
+<path class="line " d="M501 584L501 604" marker-end="url(#call-arrow)" data-ends="q6|r6"/>
+<path class="line " d="M731 584L731 604" marker-end="url(#call-arrow)" data-ends="q7|r7"/>
+<path class="line " d="M961 584L961 604" marker-end="url(#call-arrow)" data-ends="q8|r8"/>
+<path class="line " d="M1046 532L1070 532" marker-end="url(#call-arrow)" data-ends="q8|r9"/>
+<g class="box end" data-id="start"><rect class="s" x="16" y="296" width="140" height="56" rx="28"/><text class="t" x="86" y="321">A call</text><text class="m" x="86" y="338">object.name()</text></g>
+<g class="box ask" data-id="q1"><path class="s" d="M281 272L366 324L281 376L196 324Z"/><text class="t" x="281" y="320">Is there an</text><text class="t" x="281" y="337">object in front?</text></g>
+<g class="box ask" data-id="q2"><path class="s" d="M501 40L586 92L501 144L416 92Z"/><text class="t" x="501" y="88">Is it the</text><text class="t" x="501" y="105">parent class?</text></g>
+<g class="box ask" data-id="q3"><path class="s" d="M731 40L816 92L731 144L646 92Z"/><text class="t" x="731" y="88">Is its type or</text><text class="t" x="731" y="105">module known?</text></g>
+<g class="box ask" data-id="q4"><path class="s" d="M961 40L1046 92L961 144L876 92Z"/><text class="t" x="961" y="88">Defined in this</text><text class="t" x="961" y="105">repository?</text></g>
+<g class="box step" data-id="r2"><rect class="s" x="416" y="196" width="170" height="62" rx="4"/><text class="t" x="501" y="223.5">Method of the parent</text><text class="d" x="501" y="240.5">0.95, 0.8 with several</text></g>
+<g class="box step hl" data-id="r4"><rect class="s" x="1010" y="196" width="174" height="62" rx="4"/><text class="t" x="1097" y="223.5">Its method</text><text class="d" x="1097" y="240.5">up to 1.0, inherited 0.95</text></g>
+<g class="box stop" data-id="n4"><rect class="s" x="820" y="196" width="174" height="62" rx="4"/><text class="t" x="907" y="223.5">No link</text><text class="d" x="907" y="240.5">It belongs to a library</text></g>
+<g class="box ask" data-id="q5"><path class="s" d="M731 290L846 354L731 418L616 354Z"/><text class="t" x="731" y="341.5">Only one method</text><text class="t" x="731" y="358.5">with this name, and</text><text class="t" x="731" y="375.5">not a common one?</text></g>
+<g class="box step" data-id="r5"><rect class="s" x="876" y="296" width="174" height="46" rx="4"/><text class="t" x="963" y="315.5">That one, as a guess</text><text class="d" x="963" y="332.5">0.6</text></g>
+<g class="box stop" data-id="n5"><rect class="s" x="876" y="366" width="308" height="46" rx="4"/><text class="t" x="1030" y="385.5">Not linked, but counted as open</text><text class="d" x="1030" y="402.5">so that numbers of callers say “at least”</text></g>
+<g class="box ask" data-id="q6"><path class="s" d="M501 480L586 532L501 584L416 532Z"/><text class="t" x="501" y="528">Hidden by a</text><text class="t" x="501" y="545">local variable?</text></g>
+<g class="box ask" data-id="q7"><path class="s" d="M731 480L816 532L731 584L646 532Z"/><text class="t" x="731" y="528">In this file, or</text><text class="t" x="731" y="545">imported?</text></g>
+<g class="box ask" data-id="q8"><path class="s" d="M961 480L1046 532L961 584L876 532Z"/><text class="t" x="961" y="528">Same package,</text><text class="t" x="961" y="545">or a wildcard?</text></g>
+<g class="box step" data-id="r6"><rect class="s" x="416" y="604" width="170" height="40" rx="4"/><text class="t" x="501" y="628.5">What it stands for, 0.8</text></g>
+<g class="box step hl" data-id="r7"><rect class="s" x="646" y="604" width="170" height="40" rx="4"/><text class="t" x="731" y="628.5">That function, 1.0</text></g>
+<g class="box step" data-id="r8"><rect class="s" x="876" y="604" width="170" height="40" rx="4"/><text class="t" x="961" y="628.5">0.95, or 0.7 if several</text></g>
+<g class="box step" data-id="r9"><rect class="s" x="1070" y="502" width="114" height="60" rx="4"/><text class="t" x="1127" y="520.5">Only one</text><text class="d" x="1127" y="537.5">of its name: 0.7</text><text class="d" x="1127" y="553.5">or no link</text></g>
+<text class="lt " text-anchor="middle" x="281" y="204">yes</text>
+<text class="lt " text-anchor="middle" x="616" y="96">no</text>
+<text class="lt " text-anchor="middle" x="846" y="96">yes</text>
+<text class="lt " text-anchor="middle" x="501" y="172">yes</text>
+<text class="lt " text-anchor="middle" x="1134" y="154">yes</text>
+<text class="lt " text-anchor="middle" x="935" y="164">no</text>
+<text class="lt " text-anchor="middle" x="731" y="224">no</text>
+<text class="lt " text-anchor="middle" x="852" y="322">yes</text>
+<text class="lt " text-anchor="middle" x="852" y="396">no</text>
+<text class="lt " text-anchor="middle" x="281" y="454">no</text>
+<text class="lt " text-anchor="middle" x="616" y="536">no</text>
+<text class="lt " text-anchor="middle" x="846" y="536">no</text>
+<text class="d" text-anchor="start" x="511" y="598">yes</text>
+<text class="d" text-anchor="start" x="741" y="598">yes</text>
+<text class="d" text-anchor="start" x="971" y="598">yes</text>
+<text class="d" text-anchor="start" x="1050" y="524">no</text>
+</svg></div></figure>
+<p class="from">Drawn from <code>intel/linking.py</code> <code>intel/common_names.py</code> <code>services/unresolved.py</code></p>
+</section>
+<section id="readers">
+<h2>What reads the graph</h2>
+<p class="claim">All features read one graph, so they start from the same facts.</p>
+<p>Explanations, flows, impact, the map, lessons and answers get their facts from the same rows. Everything else that needs source text parsed goes to a process that can be stopped. Notes are the exception: they are stored beside the graph and only point into it.</p>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="What reads the graph"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 472" width="1200" height="472" class="diagram" role="img" aria-label="RepoGraph reads the index and the packs, and six groups of features read through it"><defs><marker id="readers-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="readers-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="readers-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<g class="zone "><rect class="ground" x="486" y="16" width="698" height="440"/><path class="bracket" d="M500 16H486V456H500M1170 16H1184V456H1170"/><text class="zt" x="506" y="40">What reads through it<tspan class="zn" dx="8">with the address under /api/repositories/{id}</tspan></text></g>
+<path class="line " d="M196 122L262 122" marker-end="url(#readers-arrow)" data-ends="rows|graph"/>
+<path class="line " d="M196 284L262 284" marker-end="url(#readers-arrow)" data-ends="packs|graph"/>
+<path class="line " d="M347 338L347 372" marker-end="url(#readers-arrow)" marker-start="url(#readers-arrow)" data-ends="graph|iso"/>
+<path class="line " d="M432 199L486 199" marker-end="url(#readers-arrow)" data-ends="graph|"/>
+<g class="box store" data-id="rows"><path class="s" d="M16 69a90 9 0 0 1 180 0V175a90 9 0 0 1 -180 0Z"/><path class="s n" d="M16 69a90 9 0 0 0 180 0"/><text class="t" x="106" y="109.5">Index</text><text class="d" x="106" y="126.5">Files, symbols,</text><text class="d" x="106" y="142.5">relationships, addresses</text><text class="d" x="106" y="158.5">of one version</text></g>
+<g class="box store" data-id="packs"><path class="s" d="M16 239a90 9 0 0 1 180 0V329a90 9 0 0 1 -180 0Z"/><path class="s n" d="M16 239a90 9 0 0 0 180 0"/><text class="t" x="106" y="279.5">Packs</text><text class="d" x="106" y="296.5">Source text and</text><text class="d" x="106" y="312.5">parse results</text></g>
+<g class="box step hl" data-id="graph"><rect class="s" x="262" y="60" width="170" height="278" rx="4"/><text class="t" x="347" y="155.5">RepoGraph</text><text class="d" x="347" y="172.5">The door to the index:</text><text class="d" x="347" y="188.5">all readers start here.</text><text class="d" x="347" y="220.5">Made for one request,</text><text class="d" x="347" y="236.5">one owner and</text><text class="d" x="347" y="252.5">one version</text></g>
+<g class="box many" data-id="iso"><rect class="s" x="272" y="382" width="160" height="72" rx="4"/><rect class="s" x="267" y="377" width="160" height="72" rx="4"/><rect class="s" x="262" y="372" width="160" height="72" rx="4"/><text class="t" x="342" y="396.5">Analysis processes</text><text class="d" x="342" y="413.5">Facts that need the</text><text class="d" x="342" y="429.5">source parsed again</text></g>
+<g class="box step left" data-id="g1"><rect class="s" x="504" y="56" width="210" height="204" rx="4"/><path class="rule" d="M504 88H714"/><text class="t" x="518" y="77">Find</text><text class="d strong" x="518" y="106">Search</text><text class="m right" x="702" y="106">/search</text><text class="d strong" x="518" y="132">Tree, files</text><text class="m right" x="702" y="132">/tree /file</text><text class="d strong" x="518" y="158">Definition</text><text class="m right" x="702" y="158">/definition</text><text class="d strong" x="518" y="184">All uses</text><text class="m right" x="702" y="184">/references</text></g>
+<g class="box step left" data-id="g2"><rect class="s" x="730" y="56" width="210" height="204" rx="4"/><path class="rule" d="M730 88H940"/><text class="t" x="744" y="77">Understand</text><text class="d strong" x="744" y="106">Explanation</text><text class="m right" x="928" y="106">/explain</text><text class="d strong" x="744" y="132">Context</text><text class="m right" x="928" y="132">/context</text><text class="d strong" x="744" y="158">Behaviour</text><text class="m right" x="928" y="158">/behaviour</text><text class="d strong" x="744" y="184">Summary</text><text class="m right" x="928" y="184">/summary</text><text class="d strong" x="744" y="210">Control flow</text><text class="m right" x="928" y="210">/control-flow</text><text class="d strong" x="744" y="236">Data flow</text><text class="m right" x="928" y="236">/data-flow</text></g>
+<g class="box step left" data-id="g3"><rect class="s" x="956" y="56" width="210" height="204" rx="4"/><path class="rule" d="M956 88H1166"/><text class="t" x="970" y="77">Follow</text><text class="d strong" x="970" y="106">Execution</text><text class="m right" x="1154" y="106">/flow</text><text class="d strong" x="970" y="132">Main flows</text><text class="m right" x="1154" y="132">/catalogue</text><text class="d strong" x="970" y="158">A value</text><text class="m right" x="1154" y="158">/trace</text><text class="d strong" x="970" y="184">From outside</text><text class="m right" x="1154" y="184">/reach</text><text class="d strong" x="970" y="210">Start-up</text><text class="m right" x="1154" y="210">/lifecycle</text></g>
+<g class="box step left" data-id="g4"><rect class="s" x="504" y="276" width="210" height="160" rx="4"/><path class="rule" d="M504 308H714"/><text class="t" x="518" y="297">Change</text><text class="d strong" x="518" y="326">Impact</text><text class="m right" x="702" y="326">/impact</text><text class="d strong" x="518" y="352">Pasted diff</text><text class="m right" x="702" y="352">/impact/diff</text><text class="d strong" x="518" y="378">Two versions</text><text class="m right" x="702" y="378">/compare</text></g>
+<g class="box step left" data-id="g5"><rect class="s" x="730" y="276" width="210" height="160" rx="4"/><path class="rule" d="M730 308H940"/><text class="t" x="744" y="297">See</text><text class="d strong" x="744" y="326">Map</text><text class="m right" x="928" y="326">/map</text><text class="d strong" x="744" y="352">How A reaches B</text><text class="m right" x="928" y="352">/connection</text><text class="d strong" x="744" y="378">Views</text><text class="m right" x="928" y="378">/architecture</text></g>
+<g class="box step left" data-id="g6"><rect class="s" x="956" y="276" width="210" height="160" rx="4"/><path class="rule" d="M956 308H1166"/><text class="t" x="970" y="297">Ask and learn</text><text class="d strong" x="970" y="326">Questions</text><text class="m right" x="1154" y="326">/ask</text><text class="d strong" x="970" y="352">Lessons, quizzes</text><text class="m right" x="1154" y="352">/lessons</text><text class="d strong" x="970" y="378">Documents</text><text class="m right" x="1154" y="378">/documents</text><text class="d strong" x="970" y="404">Notes</text><text class="m right" x="1154" y="404">/notes</text></g>
+<text class="lt " text-anchor="middle" x="347" y="359">on demand</text>
+</svg></div></figure>
+<p class="from">Drawn from <code>services/graph.py</code> <code>services/reader.py</code> <code>services/analysis_jobs.py</code> <code>api/comprehension.py</code> <code>api/analysis.py</code></p>
+</section>
+<section id="request">
+<h2>Checks before an answer</h2>
+<p class="claim">Another person's repository looks exactly like one that does not exist.</p>
+<p>Limits are counted twice: requests in a time window in the database, so that all processes share them, and requests at the same moment in memory, for each process. A test walks through every address of the API as a stranger and signed out.</p>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="Checks before an answer"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 330" width="1200" height="330" class="diagram" role="img" aria-label="A request passes the guard and the access checks before the graph is read; each refusal has its status code"><defs><marker id="request-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="request-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="request-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<g class="zone "><rect class="ground" x="120" y="16" width="288" height="298"/><path class="bracket" d="M134 16H120V314H134M394 16H408V314H394"/><text class="zt" x="140" y="40">Guard<tspan class="zn" dx="8">every write</tspan></text></g>
+<g class="zone "><rect class="ground" x="424" y="16" width="436" height="298"/><path class="bracket" d="M438 16H424V314H438M846 16H860V314H846"/><text class="zt" x="444" y="40">Access<tspan class="zn" dx="8">every route of a repository</tspan></text></g>
+<path class="line " d="M102 122L130 122" marker-end="url(#request-arrow)" data-ends="in|a"/>
+<path class="line " d="M262 122L268 122" marker-end="url(#request-arrow)" data-ends="a|b"/>
+<path class="line " d="M400 122L434 122" marker-end="url(#request-arrow)" data-ends="b|c"/>
+<path class="line " d="M566 122L574 122" marker-end="url(#request-arrow)" data-ends="c|d"/>
+<path class="line " d="M706 122L714 122" marker-end="url(#request-arrow)" data-ends="d|e"/>
+<path class="line " d="M846 122L884 122" marker-end="url(#request-arrow)" data-ends="e|g"/>
+<path class="line " d="M980 122L1094 122" marker-end="url(#request-arrow)" data-ends="g|out"/>
+<path class="line stop" d="M196 168L196 226" marker-end="url(#request-arrow-stop)" data-ends="a|an"/>
+<path class="line stop" d="M334 168L334 226" marker-end="url(#request-arrow-stop)" data-ends="b|bn"/>
+<path class="line stop" d="M500 168L500 226" marker-end="url(#request-arrow-stop)" data-ends="c|cn"/>
+<path class="line stop" d="M640 168L640 226" marker-end="url(#request-arrow-stop)" data-ends="d|dn"/>
+<path class="line stop" d="M780 168L780 226" marker-end="url(#request-arrow-stop)" data-ends="e|en"/>
+<path class="line " d="M932 146L932 246Q932 253 939 253L1000 253" marker-end="url(#request-arrow)" data-ends="g|p"/>
+<path class="line " d="M1139 214L1139 146" marker-end="url(#request-arrow)" data-ends="p|out"/>
+<g class="box end" data-id="in"><rect class="s" x="12" y="98" width="90" height="48" rx="24"/><text class="t" x="57" y="126.5">Request</text></g>
+<g class="box ask" data-id="a"><path class="s" d="M196 76L262 122L196 168L130 122Z"/><text class="t" x="196" y="118">Sent by</text><text class="t" x="196" y="135">RepoWeave?</text></g>
+<g class="box stop" data-id="an"><rect class="s" x="136" y="226" width="120" height="62" rx="4"/><text class="t" x="196" y="253.5">403</text><text class="d" x="196" y="270.5">Another site</text></g>
+<g class="box ask" data-id="b"><path class="s" d="M334 76L400 122L334 168L268 122Z"/><text class="t" x="334" y="118">Size stated</text><text class="t" x="334" y="135">and fine?</text></g>
+<g class="box stop" data-id="bn"><rect class="s" x="274" y="226" width="120" height="62" rx="4"/><text class="t" x="334" y="253.5">411, 413</text><text class="d" x="334" y="270.5">Unknown, too big</text></g>
+<g class="box ask" data-id="c"><path class="s" d="M500 76L566 122L500 168L434 122Z"/><text class="t" x="500" y="118">Signed</text><text class="t" x="500" y="135">in?</text></g>
+<g class="box stop" data-id="cn"><rect class="s" x="440" y="226" width="120" height="62" rx="4"/><text class="t" x="500" y="253.5">401</text><text class="d" x="500" y="270.5">No session</text></g>
+<g class="box ask" data-id="d"><path class="s" d="M640 76L706 122L640 168L574 122Z"/><text class="t" x="640" y="118">Under the</text><text class="t" x="640" y="135">limits?</text></g>
+<g class="box stop" data-id="dn"><rect class="s" x="580" y="226" width="120" height="62" rx="4"/><text class="t" x="640" y="253.5">429</text><text class="d" x="640" y="270.5">Too many</text></g>
+<g class="box ask" data-id="e"><path class="s" d="M780 76L846 122L780 168L714 122Z"/><text class="t" x="780" y="118">Theirs, and</text><text class="t" x="780" y="135">ready?</text></g>
+<g class="box stop" data-id="en"><rect class="s" x="720" y="226" width="120" height="62" rx="4"/><text class="t" x="780" y="253.5">404</text><text class="d" x="780" y="270.5">Like a missing one</text></g>
+<g class="box step hl" data-id="g"><rect class="s" x="884" y="98" width="96" height="48" rx="4"/><text class="t" x="932" y="126.5">RepoGraph</text></g>
+<g class="box part" data-id="p"><rect class="s" x="1000" y="214" width="184" height="78" rx="4"/><path class="s n" d="M1007 214V292M1177 214V292"/><text class="t" x="1092" y="241.5">Analysis process</text><text class="d" x="1092" y="258.5">429 when all are busy,</text><text class="d" x="1092" y="274.5">503 when it was too slow</text></g>
+<g class="box end" data-id="out"><rect class="s" x="1094" y="98" width="90" height="48" rx="24"/><text class="t" x="1139" y="126.5">Answer</text></g>
+<text class="lt stop on" text-anchor="middle" x="196" y="201">no</text>
+<text class="lt stop on" text-anchor="middle" x="334" y="201">no</text>
+<text class="lt stop on" text-anchor="middle" x="500" y="201">no</text>
+<text class="lt stop on" text-anchor="middle" x="640" y="201">no</text>
+<text class="lt stop on" text-anchor="middle" x="780" y="201">no</text>
+<text class="lt " text-anchor="middle" x="932" y="204">parses</text>
+</svg></div></figure>
+<p class="from">Drawn from <code>guard.py</code> <code>security.py</code> <code>api/comprehension.py</code> <code>main.py</code></p>
+</section>
+<section id="ask">
+<h2>From a question to an answer</h2>
+<p class="claim">The answer exists before any model is asked.</p>
+<p>A model never supplies facts. It receives the finished answer and the source behind it and may word them better. If it fails, or was never allowed, the first answer is shown as it is.</p>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="From a question to an answer"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" width="1200" height="650" class="diagram" role="img" aria-label="Flowchart from a question over the graph to a checked answer, with an optional second lane through a model"><defs><marker id="ask-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="ask-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="ask-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<g class="zone "><rect class="ground" x="16" y="16" width="1168" height="316"/><path class="bracket" d="M30 16H16V332H30M1170 16H1184V332H1170"/><text class="zt" x="36" y="40">Always<tspan class="zn" dx="8">answered from the graph</tspan></text></g>
+<g class="zone off"><rect class="ground" x="16" y="354" width="836" height="280"/><path class="bracket" d="M30 354H16V634H30M838 354H852V634H838"/><text class="zt" x="36" y="378">Only if allowed<tspan class="zn" dx="8">a model words the same facts</tspan></text></g>
+<path class="line " d="M144 104L176 104" marker-end="url(#ask-arrow)" data-ends="q|u"/>
+<path class="line " d="M326 104L358 104" marker-end="url(#ask-arrow)" data-ends="u|s"/>
+<path class="line " d="M508 104L540 104" marker-end="url(#ask-arrow)" data-ends="s|n"/>
+<path class="line " d="M690 104L730 104" marker-end="url(#ask-arrow)" data-ends="n|w"/>
+<path class="line " d="M870 104L902 104" marker-end="url(#ask-arrow)" data-ends="w|c"/>
+<path class="line " d="M1026 104L1058 104" marker-end="url(#ask-arrow)" data-ends="c|k"/>
+<path class="line " d="M615 154L615 214" marker-end="url(#ask-arrow)" data-ends="n|r"/>
+<path class="line " d="M690 260L725 260" marker-end="url(#ask-arrow)" data-ends="r|m"/>
+<path class="line " d="M800 210L800 142" marker-end="url(#ask-arrow)" data-ends="m|w"/>
+<path class="line " d="M875 260L902 260" marker-end="url(#ask-arrow)" data-ends="m|x"/>
+<path class="line " d="M964 229L964 142" marker-end="url(#ask-arrow)" data-ends="x|c"/>
+<path class="line " d="M1113 142L1113 380" marker-end="url(#ask-arrow)" data-ends="k|al"/>
+<path class="line " d="M1038 430L834 430" marker-end="url(#ask-arrow)" data-ends="al|ev"/>
+<path class="line " d="M686 430L654 430" marker-end="url(#ask-arrow)" data-ends="ev|md"/>
+<path class="line " d="M506 430L474 430" marker-end="url(#ask-arrow)" data-ends="md|ok"/>
+<path class="line " d="M330 430L298 430" marker-end="url(#ask-arrow)" data-ends="ok|ve"/>
+<path class="line " d="M186 430L154 430" marker-end="url(#ask-arrow)" data-ends="ve|a1"/>
+<path class="line " d="M1113 480L1113 547" marker-end="url(#ask-arrow)" data-ends="al|a2"/>
+<path class="line " d="M402 480L402 544" marker-end="url(#ask-arrow)" data-ends="ok|no"/>
+<path class="line " d="M487 575L886 575" marker-end="url(#ask-arrow)" data-ends="no|a2"/>
+<g class="box end" data-id="q"><rect class="s" x="34" y="80" width="110" height="48" rx="24"/><text class="t" x="89" y="108.5">Question</text></g>
+<g class="box step" data-id="u"><rect class="s" x="176" y="66" width="150" height="76" rx="4"/><text class="t" x="251" y="92.5">Understand</text><text class="d" x="251" y="109.5">Up to 3 parts, one of</text><text class="d" x="251" y="125.5">33 intents for each</text></g>
+<g class="box step" data-id="s"><rect class="s" x="358" y="66" width="150" height="76" rx="4"/><text class="t" x="433" y="92.5">Resolve</text><text class="d" x="433" y="109.5">Names, files, settings,</text><text class="d" x="433" y="125.5">“it” from before</text></g>
+<g class="box ask" data-id="n"><path class="s" d="M615 54L690 104L615 154L540 104Z"/><text class="t" x="615" y="100">Does it name</text><text class="t" x="615" y="117">any code?</text></g>
+<g class="box step" data-id="w"><rect class="s" x="730" y="66" width="140" height="76" rx="4"/><text class="t" x="800" y="92.5">Walk the graph</text><text class="d" x="800" y="109.5">Every walk has a</text><text class="d" x="800" y="125.5">limit and says so</text></g>
+<g class="box step" data-id="c"><rect class="s" x="902" y="66" width="124" height="76" rx="4"/><text class="t" x="964" y="92.5">Compose</text><text class="d" x="964" y="109.5">Answer first,</text><text class="d" x="964" y="125.5">then the steps</text></g>
+<g class="box step hl" data-id="k"><rect class="s" x="1058" y="66" width="110" height="76" rx="4"/><text class="t" x="1113" y="92.5">Check</text><text class="d" x="1113" y="109.5">Cited lines</text><text class="d" x="1113" y="125.5">contain it</text></g>
+<g class="box step" data-id="r"><rect class="s" x="540" y="214" width="150" height="92" rx="4"/><text class="t" x="615" y="240.5">Search</text><text class="d" x="615" y="257.5">Names, then BM25</text><text class="d" x="615" y="273.5">over words, then</text><text class="d" x="615" y="289.5">neighbours; ranked</text></g>
+<g class="box ask" data-id="m"><path class="s" d="M800 210L875 260L800 310L725 260Z"/><text class="t" x="800" y="256">Does anything</text><text class="t" x="800" y="273">deal with it?</text></g>
+<g class="box stop" data-id="x"><rect class="s" x="902" y="229" width="124" height="62" rx="4"/><text class="t" x="964" y="256.5">Say what</text><text class="d" x="964" y="273.5">is missing</text></g>
+<g class="box ask" data-id="al"><path class="s" d="M1113 380L1188 430L1113 480L1038 430Z"/><text class="t" x="1113" y="426">Is a model</text><text class="t" x="1113" y="443">allowed here?</text></g>
+<g class="box step" data-id="ev"><rect class="s" x="686" y="392" width="148" height="76" rx="4"/><text class="t" x="760" y="418.5">Collect evidence</text><text class="d" x="760" y="435.5">The answer above, its</text><text class="d" x="760" y="451.5">source, then more</text></g>
+<g class="box out" data-id="md"><rect class="s" x="506" y="392" width="148" height="76" rx="4"/><text class="t" x="580" y="418.5">Model provider</text><text class="d" x="580" y="435.5">Streams text, has</text><text class="d" x="580" y="451.5">no tools</text></g>
+<g class="box ask" data-id="ok"><path class="s" d="M402 380L474 430L402 480L330 430Z"/><text class="t" x="402" y="426">Complete</text><text class="t" x="402" y="443">answer?</text></g>
+<g class="box step" data-id="ve"><rect class="s" x="186" y="392" width="112" height="76" rx="4"/><text class="t" x="242" y="418.5">Verify</text><text class="d" x="242" y="435.5">Unknown marks</text><text class="d" x="242" y="451.5">are removed</text></g>
+<g class="box end" data-id="a1"><rect class="s" x="34" y="404" width="120" height="52" rx="26"/><text class="t" x="94" y="426.5">Answer</text><text class="d" x="94" y="443.5">a model's wording</text></g>
+<g class="box end hl" data-id="a2"><rect class="s" x="886" y="547" width="298" height="56" rx="28"/><text class="t" x="1035" y="571.5">Answer from static analysis</text><text class="d" x="1035" y="588.5">with citations and the plan</text></g>
+<g class="box step" data-id="no"><rect class="s" x="317" y="544" width="170" height="62" rx="4"/><text class="t" x="402" y="571.5">Keep the first answer</text><text class="d" x="402" y="588.5">and say why</text></g>
+<text class="lt  on" text-anchor="middle" x="710" y="108">yes</text>
+<text class="lt  on" text-anchor="middle" x="615" y="188">no</text>
+<text class="lt  on" text-anchor="middle" x="800" y="180">yes</text>
+<text class="d" text-anchor="start" x="878" y="253">no</text>
+<text class="lt " text-anchor="middle" x="936" y="434">yes</text>
+<text class="d" text-anchor="end" x="326" y="422">yes</text>
+<text class="lt " text-anchor="middle" x="1113" y="517.5">no</text>
+<text class="lt  on" text-anchor="middle" x="402" y="516">no</text>
+</svg></div></figure>
+<p class="from">Drawn from <code>ai/pipeline.py</code> <code>ai/question.py</code> <code>ai/resolve.py</code> <code>ai/retrieval.py</code> <code>ai/absence.py</code> <code>ai/compose.py</code> <code>ai/assistant.py</code></p>
+</section>
+<section id="explain">
+<h2>Explaining a selection</h2>
+<p class="claim">The static explanation is always computed first.</p>
+<p>Parsing the selection takes place in a process that can be killed. The model's text only replaces fields that pass validation; line numbers outside the selection and references to code that was not provided are dropped.</p>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="Explaining a selection"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" class="diagram" role="img" aria-label="Flowchart from a selection to a static explanation or one that a model worded"><defs><marker id="explain-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="explain-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="explain-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<path class="line " d="M136 104L168 104" marker-end="url(#explain-arrow)" data-ends="s|a"/>
+<path class="line " d="M328 104L360 104" marker-end="url(#explain-arrow)" data-ends="a|c"/>
+<path class="line " d="M520 104L552 104" marker-end="url(#explain-arrow)" data-ends="c|q1"/>
+<path class="line " d="M702 104L744 104" marker-end="url(#explain-arrow)" data-ends="q1|q2"/>
+<path class="line " d="M894 104L936 104" marker-end="url(#explain-arrow)" data-ends="q2|m"/>
+<path class="line " d="M1052 104L1080 104" marker-end="url(#explain-arrow)" data-ends="m|v"/>
+<path class="line " d="M627 156L627 300" marker-end="url(#explain-arrow)" data-ends="q1|o1"/>
+<path class="line " d="M819 156L819 229Q819 236 826 236L1027 236Q1034 236 1034 243L1034 300" marker-end="url(#explain-arrow)" data-ends="q2|o3"/>
+<path class="line stop" d="M954 150L954 257Q954 264 947 264L909 264Q902 264 902 271L902 300" marker-end="url(#explain-arrow-stop)" data-ends="m|o2"/>
+<path class="line " d="M1132 150L1132 300" marker-end="url(#explain-arrow)" data-ends="v|o3"/>
+<g class="box end" data-id="s"><rect class="s" x="16" y="78" width="120" height="52" rx="26"/><text class="t" x="76" y="100.5">Selection</text><text class="d" x="76" y="117.5">lines or a file</text></g>
+<g class="box part hl" data-id="a"><rect class="s" x="168" y="58" width="160" height="92" rx="4"/><path class="s n" d="M175 58V150M321 58V150"/><text class="t" x="248" y="84.5">Explain</text><text class="d" x="248" y="101.5">From the syntax tree,</text><text class="d" x="248" y="117.5">in one of four levels:</text><text class="d" x="248" y="133.5">beginner to deep</text></g>
+<g class="box step" data-id="c"><rect class="s" x="360" y="58" width="160" height="92" rx="4"/><text class="t" x="440" y="84.5">Add the context</text><text class="d" x="440" y="101.5">Role, callers, what</text><text class="d" x="440" y="117.5">it uses, from</text><text class="d" x="440" y="133.5">the graph</text></g>
+<g class="box ask" data-id="q1"><path class="s" d="M627 52L702 104L627 156L552 104Z"/><text class="t" x="627" y="100">Is a model</text><text class="t" x="627" y="117">allowed here?</text></g>
+<g class="box ask" data-id="q2"><path class="s" d="M819 52L894 104L819 156L744 104Z"/><text class="t" x="819" y="100">Same code and</text><text class="t" x="819" y="117">evidence before?</text></g>
+<g class="box out" data-id="m"><rect class="s" x="936" y="58" width="116" height="92" rx="4"/><text class="t" x="994" y="84.5">Model</text><text class="d" x="994" y="101.5">Fills a fixed</text><text class="d" x="994" y="117.5">form, within</text><text class="d" x="994" y="133.5">the budget</text></g>
+<g class="box step" data-id="v"><rect class="s" x="1080" y="58" width="104" height="92" rx="4"/><text class="t" x="1132" y="84.5">Validate</text><text class="d" x="1132" y="101.5">Lines and</text><text class="d" x="1132" y="117.5">marks must</text><text class="d" x="1132" y="133.5">exist</text></g>
+<g class="box end hl" data-id="o1"><rect class="s" x="517" y="300" width="220" height="62" rx="31"/><text class="t" x="627" y="327.5">Static explanation</text><text class="d" x="627" y="344.5">RepoWeave static analysis</text></g>
+<g class="box end" data-id="o2"><rect class="s" x="772" y="300" width="180" height="62" rx="31"/><text class="t" x="862" y="327.5">The same, with a line</text><text class="d" x="862" y="344.5">that says what failed</text></g>
+<g class="box end" data-id="o3"><rect class="s" x="1004" y="300" width="180" height="62" rx="31"/><text class="t" x="1094" y="327.5">Worded by a model</text><text class="d" x="1094" y="344.5">over the static one</text></g>
+<text class="lt " text-anchor="middle" x="723" y="108">yes</text>
+<text class="lt " text-anchor="middle" x="915" y="108">no</text>
+<text class="lt " text-anchor="middle" x="627" y="232">no</text>
+<text class="lt " text-anchor="middle" x="880" y="240">yes, from the cache</text>
+<text class="lt stop" text-anchor="start" x="964" y="182.5">fails, or the</text>
+<text class="lt stop" text-anchor="start" x="964" y="197.5">allowance is used up</text>
+<text class="lt " text-anchor="middle" x="1132" y="266">kept in the cache</text>
+<text class="big" text-anchor="start" x="16" y="316">What the cache looks at</text>
+<text class="d" text-anchor="start" x="16" y="340">The hash of the file, the lines, the level, the evidence,</text>
+<text class="d" text-anchor="start" x="16" y="358">the callers, the prompt, the engine and the model.</text>
+<text class="d" text-anchor="start" x="16" y="376">A change in an unrelated file keeps an explanation.</text>
+</svg></div></figure>
+<p class="from">Drawn from <code>ai/comprehension.py</code> <code>services/analysis_jobs.py</code> <code>intel/explain.py</code> <code>intel/concepts.py</code> <code>ai/prompts.py</code></p>
+</section>
+<section id="provider">
+<h2>Which provider answers</h2>
+<p class="claim">Code goes only where its owner agreed.</p>
+<p>A second try happens once, when a provider cannot be reached or asks to wait up to five seconds. “Free to use” means: no daily limit reached and no pause after too many requests. A provider that has begun to answer is never continued by another one.</p>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="Which provider answers"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" class="diagram" role="img" aria-label="Decision tree for choosing a model provider, ending in an answer or in the static one"><defs><marker id="provider-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="provider-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="provider-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<path class="line " d="M126 112L158 112" marker-end="url(#provider-arrow)" data-ends="t|q1"/>
+<path class="line " d="M318 112L358 112" marker-end="url(#provider-arrow)" data-ends="q1|q2"/>
+<path class="line " d="M518 112L560 112" marker-end="url(#provider-arrow)" data-ends="q2|own"/>
+<path class="line " d="M746 112L800 112" marker-end="url(#provider-arrow)" data-ends="own|q4"/>
+<path class="line " d="M438 164L438 226" marker-end="url(#provider-arrow)" data-ends="q2|q3"/>
+<path class="line " d="M518 278L560 278" marker-end="url(#provider-arrow)" data-ends="q3|op"/>
+<path class="line " d="M746 278L766 278Q773 278 773 271L773 119Q773 112 780 112L800 112" marker-end="url(#provider-arrow)" data-ends="op|q4"/>
+<path class="line " d="M238 164L238 431Q238 438 245 438L358 438" marker-end="url(#provider-arrow)" data-ends="q1|no"/>
+<path class="line " d="M438 330L438 407" marker-end="url(#provider-arrow)" data-ends="q3|no"/>
+<path class="line " d="M970 112L1020 112" marker-end="url(#provider-arrow)" data-ends="q4|go"/>
+<path class="line " d="M1102 143L1102 226" marker-end="url(#provider-arrow)" data-ends="go|q5"/>
+<path class="line " d="M1102 330L1102 412" marker-end="url(#provider-arrow)" data-ends="q5|yes"/>
+<path class="line " d="M1017 278L970 278" marker-end="url(#provider-arrow)" data-ends="q5|q6"/>
+<path class="line " d="M885 330L885 386" marker-end="url(#provider-arrow)" data-ends="q6|q7"/>
+<path class="line " d="M800 438L518 438" marker-end="url(#provider-arrow)" data-ends="q7|no"/>
+<path class="line " d="M925 250.5L925 193Q925 186 932 186L1055 186Q1062 186 1062 179L1062 143" marker-end="url(#provider-arrow)" data-ends="q6|go"/>
+<path class="line " d="M845 139.5L845 189Q845 196 838 196L785 196Q778 196 778 203L778 409Q778 416 785 416L836 416" marker-end="url(#provider-arrow)" data-ends="q4|q7"/>
+<path class="line " d="M885 490L885 501Q885 508 892 508L1187 508Q1194 508 1194 501L1194 25Q1194 18 1187 18L660 18Q653 18 653 25L653 81" marker-end="url(#provider-arrow)" data-ends="q7|own"/>
+<g class="box end" data-id="t"><rect class="s" x="16" y="86" width="110" height="52" rx="26"/><text class="t" x="71" y="108.5">A task</text><text class="d" x="71" y="125.5">for a model</text></g>
+<g class="box ask" data-id="q1"><path class="s" d="M238 60L318 112L238 164L158 112Z"/><text class="t" x="238" y="108">AI on for this</text><text class="t" x="238" y="125">repository?</text></g>
+<g class="box ask" data-id="q2"><path class="s" d="M438 60L518 112L438 164L358 112Z"/><text class="t" x="438" y="108">Has the person</text><text class="t" x="438" y="125">a provider?</text></g>
+<g class="box step" data-id="own"><rect class="s" x="560" y="81" width="186" height="62" rx="4"/><text class="t" x="653" y="108.5">Their own, in order</text><text class="d" x="653" y="125.5">The next only where ticked</text></g>
+<g class="box ask" data-id="q3"><path class="s" d="M438 226L518 278L438 330L358 278Z"/><text class="t" x="438" y="274">Did the operator</text><text class="t" x="438" y="291">set one up?</text></g>
+<g class="box step" data-id="op"><rect class="s" x="560" y="247" width="186" height="62" rx="4"/><text class="t" x="653" y="274.5">The operator's</text><text class="d" x="653" y="291.5">With a limit for each day</text></g>
+<g class="box ask" data-id="q4"><path class="s" d="M885 60L970 112L885 164L800 112Z"/><text class="t" x="885" y="108">Free to use,</text><text class="t" x="885" y="125">and does it fit?</text></g>
+<g class="box out" data-id="go"><rect class="s" x="1020" y="81" width="164" height="62" rx="4"/><text class="t" x="1102" y="108.5">Send the request</text><text class="d" x="1102" y="125.5">Short tasks: fast model</text></g>
+<g class="box ask" data-id="q5"><path class="s" d="M1102 226L1187 278L1102 330L1017 278Z"/><text class="t" x="1102" y="274">Did it</text><text class="t" x="1102" y="291">answer?</text></g>
+<g class="box ask" data-id="q6"><path class="s" d="M885 226L970 278L885 330L800 278Z"/><text class="t" x="885" y="274">Worth a</text><text class="t" x="885" y="291">second try?</text></g>
+<g class="box ask" data-id="q7"><path class="s" d="M885 386L970 438L885 490L800 438Z"/><text class="t" x="885" y="434">Is another one</text><text class="t" x="885" y="451">allowed?</text></g>
+<g class="box end hl" data-id="yes"><rect class="s" x="1042" y="412" width="120" height="52" rx="26"/><text class="t" x="1102" y="442.5">Answer</text></g>
+<g class="box end hl" data-id="no"><rect class="s" x="358" y="407" width="160" height="62" rx="31"/><text class="t" x="438" y="434.5">Static answer</text><text class="d" x="438" y="451.5">with the reason</text></g>
+<text class="lt " text-anchor="middle" x="338" y="116">yes</text>
+<text class="lt " text-anchor="middle" x="539" y="116">yes</text>
+<text class="lt " text-anchor="middle" x="438" y="199">no</text>
+<text class="lt " text-anchor="middle" x="539" y="282">yes</text>
+<text class="lt " text-anchor="middle" x="238" y="344">no: nothing is sent</text>
+<text class="lt " text-anchor="middle" x="438" y="372.5">no</text>
+<text class="lt " text-anchor="middle" x="995" y="116">yes</text>
+<text class="lt " text-anchor="middle" x="1102" y="375">yes</text>
+<text class="lt " text-anchor="middle" x="993.5" y="282">no</text>
+<text class="lt " text-anchor="middle" x="885" y="362">no</text>
+<text class="lt " text-anchor="middle" x="650" y="442">no</text>
+<text class="lt " text-anchor="middle" x="990" y="190">once</text>
+<text class="lt " text-anchor="middle" x="778" y="354">no</text>
+<text class="lt " text-anchor="middle" x="900" y="22">yes: the next in the order</text>
+</svg></div></figure>
+<p class="from">Drawn from <code>ai/routing.py</code> <code>ai/providers.py</code> <code>ai/vendors.py</code> <code>api/providers.py</code></p>
+</section>
+<section id="impact">
+<h2>What a change can reach</h2>
+<p class="claim">A distant effect through two guesses looks as uncertain as it is.</p>
+<p>The walk goes against the direction of the links. A guard or a setting is followed forwards, because it influences what comes after it. A file or a folder is followed for five steps.</p>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="What a change can reach"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" class="diagram" role="img" aria-label="Flowchart from a change over the incoming links to four levels of effect and a risk"><defs><marker id="impact-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="impact-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="impact-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<path class="line " d="M176 196L212 196" marker-end="url(#impact-arrow)" data-ends="s|w"/>
+<path class="line " d="M392 196L428 196" marker-end="url(#impact-arrow)" data-ends="w|m"/>
+<path class="line " d="M588 196L617 196Q624 196 624 189L624 69Q624 62 631 62L660 62" marker-end="url(#impact-arrow)" data-ends="m|direct"/>
+<path class="line " d="M588 196L617 196Q624 196 624 189L624 165Q624 158 631 158L660 158" marker-end="url(#impact-arrow)" data-ends="m|transitive"/>
+<path class="line " d="M588 196L617 196Q624 196 624 203L624 247Q624 254 631 254L660 254" marker-end="url(#impact-arrow)" data-ends="m|possible"/>
+<path class="line " d="M588 196L617 196Q624 196 624 203L624 343Q624 350 631 350L660 350" marker-end="url(#impact-arrow)" data-ends="m|uncertain"/>
+<path class="line " d="M900 110L950 110" marker-end="url(#impact-arrow)" data-ends="|also"/>
+<path class="line " d="M1067 194L1067 254" marker-end="url(#impact-arrow)" data-ends="also|risk"/>
+<g class="box end" data-id="s"><rect class="s" x="16" y="150" width="160" height="92" rx="32"/><text class="t" x="96" y="184.5">What changes</text><text class="d" x="96" y="201.5">A function, file, folder</text><text class="d" x="96" y="217.5">or a pasted diff</text></g>
+<g class="box step" data-id="w"><rect class="s" x="212" y="142" width="180" height="108" rx="4"/><text class="t" x="302" y="176.5">Walk the links back</text><text class="d" x="302" y="193.5">Who calls, renders,</text><text class="d" x="302" y="209.5">requests, queries, builds</text><text class="d" x="302" y="225.5">on it: up to 7 steps</text></g>
+<g class="box step hl" data-id="m"><rect class="s" x="428" y="150" width="160" height="92" rx="4"/><text class="t" x="508" y="184.5">Multiply</text><text class="d" x="508" y="201.5">the confidence of all</text><text class="d" x="508" y="217.5">links along the way</text></g>
+<g class="box step" data-id="direct"><rect class="s" x="660" y="26" width="220" height="72" rx="4"/><text class="t" x="770" y="58.5">direct</text><text class="d" x="770" y="75.5">One step away, 0.75 or more</text></g>
+<g class="box step" data-id="transitive"><rect class="s" x="660" y="122" width="220" height="72" rx="4"/><text class="t" x="770" y="154.5">transitive</text><text class="d" x="770" y="171.5">Further away, 0.75 or more</text></g>
+<g class="box step" data-id="possible"><rect class="s" x="660" y="218" width="220" height="72" rx="4"/><text class="t" x="770" y="242.5">possible</text><text class="d" x="770" y="259.5">Below 0.75, or through a queue,</text><text class="d" x="770" y="275.5">a framework or a base type</text></g>
+<g class="box step" data-id="uncertain"><rect class="s" x="660" y="314" width="220" height="72" rx="4"/><text class="t" x="770" y="346.5">uncertain</text><text class="d" x="770" y="363.5">Below 0.5</text></g>
+<g class="box step left" data-id="also"><rect class="s" x="950" y="26" width="234" height="168" rx="4"/><path class="rule" d="M950 58H1184"/><text class="t" x="964" y="47">Found along the way</text><text class="d strong" x="964" y="76">Web addresses and fields</text><text class="d strong" x="964" y="98">Tests that reach it</text><text class="d strong" x="964" y="120">Settings, stored data</text><text class="d strong" x="964" y="142">Owners of the files</text><text class="d strong" x="964" y="164">Calls that stay open</text></g>
+<g class="box end" data-id="risk"><rect class="s" x="950" y="254" width="234" height="132" rx="32"/><text class="t" x="1067" y="292.5">Risk, with its reasons</text><text class="d" x="1067" y="309.5">low, from 0.3 medium,</text><text class="d" x="1067" y="325.5">from 0.6 high.</text><text class="d" x="1067" y="341.5">For a pasted diff also</text><text class="d" x="1067" y="357.5">“not known”</text></g>
+<path class="line" d="M880 62H900V350H880M880 158H900M880 254H900"/>
+</svg></div></figure>
+<p class="from">Drawn from <code>services/impact.py</code> <code>services/contracts.py</code> <code>services/pending.py</code> <code>services/signature.py</code> <code>services/owners.py</code></p>
+</section>
+<section id="data">
+<h2>Data model</h2>
+<p class="claim">22 tables, and one of them is the graph.</p>
+<p>The upper row is the chain of ownership: deleting a user, project or repository deletes everything to its right. The most important columns are shown; the complete list is in DATABASE_DESIGN.md. Links to a version or a person that repeat elsewhere are named in the tables and not drawn. Rows of the audit log stay, without the person.</p>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="Data model"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" class="diagram" role="img" aria-label="Entity diagram: users, projects, repositories, versions, files and symbols, with the tables that belong to them"><defs><marker id="data-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="data-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="data-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<g class="zone "><rect class="ground" x="616" y="660" width="568" height="216"/><path class="bracket" d="M630 660H616V876H630M1170 660H1184V876H1170"/><text class="zt" x="636" y="684">Not tied to a repository or a person</text></g>
+<path class="line " d="M184 58L216 58" marker-end="url(#data-crow)" data-ends="users|projects"/>
+<path class="line " d="M384 58L416 58" marker-end="url(#data-crow)" data-ends="projects|repositories"/>
+<path class="line " d="M584 58L616 58" marker-end="url(#data-crow)" data-ends="repositories|repository_versions"/>
+<path class="line " d="M784 58L816 58" marker-end="url(#data-crow)" data-ends="repository_versions|files"/>
+<path class="line " d="M984 58L1016 58" marker-end="url(#data-crow)" data-ends="files|symbols"/>
+<path class="line " d="M184 102L193 102Q200 102 200 109L200 245Q200 252 193 252L184 252" marker-end="url(#data-crow)" data-ends="users|auth_sessions"/>
+<path class="line " d="M184 102L193 102Q200 102 200 109L200 361Q200 368 193 368L184 368" data-ends="users|github_credentials"/>
+<path class="line " d="M184 102L193 102Q200 102 200 109L200 493Q200 500 193 500L184 500" marker-end="url(#data-crow)" data-ends="users|ai_providers"/>
+<path class="line " d="M184 102L193 102Q200 102 200 109L200 625Q200 632 193 632L184 632" marker-end="url(#data-crow)" data-ends="users|audit_log"/>
+<path class="line " d="M184 102L193 102Q200 102 200 109L200 253Q200 260 207 260L216 260" marker-end="url(#data-crow)" data-ends="users|notes"/>
+<path class="line " d="M184 102L193 102Q200 102 200 109L200 385Q200 392 207 392L216 392" marker-end="url(#data-crow)" data-ends="users|lesson_progress"/>
+<path class="line " d="M184 102L193 102Q200 102 200 109L200 517Q200 524 207 524L216 524" marker-end="url(#data-crow)" data-ends="users|usage_records"/>
+<path class="line " d="M184 102L193 102Q200 102 200 109L200 649Q200 656 207 656L216 656" marker-end="url(#data-crow)" data-ends="users|conversations"/>
+<path class="line " d="M416 114L407 114Q400 114 400 121L400 253Q400 260 393 260L384 260" marker-end="url(#data-crow)" data-ends="repositories|notes"/>
+<path class="line " d="M416 114L407 114Q400 114 400 121L400 385Q400 392 393 392L384 392" marker-end="url(#data-crow)" data-ends="repositories|lesson_progress"/>
+<path class="line " d="M416 114L407 114Q400 114 400 121L400 517Q400 524 393 524L384 524" marker-end="url(#data-crow)" data-ends="repositories|usage_records"/>
+<path class="line " d="M416 114L407 114Q400 114 400 121L400 649Q400 656 393 656L384 656" marker-end="url(#data-crow)" data-ends="repositories|conversations"/>
+<path class="line " d="M416 114L407 114Q400 114 400 121L400 261Q400 268 407 268L416 268" marker-end="url(#data-crow)" data-ends="repositories|jobs"/>
+<path class="line " d="M416 114L407 114Q400 114 400 121L400 393Q400 400 407 400L416 400" marker-end="url(#data-crow)" data-ends="repositories|explanations"/>
+<path class="line " d="M416 114L407 114Q400 114 400 121L400 509Q400 516 407 516L416 516" marker-end="url(#data-crow)" data-ends="repositories|documents"/>
+<path class="line " d="M300 710L300 799Q300 806 307 806L416 806" marker-end="url(#data-crow)" data-ends="conversations|messages"/>
+<path class="line " d="M900 148L900 250" marker-end="url(#data-crow)" data-ends="files|relationships"/>
+<path class="line " d="M1100 148L1100 250" marker-end="url(#data-crow)" data-ends="symbols|relationships"/>
+<path class="line " d="M784 114L793 114Q800 114 800 121L800 346Q800 353 807 353L816 353" marker-end="url(#data-crow)" data-ends="repository_versions|relationships"/>
+<path class="line " d="M784 114L793 114Q800 114 800 121L800 552Q800 559 807 559L816 559" marker-end="url(#data-crow)" data-ends="repository_versions|endpoints"/>
+<g class="box step left" data-id="users"><rect class="s" x="16" y="24" width="168" height="108" rx="4"/><path class="rule" d="M16 56H184"/><text class="t" x="30" y="45">users</text><text class="m strong" x="30" y="74">id</text><text class="m strong" x="30" y="90">email</text><text class="m strong" x="30" y="106">password_hash</text><text class="m strong" x="30" y="122">preferences</text></g>
+<g class="box step left" data-id="projects"><rect class="s" x="216" y="24" width="168" height="108" rx="4"/><path class="rule" d="M216 56H384"/><text class="t" x="230" y="45">projects</text><text class="m strong" x="230" y="74">id</text><text class="m strong" x="230" y="90">owner_id</text><text class="m strong" x="230" y="106">name</text><text class="m strong" x="230" y="122">description</text></g>
+<g class="box step left" data-id="repositories"><rect class="s" x="416" y="24" width="168" height="124" rx="4"/><path class="rule" d="M416 56H584"/><text class="t" x="430" y="45">repositories</text><text class="m strong" x="430" y="74">id</text><text class="m strong" x="430" y="90">project_id</text><text class="m strong" x="430" y="106">source, branch</text><text class="m strong" x="430" y="122">ai_enabled</text><text class="m strong" x="430" y="138">current_version_id</text></g>
+<g class="box step left" data-id="repository_versions"><rect class="s" x="616" y="24" width="168" height="124" rx="4"/><path class="rule" d="M616 56H784"/><text class="t" x="630" y="45">repository_versions</text><text class="m strong" x="630" y="74">id</text><text class="m strong" x="630" y="90">repository_id</text><text class="m strong" x="630" y="106">number, status</text><text class="m strong" x="630" y="122">engine_version</text><text class="m strong" x="630" y="138">overview, stats</text></g>
+<g class="box step left" data-id="files"><rect class="s" x="816" y="24" width="168" height="124" rx="4"/><path class="rule" d="M816 56H984"/><text class="t" x="830" y="45">files</text><text class="m strong" x="830" y="74">id</text><text class="m strong" x="830" y="90">version_id</text><text class="m strong" x="830" y="106">path, language, sha</text><text class="m strong" x="830" y="122">pack, parse_pack</text><text class="m strong" x="830" y="138">importance, note</text></g>
+<g class="box step left" data-id="symbols"><rect class="s" x="1016" y="24" width="168" height="124" rx="4"/><path class="rule" d="M1016 56H1184"/><text class="t" x="1030" y="45">symbols</text><text class="m strong" x="1030" y="74">id</text><text class="m strong" x="1030" y="90">version_id, file_id</text><text class="m strong" x="1030" y="106">parent_id</text><text class="m strong" x="1030" y="122">name, kind, lines</text><text class="m strong" x="1030" y="138">signature, summary</text></g>
+<g class="box step left" data-id="auth_sessions"><rect class="s" x="16" y="206" width="168" height="92" rx="4"/><path class="rule" d="M16 238H184"/><text class="t" x="30" y="227">auth_sessions</text><text class="m strong" x="30" y="256">user_id</text><text class="m strong" x="30" y="272">token_hash</text><text class="m strong" x="30" y="288">expires_at</text></g>
+<g class="box step left" data-id="github_credentials"><rect class="s" x="16" y="322" width="168" height="92" rx="4"/><path class="rule" d="M16 354H184"/><text class="t" x="30" y="343">github_credentials</text><text class="m strong" x="30" y="372">user_id</text><text class="m strong" x="30" y="388">login, kind</text><text class="m strong" x="30" y="404">token_encrypted</text></g>
+<g class="box step left" data-id="ai_providers"><rect class="s" x="16" y="438" width="168" height="124" rx="4"/><path class="rule" d="M16 470H184"/><text class="t" x="30" y="459">ai_providers</text><text class="m strong" x="30" y="488">user_id</text><text class="m strong" x="30" y="504">vendor, model</text><text class="m strong" x="30" y="520">key_encrypted</text><text class="m strong" x="30" y="536">position, fallback</text><text class="m strong" x="30" y="552">daily_tokens</text></g>
+<g class="box step left" data-id="audit_log"><rect class="s" x="16" y="586" width="168" height="92" rx="4"/><path class="rule" d="M16 618H184"/><text class="t" x="30" y="607">audit_log</text><text class="m strong" x="30" y="636">user_id</text><text class="m strong" x="30" y="652">action, target</text><text class="m strong" x="30" y="668">ip</text></g>
+<g class="box step left" data-id="notes"><rect class="s" x="216" y="206" width="168" height="108" rx="4"/><path class="rule" d="M216 238H384"/><text class="t" x="230" y="227">notes</text><text class="m strong" x="230" y="256">user_id</text><text class="m strong" x="230" y="272">repository_id</text><text class="m strong" x="230" y="288">path, lines</text><text class="m strong" x="230" y="304">text</text></g>
+<g class="box step left" data-id="lesson_progress"><rect class="s" x="216" y="338" width="168" height="108" rx="4"/><path class="rule" d="M216 370H384"/><text class="t" x="230" y="359">lesson_progress</text><text class="m strong" x="230" y="388">user_id</text><text class="m strong" x="230" y="404">repository_id</text><text class="m strong" x="230" y="420">lesson, done</text><text class="m strong" x="230" y="436">answers</text></g>
+<g class="box step left" data-id="usage_records"><rect class="s" x="216" y="470" width="168" height="108" rx="4"/><path class="rule" d="M216 502H384"/><text class="t" x="230" y="491">usage_records</text><text class="m strong" x="230" y="520">user_id</text><text class="m strong" x="230" y="536">repository_id</text><text class="m strong" x="230" y="552">provider_id</text><text class="m strong" x="230" y="568">tokens, cached</text></g>
+<g class="box step left" data-id="conversations"><rect class="s" x="216" y="602" width="168" height="108" rx="4"/><path class="rule" d="M216 634H384"/><text class="t" x="230" y="623">conversations</text><text class="m strong" x="230" y="652">id</text><text class="m strong" x="230" y="668">user_id</text><text class="m strong" x="230" y="684">repository_id</text><text class="m strong" x="230" y="700">title</text></g>
+<g class="box step left" data-id="jobs"><rect class="s" x="416" y="206" width="168" height="124" rx="4"/><path class="rule" d="M416 238H584"/><text class="t" x="430" y="227">jobs</text><text class="m strong" x="430" y="256">repository_id</text><text class="m strong" x="430" y="272">version_id, user_id</text><text class="m strong" x="430" y="288">status, stage</text><text class="m strong" x="430" y="304">worker, attempts</text><text class="m strong" x="430" y="320">heartbeat_at</text></g>
+<g class="box step left" data-id="explanations"><rect class="s" x="416" y="354" width="168" height="92" rx="4"/><path class="rule" d="M416 386H584"/><text class="t" x="430" y="375">explanations</text><text class="m strong" x="430" y="404">repository_id</text><text class="m strong" x="430" y="420">key: what it rests on</text><text class="m strong" x="430" y="436">payload</text></g>
+<g class="box step left" data-id="documents"><rect class="s" x="416" y="470" width="168" height="92" rx="4"/><path class="rule" d="M416 502H584"/><text class="t" x="430" y="491">documents</text><text class="m strong" x="430" y="520">repository_id</text><text class="m strong" x="430" y="536">version_id</text><text class="m strong" x="430" y="552">kind, content</text></g>
+<g class="box step left" data-id="messages"><rect class="s" x="416" y="760" width="168" height="92" rx="4"/><path class="rule" d="M416 792H584"/><text class="t" x="430" y="781">messages</text><text class="m strong" x="430" y="810">conversation_id</text><text class="m strong" x="430" y="826">role, content</text><text class="m strong" x="430" y="842">citations</text></g>
+<g class="box step left hl" data-id="relationships"><rect class="s" x="816" y="250" width="368" height="206" rx="4"/><path class="rule" d="M816 282H1184"/><text class="t" x="830" y="271">relationships</text><text class="m strong" x="830" y="300">version_id</text><text class="m strong" x="830" y="320">kind</text><text class="m right" x="1172" y="320">calls, imports, requests, tests …</text><text class="m strong" x="830" y="340">src_file_id, src_symbol_id</text><text class="m right" x="1172" y="340">from</text><text class="m strong" x="830" y="360">dst_file_id, dst_symbol_id</text><text class="m right" x="1172" y="360">to</text><text class="m strong" x="830" y="380">line</text><text class="m right" x="1172" y="380">where the source shows it</text><text class="m strong" x="830" y="400">confidence</text><text class="m right" x="1172" y="400">0 to 1</text><text class="m strong" x="830" y="420">provenance</text><text class="m right" x="1172" y="420">how it was found</text><text class="m strong" x="830" y="440">label</text><text class="m right" x="1172" y="440">what kind of use</text></g>
+<g class="box step left" data-id="endpoints"><rect class="s" x="816" y="496" width="368" height="126" rx="4"/><path class="rule" d="M816 528H1184"/><text class="t" x="830" y="517">endpoints</text><text class="m strong" x="830" y="546">version_id, file_id, line</text><text class="m strong" x="830" y="566">method, path</text><text class="m right" x="1172" y="566">GET /api/orders</text><text class="m strong" x="830" y="586">symbol_id, handler</text><text class="m right" x="1172" y="586">what answers</text><text class="m strong" x="830" y="606">confidence, note</text><text class="m right" x="1172" y="606">why it is uncertain</text></g>
+<g class="box step left" data-id="id_blocks"><rect class="s" x="636" y="704" width="168" height="76" rx="4"/><path class="rule" d="M636 736H804"/><text class="t" x="650" y="725">id_blocks</text><text class="m strong" x="650" y="754">name</text><text class="m strong" x="650" y="770">next</text></g>
+<g class="box step left" data-id="rate_counters"><rect class="s" x="820" y="704" width="168" height="76" rx="4"/><path class="rule" d="M820 736H988"/><text class="t" x="834" y="725">rate_counters</text><text class="m strong" x="834" y="754">key, window</text><text class="m strong" x="834" y="770">count</text></g>
+<text class="lt " text-anchor="middle" x="900" y="204">from and to</text>
+<text class="lt " text-anchor="middle" x="1100" y="204">from and to</text>
+<text class="d" text-anchor="start" x="636" y="812">id_blocks hands out numbers in blocks, so that an import can write rows of several</text>
+<text class="d" text-anchor="start" x="636" y="829">tables at once. rate_counters are the limits that all processes share.</text>
+</svg></div></figure>
+<p class="from">Drawn from <code>models.py</code> <code>docs/DATABASE_DESIGN.md</code></p>
+</section>
+<section id="journey">
+<h2>A person's way through the interface</h2>
+<p class="claim">Reading can start before the analysis is finished.</p>
+<p>Every page keeps its place in the address, so a link opens the same file, line and view. The selection in the workspace is one shared state: explanation, context, flow and questions always speak about the same lines.</p>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="A person's way through the interface"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" class="diagram" role="img" aria-label="From the landing page over sign-in, projects and import to the overview and the pages of a repository"><defs><marker id="journey-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="journey-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="journey-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<g class="zone "><rect class="ground" x="16" y="286" width="984" height="258"/><path class="bracket" d="M30 286H16V544H30M986 286H1000V544H986"/><text class="zt" x="36" y="310">Pages of a repository<tspan class="zn" dx="8">addresses under /app</tspan></text></g>
+<path class="line " d="M116 66L146 66" marker-end="url(#journey-arrow)" data-ends="a|b"/>
+<path class="line " d="M296 66L326 66" marker-end="url(#journey-arrow)" data-ends="b|c"/>
+<path class="line " d="M476 66L506 66" marker-end="url(#journey-arrow)" data-ends="c|d"/>
+<path class="line " d="M682 66L712 66" marker-end="url(#journey-arrow)" data-ends="d|p"/>
+<path class="line " d="M882 66L930 66" marker-end="url(#journey-arrow)" data-ends="p|e"/>
+<path class="line " d="M1010 118L1010 160" marker-end="url(#journey-arrow)" data-ends="e|g"/>
+<path class="line " d="M1090 66L1113 66Q1120 66 1120 59L1120 15Q1120 8 1113 8L804 8Q797 8 797 15L797 30" marker-end="url(#journey-arrow)" data-ends="e|p"/>
+<path class="line " d="M900 196L682 196" marker-end="url(#journey-arrow)" data-ends="g|o"/>
+<path class="line " d="M797 102L797 189Q797 196 790 196L682 196" marker-end="url(#journey-arrow)" data-ends="p|o"/>
+<path class="line " d="M401 102L401 189Q401 196 408 196L506 196" marker-end="url(#journey-arrow)" data-ends="c|o"/>
+<path class="line " d="M594 232L594 286" marker-end="url(#journey-arrow)" data-ends="o|"/>
+<g class="box end" data-id="a"><rect class="s" x="16" y="40" width="100" height="52" rx="26"/><text class="t" x="66" y="63">Landing</text><text class="m" x="66" y="80">/</text></g>
+<g class="box step" data-id="b"><rect class="s" x="146" y="30" width="150" height="72" rx="4"/><text class="t" x="221" y="63">Sign in</text><text class="m" x="221" y="80">/login  /register</text></g>
+<g class="box step" data-id="c"><rect class="s" x="326" y="30" width="150" height="72" rx="4"/><text class="t" x="401" y="63">Projects</text><text class="m" x="401" y="80">/app</text></g>
+<g class="box step" data-id="d"><rect class="s" x="506" y="30" width="176" height="72" rx="4"/><text class="t" x="594" y="54.5">Import</text><text class="d" x="594" y="71.5">ZIP, folder, GitHub</text><text class="d" x="594" y="87.5">or the sample</text></g>
+<g class="box step" data-id="p"><rect class="s" x="712" y="30" width="170" height="72" rx="4"/><text class="t" x="797" y="54.5">Progress</text><text class="d" x="797" y="71.5">On the overview page,</text><text class="d" x="797" y="87.5">asked for every 0.7 s</text></g>
+<g class="box ask" data-id="e"><path class="s" d="M1010 14L1090 66L1010 118L930 66Z"/><text class="t" x="1010" y="62">Can files</text><text class="t" x="1010" y="79">be read yet?</text></g>
+<g class="box step dash" data-id="g"><rect class="s" x="900" y="160" width="220" height="72" rx="4"/><text class="t" x="1010" y="184.5">Workspace, early</text><text class="d" x="1010" y="201.5">Read and search while the</text><text class="d" x="1010" y="217.5">analysis goes on</text></g>
+<g class="box step hl" data-id="o"><rect class="s" x="506" y="160" width="176" height="72" rx="4"/><text class="t" x="594" y="193">Overview</text><text class="m" x="594" y="210">/app/repo</text></g>
+<g class="box step left" data-id="Workspace"><rect class="s" x="34" y="328" width="172" height="196" rx="4"/><path class="rule" d="M34 360H206"/><text class="t" x="48" y="349">Workspace</text><text class="d strong" x="48" y="378">/workspace</text><text class="d strong" x="48" y="401">Files, search, outline</text><text class="d strong" x="48" y="424">Explain, behaviour</text><text class="d strong" x="48" y="447">Repository context</text><text class="d strong" x="48" y="470">Execution flow, values</text><text class="d strong" x="48" y="493">Learn, ask, notes</text></g>
+<g class="box step left" data-id="Architecture"><rect class="s" x="228" y="328" width="172" height="196" rx="4"/><path class="rule" d="M228 360H400"/><text class="t" x="242" y="349">Architecture</text><text class="d strong" x="242" y="378">/architecture</text><text class="d strong" x="242" y="401">Map</text><text class="d strong" x="242" y="424">Calls, API, data</text><text class="d strong" x="242" y="447">Execution flow</text><text class="d strong" x="242" y="470">Change impact</text><text class="d strong" x="242" y="493">Pasted changes</text></g>
+<g class="box step left" data-id="Learn"><rect class="s" x="422" y="328" width="172" height="196" rx="4"/><path class="rule" d="M422 360H594"/><text class="t" x="436" y="349">Learn</text><text class="d strong" x="436" y="378">/learn</text><text class="d strong" x="436" y="401">Lessons from the code</text><text class="d strong" x="436" y="424">Quizzes</text><text class="d strong" x="436" y="447">Progress</text></g>
+<g class="box step left" data-id="Docs"><rect class="s" x="616" y="328" width="172" height="196" rx="4"/><path class="rule" d="M616 360H788"/><text class="t" x="630" y="349">Docs</text><text class="d strong" x="630" y="378">/docs</text><text class="d strong" x="630" y="401">Written from the graph</text><text class="d strong" x="630" y="424">Overview, onboarding</text><text class="d strong" x="630" y="447">API and more</text></g>
+<g class="box step left" data-id="Compare"><rect class="s" x="810" y="328" width="172" height="196" rx="4"/><path class="rule" d="M810 360H982"/><text class="t" x="824" y="349">Compare</text><text class="d strong" x="824" y="378">/compare</text><text class="d strong" x="824" y="401">Two versions</text><text class="d strong" x="824" y="424">Changed symbols</text><text class="d strong" x="824" y="447">Risks, tests</text></g>
+<g class="box step left" data-id="Settings"><rect class="s" x="1020" y="328" width="164" height="196" rx="4"/><path class="rule" d="M1020 360H1184"/><text class="t" x="1034" y="349">Settings</text><text class="d strong" x="1034" y="378">/settings</text><text class="d strong" x="1034" y="401">Level, theme</text><text class="d strong" x="1034" y="424">AI providers, GitHub</text><text class="d strong" x="1034" y="447">Sessions, usage</text><text class="d strong" x="1034" y="470">Delete the account</text></g>
+<text class="lt " text-anchor="middle" x="1010" y="143">yes</text>
+<text class="lt " text-anchor="middle" x="900" y="12">not yet</text>
+<text class="lt " text-anchor="middle" x="850" y="200">ready</text>
+<text class="lt " text-anchor="middle" x="440" y="200">open one</text>
+</svg></div></figure>
+<p class="from">Drawn from <code>frontend/src/components/app/shell.tsx</code> <code>frontend/src/components/workspace/workspace-page.tsx</code> <code>frontend/src/components/graph/architecture-page.tsx</code> <code>frontend/src/lib/hooks.ts</code></p>
+</section>
+<section id="deploy">
+<h2>Where it runs</h2>
+<p class="claim">The same program runs alone or in parts.</p>
+<p>On one computer a single command starts everything. For more people the parts run apart: more workers for more imports, more API processes for more readers. The container files have not been run yet, because the machine they were written on has no Docker.</p>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="Where it runs"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" width="1200" height="480" class="diagram" role="img" aria-label="Deployment on one computer with SQLite, and with containers and PostgreSQL"><defs><marker id="deploy-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="deploy-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="deploy-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<g class="zone "><rect class="ground" x="16" y="16" width="500" height="448"/><path class="bracket" d="M30 16H16V464H30M502 16H516V464H502"/><text class="zt" x="36" y="40">One computer<tspan class="zn" dx="8">python -m repoweave serve</tspan></text></g>
+<g class="zone off"><rect class="ground" x="540" y="16" width="644" height="448"/><path class="bracket" d="M554 16H540V464H554M1170 16H1184V464H1170"/><text class="zt" x="560" y="40">Containers<tspan class="zn" dx="8">docker compose, written and reviewed, never run</tspan></text></g>
+<path class="line " d="M246 106L246 133Q246 140 239 140L147 140Q140 140 140 147L140 176" marker-end="url(#deploy-arrow)" data-ends="m|api"/>
+<path class="line " d="M286 106L286 133Q286 140 293 140L385 140Q392 140 392 147L392 176" marker-end="url(#deploy-arrow)" data-ends="m|wk"/>
+<path class="line " d="M240 207L292 207" marker-end="url(#deploy-arrow)" data-ends="api|wk"/>
+<path class="line " d="M140 238L140 316" marker-end="url(#deploy-arrow)" data-ends="api|sq"/>
+<path class="line " d="M392 238L392 316" marker-end="url(#deploy-arrow)" data-ends="wk|lf"/>
+<path class="line " d="M180 238L180 269Q180 276 187 276L325 276Q332 276 332 283L332 316" marker-end="url(#deploy-arrow)" data-ends="api|lf"/>
+<path class="line " d="M362 238L362 285Q362 292 355 292L197 292Q190 292 190 299L190 316" marker-end="url(#deploy-arrow)" data-ends="wk|sq"/>
+<path class="line " d="M688 207L740 207" marker-end="url(#deploy-arrow)" data-ends="px|ap"/>
+<path class="line " d="M825 106L825 176" marker-end="url(#deploy-arrow)" data-ends="mg|ap"/>
+<path class="line " d="M905 106L905 133Q905 140 912 140L1053 140Q1060 140 1060 147L1060 176" marker-end="url(#deploy-arrow)" data-ends="mg|wo"/>
+<path class="line " d="M825 238L825 316" marker-end="url(#deploy-arrow)" data-ends="ap|pg"/>
+<path class="line " d="M1065 248L1065 316" marker-end="url(#deploy-arrow)" data-ends="wo|vo"/>
+<path class="line " d="M865 238L865 269Q865 276 872 276L994 276Q1001 276 1001 283L1001 316" marker-end="url(#deploy-arrow)" data-ends="ap|vo"/>
+<path class="line " d="M1036 248L1036 285Q1036 292 1029 292L882 292Q875 292 875 299L875 316" marker-end="url(#deploy-arrow)" data-ends="wo|pg"/>
+<g class="box step" data-id="m"><rect class="s" x="176" y="60" width="180" height="46" rx="4"/><text class="t" x="266" y="79.5">Migrate</text><text class="d" x="266" y="96.5">schema, once at the start</text></g>
+<g class="box step hl" data-id="api"><rect class="s" x="40" y="176" width="200" height="62" rx="4"/><text class="t" x="140" y="203.5">API and interface</text><text class="d" x="140" y="220.5">localhost:8000</text></g>
+<g class="box step" data-id="wk"><rect class="s" x="292" y="176" width="200" height="62" rx="4"/><text class="t" x="392" y="203.5">Worker</text><text class="d" x="392" y="220.5">Started again if it ends</text></g>
+<g class="box store" data-id="sq"><path class="s" d="M50 325a90 9 0 0 1 180 0V411a90 9 0 0 1 -180 0Z"/><path class="s n" d="M50 325a90 9 0 0 0 180 0"/><text class="t" x="140" y="363.5">SQLite</text><text class="d" x="140" y="380.5">codescope.db</text><text class="d" x="140" y="396.5">in the data folder</text></g>
+<g class="box store" data-id="lf"><path class="s" d="M302 325a90 9 0 0 1 180 0V411a90 9 0 0 1 -180 0Z"/><path class="s n" d="M302 325a90 9 0 0 0 180 0"/><text class="t" x="392" y="363.5">Folder</text><text class="d" x="392" y="380.5">storage</text><text class="d" x="392" y="396.5">in the data folder</text></g>
+<g class="box out" data-id="px"><rect class="s" x="564" y="176" width="124" height="62" rx="4"/><text class="t" x="626" y="203.5">Your proxy</text><text class="d" x="626" y="220.5">HTTPS</text></g>
+<g class="box step" data-id="mg"><rect class="s" x="770" y="60" width="190" height="46" rx="4"/><text class="t" x="865" y="79.5">migrate</text><text class="d" x="865" y="96.5">runs once, then ends</text></g>
+<g class="box step hl" data-id="ap"><rect class="s" x="740" y="176" width="170" height="62" rx="4"/><text class="t" x="825" y="203.5">app</text><text class="d" x="825" y="220.5">API and interface</text></g>
+<g class="box many" data-id="wo"><rect class="s" x="980" y="186" width="180" height="62" rx="4"/><rect class="s" x="975" y="181" width="180" height="62" rx="4"/><rect class="s" x="970" y="176" width="180" height="62" rx="4"/><text class="t" x="1060" y="204">worker</text><text class="m" x="1060" y="221">--scale worker=2</text></g>
+<g class="box store" data-id="pg"><path class="s" d="M730 325a95 9 0 0 1 190 0V411a95 9 0 0 1 -190 0Z"/><path class="s n" d="M730 325a95 9 0 0 0 190 0"/><text class="t" x="825" y="371.5">db</text><text class="d" x="825" y="388.5">PostgreSQL 18</text></g>
+<g class="box store" data-id="vo"><path class="s" d="M970 325a95 9 0 0 1 190 0V411a95 9 0 0 1 -190 0Z"/><path class="s n" d="M970 325a95 9 0 0 0 190 0"/><text class="t" x="1065" y="363.5">data</text><text class="d" x="1065" y="380.5">A shared volume,</text><text class="d" x="1065" y="396.5">or S3</text></g>
+<text class="lt  on" text-anchor="middle" x="266" y="211">starts</text>
+</svg></div></figure>
+<p class="from">Drawn from <code>__main__.py</code> <code>docker-compose.yml</code> <code>Dockerfile</code> <code>docs/DEPLOYMENT_GUIDE.md</code></p>
+</section>
+</main>
+<footer>Modules, addresses, tables and question types were counted in the source when this page was written.</footer>
+<script>{
+const links = [...document.querySelectorAll("nav a")], bar = document.querySelector("nav div");
+const watch = new IntersectionObserver((seen) => {
+  for (const s of seen) if (s.isIntersecting) for (const a of links) {
+    const on = a.hash === "#" + s.target.id;
+    if (on) { a.setAttribute("aria-current", "true"); bar.scrollLeft = a.offsetLeft - bar.clientWidth / 2 + a.offsetWidth / 2; } else a.removeAttribute("aria-current");
+  }
+}, { rootMargin: "-30% 0px -65% 0px" });
+document.querySelectorAll("section").forEach((s) => watch.observe(s));
+}</script>
+</body>
+</html>

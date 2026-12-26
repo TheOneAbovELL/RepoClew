@@ -1,0 +1,33 @@
+# secrets and local data
+.env
+.env.*
+!.env.example
+.data/
+*.db
+*.db-shm
+*.db-wal
+backups/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+
+# interface and browser tests
+node_modules/
+.next/
+frontend/out/
+frontend/public/monaco/
+*.tsbuildinfo
+e2e/.run/
+playwright-report/
+test-results/
+
+# editors and systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

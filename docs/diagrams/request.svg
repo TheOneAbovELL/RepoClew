@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 330" width="1200" height="330" class="diagram" role="img" aria-label="A request passes the guard and the access checks before the graph is read; each refusal has its status code"><style>
+svg{font-family:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;font-size:12.5px;fill:#1a1e1d}
+text{stroke:none}
+.ground{fill:#f4f4f0}
+.bracket{fill:none;stroke:#8b8f88;stroke-width:2}
+.zone.off .bracket{stroke-dasharray:5 4}
+.zt{font-size:14px;font-weight:640}
+.zn{font-size:12.5px;font-weight:400;fill:#4c5552}
+.s{fill:#ffffff;stroke:#8b8f88;stroke-width:1.2}
+.s.n{fill:none}
+.box text{text-anchor:middle}
+.box.left text{text-anchor:start}
+.box.left text.right{text-anchor:end}
+.t{font-size:13.5px;font-weight:620}
+.d{font-size:12.5px;fill:#4c5552}
+.m{font-family:"JetBrains Mono",Consolas,ui-monospace,monospace;font-size:11px;fill:#4c5552}
+.strong{fill:#1a1e1d}
+.out .s{fill:#ebebe5;stroke:none}
+.stop .s{fill:#fbfbf9;stroke:#ad3019}
+.stop .t{fill:#ad3019}
+.ask .s{fill:#fbfbf9}
+.ask .t{font-weight:560;font-size:13px}
+.hl .s{fill:#f3d75b;stroke:#f3d75b}
+.hl .s.n{stroke:#1a1e1d;fill:none;stroke-width:1}
+.hl text{fill:#1a1e1d}
+.dash .s{stroke-dasharray:5 4}
+.rule{stroke:#dddcd4;fill:none}
+.hl .rule{stroke:#1a1e1d;opacity:.35}
+.line{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.line.dash{stroke-dasharray:5 4}
+.line.stop{stroke:#ad3019}
+.head path{fill:#8b8f88}
+.head.stop path{fill:#ad3019}
+.crow path{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.lt{font-size:12.5px;fill:#1a1e1d;paint-order:stroke;stroke:#fbfbf9!important;stroke-width:7px;stroke-linejoin:round}
+.lt.on{stroke:#f4f4f0!important}
+.lt.stop{fill:#ad3019}
+.big{font-size:14px;font-weight:640}
+</style><rect width="1200" height="330" fill="#fbfbf9"/><defs><marker id="request-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="request-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="request-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<g class="zone "><rect class="ground" x="120" y="16" width="288" height="298"/><path class="bracket" d="M134 16H120V314H134M394 16H408V314H394"/><text class="zt" x="140" y="40">Guard<tspan class="zn" dx="8">every write</tspan></text></g>
+<g class="zone "><rect class="ground" x="424" y="16" width="436" height="298"/><path class="bracket" d="M438 16H424V314H438M846 16H860V314H846"/><text class="zt" x="444" y="40">Access<tspan class="zn" dx="8">every route of a repository</tspan></text></g>
+<path class="line " d="M102 122L130 122" marker-end="url(#request-arrow)" data-ends="in|a"/>
+<path class="line " d="M262 122L268 122" marker-end="url(#request-arrow)" data-ends="a|b"/>
+<path class="line " d="M400 122L434 122" marker-end="url(#request-arrow)" data-ends="b|c"/>
+<path class="line " d="M566 122L574 122" marker-end="url(#request-arrow)" data-ends="c|d"/>
+<path class="line " d="M706 122L714 122" marker-end="url(#request-arrow)" data-ends="d|e"/>
+<path class="line " d="M846 122L884 122" marker-end="url(#request-arrow)" data-ends="e|g"/>
+<path class="line " d="M980 122L1094 122" marker-end="url(#request-arrow)" data-ends="g|out"/>
+<path class="line stop" d="M196 168L196 226" marker-end="url(#request-arrow-stop)" data-ends="a|an"/>
+<path class="line stop" d="M334 168L334 226" marker-end="url(#request-arrow-stop)" data-ends="b|bn"/>
+<path class="line stop" d="M500 168L500 226" marker-end="url(#request-arrow-stop)" data-ends="c|cn"/>
+<path class="line stop" d="M640 168L640 226" marker-end="url(#request-arrow-stop)" data-ends="d|dn"/>
+<path class="line stop" d="M780 168L780 226" marker-end="url(#request-arrow-stop)" data-ends="e|en"/>
+<path class="line " d="M932 146L932 246Q932 253 939 253L1000 253" marker-end="url(#request-arrow)" data-ends="g|p"/>
+<path class="line " d="M1139 214L1139 146" marker-end="url(#request-arrow)" data-ends="p|out"/>
+<g class="box end" data-id="in"><rect class="s" x="12" y="98" width="90" height="48" rx="24"/><text class="t" x="57" y="126.5">Request</text></g>
+<g class="box ask" data-id="a"><path class="s" d="M196 76L262 122L196 168L130 122Z"/><text class="t" x="196" y="118">Sent by</text><text class="t" x="196" y="135">RepoWeave?</text></g>
+<g class="box stop" data-id="an"><rect class="s" x="136" y="226" width="120" height="62" rx="4"/><text class="t" x="196" y="253.5">403</text><text class="d" x="196" y="270.5">Another site</text></g>
+<g class="box ask" data-id="b"><path class="s" d="M334 76L400 122L334 168L268 122Z"/><text class="t" x="334" y="118">Size stated</text><text class="t" x="334" y="135">and fine?</text></g>
+<g class="box stop" data-id="bn"><rect class="s" x="274" y="226" width="120" height="62" rx="4"/><text class="t" x="334" y="253.5">411, 413</text><text class="d" x="334" y="270.5">Unknown, too big</text></g>
+<g class="box ask" data-id="c"><path class="s" d="M500 76L566 122L500 168L434 122Z"/><text class="t" x="500" y="118">Signed</text><text class="t" x="500" y="135">in?</text></g>
+<g class="box stop" data-id="cn"><rect class="s" x="440" y="226" width="120" height="62" rx="4"/><text class="t" x="500" y="253.5">401</text><text class="d" x="500" y="270.5">No session</text></g>
+<g class="box ask" data-id="d"><path class="s" d="M640 76L706 122L640 168L574 122Z"/><text class="t" x="640" y="118">Under the</text><text class="t" x="640" y="135">limits?</text></g>
+<g class="box stop" data-id="dn"><rect class="s" x="580" y="226" width="120" height="62" rx="4"/><text class="t" x="640" y="253.5">429</text><text class="d" x="640" y="270.5">Too many</text></g>
+<g class="box ask" data-id="e"><path class="s" d="M780 76L846 122L780 168L714 122Z"/><text class="t" x="780" y="118">Theirs, and</text><text class="t" x="780" y="135">ready?</text></g>
+<g class="box stop" data-id="en"><rect class="s" x="720" y="226" width="120" height="62" rx="4"/><text class="t" x="780" y="253.5">404</text><text class="d" x="780" y="270.5">Like a missing one</text></g>
+<g class="box step hl" data-id="g"><rect class="s" x="884" y="98" width="96" height="48" rx="4"/><text class="t" x="932" y="126.5">RepoGraph</text></g>
+<g class="box part" data-id="p"><rect class="s" x="1000" y="214" width="184" height="78" rx="4"/><path class="s n" d="M1007 214V292M1177 214V292"/><text class="t" x="1092" y="241.5">Analysis process</text><text class="d" x="1092" y="258.5">429 when all are busy,</text><text class="d" x="1092" y="274.5">503 when it was too slow</text></g>
+<g class="box end" data-id="out"><rect class="s" x="1094" y="98" width="90" height="48" rx="24"/><text class="t" x="1139" y="126.5">Answer</text></g>
+<text class="lt stop on" text-anchor="middle" x="196" y="201">no</text>
+<text class="lt stop on" text-anchor="middle" x="334" y="201">no</text>
+<text class="lt stop on" text-anchor="middle" x="500" y="201">no</text>
+<text class="lt stop on" text-anchor="middle" x="640" y="201">no</text>
+<text class="lt stop on" text-anchor="middle" x="780" y="201">no</text>
+<text class="lt " text-anchor="middle" x="932" y="204">parses</text>
+</svg>

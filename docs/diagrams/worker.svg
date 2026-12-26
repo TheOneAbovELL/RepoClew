@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" class="diagram" role="img" aria-label="The queue feeds two lanes of the worker, each with a job process and parsing processes"><style>
+svg{font-family:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;font-size:12.5px;fill:#1a1e1d}
+text{stroke:none}
+.ground{fill:#f4f4f0}
+.bracket{fill:none;stroke:#8b8f88;stroke-width:2}
+.zone.off .bracket{stroke-dasharray:5 4}
+.zt{font-size:14px;font-weight:640}
+.zn{font-size:12.5px;font-weight:400;fill:#4c5552}
+.s{fill:#ffffff;stroke:#8b8f88;stroke-width:1.2}
+.s.n{fill:none}
+.box text{text-anchor:middle}
+.box.left text{text-anchor:start}
+.box.left text.right{text-anchor:end}
+.t{font-size:13.5px;font-weight:620}
+.d{font-size:12.5px;fill:#4c5552}
+.m{font-family:"JetBrains Mono",Consolas,ui-monospace,monospace;font-size:11px;fill:#4c5552}
+.strong{fill:#1a1e1d}
+.out .s{fill:#ebebe5;stroke:none}
+.stop .s{fill:#fbfbf9;stroke:#ad3019}
+.stop .t{fill:#ad3019}
+.ask .s{fill:#fbfbf9}
+.ask .t{font-weight:560;font-size:13px}
+.hl .s{fill:#f3d75b;stroke:#f3d75b}
+.hl .s.n{stroke:#1a1e1d;fill:none;stroke-width:1}
+.hl text{fill:#1a1e1d}
+.dash .s{stroke-dasharray:5 4}
+.rule{stroke:#dddcd4;fill:none}
+.hl .rule{stroke:#1a1e1d;opacity:.35}
+.line{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.line.dash{stroke-dasharray:5 4}
+.line.stop{stroke:#ad3019}
+.head path{fill:#8b8f88}
+.head.stop path{fill:#ad3019}
+.crow path{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.lt{font-size:12.5px;fill:#1a1e1d;paint-order:stroke;stroke:#fbfbf9!important;stroke-width:7px;stroke-linejoin:round}
+.lt.on{stroke:#f4f4f0!important}
+.lt.stop{fill:#ad3019}
+.big{font-size:14px;font-weight:640}
+</style><rect width="1200" height="420" fill="#fbfbf9"/><defs><marker id="worker-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="worker-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="worker-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<g class="zone "><rect class="ground" x="326" y="16" width="858" height="388"/><path class="bracket" d="M340 16H326V404H340M1170 16H1184V404H1170"/><text class="zt" x="346" y="40">Worker<tspan class="zn" dx="8">a small tree of processes, because imported code is hostile input</tspan></text></g>
+<path class="line " d="M192 91L350 91" marker-end="url(#worker-arrow)" data-ends="queue|l1"/>
+<path class="line " d="M350 127L192 127" marker-end="url(#worker-arrow)" data-ends="l1|queue"/>
+<path class="line " d="M192 235L350 235" marker-end="url(#worker-arrow)" data-ends="queue|l2"/>
+<path class="line " d="M550 109L654 109" marker-end="url(#worker-arrow)" data-ends="l1|j1"/>
+<path class="line " d="M550 235L654 235" marker-end="url(#worker-arrow)" data-ends="l2|j2"/>
+<path class="line " d="M854 109L950 109" marker-end="url(#worker-arrow)" data-ends="j1|p1"/>
+<path class="line " d="M854 235L950 235" marker-end="url(#worker-arrow)" data-ends="j2|p2"/>
+<path class="line " d="M550 353L654 353" marker-end="url(#worker-arrow)" data-ends="clean|old"/>
+<g class="box store" data-id="queue"><path class="s" d="M24 69a84 9 0 0 1 168 0V281a84 9 0 0 1 -168 0Z"/><path class="s n" d="M24 69a84 9 0 0 0 168 0"/><text class="t" x="108" y="154.5">Queue</text><text class="d" x="108" y="171.5">The jobs table.</text><text class="d" x="108" y="187.5">Accounts with the</text><text class="d" x="108" y="203.5">fewest running jobs</text><text class="d" x="108" y="219.5">go first</text></g>
+<g class="box step hl" data-id="l1"><rect class="s" x="350" y="70" width="200" height="78" rx="4"/><text class="t" x="450" y="105.5">First lane</text><text class="d" x="450" y="122.5">Takes any job</text></g>
+<g class="box step" data-id="l2"><rect class="s" x="350" y="196" width="200" height="78" rx="4"/><text class="t" x="450" y="223.5">Second lane</text><text class="d" x="450" y="240.5">Archives up to 10 MB, only</text><text class="d" x="450" y="256.5">while the first is busy</text></g>
+<g class="box step" data-id="clean"><rect class="s" x="350" y="322" width="200" height="62" rx="4"/><text class="t" x="450" y="349.5">Housekeeping</text><text class="d" x="450" y="366.5">Every 6 hours, when idle</text></g>
+<g class="box step" data-id="j1"><rect class="s" x="654" y="70" width="200" height="78" rx="4"/><text class="t" x="754" y="97.5">Job process</text><text class="d" x="754" y="114.5">Does the import. Never</text><text class="d" x="754" y="130.5">parses source itself</text></g>
+<g class="box step" data-id="j2"><rect class="s" x="654" y="196" width="200" height="78" rx="4"/><text class="t" x="754" y="223.5">Second job process</text><text class="d" x="754" y="240.5">Exists only when needed,</text><text class="d" x="754" y="256.5">ends after 60 s without work</text></g>
+<g class="box many" data-id="p1"><rect class="s" x="960" y="80" width="206" height="78" rx="4"/><rect class="s" x="955" y="75" width="206" height="78" rx="4"/><rect class="s" x="950" y="70" width="206" height="78" rx="4"/><text class="t" x="1053" y="97.5">Parsing processes, 1 to 6</text><text class="d" x="1053" y="114.5">By processors, free memory</text><text class="d" x="1053" y="130.5">and amount of source</text></g>
+<g class="box many" data-id="p2"><rect class="s" x="960" y="206" width="206" height="78" rx="4"/><rect class="s" x="955" y="201" width="206" height="78" rx="4"/><rect class="s" x="950" y="196" width="206" height="78" rx="4"/><text class="t" x="1053" y="231.5">Parsing processes</text><text class="d" x="1053" y="248.5">The same rules</text></g>
+<g class="box step" data-id="old"><rect class="s" x="654" y="322" width="502" height="62" rx="4"/><text class="t" x="905" y="349.5">Removes</text><text class="d" x="905" y="366.5">Expired sessions and counters, old audit rows, files that nothing refers to</text></g>
+<text class="lt " text-anchor="middle" x="258" y="95">next job</text>
+<text class="lt " text-anchor="middle" x="258" y="131">alive, every 10 s</text>
+<text class="lt " text-anchor="middle" x="258" y="239">a small one</text>
+<text class="lt  on" text-anchor="middle" x="602" y="105.5">one job, killed</text>
+<text class="lt  on" text-anchor="middle" x="602" y="120.5">after 60 min</text>
+<text class="lt  on" text-anchor="middle" x="902" y="105.5">a file,</text>
+<text class="lt  on" text-anchor="middle" x="902" y="120.5">10 s</text>
+</svg>

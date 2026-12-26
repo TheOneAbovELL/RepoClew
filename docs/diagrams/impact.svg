@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" class="diagram" role="img" aria-label="Flowchart from a change over the incoming links to four levels of effect and a risk"><style>
+svg{font-family:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;font-size:12.5px;fill:#1a1e1d}
+text{stroke:none}
+.ground{fill:#f4f4f0}
+.bracket{fill:none;stroke:#8b8f88;stroke-width:2}
+.zone.off .bracket{stroke-dasharray:5 4}
+.zt{font-size:14px;font-weight:640}
+.zn{font-size:12.5px;font-weight:400;fill:#4c5552}
+.s{fill:#ffffff;stroke:#8b8f88;stroke-width:1.2}
+.s.n{fill:none}
+.box text{text-anchor:middle}
+.box.left text{text-anchor:start}
+.box.left text.right{text-anchor:end}
+.t{font-size:13.5px;font-weight:620}
+.d{font-size:12.5px;fill:#4c5552}
+.m{font-family:"JetBrains Mono",Consolas,ui-monospace,monospace;font-size:11px;fill:#4c5552}
+.strong{fill:#1a1e1d}
+.out .s{fill:#ebebe5;stroke:none}
+.stop .s{fill:#fbfbf9;stroke:#ad3019}
+.stop .t{fill:#ad3019}
+.ask .s{fill:#fbfbf9}
+.ask .t{font-weight:560;font-size:13px}
+.hl .s{fill:#f3d75b;stroke:#f3d75b}
+.hl .s.n{stroke:#1a1e1d;fill:none;stroke-width:1}
+.hl text{fill:#1a1e1d}
+.dash .s{stroke-dasharray:5 4}
+.rule{stroke:#dddcd4;fill:none}
+.hl .rule{stroke:#1a1e1d;opacity:.35}
+.line{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.line.dash{stroke-dasharray:5 4}
+.line.stop{stroke:#ad3019}
+.head path{fill:#8b8f88}
+.head.stop path{fill:#ad3019}
+.crow path{fill:none;stroke:#8b8f88;stroke-width:1.4}
+.lt{font-size:12.5px;fill:#1a1e1d;paint-order:stroke;stroke:#fbfbf9!important;stroke-width:7px;stroke-linejoin:round}
+.lt.on{stroke:#f4f4f0!important}
+.lt.stop{fill:#ad3019}
+.big{font-size:14px;font-weight:640}
+</style><rect width="1200" height="420" fill="#fbfbf9"/><defs><marker id="impact-arrow" class="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="impact-arrow-stop" class="head stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker><marker id="impact-crow" class="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 6L12 0M0 6H12M0 6L12 12"/></marker></defs>
+<path class="line " d="M176 196L212 196" marker-end="url(#impact-arrow)" data-ends="s|w"/>
+<path class="line " d="M392 196L428 196" marker-end="url(#impact-arrow)" data-ends="w|m"/>
+<path class="line " d="M588 196L617 196Q624 196 624 189L624 69Q624 62 631 62L660 62" marker-end="url(#impact-arrow)" data-ends="m|direct"/>
+<path class="line " d="M588 196L617 196Q624 196 624 189L624 165Q624 158 631 158L660 158" marker-end="url(#impact-arrow)" data-ends="m|transitive"/>
+<path class="line " d="M588 196L617 196Q624 196 624 203L624 247Q624 254 631 254L660 254" marker-end="url(#impact-arrow)" data-ends="m|possible"/>
+<path class="line " d="M588 196L617 196Q624 196 624 203L624 343Q624 350 631 350L660 350" marker-end="url(#impact-arrow)" data-ends="m|uncertain"/>
+<path class="line " d="M900 110L950 110" marker-end="url(#impact-arrow)" data-ends="|also"/>
+<path class="line " d="M1067 194L1067 254" marker-end="url(#impact-arrow)" data-ends="also|risk"/>
+<g class="box end" data-id="s"><rect class="s" x="16" y="150" width="160" height="92" rx="32"/><text class="t" x="96" y="184.5">What changes</text><text class="d" x="96" y="201.5">A function, file, folder</text><text class="d" x="96" y="217.5">or a pasted diff</text></g>
+<g class="box step" data-id="w"><rect class="s" x="212" y="142" width="180" height="108" rx="4"/><text class="t" x="302" y="176.5">Walk the links back</text><text class="d" x="302" y="193.5">Who calls, renders,</text><text class="d" x="302" y="209.5">requests, queries, builds</text><text class="d" x="302" y="225.5">on it: up to 7 steps</text></g>
+<g class="box step hl" data-id="m"><rect class="s" x="428" y="150" width="160" height="92" rx="4"/><text class="t" x="508" y="184.5">Multiply</text><text class="d" x="508" y="201.5">the confidence of all</text><text class="d" x="508" y="217.5">links along the way</text></g>
+<g class="box step" data-id="direct"><rect class="s" x="660" y="26" width="220" height="72" rx="4"/><text class="t" x="770" y="58.5">direct</text><text class="d" x="770" y="75.5">One step away, 0.75 or more</text></g>
+<g class="box step" data-id="transitive"><rect class="s" x="660" y="122" width="220" height="72" rx="4"/><text class="t" x="770" y="154.5">transitive</text><text class="d" x="770" y="171.5">Further away, 0.75 or more</text></g>
+<g class="box step" data-id="possible"><rect class="s" x="660" y="218" width="220" height="72" rx="4"/><text class="t" x="770" y="242.5">possible</text><text class="d" x="770" y="259.5">Below 0.75, or through a queue,</text><text class="d" x="770" y="275.5">a framework or a base type</text></g>
+<g class="box step" data-id="uncertain"><rect class="s" x="660" y="314" width="220" height="72" rx="4"/><text class="t" x="770" y="346.5">uncertain</text><text class="d" x="770" y="363.5">Below 0.5</text></g>
+<g class="box step left" data-id="also"><rect class="s" x="950" y="26" width="234" height="168" rx="4"/><path class="rule" d="M950 58H1184"/><text class="t" x="964" y="47">Found along the way</text><text class="d strong" x="964" y="76">Web addresses and fields</text><text class="d strong" x="964" y="98">Tests that reach it</text><text class="d strong" x="964" y="120">Settings, stored data</text><text class="d strong" x="964" y="142">Owners of the files</text><text class="d strong" x="964" y="164">Calls that stay open</text></g>
+<g class="box end" data-id="risk"><rect class="s" x="950" y="254" width="234" height="132" rx="32"/><text class="t" x="1067" y="292.5">Risk, with its reasons</text><text class="d" x="1067" y="309.5">low, from 0.3 medium,</text><text class="d" x="1067" y="325.5">from 0.6 high.</text><text class="d" x="1067" y="341.5">For a pasted diff also</text><text class="d" x="1067" y="357.5">“not known”</text></g>
+<path class="line" d="M880 62H900V350H880M880 158H900M880 254H900"/>
+</svg>

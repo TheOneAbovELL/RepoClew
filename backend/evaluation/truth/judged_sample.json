@@ -1,0 +1,840 @@
+{
+ "about": "Relationships that python_truth.py cannot judge, judged by reading the source at the pinned commit. flask: all 17 verified and a random 50 of the inferred ones (random.seed(7), engine 2026.12.1). requests and click: a random 30 of 440 verified ones (random.seed(11), engine 2026.12.2) and all 36 calls of a function received as a parameter. Unlike the other labels these were made AFTER seeing the output, so they measure precision only.",
+ "edges": [
+  {
+   "repo": "flask",
+   "edge": "tests/test_basic.py:45 test_options_on_multiple_rules -> src/flask/sansio/scaffold.py:344 route",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_appctx.py:122 test_app_tearing_down_with_unhandled_exception -> src/flask/sansio/scaffold.py:344 route",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_blueprints.py:286 test_route_decorator_custom_endpoint -> src/flask/sansio/scaffold.py:344 route",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_subclassing.py:18 test_suppressed_exception_logging -> src/flask/app.py:766 test_client",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "src/flask/app.py:1540 do_teardown_appcontext -> src/flask/helpers.py:676 raise_any",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "src/flask/ctx.py:326 __init__ -> src/flask/app.py:507 create_url_adapter",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_views.py:161 test_implicit_head -> tests/test_views.py:171 head",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "client.head() is the test client's method, not a view"
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_helpers.py:344 test_make_response -> src/flask/app.py:1578 test_request_context",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "src/flask/sansio/blueprints.py:493 register_template_filter -> src/flask/sansio/app.py:700 add_template_filter",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_basic.py:983 test_user_error_handling -> src/flask/sansio/scaffold.py:344 route",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_regression.py:20 test_aborting -> src/flask/app.py:766 test_client",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "src/flask/cli.py:398 decorator -> src/flask/app.py:1542 app_context",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_config.py:58 test_from_prefixed_env -> src/flask/config.py:126 from_prefixed_env",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_basic.py:1145 test_response_types -> src/flask/sansio/scaffold.py:344 route",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "examples/tutorial/tests/test_blog.py:80 test_delete -> src/flask/app.py:1542 app_context",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "src/flask/json/provider.py:119 _default -> tests/test_json.py:342 __html__",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "any object with __html__; the engine points at a class inside a test"
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_blueprints.py:65 test_blueprint_specific_user_error_handling -> src/flask/sansio/scaffold.py:344 route",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_blueprints.py:553 test_add_template_test -> src/flask/sansio/blueprints.py:532 add_app_template_test",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "src/flask/cli.py:954 run_command -> src/flask/cli.py:333 load_app",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_basic.py:146 test_request_dispatching -> tests/test_views.py:171 head",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "client.head() is the test client's method, not a view"
+  },
+  {
+   "repo": "flask",
+   "edge": "src/flask/sansio/app.py:596 register_blueprint -> src/flask/sansio/blueprints.py:273 register",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_json.py:275 test_json_key_sorting -> src/flask/sansio/scaffold.py:344 route",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_blueprints.py:604 test_template_test_after_route_with_template -> src/flask/sansio/scaffold.py:344 route",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "src/flask/cli.py:425 decorator -> src/flask/cli.py:413 command",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "super(AppGroup, self).command is the method of the click library"
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_views.py:191 test_endpoint_override -> src/flask/views.py:86 as_view",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_json_tag.py:62 test_custom_tag -> src/flask/json/tag.py:256 register",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "src/flask/templating.py:93 _get_source_fast -> src/flask/templating.py:57 get_source",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the loader is a Jinja loader, not the class that contains this code"
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_basic.py:1362 test_url_generation -> src/flask/sansio/scaffold.py:344 route",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_signals.py:140 test_flash_signal -> src/flask/sansio/scaffold.py:344 route",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_signals.py:124 test_appcontext_signals -> src/flask/sansio/scaffold.py:344 route",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "src/flask/cli.py:623 get_command -> src/flask/cli.py:333 load_app",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_logging.py:66 test_wsgi_errors_stream -> src/flask/app.py:1578 test_request_context",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_regression.py:8 test_aborting -> src/flask/sansio/scaffold.py:606 errorhandler",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_blueprints.py:319 test_route_decorator_custom_endpoint_with_dots -> src/flask/sansio/scaffold.py:344 route",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "src/flask/app.py:99 wrapper -> src/flask/globals.py:18 _get_current_object",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_basic.py:134 test_request_dispatching -> src/flask/sansio/scaffold.py:344 route",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "src/flask/app.py:1507 do_teardown_request -> src/flask/helpers.py:676 raise_any",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_json.py:91 test_jsonify_dicts -> src/flask/sansio/scaffold.py:344 route",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "src/flask/views.py:116 view -> src/flask/app.py:1108 ensure_sync",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_basic.py:1808 test_subdomain_matching -> src/flask/sansio/scaffold.py:344 route",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/conftest.py:76 leak_detector -> src/flask/globals.py:18 _get_current_object",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_helpers.py:96 test_url_for_with_anchor -> src/flask/sansio/scaffold.py:344 route",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "src/flask/templating.py:25 _default_template_ctx_processor -> src/flask/globals.py:18 _get_current_object",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_json_tag.py:82 test_tag_order -> src/flask/json/tag.py:256 register",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_basic.py:283 test_session_path -> src/flask/sansio/scaffold.py:344 route",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_json_tag.py:29 test_dump_load_unchanged -> src/flask/json/tag.py:321 dumps",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_views.py:131 test_view_provide_automatic_options_attr_enable -> src/flask/views.py:86 as_view",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_templating.py:337 test_template_test_with_name_and_template -> src/flask/sansio/scaffold.py:344 route",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_apps/blueprintapp/apps/admin/__init__.py:13 (file) -> src/flask/sansio/scaffold.py:344 route",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "src/flask/templating.py:103 _iter_loaders -> src/flask/sansio/app.py:598 iter_blueprints",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "src/flask/app.py:820 test_client -> src/flask/testing.py:265 FlaskCliRunner",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "src/flask/app.py:839 test_cli_runner -> src/flask/testing.py:265 FlaskCliRunner",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "src/flask/cli.py:349 load_app -> src/flask/cli.py:230 locate_app",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "src/flask/helpers.py:122 decorator -> src/flask/helpers.py:52 stream_with_context",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "src/flask/templating.py:178 _stream -> src/flask/helpers.py:52 stream_with_context",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_cli.py:195 test_locate_app -> src/flask/cli.py:230 locate_app",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_cli.py:218 test_locate_app_raises -> src/flask/cli.py:230 locate_app",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_cli.py:222 test_locate_app_suppress_raise -> src/flask/cli.py:230 locate_app",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_cli.py:293 test_app_cli_has_app_context -> src/flask/cli.py:413 command",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_cli.py:324 test_appgroup_app_context -> src/flask/cli.py:413 command",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_cli.py:355 test_flaskgroup_app_context -> src/flask/cli.py:413 command",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_cli.py:375 test_flaskgroup_debug -> src/flask/cli.py:413 command",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_cli.py:656 test_cli_blueprints -> src/flask/cli.py:413 command",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_helpers.py:147 test_url_with_method -> src/flask/views.py:86 as_view",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_json.py:243 loads -> src/flask/json/provider.py:181 loads",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_reqctx.py:209 get_cookie_name -> src/flask/sessions.py:171 get_cookie_name",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "flask",
+   "edge": "tests/test_user_error_handler.py:227 do_custom -> tests/test_user_error_handler.py:220 Custom",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/termui.py:679 edit -> src/click/_termui_impl.py:541 edit_file",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "edge": "tests/test_basic.py:510 test_hidden_command -> src/click/decorators.py:254 group",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "edge": "tests/test_commands.py:217 test_object_propagation -> src/click/decorators.py:254 group",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "edge": "tests/test_commands.py:27 test_other_command_forward -> src/click/core.py:1855 command",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "edge": "tests/test_commands.py:47 test_forwarded_params_consistency -> src/click/core.py:1855 command",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "edge": "tests/test_commands.py:67 test_auto_shorthelp -> src/click/decorators.py:254 group",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "edge": "tests/test_context.py:229 foo -> src/click/globals.py:13 get_current_context",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "edge": "tests/test_context.py:250 test_with_resource -> src/click/core.py:558 with_resource",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "edge": "tests/test_defaults.py:67 test_flag_default_map -> src/click/decorators.py:254 group",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "edge": "tests/test_formatting.py:320 test_removing_multiline_marker -> src/click/decorators.py:254 group",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "edge": "tests/test_options.py:169 test_multiple_envvar -> src/click/decorators.py:137 command",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "edge": "tests/test_options.py:246 test_multiple_default_type -> src/click/core.py:2850 get_default",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "edge": "tests/test_options.py:420 test_show_envvar_auto_prefix_dash_in_command -> src/click/decorators.py:254 group",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "edge": "tests/test_options.py:564 test_case_insensitive_choice_returned_exactly -> src/click/decorators.py:137 command",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "edge": "tests/test_options.py:58 test_counting -> src/click/decorators.py:137 command",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "edge": "tests/test_shell_completion.py:18 _get_completions -> src/click/shell_completion.py:263 get_completions",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "edge": "tests/test_testing.py:194 test_with_color -> src/click/testing.py:353 invoke",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "edge": "tests/test_utils.py:25 test_echo -> src/click/decorators.py:137 command",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "edge": "tests/test_utils.py:311 test_open_file -> src/click/decorators.py:137 command",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "edge": "tests/test_utils.py:334 test_open_file_pathlib_dash -> src/click/decorators.py:315 argument",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "edge": "tests/test_utils.py:340 cli -> src/click/utils.py:355 open_file",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "edge": "tests/typing/typing_password_option.py:8 (file) -> src/click/decorators.py:137 command",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "edge": "tests/typing/typing_simple_example.py:8 (file) -> src/click/decorators.py:137 command",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "edge": "tests/test_requests.py:1185 test_prepared_from_session -> src/requests/sessions.py:457 prepare_request",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "edge": "tests/test_requests.py:1690 test_header_keys_are_native -> src/requests/models.py:295 prepare",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "edge": "tests/test_requests.py:177 test_params_bytes_are_encoded -> src/requests/models.py:295 prepare",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "edge": "tests/test_requests.py:2079 test_json_param_post_should_not_override_data_param -> src/requests/models.py:295 prepare",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "edge": "tests/test_requests.py:2722 test_preparing_bad_url -> src/requests/models.py:295 prepare",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "edge": "tests/test_requests.py:2762 test_url_mutation -> src/requests/models.py:295 prepare",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "edge": "tests/test_requests.py:2854 test_different_connection_pool_for_tls_settings_verify_True -> src/requests/sessions.py:593 get",
+   "shown_as": "verified",
+   "right": true
+  },
+  {
+   "repo": "requests",
+   "edge": "tests/conftest.py:15 prepare_url -> tests/conftest.py:26 httpbin",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the parameter is used, not called"
+  },
+  {
+   "repo": "requests",
+   "edge": "tests/conftest.py:15 prepare_url -> tests/conftest.py:31 httpbin_secure",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the parameter is used, not called"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/_compat.py:234 _force_correct_text_stream -> src/click/_compat.py:147 _is_binary_reader",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/_compat.py:234 _force_correct_text_stream -> src/click/_compat.py:169 _find_binary_reader",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/_compat.py:234 _force_correct_text_stream -> src/click/_compat.py:156 _is_binary_writer",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/_compat.py:234 _force_correct_text_stream -> src/click/_compat.py:187 _find_binary_writer",
+   "shown_as": "inferred",
+   "right": true
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/termui.py:132 prompt_func -> src/click/termui.py:79 prompt",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the parameter is used, not called"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/core.py:790 forward -> tests/test_commands.py:29 test",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the parameter named is self; the command that runs is the next one"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/core.py:790 forward -> tests/test_commands.py:50 first",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the parameter named is self; the command that runs is the next one"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/testing.py:353 invoke -> tests/test_testing.py:14 test",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the function calls cli.main, which runs the command later, so this is not a direct call"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/testing.py:353 invoke -> tests/test_testing.py:32 test",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the function calls cli.main, which runs the command later, so this is not a direct call"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/testing.py:353 invoke -> tests/test_testing.py:50 test_python_input",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the function calls cli.main, which runs the command later, so this is not a direct call"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/testing.py:353 invoke -> tests/test_testing.py:61 test_prompt",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the function calls cli.main, which runs the command later, so this is not a direct call"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/testing.py:353 invoke -> tests/test_testing.py:70 test_hidden_prompt",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the function calls cli.main, which runs the command later, so this is not a direct call"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/testing.py:353 invoke -> tests/test_testing.py:80 test_multiple_prompts",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the function calls cli.main, which runs the command later, so this is not a direct call"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/testing.py:353 invoke -> tests/test_testing.py:90 test",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the function calls cli.main, which runs the command later, so this is not a direct call"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/testing.py:353 invoke -> tests/test_testing.py:114 test",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the function calls cli.main, which runs the command later, so this is not a direct call"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/testing.py:353 invoke -> tests/test_testing.py:135 continue_it",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the function calls cli.main, which runs the command later, so this is not a direct call"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/testing.py:353 invoke -> tests/test_testing.py:149 getchar_echo",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the function calls cli.main, which runs the command later, so this is not a direct call"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/testing.py:353 invoke -> tests/test_testing.py:168 cli",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the function calls cli.main, which runs the command later, so this is not a direct call"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/testing.py:353 invoke -> tests/test_testing.py:189 cli",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the function calls cli.main, which runs the command later, so this is not a direct call"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/testing.py:353 invoke -> tests/test_testing.py:209 cli",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the function calls cli.main, which runs the command later, so this is not a direct call"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/testing.py:353 invoke -> tests/test_testing.py:225 cli",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the function calls cli.main, which runs the command later, so this is not a direct call"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/testing.py:353 invoke -> tests/test_testing.py:237 cli_string",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the function calls cli.main, which runs the command later, so this is not a direct call"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/testing.py:353 invoke -> tests/test_testing.py:243 cli_string_ctx_exit",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the function calls cli.main, which runs the command later, so this is not a direct call"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/testing.py:353 invoke -> tests/test_testing.py:248 cli_int",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the function calls cli.main, which runs the command later, so this is not a direct call"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/testing.py:353 invoke -> tests/test_testing.py:254 cli_int_ctx_exit",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the function calls cli.main, which runs the command later, so this is not a direct call"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/testing.py:353 invoke -> tests/test_testing.py:259 cli_float",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the function calls cli.main, which runs the command later, so this is not a direct call"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/testing.py:353 invoke -> tests/test_testing.py:265 cli_float_ctx_exit",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the function calls cli.main, which runs the command later, so this is not a direct call"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/testing.py:353 invoke -> tests/test_testing.py:270 cli_no_error",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the function calls cli.main, which runs the command later, so this is not a direct call"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/testing.py:353 invoke -> tests/test_testing.py:306 cli_env",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the function calls cli.main, which runs the command later, so this is not a direct call"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/testing.py:353 invoke -> tests/test_testing.py:324 cli_stderr",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the function calls cli.main, which runs the command later, so this is not a direct call"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/testing.py:353 invoke -> tests/test_testing.py:346 cli_empty_stderr",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the function calls cli.main, which runs the command later, so this is not a direct call"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/testing.py:353 invoke -> tests/test_testing.py:371 cli_args",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the function calls cli.main, which runs the command later, so this is not a direct call"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/testing.py:353 invoke -> tests/test_testing.py:382 cli",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the function calls cli.main, which runs the command later, so this is not a direct call"
+  },
+  {
+   "repo": "click",
+   "edge": "src/click/testing.py:353 invoke -> tests/test_testing.py:393 cli",
+   "shown_as": "inferred",
+   "right": false,
+   "why": "the function calls cli.main, which runs the command later, so this is not a direct call"
+  }
+ ]
+}

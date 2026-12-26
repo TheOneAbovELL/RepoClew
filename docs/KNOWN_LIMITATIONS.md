@@ -1,0 +1,73 @@
+# Known limitations
+
+## Understanding code
+
+- **No type checker is run.** Calls that depend on run-time types, reflection, generated code or heavy metaprogramming are inferred or missing. Missing callers and tests are therefore reported as "not found", with what the search cannot see, and never as proof.
+- **"Verified" is about the source.** It means that the source settles the relationship. Configuration, monkey patching or a subclass can still change what happens at run time.
+- **Control flow and data flow** cover Python, JavaScript, TypeScript, Java, Go, C#, C, C++, PHP, Ruby, Rust, Kotlin, Scala and Lua; Swift and Dart have control flow only. Following a value between functions was tried on real code in Python, Go, Java, JavaScript and TypeScript; the others have unit tests only.
+- **Following values too far:** on the same cases, tracing inside Python reached 176 of 226 expected places, and also 49 of 89 places that the value does not reach.
+- **Following values:** fields are matched by name and class, one level deep, and are always inferred. A value is not followed into a method that is called on it. A trace stops at 120 places, about 60 functions or 3 seconds, and says so.
+- **Effects** are recognised by the names of well-known libraries. What an unknown library does is missing. "No handler found" covers the function and two levels of callers.
+- **Values from outside that reach sensitive places** are paths worth reading, not proof of a fault. Object mappers and templates are mostly "not known". On hard test cases of the CodeQL project it finds 57% of the expected paths in Python, 46% in JavaScript, 64% in Java, 44% in Go and 21% in C#; it is no replacement for a security scanner.
+- **Comparing versions** recognises about half of the renamed methods; the others appear as removed and added.
+- **Rust:** values from `match` arms, iterator items and closure parameters have no known type, so some calls are missed.
+- **Java:** overloads with the same number of arguments are often listed as alternatives.
+- **JavaScript:** small callbacks, for example in tests and event handlers, are not listed as functions of their own.
+- **Mixed files:** templates are read as HTML with the template parts set aside. SQL dialects, C macros and `zsh` are read only in part.
+- **C and C++:** no preprocessor and no templates. Many calls through macros, templates and overloads are missing.
+- **Fields of requests and answers** are read for Python, JavaScript, TypeScript, PHP and Go (requests: the first three). A project's own HTTP client is followed only in simple forms, and a pasted change does not check them.
+- **Pasted changes** need the version they were made from; places that no longer match are listed as unknown.
+- **Architecture findings** rest on names, folders and imports. Most are marked inferred.
+
+- The frameworks added on 25 December 2026 for Kotlin, Swift, Dart, Scala, Rust, C++, R and Lua were tested on small invented projects only. Play routes and most Drogon handlers are not read.
+- Less and indented Sass are read from their text without a grammar. A name in a template that is not called or handed over is not a use.
+- GraphQL fields, `CREATE PROCEDURE` and scripts inside HTML attributes are not linked.
+- A rename preview does not see names that are put together while a program runs, or names in other repositories. A line on which the name stands twice is only "likely".
+
+## Teaching and several repositories
+
+- No person outside the project has tried the lessons and stories. Their quality was measured by rules and read by their makers.
+- Where code has no documentation, texts for beginners are thin. "Why" is often only the role in the graph.
+- About 120 technologies are explained. Others are listed as not explained.
+- Connections between repositories do not include gRPC calls, hostnames that no file names, and imported names in C# and PHP. Package manifests of C#, PHP and Ruby were not tested.
+
+## History and automatic updates
+
+- The history says who changed lines in the past, not who wrote the lines of today. One person with two e-mail addresses counts as two.
+- `watch` runs next to the database, sends the history only when the folder itself is the root of a Git repository, and makes no new version for a commit without changed files.
+
+## Explanations and answers
+
+- Text without AI is composed from the syntax tree. It is dependable but plain, long conditions and call chains read heavily, and it cannot tell why something exists when neither documentation nor comments say so.
+- The assistant without AI recognises common kinds of question (purpose, callers, flow, impact, endpoints, data, location). For broad questions it lists the most closely related code rather than writing an essay.
+- **Answers from a real AI provider were evaluated once, on a small scale:** 18 answerable questions with one model at Groq, see `QUALITY_REPORT.md`. Other models and providers were not tried. The Anthropic protocol, the routing and the settings were tested against local stand-ins. Checks make sure that cited places exist, not that a sentence about them is true.
+
+## Scale and operation
+
+- The limits per repository are 40,000 files, 800 MB unpacked and 3 MB per file, and can be changed. The largest repositories tested are Home Assistant (31,890 files) and VS Code (1.7 million relationships). A project of that size needs about 2.5 GB of memory, and each update takes one to two minutes. An import keeps the parsed data of the whole repository in memory.
+- Text search stops after 3 seconds in very large repositories and says so.
+- Limits on simultaneous requests count per API process, not across processes.
+- The first start on Windows takes 10 to 15 seconds.
+
+## Accounts and security
+
+- No e-mail is sent: no address verification, no self-service password reset (an operator can use `reset-password`), and registration reveals whether an address already has an account.
+- No second factor, no teams or shared projects, no billing.
+- Secrets are recognised by file name. A key written inside ordinary source code is imported with it.
+- Source code at rest is not encrypted by RepoWeave.
+- There has been no outside security review.
+
+## Compiler indexes
+
+- Tried with indexes of scip-typescript and scip-python only. Other indexers follow the same format but were not tried.
+- An index is not carried over to the next version: each update needs its own.
+- Two calls of one name on one line with different targets stay as our linker had them.
+
+## Not tested
+
+- The container files and the CI workflow (no Docker on the development machine).
+- Linux and macOS.
+- GitHub import against the real service: a local stand-in was used.
+- Browsers other than Chromium, screen readers, and real phones.
+- S3 against a real service: tested with an in-process imitation.
+- PDF or Word export of documents does not exist; documents are Markdown.

@@ -1,0 +1,467 @@
+{
+ "repository": "ripgrep",
+ "commit": "496a9db8afade4e21334133af92fabff15f7cf4e",
+ "method": "Read by hand from the source at this commit, before looking at any RepoWeave output. Each function lists every call it makes to code defined in this repository; 'unclear' names are dynamic or cross an external type and count neither for nor against.",
+ "notes": "Methods and free functions that share names, re-exports under new names, macros.",
+ "functions": [
+  {
+   "path": "crates/core/main.rs",
+   "function": "main",
+   "start": 43,
+   "end": 66,
+   "calls": [
+    {"name": "run", "path": "crates/core/main.rs", "line": 77, "exact_line": true},
+    {"name": "parse", "path": "crates/core/flags/parse.rs", "line": 49, "exact_line": true}
+   ],
+   "unclear": [
+    "eprintln_locked"
+   ]
+  },
+  {
+   "path": "crates/core/main.rs",
+   "function": "run",
+   "start": 77,
+   "end": 101,
+   "calls": [
+    {"name": "special", "path": "crates/core/main.rs", "line": 396},
+    {"name": "mode", "path": "crates/core/flags/hiargs.rs", "line": 554},
+    {"name": "matches_possible", "path": "crates/core/flags/hiargs.rs", "line": 539},
+    {"name": "threads", "path": "crates/core/flags/hiargs.rs", "line": 875},
+    {"name": "search", "path": "crates/core/main.rs", "line": 107, "exact_line": true},
+    {"name": "search_parallel", "path": "crates/core/main.rs", "line": 164},
+    {"name": "files", "path": "crates/core/main.rs", "line": 247, "exact_line": true},
+    {"name": "files_parallel", "path": "crates/core/main.rs", "line": 283},
+    {"name": "types", "path": "crates/core/main.rs", "line": 341, "exact_line": true},
+    {"name": "generate", "path": "crates/core/main.rs", "line": 367, "exact_line": true},
+    {"name": "quiet", "path": "crates/core/flags/hiargs.rs", "line": 695},
+    {"name": "errored", "path": "crates/core/messages.rs", "line": 136}
+   ],
+   "unclear": [
+    "Ok",
+    "Err"
+   ],
+   "note": "types(&args) is the function in this file, not HiArgs::types"
+  },
+  {
+   "path": "crates/core/main.rs",
+   "function": "search",
+   "start": 107,
+   "end": 155,
+   "calls": [
+    {"name": "haystack_builder", "path": "crates/core/flags/hiargs.rs", "line": 375},
+    {"name": "walk_builder", "path": "crates/core/flags/hiargs.rs", "line": 896},
+    {"name": "search_worker", "path": "crates/core/flags/hiargs.rs", "line": 715},
+    {"name": "matcher", "path": "crates/core/flags/hiargs.rs", "line": 386},
+    {"name": "searcher", "path": "crates/core/flags/hiargs.rs", "line": 732},
+    {"name": "printer", "path": "crates/core/flags/hiargs.rs", "line": 580, "exact_line": true},
+    {"name": "stats", "path": "crates/core/flags/hiargs.rs", "line": 844, "exact_line": true},
+    {"name": "build_from_result", "path": "crates/core/haystack.rs", "line": 31},
+    {"name": "search", "path": "crates/core/search.rs", "line": 245, "exact_line": true},
+    {"name": "stderr_path", "path": "crates/core/messages.rs", "line": 149},
+    {"name": "path", "path": "crates/core/haystack.rs", "line": 108},
+    {"name": "has_match", "path": "crates/core/search.rs", "line": 178},
+    {"name": "quit_after_match", "path": "crates/core/flags/hiargs.rs", "line": 707},
+    {"name": "has_implicit_path", "path": "crates/core/flags/hiargs.rs", "line": 367},
+    {"name": "eprint_nothing_searched", "path": "crates/core/main.rs", "line": 427},
+    {"name": "printer", "path": "crates/core/search.rs", "line": 272, "exact_line": true},
+    {"name": "get_mut", "path": "crates/core/search.rs", "line": 215},
+    {"name": "print_stats", "path": "crates/core/main.rs", "line": 447},
+    {"name": "stats", "path": "crates/core/search.rs", "line": 186, "exact_line": true},
+    {"name": "sort", "path": "crates/core/flags/hiargs.rs", "line": 784},
+    {"name": "stdout", "path": "crates/core/flags/hiargs.rs", "line": 853}
+   ],
+   "unclear": [
+    "build",
+    "build_parallel",
+    "run",
+    "clear",
+    "print",
+    "buffer",
+    "clone",
+    "lock",
+    "write",
+    "err_message",
+    "display",
+    "sort"
+   ]
+  },
+  {
+   "path": "crates/core/main.rs",
+   "function": "search_parallel",
+   "start": 164,
+   "end": 241,
+   "calls": [
+    {"name": "haystack_builder", "path": "crates/core/flags/hiargs.rs", "line": 375},
+    {"name": "walk_builder", "path": "crates/core/flags/hiargs.rs", "line": 896},
+    {"name": "search_worker", "path": "crates/core/flags/hiargs.rs", "line": 715},
+    {"name": "matcher", "path": "crates/core/flags/hiargs.rs", "line": 386},
+    {"name": "searcher", "path": "crates/core/flags/hiargs.rs", "line": 732},
+    {"name": "printer", "path": "crates/core/flags/hiargs.rs", "line": 580, "exact_line": true},
+    {"name": "stats", "path": "crates/core/flags/hiargs.rs", "line": 844, "exact_line": true},
+    {"name": "build_from_result", "path": "crates/core/haystack.rs", "line": 31},
+    {"name": "search", "path": "crates/core/search.rs", "line": 245, "exact_line": true},
+    {"name": "stderr_path", "path": "crates/core/messages.rs", "line": 149},
+    {"name": "path", "path": "crates/core/haystack.rs", "line": 108},
+    {"name": "has_match", "path": "crates/core/search.rs", "line": 178},
+    {"name": "quit_after_match", "path": "crates/core/flags/hiargs.rs", "line": 707},
+    {"name": "has_implicit_path", "path": "crates/core/flags/hiargs.rs", "line": 367},
+    {"name": "eprint_nothing_searched", "path": "crates/core/main.rs", "line": 427},
+    {"name": "printer", "path": "crates/core/search.rs", "line": 272, "exact_line": true},
+    {"name": "get_mut", "path": "crates/core/search.rs", "line": 215},
+    {"name": "print_stats", "path": "crates/core/main.rs", "line": 447},
+    {"name": "stats", "path": "crates/core/search.rs", "line": 186, "exact_line": true},
+    {"name": "buffer_writer", "path": "crates/core/flags/hiargs.rs", "line": 349}
+   ],
+   "unclear": [
+    "build",
+    "build_parallel",
+    "run",
+    "clear",
+    "print",
+    "buffer",
+    "clone",
+    "lock",
+    "write",
+    "err_message",
+    "display",
+    "sort"
+   ]
+  },
+  {
+   "path": "crates/core/main.rs",
+   "function": "files",
+   "start": 247,
+   "end": 273,
+   "calls": [
+    {"name": "haystack_builder", "path": "crates/core/flags/hiargs.rs", "line": 375},
+    {"name": "walk_builder", "path": "crates/core/flags/hiargs.rs", "line": 896},
+    {"name": "sort", "path": "crates/core/flags/hiargs.rs", "line": 784},
+    {"name": "path_printer_builder", "path": "crates/core/flags/hiargs.rs", "line": 563},
+    {"name": "stdout", "path": "crates/core/flags/hiargs.rs", "line": 853},
+    {"name": "quit_after_match", "path": "crates/core/flags/hiargs.rs", "line": 707},
+    {"name": "build_from_result", "path": "crates/core/haystack.rs", "line": 31},
+    {"name": "path", "path": "crates/core/haystack.rs", "line": 108}
+   ],
+   "unclear": [
+    "build",
+    "build_parallel",
+    "run",
+    "clear",
+    "print",
+    "buffer",
+    "clone",
+    "lock",
+    "write",
+    "err_message",
+    "display",
+    "sort"
+   ]
+  },
+  {
+   "path": "crates/core/main.rs",
+   "function": "files_parallel",
+   "start": 283,
+   "end": 338,
+   "calls": [
+    {"name": "haystack_builder", "path": "crates/core/flags/hiargs.rs", "line": 375},
+    {"name": "walk_builder", "path": "crates/core/flags/hiargs.rs", "line": 896},
+    {"name": "path_printer_builder", "path": "crates/core/flags/hiargs.rs", "line": 563},
+    {"name": "stdout", "path": "crates/core/flags/hiargs.rs", "line": 853},
+    {"name": "quit_after_match", "path": "crates/core/flags/hiargs.rs", "line": 707},
+    {"name": "build_from_result", "path": "crates/core/haystack.rs", "line": 31},
+    {"name": "path", "path": "crates/core/haystack.rs", "line": 108}
+   ],
+   "unclear": [
+    "build",
+    "build_parallel",
+    "run",
+    "clear",
+    "print",
+    "buffer",
+    "clone",
+    "lock",
+    "write",
+    "err_message",
+    "display",
+    "sort"
+   ]
+  },
+  {
+   "path": "crates/core/main.rs",
+   "function": "types",
+   "start": 341,
+   "end": 360,
+   "calls": [
+    {"name": "stdout", "path": "crates/core/flags/hiargs.rs", "line": 853},
+    {"name": "types", "path": "crates/core/flags/hiargs.rs", "line": 883, "exact_line": true}
+   ],
+   "unclear": [
+    "definitions",
+    "name",
+    "globs"
+   ]
+  },
+  {
+   "path": "crates/core/main.rs",
+   "function": "generate",
+   "start": 367,
+   "end": 382,
+   "calls": [
+    {"name": "generate", "path": "crates/core/flags/doc/man.rs", "line": 27},
+    {"name": "generate", "path": "crates/core/flags/complete/bash.rs", "line": 63},
+    {"name": "generate", "path": "crates/core/flags/complete/zsh.rs", "line": 21},
+    {"name": "generate", "path": "crates/core/flags/complete/fish.rs", "line": 13},
+    {"name": "generate", "path": "crates/core/flags/complete/nushell.rs", "line": 27},
+    {"name": "generate", "path": "crates/core/flags/complete/powershell.rs", "line": 43}
+   ],
+   "unclear": [
+    "stdout"
+   ],
+   "note": "re-exported under other names in flags/mod.rs"
+  },
+  {
+   "path": "crates/core/main.rs",
+   "function": "special",
+   "start": 396,
+   "end": 417,
+   "calls": [
+    {"name": "generate_short", "path": "crates/core/flags/doc/help.rs", "line": 24, "exact_line": true},
+    {"name": "generate_long", "path": "crates/core/flags/doc/help.rs", "line": 111, "exact_line": true},
+    {"name": "generate_short", "path": "crates/core/flags/doc/version.rs", "line": 22, "exact_line": true},
+    {"name": "generate_long", "path": "crates/core/flags/doc/version.rs", "line": 31, "exact_line": true},
+    {"name": "generate_pcre2", "path": "crates/core/flags/doc/version.rs", "line": 53}
+   ],
+   "unclear": [
+    "stdout"
+   ],
+   "note": "re-exported under other names in flags/mod.rs"
+  },
+  {
+   "path": "crates/core/main.rs",
+   "function": "eprint_nothing_searched",
+   "start": 427,
+   "end": 433,
+   "calls": [],
+   "unclear": [
+    "err_message"
+   ]
+  },
+  {
+   "path": "crates/core/search.rs",
+   "function": "search",
+   "start": 245,
+   "end": 269,
+   "calls": [
+    {"name": "is_explicit", "path": "crates/core/haystack.rs", "line": 131},
+    {"name": "path", "path": "crates/core/haystack.rs", "line": 108},
+    {"name": "is_stdin", "path": "crates/core/haystack.rs", "line": 117},
+    {"name": "search_reader", "path": "crates/core/search.rs", "line": 396, "exact_line": true},
+    {"name": "should_preprocess", "path": "crates/core/search.rs", "line": 286},
+    {"name": "search_preprocessor", "path": "crates/core/search.rs", "line": 298},
+    {"name": "should_decompress", "path": "crates/core/search.rs", "line": 278},
+    {"name": "search_decompress", "path": "crates/core/search.rs", "line": 331},
+    {"name": "search_decompress_by_magic", "path": "crates/core/search.rs", "line": 349},
+    {"name": "search_path", "path": "crates/core/search.rs", "line": 376, "exact_line": true}
+   ],
+   "unclear": [
+    "set_binary_detection",
+    "lock",
+    "display"
+   ]
+  },
+  {
+   "path": "crates/core/search.rs",
+   "function": "search_preprocessor",
+   "start": 298,
+   "end": 326,
+   "calls": [
+    {"name": "search_reader", "path": "crates/core/search.rs", "line": 396, "exact_line": true}
+   ],
+   "unclear": [
+    "build",
+    "close"
+   ]
+  },
+  {
+   "path": "crates/core/search.rs",
+   "function": "search_decompress",
+   "start": 331,
+   "end": 341,
+   "calls": [
+    {"name": "search_path", "path": "crates/core/search.rs", "line": 376, "exact_line": true},
+    {"name": "search_reader", "path": "crates/core/search.rs", "line": 396, "exact_line": true}
+   ],
+   "unclear": [
+    "build",
+    "close"
+   ]
+  },
+  {
+   "path": "crates/core/search.rs",
+   "function": "search_decompress_by_magic",
+   "start": 349,
+   "end": 373,
+   "calls": [
+    {"name": "search_path", "path": "crates/core/search.rs", "line": 376, "exact_line": true},
+    {"name": "search_reader", "path": "crates/core/search.rs", "line": 396, "exact_line": true}
+   ],
+   "unclear": [
+    "build",
+    "build_by_magic",
+    "close"
+   ]
+  },
+  {
+   "path": "crates/core/search.rs",
+   "function": "search_path",
+   "start": 376,
+   "end": 385,
+   "calls": [
+    {"name": "search_path", "path": "crates/core/search.rs", "line": 414, "exact_line": true}
+   ],
+   "note": "calls the free function of the same name"
+  },
+  {
+   "path": "crates/core/search.rs",
+   "function": "search_reader",
+   "start": 396,
+   "end": 409,
+   "calls": [
+    {"name": "search_reader", "path": "crates/core/search.rs", "line": 450, "exact_line": true}
+   ],
+   "note": "calls the free function of the same name"
+  },
+  {
+   "path": "crates/core/search.rs",
+   "function": "has_match",
+   "start": 178,
+   "end": 180,
+   "calls": []
+  },
+  {
+   "path": "crates/core/search.rs",
+   "function": "should_preprocess",
+   "start": 286,
+   "end": 294,
+   "calls": [],
+   "unclear": [
+    "matched",
+    "is_ignore",
+    "is_empty"
+   ]
+  },
+  {
+   "path": "crates/core/flags/config.rs",
+   "function": "args",
+   "start": 16,
+   "end": 53,
+   "calls": [
+    {"name": "parse", "path": "crates/core/flags/config.rs", "line": 63, "exact_line": true}
+   ],
+   "unclear": [
+    "message",
+    "is_empty",
+    "display"
+   ]
+  },
+  {
+   "path": "crates/core/flags/config.rs",
+   "function": "parse",
+   "start": 63,
+   "end": 70,
+   "calls": [
+    {"name": "parse_reader", "path": "crates/core/flags/config.rs", "line": 84}
+   ],
+   "unclear": [
+    "display"
+   ]
+  },
+  {
+   "path": "crates/core/flags/config.rs",
+   "function": "parse_reader",
+   "start": 84,
+   "end": 108,
+   "calls": [],
+   "unclear": [
+    "for_byte_line_with_terminator",
+    "is_empty"
+   ]
+  },
+  {
+   "path": "crates/core/haystack.rs",
+   "function": "build_from_result",
+   "start": 31,
+   "end": 42,
+   "calls": [
+    {"name": "build", "path": "crates/core/haystack.rs", "line": 49},
+    {"name": "stderr_error", "path": "crates/core/messages.rs", "line": 157}
+   ],
+   "unclear": [
+    "err_message"
+   ]
+  },
+  {
+   "path": "crates/core/haystack.rs",
+   "function": "build",
+   "start": 49,
+   "end": 79,
+   "calls": [
+    {"name": "stderr_error", "path": "crates/core/messages.rs", "line": 157},
+    {"name": "is_explicit", "path": "crates/core/haystack.rs", "line": 131},
+    {"name": "is_file", "path": "crates/core/haystack.rs", "line": 157},
+    {"name": "is_dir", "path": "crates/core/haystack.rs", "line": 143}
+   ],
+   "unclear": [
+    "ignore_message",
+    "error",
+    "path",
+    "display",
+    "file_type",
+    "metadata"
+   ]
+  }
+ ],
+ "imports": [
+  {
+   "path": "crates/core/main.rs",
+   "targets": [
+    "crates/ignore/src/lib.rs",
+    "crates/core/messages.rs",
+    "crates/core/flags/mod.rs",
+    "crates/core/haystack.rs",
+    "crates/core/logger.rs",
+    "crates/core/search.rs"
+   ]
+  },
+  {
+   "path": "crates/core/haystack.rs",
+   "targets": []
+  },
+  {
+   "path": "crates/core/flags/config.rs",
+   "targets": []
+  },
+  {
+   "path": "crates/core/flags/mod.rs",
+   "targets": [
+    "crates/core/flags/complete/mod.rs",
+    "crates/core/flags/config.rs",
+    "crates/core/flags/defs.rs",
+    "crates/core/flags/doc/mod.rs",
+    "crates/core/flags/hiargs.rs",
+    "crates/core/flags/lowargs.rs",
+    "crates/core/flags/parse.rs",
+    "crates/core/flags/complete/bash.rs",
+    "crates/core/flags/complete/fish.rs",
+    "crates/core/flags/complete/nushell.rs",
+    "crates/core/flags/complete/powershell.rs",
+    "crates/core/flags/complete/zsh.rs",
+    "crates/core/flags/doc/help.rs",
+    "crates/core/flags/doc/man.rs",
+    "crates/core/flags/doc/version.rs"
+   ]
+  }
+ ],
+ "inherits": [],
+ "endpoints": []
+}

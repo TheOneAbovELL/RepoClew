@@ -1,0 +1,773 @@
+{
+ "about": "Small repositories that each isolate one hard construct. 'expect' is the honest answer: verified (the language rules settle it), inferred (likely, but decided at run time or by convention) or absent (must not be claimed). Written before looking at RepoWeave's output.",
+ "cases": [
+  {
+   "name": "dynamic import by constant name (Python)",
+   "files": {
+    "main.py": "import importlib\n\n\ndef start():\n    mod = importlib.import_module(\"plugins.alpha\")\n    return mod.run()\n",
+    "plugins/__init__.py": "",
+    "plugins/alpha.py": "def run():\n    return 1\n",
+    "plugins/beta.py": "def run():\n    return 2\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "main.py:start",
+     "to": "plugins/alpha.py:run",
+     "certainty": "inferred"
+    },
+    {
+     "kind": "calls",
+     "from": "main.py:start",
+     "to": "plugins/beta.py:run",
+     "certainty": "absent"
+    }
+   ]
+  },
+  {
+   "name": "dynamic import by variable (JavaScript)",
+   "files": {
+    "main.js": "export async function load(name) {\n  const mod = await import(`./plugins/${name}.js`);\n  return mod.run();\n}\n",
+    "plugins/alpha.js": "export function run() { return 1; }\n",
+    "plugins/beta.js": "export function run() { return 2; }\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "main.js:load",
+     "to": "plugins/alpha.js:run",
+     "certainty": "not verified"
+    },
+    {
+     "kind": "calls",
+     "from": "main.js:load",
+     "to": "plugins/beta.js:run",
+     "certainty": "not verified"
+    }
+   ]
+  },
+  {
+   "name": "lazy import by constant path (TypeScript)",
+   "files": {
+    "main.ts": "export async function open() {\n  const m = await import(\"./editor\");\n  return m.mount();\n}\n",
+    "editor.ts": "export function mount() { return 1; }\n"
+   },
+   "expect": [
+    {
+     "kind": "imports",
+     "from": "main.ts",
+     "to": "editor.ts",
+     "certainty": "verified"
+    },
+    {
+     "kind": "calls",
+     "from": "main.ts:open",
+     "to": "editor.ts:mount",
+     "certainty": "verified"
+    }
+   ]
+  },
+  {
+   "name": "indirect call through a table (Python)",
+   "files": {
+    "app.py": "def add(a, b):\n    return a + b\n\n\ndef sub(a, b):\n    return a - b\n\n\nOPS = {\"+\": add, \"-\": sub}\n\n\ndef calc(op, a, b):\n    return OPS[op](a, b)\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "app.py:calc",
+     "to": "app.py:add",
+     "certainty": "not verified"
+    },
+    {
+     "kind": "calls",
+     "from": "app.py:calc",
+     "to": "app.py:sub",
+     "certainty": "not verified"
+    }
+   ]
+  },
+  {
+   "name": "callback passed as a value (JavaScript)",
+   "files": {
+    "app.js": "function onDone(x) { return x; }\nfunction start(run) { run(onDone); }\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "app.js:start",
+     "to": "app.js:onDone",
+     "certainty": "inferred"
+    }
+   ]
+  },
+  {
+   "name": "local name hides an imported function (Python)",
+   "files": {
+    "util.py": "def clean(x):\n    return x\n",
+    "app.py": "from util import clean\n\n\ndef go(clean):\n    return clean(1)\n\n\ndef other():\n    return clean(2)\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "app.py:go",
+     "to": "util.py:clean",
+     "certainty": "absent"
+    },
+    {
+     "kind": "calls",
+     "from": "app.py:other",
+     "to": "util.py:clean",
+     "certainty": "verified"
+    }
+   ]
+  },
+  {
+   "name": "local variable hides a function (JavaScript)",
+   "files": {
+    "app.js": "function send() { return 1; }\nfunction go(client) {\n  const send = client.send;\n  return send();\n}\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "app.js:go",
+     "to": "app.js:send",
+     "certainty": "absent"
+    }
+   ]
+  },
+  {
+   "name": "overloads by parameter type (Java)",
+   "files": {
+    "A.java": "class A {\n  void go() {\n    put(1);\n  }\n  void put(String s) {\n  }\n  void put(int n) {\n  }\n}\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "A.java:go",
+     "to": "A.java:put@7",
+     "certainty": "verified or inferred"
+    },
+    {
+     "kind": "calls",
+     "from": "A.java:go",
+     "to": "A.java:put@5",
+     "certainty": "not verified"
+    }
+   ]
+  },
+  {
+   "name": "overloads by parameter count (C#)",
+   "files": {
+    "A.cs": "class A {\n  void Go() {\n    Put(1, 2);\n  }\n  void Put(int a) {\n  }\n  void Put(int a, int b) {\n  }\n}\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "A.cs:Go",
+     "to": "A.cs:Put@7",
+     "certainty": "verified or inferred"
+    },
+    {
+     "kind": "calls",
+     "from": "A.cs:Go",
+     "to": "A.cs:Put@5",
+     "certainty": "not verified"
+    }
+   ]
+  },
+  {
+   "name": "method that a subclass overrides (Python)",
+   "files": {
+    "shapes.py": "class Shape:\n    def draw(self):\n        return self.size()\n\n    def size(self):\n        return 0\n\n\nclass Square(Shape):\n    def size(self):\n        return 4\n\n\ndef make():\n    return Square().draw()\n"
+   },
+   "expect": [
+    {
+     "kind": "inherits",
+     "from": "shapes.py:Square",
+     "to": "shapes.py:Shape",
+     "certainty": "verified"
+    },
+    {
+     "kind": "calls",
+     "from": "shapes.py:draw",
+     "to": "shapes.py:size@5",
+     "certainty": "inferred"
+    },
+    {
+     "kind": "calls",
+     "from": "shapes.py:make",
+     "to": "shapes.py:draw",
+     "certainty": "verified or inferred"
+    }
+   ]
+  },
+  {
+   "name": "two bases define the method (Python)",
+   "files": {
+    "m.py": "class A:\n    def run(self):\n        return 1\n\n\nclass B:\n    def run(self):\n        return 2\n\n\nclass C(B, A):\n    def go(self):\n        return self.run()\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "m.py:go",
+     "to": "m.py:run@7",
+     "certainty": "verified or inferred"
+    },
+    {
+     "kind": "calls",
+     "from": "m.py:go",
+     "to": "m.py:run@2",
+     "certainty": "absent"
+    }
+   ]
+  },
+  {
+   "name": "decorator replaces a function (Python)",
+   "files": {
+    "app.py": "def twice(fn):\n    def inner():\n        return fn() * 2\n    return inner\n\n\n@twice\ndef one():\n    return 1\n\n\ndef go():\n    return one()\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "app.py:go",
+     "to": "app.py:one",
+     "certainty": "verified or inferred"
+    },
+    {
+     "kind": "calls",
+     "from": "app.py:",
+     "to": "app.py:twice",
+     "certainty": "verified or inferred"
+    }
+   ],
+   "decorator": true
+  },
+  {
+   "name": "dependency injection by interface (Java)",
+   "files": {
+    "Mailer.java": "interface Mailer {\n  void deliver(String to);\n}\n",
+    "SmtpMailer.java": "class SmtpMailer implements Mailer {\n  public void deliver(String to) {\n  }\n}\n",
+    "FakeMailer.java": "class FakeMailer implements Mailer {\n  public void deliver(String to) {\n  }\n}\n",
+    "Signup.java": "class Signup {\n  private final Mailer mailer;\n  Signup(Mailer mailer) {\n    this.mailer = mailer;\n  }\n  void run() {\n    mailer.deliver(\"a\");\n  }\n}\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "Signup.java:run",
+     "to": "Mailer.java:deliver",
+     "certainty": "verified or inferred"
+    },
+    {
+     "kind": "calls",
+     "from": "Signup.java:run",
+     "to": "SmtpMailer.java:deliver",
+     "certainty": "not verified"
+    },
+    {
+     "kind": "calls",
+     "from": "Signup.java:run",
+     "to": "FakeMailer.java:deliver",
+     "certainty": "not verified"
+    }
+   ]
+  },
+  {
+   "name": "dependency injection by parameter default (FastAPI)",
+   "files": {
+    "app.py": "from fastapi import Depends, FastAPI\n\napp = FastAPI()\n\n\ndef current_user():\n    return 1\n\n\n@app.get(\"/me\")\ndef me(user=Depends(current_user)):\n    return user\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "app.py:me",
+     "to": "app.py:current_user",
+     "certainty": "inferred"
+    }
+   ]
+  },
+  {
+   "name": "reflection by name (Python)",
+   "files": {
+    "app.py": "class Jobs:\n    def nightly(self):\n        return 1\n\n    def weekly(self):\n        return 2\n\n\ndef run(name):\n    return getattr(Jobs(), \"do_\" + name)()\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "app.py:run",
+     "to": "app.py:nightly",
+     "certainty": "absent"
+    },
+    {
+     "kind": "calls",
+     "from": "app.py:run",
+     "to": "app.py:weekly",
+     "certainty": "absent"
+    }
+   ]
+  },
+  {
+   "name": "reflection by constant (Java)",
+   "files": {
+    "A.java": "class A {\n  Object go() throws Exception {\n    return Class.forName(\"B\").getMethod(\"fire\").invoke(null);\n  }\n}\n",
+    "B.java": "class B {\n  public static void fire() {\n  }\n}\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "A.java:go",
+     "to": "B.java:fire",
+     "certainty": "not verified"
+    }
+   ]
+  },
+  {
+   "name": "unknown receiver, common method name (Python)",
+   "files": {
+    "store.py": "class Store:\n    def publish(self):\n        return 1\n",
+    "app.py": "def go(client):\n    return client.publish()\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "app.py:go",
+     "to": "store.py:publish",
+     "certainty": "not verified"
+    }
+   ]
+  },
+  {
+   "name": "same function name in two unrelated files (JavaScript)",
+   "files": {
+    "a.js": "export function format(x) { return x; }\n",
+    "b.js": "export function format(x) { return x + 1; }\n",
+    "main.js": "import { format } from './b.js';\nexport function go() { return format(1); }\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "main.js:go",
+     "to": "b.js:format",
+     "certainty": "verified"
+    },
+    {
+     "kind": "calls",
+     "from": "main.js:go",
+     "to": "a.js:format",
+     "certainty": "absent"
+    }
+   ]
+  },
+  {
+   "name": "imported from a package, same name exists locally (Python)",
+   "files": {
+    "helpers.py": "def dumps(x):\n    return x\n",
+    "app.py": "from json import dumps\n\n\ndef go():\n    return dumps(1)\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "app.py:go",
+     "to": "helpers.py:dumps",
+     "certainty": "absent"
+    }
+   ]
+  },
+  {
+   "name": "circular imports (Python)",
+   "files": {
+    "a.py": "import b\n\n\ndef fa():\n    return b.fb()\n",
+    "b.py": "import a\n\n\ndef fb():\n    return a.fa()\n"
+   },
+   "expect": [
+    {
+     "kind": "imports",
+     "from": "a.py",
+     "to": "b.py",
+     "certainty": "verified"
+    },
+    {
+     "kind": "imports",
+     "from": "b.py",
+     "to": "a.py",
+     "certainty": "verified"
+    },
+    {
+     "kind": "calls",
+     "from": "a.py:fa",
+     "to": "b.py:fb",
+     "certainty": "verified"
+    },
+    {
+     "kind": "calls",
+     "from": "b.py:fb",
+     "to": "a.py:fa",
+     "certainty": "verified"
+    }
+   ]
+  },
+  {
+   "name": "circular re-exports (TypeScript)",
+   "files": {
+    "a.ts": "export * from './b';\nexport function fa() { return 1; }\n",
+    "b.ts": "export * from './a';\nexport function fb() { return 2; }\n",
+    "main.ts": "import { fb } from './a';\nexport function go() { return fb(); }\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "main.ts:go",
+     "to": "b.ts:fb",
+     "certainty": "verified"
+    }
+   ]
+  },
+  {
+   "name": "file name decides the route (Next.js)",
+   "files": {
+    "app/api/users/[id]/route.ts": "export async function GET() { return Response.json({}); }\n",
+    "package.json": "{\"dependencies\": {\"next\": \"15\"}}"
+   },
+   "expect": [
+    {
+     "kind": "endpoint",
+     "from": "GET /api/users/{id}",
+     "to": "app/api/users/[id]/route.ts",
+     "certainty": "present"
+    }
+   ]
+  },
+  {
+   "name": "routes declared as text (Django)",
+   "files": {
+    "shop/urls.py": "from django.urls import path\nfrom . import views\n\nurlpatterns = [path(\"items/<int:pk>/\", views.item)]\n",
+    "shop/views.py": "def item(request, pk):\n    return pk\n",
+    "shop/__init__.py": ""
+   },
+   "expect": [
+    {
+     "kind": "endpoint",
+     "from": "ANY /items/{pk}",
+     "to": "shop/urls.py",
+     "certainty": "present"
+    }
+   ]
+  },
+  {
+   "name": "router mounted under a prefix (Express)",
+   "files": {
+    "app.js": "const express = require('express');\nconst users = require('./users');\nconst app = express();\napp.use('/api/users', users);\n",
+    "users.js": "const express = require('express');\nconst router = express.Router();\nfunction show(req, res) { res.end(); }\nrouter.get('/:id', show);\nmodule.exports = router;\n"
+   },
+   "expect": [
+    {
+     "kind": "endpoint",
+     "from": "GET /api/users/{id}",
+     "to": "users.js",
+     "certainty": "present"
+    }
+   ]
+  },
+  {
+   "name": "a map lookup that looks like a route (Python)",
+   "files": {
+    "app.py": "settings = {}\n\n\ndef go(api):\n    return api.get(\"/etc/hosts\"), settings.get(\"/x\")\n"
+   },
+   "expect": [
+    {
+     "kind": "endpoint",
+     "from": "GET /etc/hosts",
+     "to": "app.py",
+     "certainty": "absent"
+    },
+    {
+     "kind": "endpoint",
+     "from": "GET /x",
+     "to": "app.py",
+     "certainty": "absent"
+    }
+   ]
+  },
+  {
+   "name": "code inside a comment and a string (Python)",
+   "files": {
+    "app.py": "def helper():\n    return 1\n\n\ndef go():\n    # helper()\n    return \"helper()\"\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "app.py:go",
+     "to": "app.py:helper",
+     "certainty": "absent"
+    }
+   ]
+  },
+  {
+   "name": "method on a parameter with a declared type (Go)",
+   "files": {
+    "go.mod": "module x\n",
+    "a.go": "package x\n\ntype A struct{}\n\nfunc (a *A) Fire() {}\n\ntype B struct{}\n\nfunc (b *B) Fire() {}\n",
+    "b.go": "package x\n\nfunc run(b *B) {\n\tb.Fire()\n}\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "b.go:run",
+     "to": "a.go:Fire@9",
+     "certainty": "verified or inferred"
+    },
+    {
+     "kind": "calls",
+     "from": "b.go:run",
+     "to": "a.go:Fire@5",
+     "certainty": "absent"
+    }
+   ]
+  },
+  {
+   "name": "imported name rebound under a condition (Python)",
+   "files": {
+    "fast.py": "def solve():\n    return 1\n",
+    "slow.py": "def solve():\n    return 2\n",
+    "app.py": "try:\n    from fast import solve\nexcept ImportError:\n    from slow import solve\n\n\ndef go():\n    return solve()\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "app.py:go",
+     "to": "slow.py:solve",
+     "certainty": "not verified"
+    }
+   ]
+  },
+  {
+   "name": "comprehension variable hides a function (Python)",
+   "set": 2,
+   "files": {
+    "m.py": "def item():\n    return 1\n\n\ndef go(fs):\n    return [item() for item in fs]\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "m.py:go",
+     "to": "m.py:item",
+     "certainty": "absent"
+    }
+   ]
+  },
+  {
+   "name": "function redefined further down (Python)",
+   "set": 2,
+   "files": {
+    "m.py": "def run():\n    return 1\n\n\ndef run():\n    return 2\n\n\ndef go():\n    return run()\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "m.py:go",
+     "to": "m.py:run@5",
+     "certainty": "verified or inferred"
+    },
+    {
+     "kind": "calls",
+     "from": "m.py:go",
+     "to": "m.py:run@1",
+     "certainty": "not verified"
+    }
+   ]
+  },
+  {
+   "name": "import only for type checking (Python)",
+   "set": 2,
+   "files": {
+    "a.py": "from typing import TYPE_CHECKING\n\nif TYPE_CHECKING:\n    from b import Thing\n\n\ndef use(t: 'Thing'):\n    return t.fire()\n",
+    "b.py": "class Thing:\n    def fire(self):\n        return 1\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "a.py:use",
+     "to": "b.py:fire",
+     "certainty": "verified or inferred"
+    },
+    {
+     "kind": "imports",
+     "from": "a.py",
+     "to": "b.py",
+     "certainty": "verified"
+    }
+   ]
+  },
+  {
+   "name": "property access is not a call by syntax (Python)",
+   "set": 2,
+   "files": {
+    "m.py": "class A:\n    @property\n    def size(self):\n        return 1\n\n\ndef go(a: A):\n    return a.size\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "m.py:go",
+     "to": "m.py:size",
+     "certainty": "not verified"
+    }
+   ]
+  },
+  {
+   "name": "object replaced by a mock (Python)",
+   "set": 2,
+   "files": {
+    "mail.py": "def send(to):\n    return to\n",
+    "test_mail.py": "from unittest import mock\n\nimport mail\n\n\ndef test_send():\n    with mock.patch('mail.send') as send:\n        send('a')\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "test_mail.py:test_send",
+     "to": "mail.py:send",
+     "certainty": "not verified"
+    }
+   ]
+  },
+  {
+   "name": "bound to another object with call() (JavaScript)",
+   "set": 2,
+   "files": {
+    "a.js": "function greet() {\n  return this.name;\n}\nfunction go(o) {\n  return greet.call(o);\n}\nmodule.exports = { go };\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "a.js:go",
+     "to": "a.js:greet",
+     "certainty": "verified or inferred"
+    }
+   ]
+  },
+  {
+   "name": "default export under another name (JavaScript)",
+   "set": 2,
+   "files": {
+    "tool.js": "export default function build() {\n  return 1;\n}\n",
+    "main.js": "import make from './tool.js';\n\nexport function go() {\n  return make();\n}\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "main.js:go",
+     "to": "tool.js:build",
+     "certainty": "verified"
+    }
+   ]
+  },
+  {
+   "name": "same method name in two classes, typed receiver (TypeScript)",
+   "set": 2,
+   "files": {
+    "a.ts": "export class Cat {\n  speak() {\n    return 'm';\n  }\n}\nexport class Dog {\n  speak() {\n    return 'w';\n  }\n}\n",
+    "b.ts": "import { Dog } from './a';\n\nexport function go(d: Dog) {\n  return d.speak();\n}\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "b.ts:go",
+     "to": "a.ts:speak@7",
+     "certainty": "verified or inferred"
+    },
+    {
+     "kind": "calls",
+     "from": "b.ts:go",
+     "to": "a.ts:speak@2",
+     "certainty": "absent"
+    }
+   ]
+  },
+  {
+   "name": "interface with two implementations (Go)",
+   "set": 2,
+   "files": {
+    "m.go": "package m\n\ntype Store interface {\n\tSave() error\n}\n\ntype Disk struct{}\n\nfunc (d Disk) Save() error { return nil }\n\ntype Cloud struct{}\n\nfunc (c Cloud) Save() error { return nil }\n\nfunc Run(s Store) error {\n\treturn s.Save()\n}\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "m.go:Run",
+     "to": "m.go:Save@9",
+     "certainty": "not verified"
+    },
+    {
+     "kind": "calls",
+     "from": "m.go:Run",
+     "to": "m.go:Save@13",
+     "certainty": "not verified"
+    }
+   ]
+  },
+  {
+   "name": "trait method through a generic bound (Rust)",
+   "set": 2,
+   "files": {
+    "lib.rs": "pub trait Shape {\n    fn area(&self) -> f64;\n}\npub struct Sq;\nimpl Shape for Sq {\n    fn area(&self) -> f64 {\n        1.0\n    }\n}\npub fn total<T: Shape>(s: T) -> f64 {\n    s.area()\n}\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "lib.rs:total",
+     "to": "lib.rs:area@6",
+     "certainty": "not verified"
+    }
+   ]
+  },
+  {
+   "name": "method_missing (Ruby)",
+   "set": 2,
+   "files": {
+    "g.rb": "class Ghost\n  def method_missing(name, *args)\n    name\n  end\nend\n\nclass Real\n  def ping\n    1\n  end\nend\n\ndef go(g)\n  Ghost.new.ping\nend\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "g.rb:go",
+     "to": "g.rb:ping",
+     "certainty": "not verified"
+    }
+   ]
+  },
+  {
+   "name": "function pointer (C)",
+   "set": 2,
+   "files": {
+    "m.c": "int add(int a, int b) {\n    return a + b;\n}\n\nint apply(int (*op)(int, int)) {\n    return op(1, 2);\n}\n\nint go(void) {\n    return apply(add);\n}\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "m.c:go",
+     "to": "m.c:apply",
+     "certainty": "verified"
+    },
+    {
+     "kind": "calls",
+     "from": "m.c:apply",
+     "to": "m.c:add",
+     "certainty": "not verified"
+    }
+   ]
+  },
+  {
+   "name": "function name built from a string (PHP)",
+   "set": 2,
+   "files": {
+    "a.php": "<?php\nfunction on_save() {\n    return 1;\n}\nfunction fire($event) {\n    $f = 'on_' . $event;\n    return $f();\n}\n"
+   },
+   "expect": [
+    {
+     "kind": "calls",
+     "from": "a.php:fire",
+     "to": "a.php:on_save",
+     "certainty": "not verified"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,288 @@
+{
+ "repository": "bookshop",
+ "commit": "bundled with the product",
+ "method": "Read by hand from the source at this commit, before looking at any RepoWeave output. Each function lists every call it makes to code defined in this repository; 'unclear' names are dynamic or cross an external type and count neither for nor against.",
+ "notes": "The sample the product ships with. The product was developed against it, so it says less about unseen code than the others.",
+ "functions": [
+  {
+   "path": "backend/app/main.py",
+   "function": "prepare_database",
+   "start": 15,
+   "end": 17,
+   "calls": [
+    {"name": "create_tables", "path": "backend/app/database.py", "line": 15}
+   ]
+  },
+  {
+   "path": "backend/app/main.py",
+   "function": "health",
+   "start": 21,
+   "end": 22,
+   "calls": []
+  },
+  {
+   "path": "backend/app/database.py",
+   "function": "get_session",
+   "start": 20,
+   "end": 26,
+   "calls": []
+  },
+  {
+   "path": "backend/app/routes/accounts.py",
+   "function": "register",
+   "start": 20,
+   "end": 25,
+   "calls": [
+    {"name": "Customer", "path": "backend/app/models.py", "line": 21},
+    {"name": "hash_password", "path": "backend/app/security.py", "line": 11},
+    {"name": "issue_token", "path": "backend/app/security.py", "line": 25},
+    {"name": "get_session", "path": "backend/app/database.py", "line": 20, "how": "passed as a value"}
+   ]
+  },
+  {
+   "path": "backend/app/routes/accounts.py",
+   "function": "login",
+   "start": 29,
+   "end": 34,
+   "calls": [
+    {"name": "verify_password", "path": "backend/app/security.py", "line": 18},
+    {"name": "issue_token", "path": "backend/app/security.py", "line": 25},
+    {"name": "get_session", "path": "backend/app/database.py", "line": 20, "how": "passed as a value"}
+   ]
+  },
+  {
+   "path": "backend/app/routes/books.py",
+   "function": "list_books",
+   "start": 13,
+   "end": 18,
+   "calls": [
+    {"name": "get_session", "path": "backend/app/database.py", "line": 20, "how": "passed as a value"}
+   ]
+  },
+  {
+   "path": "backend/app/routes/books.py",
+   "function": "read_book",
+   "start": 22,
+   "end": 27,
+   "calls": [
+    {"name": "get_session", "path": "backend/app/database.py", "line": 20, "how": "passed as a value"}
+   ]
+  },
+  {
+   "path": "backend/app/routes/orders.py",
+   "function": "current_customer",
+   "start": 26,
+   "end": 31,
+   "calls": [
+    {"name": "customer_for_token", "path": "backend/app/security.py", "line": 32}
+   ]
+  },
+  {
+   "path": "backend/app/routes/orders.py",
+   "function": "create_order",
+   "start": 35,
+   "end": 41,
+   "calls": [
+    {"name": "place_order", "path": "backend/app/services/checkout.py", "line": 24},
+    {"name": "current_customer", "path": "backend/app/routes/orders.py", "line": 26, "how": "passed as a value"},
+    {"name": "get_session", "path": "backend/app/database.py", "line": 20, "how": "passed as a value"}
+   ]
+  },
+  {
+   "path": "backend/app/routes/orders.py",
+   "function": "read_order",
+   "start": 45,
+   "end": 50,
+   "calls": [
+    {"name": "current_customer", "path": "backend/app/routes/orders.py", "line": 26, "how": "passed as a value"},
+    {"name": "get_session", "path": "backend/app/database.py", "line": 20, "how": "passed as a value"}
+   ]
+  },
+  {
+   "path": "backend/app/security.py",
+   "function": "hash_password",
+   "start": 11,
+   "end": 15,
+   "calls": []
+  },
+  {
+   "path": "backend/app/security.py",
+   "function": "customer_for_token",
+   "start": 32,
+   "end": 34,
+   "calls": []
+  },
+  {
+   "path": "backend/app/services/checkout.py",
+   "function": "reserve_stock",
+   "start": 12,
+   "end": 21,
+   "calls": [
+    {"name": "OutOfStock", "path": "backend/app/services/checkout.py", "line": 8}
+   ]
+  },
+  {
+   "path": "backend/app/services/checkout.py",
+   "function": "place_order",
+   "start": 24,
+   "end": 33,
+   "calls": [
+    {"name": "reserve_stock", "path": "backend/app/services/checkout.py", "line": 12},
+    {"name": "order_total", "path": "backend/app/services/pricing.py", "line": 25},
+    {"name": "charge_card", "path": "backend/app/services/payments.py", "line": 14},
+    {"name": "Order", "path": "backend/app/models.py", "line": 32},
+    {"name": "OrderItem", "path": "backend/app/models.py", "line": 45}
+   ]
+  },
+  {
+   "path": "backend/app/services/pricing.py",
+   "function": "order_total",
+   "start": 25,
+   "end": 34,
+   "calls": [
+    {"name": "bulk_discount", "path": "backend/app/services/pricing.py", "line": 15},
+    {"name": "subtotal", "path": "backend/app/services/pricing.py", "line": 7}
+   ]
+  },
+  {
+   "path": "backend/app/services/payments.py",
+   "function": "charge_card",
+   "start": 14,
+   "end": 20,
+   "calls": [
+    {"name": "PaymentFailed", "path": "backend/app/services/payments.py", "line": 10}
+   ]
+  },
+  {
+   "path": "backend/tests/test_pricing.py",
+   "function": "test_small_orders_pay_shipping",
+   "start": 13,
+   "end": 14,
+   "calls": [
+    {"name": "order_total", "path": "backend/app/services/pricing.py", "line": 25},
+    {"name": "FakeBook", "path": "backend/tests/test_pricing.py", "line": 4}
+   ]
+  },
+  {
+   "path": "web/src/App.tsx",
+   "function": "App",
+   "start": 6,
+   "end": 25,
+   "calls": [
+    {"name": "BookList", "path": "web/src/components/BookList.tsx", "line": 8},
+    {"name": "Cart", "path": "web/src/components/Cart.tsx", "line": 9},
+    {"name": "addToCart", "path": "web/src/App.tsx", "line": 9, "how": "passed as a value"}
+   ]
+  },
+  {
+   "path": "web/src/components/BookList.tsx",
+   "function": "BookList",
+   "start": 8,
+   "end": 29,
+   "calls": [
+    {"name": "fetchBooks", "path": "web/src/api.ts", "line": 16}
+   ]
+  },
+  {
+   "path": "web/src/components/Cart.tsx",
+   "function": "Cart",
+   "start": 9,
+   "end": 36,
+   "calls": [
+    {"name": "submitOrder", "path": "web/src/api.ts", "line": 36},
+    {"name": "handleCheckout", "path": "web/src/components/Cart.tsx", "line": 12, "how": "passed as a value"}
+   ]
+  },
+  {
+   "path": "web/src/main.tsx",
+   "function": "(top level)",
+   "start": 1,
+   "end": 4,
+   "calls": [
+    {"name": "App", "path": "web/src/App.tsx", "line": 6}
+   ]
+  }
+ ],
+ "imports": [
+  {
+   "path": "backend/app/main.py",
+   "targets": [
+    "backend/app/database.py",
+    "backend/app/routes/accounts.py",
+    "backend/app/routes/books.py",
+    "backend/app/routes/orders.py"
+   ]
+  },
+  {
+   "path": "backend/app/routes/accounts.py",
+   "targets": [
+    "backend/app/database.py",
+    "backend/app/models.py",
+    "backend/app/security.py"
+   ]
+  },
+  {
+   "path": "backend/app/routes/orders.py",
+   "targets": [
+    "backend/app/database.py",
+    "backend/app/models.py",
+    "backend/app/security.py",
+    "backend/app/services/checkout.py"
+   ]
+  },
+  {
+   "path": "backend/app/services/checkout.py",
+   "targets": [
+    "backend/app/models.py",
+    "backend/app/services/payments.py",
+    "backend/app/services/pricing.py"
+   ]
+  },
+  {
+   "path": "web/src/App.tsx",
+   "targets": [
+    "web/src/components/BookList.tsx",
+    "web/src/components/Cart.tsx",
+    "web/src/api.ts"
+   ]
+  },
+  {
+   "path": "web/src/components/Cart.tsx",
+   "targets": [
+    "web/src/api.ts"
+   ]
+  },
+  {
+   "path": "backend/app/security.py",
+   "targets": []
+  },
+  {
+   "path": "backend/app/services/pricing.py",
+   "targets": []
+  }
+ ],
+ "inherits": [
+  {"path": "backend/app/models.py", "type": "Book", "base": "Base", "base_path": "backend/app/database.py"},
+  {"path": "backend/app/models.py", "type": "Order", "base": "Base", "base_path": "backend/app/database.py"},
+  {"path": "backend/app/routes/orders.py", "type": "CheckoutRequest", "base": "BaseModel", "base_path": null}
+ ],
+ "endpoints": [
+  {"method": "POST", "path": "/api/accounts/register", "file": "backend/app/routes/accounts.py", "handler": "register"},
+  {"method": "POST", "path": "/api/accounts/login", "file": "backend/app/routes/accounts.py", "handler": "login"},
+  {"method": "GET", "path": "/api/books", "file": "backend/app/routes/books.py", "handler": "list_books"},
+  {
+   "method": "GET",
+   "path": "/api/books/{book_id}",
+   "file": "backend/app/routes/books.py",
+   "handler": "read_book"
+  },
+  {"method": "POST", "path": "/api/orders", "file": "backend/app/routes/orders.py", "handler": "create_order"},
+  {
+   "method": "GET",
+   "path": "/api/orders/{order_id}",
+   "file": "backend/app/routes/orders.py",
+   "handler": "read_order"
+  },
+  {"method": "GET", "path": "/health", "file": "backend/app/main.py", "handler": "health"}
+ ]
+}

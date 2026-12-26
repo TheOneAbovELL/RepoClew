@@ -1,0 +1,11 @@
+{
+ "flask": {"github": "pallets/flask", "commit": "49943b5a94413a530761350f04e896f76e8d620e", "archive_sha256": "d6e0fddc72d4556eabeef6a9993b5c36d23ed1e903cd91847eba77e6c0547448", "python_roots": ["src", "examples/tutorial", "examples/javascript", "examples/celery/src", "tests", "tests/test_apps", "tests/test_apps/helloworld", ""]},
+ "express": {"github": "expressjs/express", "commit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6", "archive_sha256": "277a157c4139fe71affdcf950b7d8f3c4a68b3df09305df79e461ffed517a5aa"},
+ "gin": {"github": "gin-gonic/gin", "commit": "fb80bbdcf8d22f4e2fdc49adaae49ea2b58509f7", "archive_sha256": "6fe006b94c90e149d6b5794b234279e2ebbfd5090e59885fff38c4b71ed6ef0a"},
+ "ripgrep": {"github": "BurntSushi/ripgrep", "commit": "496a9db8afade4e21334133af92fabff15f7cf4e", "archive_sha256": "e763da1c15a4bd7b0cbeadbd0d57780c787332484e5158163570333245cf8cec"},
+ "spring-petclinic": {"github": "spring-projects/spring-petclinic", "commit": "3be767b4d6ebde5e331302c546d31a3e6884737c", "archive_sha256": "ab60671e762c2b999df2a4cd012c0860bd047a37ed2a5a941bcbb6416cad3435", "complete_endpoints": true},
+ "laravel": {"github": "laravel/laravel", "commit": "a61022aaf79c999f26d5e3054ec5cd59d7cce6a2", "archive_sha256": "1c677e5f26ac233999744cbab861e91d282e1030c7fdbdf717ab99df2bb7670a", "complete_endpoints": true},
+ "requests": {"github": "psf/requests", "commit": "0e322af87745eff34caffe4df68456ebc20d9068", "python_roots": ["src", "tests", ""], "held_out": true},
+ "click": {"github": "pallets/click", "commit": "934813e4d421071a1b3db3973c02fe2721359a6e", "python_roots": ["src", "tests", "examples/complex", ""], "held_out": true},
+ "bookshop": {"sample": "bookshop", "commit": "", "python_roots": ["backend"], "complete_endpoints": true}
+}

@@ -1,0 +1,554 @@
+{
+ "repository": "gin",
+ "commit": "fb80bbdcf8d22f4e2fdc49adaae49ea2b58509f7",
+ "method": "Read by hand from the source at this commit, before looking at any RepoWeave output. Each function lists every call it makes to code defined in this repository; 'unclear' names are dynamic or cross an external type and count neither for nor against.",
+ "notes": "Methods on a receiver, several of which share a name (JSON, Error, Last, MarshalJSON). A target ending in / means any non-test file of that package.",
+ "functions": [
+  {
+   "path": "routergroup.go",
+   "function": "Use",
+   "start": 89,
+   "end": 92,
+   "calls": [
+    {"name": "returnObj", "path": "routergroup.go", "line": 294}
+   ]
+  },
+  {
+   "path": "routergroup.go",
+   "function": "Group",
+   "start": 96,
+   "end": 104,
+   "calls": [
+    {"name": "combineHandlers", "path": "routergroup.go", "line": 281},
+    {"name": "calculateAbsolutePath", "path": "routergroup.go", "line": 290}
+   ]
+  },
+  {
+   "path": "routergroup.go",
+   "function": "handle",
+   "start": 110,
+   "end": 115,
+   "calls": [
+    {"name": "calculateAbsolutePath", "path": "routergroup.go", "line": 290},
+    {"name": "combineHandlers", "path": "routergroup.go", "line": 281},
+    {"name": "addRoute", "path": "gin.go", "line": 449},
+    {"name": "returnObj", "path": "routergroup.go", "line": 294}
+   ]
+  },
+  {
+   "path": "routergroup.go",
+   "function": "Handle",
+   "start": 129,
+   "end": 134,
+   "calls": [
+    {"name": "handle", "path": "routergroup.go", "line": 110, "exact_line": true}
+   ]
+  },
+  {
+   "path": "routergroup.go",
+   "function": "POST",
+   "start": 137,
+   "end": 139,
+   "calls": [
+    {"name": "handle", "path": "routergroup.go", "line": 110, "exact_line": true}
+   ]
+  },
+  {
+   "path": "routergroup.go",
+   "function": "GET",
+   "start": 142,
+   "end": 144,
+   "calls": [
+    {"name": "handle", "path": "routergroup.go", "line": 110, "exact_line": true}
+   ]
+  },
+  {
+   "path": "routergroup.go",
+   "function": "DELETE",
+   "start": 147,
+   "end": 149,
+   "calls": [
+    {"name": "handle", "path": "routergroup.go", "line": 110, "exact_line": true}
+   ]
+  },
+  {
+   "path": "routergroup.go",
+   "function": "PATCH",
+   "start": 152,
+   "end": 154,
+   "calls": [
+    {"name": "handle", "path": "routergroup.go", "line": 110, "exact_line": true}
+   ]
+  },
+  {
+   "path": "routergroup.go",
+   "function": "PUT",
+   "start": 157,
+   "end": 159,
+   "calls": [
+    {"name": "handle", "path": "routergroup.go", "line": 110, "exact_line": true}
+   ]
+  },
+  {
+   "path": "routergroup.go",
+   "function": "HEAD",
+   "start": 167,
+   "end": 169,
+   "calls": [
+    {"name": "handle", "path": "routergroup.go", "line": 110, "exact_line": true}
+   ]
+  },
+  {
+   "path": "routergroup.go",
+   "function": "QUERY",
+   "start": 176,
+   "end": 178,
+   "calls": [
+    {"name": "handle", "path": "routergroup.go", "line": 110, "exact_line": true}
+   ]
+  },
+  {
+   "path": "routergroup.go",
+   "function": "Any",
+   "start": 182,
+   "end": 188,
+   "calls": [
+    {"name": "handle", "path": "routergroup.go", "line": 110, "exact_line": true},
+    {"name": "returnObj", "path": "routergroup.go", "line": 294}
+   ]
+  },
+  {
+   "path": "routergroup.go",
+   "function": "Match",
+   "start": 191,
+   "end": 201,
+   "calls": [
+    {"name": "handle", "path": "routergroup.go", "line": 110, "exact_line": true},
+    {"name": "returnObj", "path": "routergroup.go", "line": 294}
+   ]
+  },
+  {
+   "path": "routergroup.go",
+   "function": "StaticFile",
+   "start": 205,
+   "end": 209,
+   "calls": [
+    {"name": "staticFileHandler", "path": "routergroup.go", "line": 220},
+    {"name": "File", "path": "context.go", "line": 1359, "exact_line": true}
+   ]
+  },
+  {
+   "path": "routergroup.go",
+   "function": "StaticFileFS",
+   "start": 214,
+   "end": 218,
+   "calls": [
+    {"name": "staticFileHandler", "path": "routergroup.go", "line": 220},
+    {"name": "FileFromFS", "path": "context.go", "line": 1364, "exact_line": true}
+   ]
+  },
+  {
+   "path": "routergroup.go",
+   "function": "staticFileHandler",
+   "start": 220,
+   "end": 227,
+   "calls": [
+    {"name": "GET", "path": "routergroup.go", "line": 142},
+    {"name": "HEAD", "path": "routergroup.go", "line": 167},
+    {"name": "returnObj", "path": "routergroup.go", "line": 294}
+   ]
+  },
+  {
+   "path": "routergroup.go",
+   "function": "Static",
+   "start": 236,
+   "end": 238,
+   "calls": [
+    {"name": "StaticFS", "path": "routergroup.go", "line": 243},
+    {"name": "Dir", "path": "fs.go", "line": 42}
+   ]
+  },
+  {
+   "path": "routergroup.go",
+   "function": "StaticFS",
+   "start": 243,
+   "end": 254,
+   "calls": [
+    {"name": "createStaticHandler", "path": "routergroup.go", "line": 256},
+    {"name": "GET", "path": "routergroup.go", "line": 142},
+    {"name": "HEAD", "path": "routergroup.go", "line": 167},
+    {"name": "returnObj", "path": "routergroup.go", "line": 294}
+   ]
+  },
+  {
+   "path": "routergroup.go",
+   "function": "createStaticHandler",
+   "start": 256,
+   "end": 279,
+   "calls": [
+    {"name": "calculateAbsolutePath", "path": "routergroup.go", "line": 290},
+    {"name": "Param", "path": "context.go", "line": 512, "exact_line": true}
+   ],
+   "unclear": [
+    "Open",
+    "WriteHeader",
+    "ServeHTTP"
+   ],
+   "note": "fs.Open is an interface call on http.FileSystem"
+  },
+  {
+   "path": "routergroup.go",
+   "function": "combineHandlers",
+   "start": 281,
+   "end": 288,
+   "calls": [
+    {"name": "assert1", "path": "utils.go", "line": 86}
+   ]
+  },
+  {
+   "path": "routergroup.go",
+   "function": "calculateAbsolutePath",
+   "start": 290,
+   "end": 292,
+   "calls": [
+    {"name": "joinPaths", "path": "utils.go", "line": 136}
+   ]
+  },
+  {
+   "path": "routergroup.go",
+   "function": "returnObj",
+   "start": 294,
+   "end": 299,
+   "calls": []
+  },
+  {
+   "path": "auth.go",
+   "function": "searchCredential",
+   "start": 32,
+   "end": 45,
+   "calls": [
+    {"name": "StringToBytes", "path": "internal/bytesconv/bytesconv.go", "line": 13}
+   ]
+  },
+  {
+   "path": "auth.go",
+   "function": "BasicAuthForRealm",
+   "start": 51,
+   "end": 71,
+   "calls": [
+    {"name": "processAccounts", "path": "auth.go", "line": 79},
+    {"name": "searchCredential", "path": "auth.go", "line": 32},
+    {"name": "requestHeader", "path": "context.go", "line": 1107, "exact_line": true},
+    {"name": "Header", "path": "context.go", "line": 1137, "exact_line": true},
+    {"name": "AbortWithStatus", "path": "context.go", "line": 222, "exact_line": true},
+    {"name": "Set", "path": "context.go", "line": 285, "exact_line": true}
+   ]
+  },
+  {
+   "path": "auth.go",
+   "function": "BasicAuth",
+   "start": 75,
+   "end": 77,
+   "calls": [
+    {"name": "BasicAuthForRealm", "path": "auth.go", "line": 51}
+   ]
+  },
+  {
+   "path": "auth.go",
+   "function": "processAccounts",
+   "start": 79,
+   "end": 92,
+   "calls": [
+    {"name": "assert1", "path": "utils.go", "line": 86},
+    {"name": "authorizationHeader", "path": "auth.go", "line": 94}
+   ]
+  },
+  {
+   "path": "auth.go",
+   "function": "authorizationHeader",
+   "start": 94,
+   "end": 97,
+   "calls": [
+    {"name": "StringToBytes", "path": "internal/bytesconv/bytesconv.go", "line": 13}
+   ]
+  },
+  {
+   "path": "auth.go",
+   "function": "BasicAuthForProxy",
+   "start": 101,
+   "end": 119,
+   "calls": [
+    {"name": "processAccounts", "path": "auth.go", "line": 79},
+    {"name": "searchCredential", "path": "auth.go", "line": 32},
+    {"name": "requestHeader", "path": "context.go", "line": 1107, "exact_line": true},
+    {"name": "Header", "path": "context.go", "line": 1137, "exact_line": true},
+    {"name": "AbortWithStatus", "path": "context.go", "line": 222, "exact_line": true},
+    {"name": "Set", "path": "context.go", "line": 285, "exact_line": true}
+   ]
+  },
+  {
+   "path": "mode.go",
+   "function": "init",
+   "start": 52,
+   "end": 55,
+   "calls": [
+    {"name": "SetMode", "path": "mode.go", "line": 58}
+   ]
+  },
+  {
+   "path": "mode.go",
+   "function": "SetMode",
+   "start": 58,
+   "end": 78,
+   "calls": []
+  },
+  {
+   "path": "mode.go",
+   "function": "DisableBindValidation",
+   "start": 81,
+   "end": 83,
+   "calls": []
+  },
+  {
+   "path": "recovery.go",
+   "function": "Recovery",
+   "start": 35,
+   "end": 37,
+   "calls": [
+    {"name": "RecoveryWithWriter", "path": "recovery.go", "line": 45}
+   ]
+  },
+  {
+   "path": "recovery.go",
+   "function": "CustomRecovery",
+   "start": 40,
+   "end": 42,
+   "calls": [
+    {"name": "RecoveryWithWriter", "path": "recovery.go", "line": 45}
+   ]
+  },
+  {
+   "path": "recovery.go",
+   "function": "RecoveryWithWriter",
+   "start": 45,
+   "end": 50,
+   "calls": [
+    {"name": "CustomRecoveryWithWriter", "path": "recovery.go", "line": 53},
+    {"name": "defaultHandleRecovery", "path": "recovery.go", "line": 118, "how": "passed as a value"}
+   ]
+  },
+  {
+   "path": "recovery.go",
+   "function": "CustomRecoveryWithWriter",
+   "start": 53,
+   "end": 101,
+   "calls": [
+    {"name": "secureRequestDump", "path": "recovery.go", "line": 107},
+    {"name": "IsDebugging", "path": "debug.go", "line": 22},
+    {"name": "timeFormat", "path": "recovery.go", "line": 211},
+    {"name": "stack", "path": "recovery.go", "line": 128},
+    {"name": "Error", "path": "context.go", "line": 261, "exact_line": true},
+    {"name": "Abort", "path": "context.go", "line": 216, "exact_line": true},
+    {"name": "Next", "path": "context.go", "line": 197, "exact_line": true}
+   ]
+  },
+  {
+   "path": "utils.go",
+   "function": "joinPaths",
+   "start": 136,
+   "end": 146,
+   "calls": [
+    {"name": "lastChar", "path": "utils.go", "line": 125}
+   ]
+  },
+  {
+   "path": "utils.go",
+   "function": "resolveAddress",
+   "start": 148,
+   "end": 162,
+   "calls": [
+    {"name": "debugPrint", "path": "debug.go", "line": 62}
+   ]
+  },
+  {
+   "path": "utils.go",
+   "function": "nameOfFunction",
+   "start": 132,
+   "end": 134,
+   "calls": []
+  },
+  {
+   "path": "utils.go",
+   "function": "parseAccept",
+   "start": 111,
+   "end": 123,
+   "calls": []
+  },
+  {
+   "path": "debug.go",
+   "function": "debugPrintRoute",
+   "start": 32,
+   "end": 48,
+   "calls": [
+    {"name": "IsDebugging", "path": "debug.go", "line": 22},
+    {"name": "nameOfFunction", "path": "utils.go", "line": 132},
+    {"name": "Last", "path": "gin.go", "line": 102, "exact_line": true},
+    {"name": "debugPrint", "path": "debug.go", "line": 62}
+   ]
+  },
+  {
+   "path": "debug.go",
+   "function": "debugPrintLoadTemplate",
+   "start": 50,
+   "end": 60,
+   "calls": [
+    {"name": "IsDebugging", "path": "debug.go", "line": 22},
+    {"name": "debugPrint", "path": "debug.go", "line": 62}
+   ]
+  },
+  {
+   "path": "debug.go",
+   "function": "debugPrint",
+   "start": 62,
+   "end": 76,
+   "calls": [
+    {"name": "IsDebugging", "path": "debug.go", "line": 22}
+   ]
+  },
+  {
+   "path": "debug.go",
+   "function": "debugPrintWARNINGDefault",
+   "start": 87,
+   "end": 98,
+   "calls": [
+    {"name": "getMinVer", "path": "debug.go", "line": 78},
+    {"name": "debugPrint", "path": "debug.go", "line": 62}
+   ]
+  },
+  {
+   "path": "debug.go",
+   "function": "debugPrintWARNINGNew",
+   "start": 100,
+   "end": 106,
+   "calls": [
+    {"name": "debugPrint", "path": "debug.go", "line": 62}
+   ]
+  },
+  {
+   "path": "errors.go",
+   "function": "JSON",
+   "start": 55,
+   "end": 74,
+   "calls": [
+    {"name": "Error", "path": "errors.go", "line": 82, "exact_line": true}
+   ],
+   "unclear": [
+    "H"
+   ]
+  },
+  {
+   "path": "errors.go",
+   "function": "MarshalJSON",
+   "start": 77,
+   "end": 79,
+   "calls": [
+    {"name": "JSON", "path": "errors.go", "line": 55, "exact_line": true}
+   ],
+   "unclear": [
+    "Marshal"
+   ]
+  },
+  {
+   "path": "errors.go",
+   "function": "Error",
+   "start": 82,
+   "end": 84,
+   "calls": [],
+   "unclear": [
+    "Error"
+   ],
+   "note": "msg.Err.Error() is an interface call"
+  },
+  {
+   "path": "errors.go",
+   "function": "ByType",
+   "start": 98,
+   "end": 112,
+   "calls": [
+    {"name": "IsType", "path": "errors.go", "line": 87}
+   ]
+  },
+  {
+   "path": "errors.go",
+   "function": "Errors",
+   "start": 130,
+   "end": 139,
+   "calls": [
+    {"name": "Error", "path": "errors.go", "line": 82, "exact_line": true}
+   ]
+  },
+  {
+   "path": "errors.go",
+   "function": "JSON",
+   "start": 141,
+   "end": 154,
+   "calls": [
+    {"name": "Last", "path": "errors.go", "line": 116, "exact_line": true},
+    {"name": "JSON", "path": "errors.go", "line": 55, "exact_line": true}
+   ]
+  },
+  {
+   "path": "errors.go",
+   "function": "MarshalJSON",
+   "start": 157,
+   "end": 159,
+   "calls": [
+    {"name": "JSON", "path": "errors.go", "line": 141, "exact_line": true}
+   ],
+   "unclear": [
+    "Marshal"
+   ]
+  },
+  {
+   "path": "errors.go",
+   "function": "String",
+   "start": 161,
+   "end": 173,
+   "calls": []
+  }
+ ],
+ "imports": [
+  {
+   "path": "auth.go",
+   "targets": [
+    "internal/bytesconv/bytesconv.go"
+   ]
+  },
+  {
+   "path": "mode.go",
+   "targets": [
+    "binding/"
+   ]
+  },
+  {
+   "path": "utils.go",
+   "targets": []
+  },
+  {
+   "path": "debug.go",
+   "targets": []
+  },
+  {
+   "path": "routergroup.go",
+   "targets": []
+  },
+  {
+   "path": "errors.go",
+   "targets": [
+    "codec/json/"
+   ]
+  }
+ ],
+ "inherits": [],
+ "endpoints": []
+}

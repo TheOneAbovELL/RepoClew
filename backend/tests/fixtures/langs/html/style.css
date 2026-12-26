@@ -1,0 +1,4 @@
+@import "base.css";
+:root { --gap: 8px; }
+.badge { color: red; }
+#app { display: grid; }
