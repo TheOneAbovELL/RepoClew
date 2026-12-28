@@ -117,7 +117,7 @@ def test_conversations_and_progress_stay_personal(client, shared):
     assert not any(s["done"] for p in reader.get(f"{base}/learning").json()["paths"] for s in p["steps"])
 
 
-def test_an_invitation_works_once_and_for_a_time(client, new_client, shared):
+def test_an_invitation_works_once_and_for_a_time(client, new_client, shared, still_clock):
     from repoclew.db import session_scope
     from repoclew.models import Invitation, now
 

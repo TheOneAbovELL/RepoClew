@@ -144,7 +144,7 @@ def test_headers_and_cookie(client, new_client):
     assert r.headers["cache-control"] == "no-store" and "password" not in r.text
 
 
-def test_password_guessing_is_limited(new_client):
+def test_password_guessing_is_limited(new_client, still_clock):
     c = new_client()
     codes = [c.post("/api/auth/login", json={"email": "victim@example.com", "password": f"guess number {i}"}).status_code for i in range(12)]
     assert codes[:10] == [401] * 10 and codes[10:] == [429, 429]
@@ -472,7 +472,7 @@ def test_session_lifecycle(app, new_client):
     assert d.get("/api/me").status_code == 401
 
 
-def test_login_limit_cannot_be_sidestepped(new_client):
+def test_login_limit_cannot_be_sidestepped(new_client, still_clock):
     """The address is counted however it is written, and a forwarded address is only believed behind a known proxy."""
     c = new_client()
     codes = [c.post("/api/auth/login", json={"email": e, "password": "wrong password"}, headers={"X-Forwarded-For": f"10.0.0.{i}", "X-Real-IP": f"10.0.1.{i}", "Forwarded": f"for=10.0.2.{i}"}).status_code

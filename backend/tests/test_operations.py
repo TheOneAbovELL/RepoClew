@@ -984,7 +984,7 @@ def test_backup_and_restore(client, tmp_path, monkeypatch):
     import_zip(client, {"a.py": "x = 1\n"}, "after")  # new ids do not collide with restored ones
 
 
-def test_a_stranger_cannot_lock_the_owner_out(app, new_client):
+def test_a_stranger_cannot_lock_the_owner_out(app, new_client, still_clock):
     from fastapi.testclient import TestClient
 
     new_client("owner-locked@example.com")

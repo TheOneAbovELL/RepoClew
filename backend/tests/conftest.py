@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import io
 import os
+import time
 import zipfile
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -75,6 +77,16 @@ def new_client(app):
 @pytest.fixture(scope="module")
 def client(new_client):
     return new_client("owner@example.com")
+
+
+@pytest.fixture
+def still_clock(monkeypatch):
+    """Holds the clock of the request limits still. They count in fixed periods of wall-clock time, so a test that
+    counts attempts would start again from zero if a slow run crossed into the next period."""
+    from repoclew import security
+
+    moment = time.time()
+    monkeypatch.setattr(security, "time", SimpleNamespace(time=lambda: moment, monotonic=time.monotonic))
 
 
 def zip_bytes(files: dict[str, str | bytes], root: str = "repo") -> bytes:
